@@ -1,19 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-11-27 · 651 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-11-28 · 641 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## November 2026
-- 2026-11-27 (Fri) · **COALTAR OF THE DEEPERS** — Shinjuku LOFT, Tokyo · 511 plays · seen live 1× · seen · COALTAR OF THE DEEPERS at Shinjuku LOFT's 50th anniversary · https://eplus.jp/sf/detail/4586120001-P0030001P021001?P1=0175
-- 2026-11-27 (Fri) · **PassCode** — PENNY LANE24, Sapporo · 73 plays · not seen live · top · PassCode UNLIMITED X · https://passcode-official.com/schedule/
-- 2026-11-27 (Fri) · **Fear, and Loathing in Las Vegas** — Zepp Haneda, Tokyo area · 33 plays · not seen live · top · Fear, and Loathing in Las Vegas at Zepp Haneda · https://eplus.jp/sf/live/creativeman/p2
-- 2026-11-27 (Fri) · **People In The Box** — 新潟 GOLDEN PIGS RED STAGE, Niigata · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-11-27 (Fri) · **Age Factory** — 恵比寿LIQUIDROOM, Tokyo · 31 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-11-27 (Fri) · **Texas 3000** — 恵比寿LIQUIDROOM, Tokyo · 19 plays · seen live 1× · seen · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-11-27 (Fri) · **ORANGE RANGE** — 高知市文化プラザかるぽーと 四国銀行ホール, Kochi · 16 plays · not seen live · top · ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜 · https://orangerange.com/feature/25th
-- 2026-11-27 (Fri) · **MUCC** — 神戸Harbor Studio, Kobe · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/schedule
-- 2026-11-27 (Fri) · **ANORAK!** — 恵比寿LIQUIDROOM, Tokyo · 14 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-11-27 (Fri) · **The Game Shop** — GORILLA HALL OSAKA, Osaka · 12 plays · not seen live · top · THE HAPPIES FES · https://eplus.jp/sf/word/0000036853
 - 2026-11-28 (Sat) · **Queens of the Stone Age** — Zepp Namba (Osaka), Osaka · 1926 plays · not seen live · top · You'll See Queens of the Stone Age World Tour · https://www.creativeman.co.jp/event/queens-of-the-stone-age_2026/
 - 2026-11-28 (Sat) · **9mm Parabellum Bullet** — 熊本B.9 V1, Kumamoto · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
 - 2026-11-28 (Sat) · **Tyrkouaz** — RAD SEVEN, Nagoya · 304 plays · not seen live · top · 2nd One-Man Tour (Nagoya) · https://tyrkouaz.official.ec/p/00003
