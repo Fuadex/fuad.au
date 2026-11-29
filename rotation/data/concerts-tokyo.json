@@ -1,7 +1,7 @@
 {
- "generated": "2026-11-28",
+ "generated": "2026-11-29",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 834,
+ "count": 836,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -21849,6 +21849,51 @@
    "area": "Shimokitazawa",
    "lat": 35.69,
    "lng": 139.692
+  },
+  {
+   "id": "2026-11-29-nothing-s-carved-in-stone-2027-02-27",
+   "added": "2026-11-29",
+   "status": "new",
+   "title": "Nothing's Carved In Stone Special One-Man Live \"BEGINNING 2027\" feat. Silver Sun",
+   "venue": "Toyosu PIT",
+   "city": "Tokyo",
+   "href": "https://eplus.jp/sf/detail/0277210001-P0030350P021001?P1=0175",
+   "on": "2027-02-27",
+   "until": "2027-02-27",
+   "acts": [
+    "Nothing's Carved In Stone"
+   ],
+   "artist": "Nothing’s Carved In Stone",
+   "plays": 202,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-11-29-evanescence-2026-12-02",
+   "added": "2026-11-29",
+   "status": "new",
+   "title": "Evanescence Japan Tour 2026",
+   "venue": "SGC Hall Ariake",
+   "city": "Tokyo",
+   "href": "https://www.creativeman.co.jp/artist/2026/12evanescence/",
+   "on": "2026-12-02",
+   "until": "2026-12-02",
+   "acts": [
+    "Evanescence",
+    "Ave Mujica"
+   ],
+   "artist": "Evanescence",
+   "plays": 65,
+   "japanese": false,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
   }
  ]
 }
