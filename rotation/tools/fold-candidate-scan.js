@@ -36,9 +36,13 @@ const M = ctx.window.ROTATION_MEDIA;
 // already-ledgered variant titles (any track fold `from`) — out of scope here
 const folds = JSON.parse(fs.readFileSync(path.join(ROT, "folds.json"), "utf8"));
 const ledgered = new Set();
+const ledgeredPair = new Set();   // aS~fromSlug~toSlug — to skip proposing the REVERSE of a ruling
 for (const [artist, block] of Object.entries(folds)) {
   if (!block || typeof block !== "object" || !Array.isArray(block.tracks)) continue;
-  for (const f of block.tracks) if (f && f.from) ledgered.add(slug(artist) + "~" + slug(f.from));
+  for (const f of block.tracks) if (f && f.from) {
+    ledgered.add(slug(artist) + "~" + slug(f.from));
+    if (f.to) ledgeredPair.add(slug(artist) + "~" + slug(f.from) + "~" + slug(f.to));
+  }
 }
 
 // tail classification
@@ -106,6 +110,7 @@ for (const [ai, rows] of byArtist) {
       if (!bk || bk === k) continue;
       const baseRec = rows.get(bk);
       if (!baseRec) continue;                      // no canonical row → nothing to fold onto
+      if (ledgeredPair.has(aS + "~" + bk + "~" + k)) continue;   // ledger ruled the REVERSE — no cycle (Thornhill XY)
       const cls = classify(tail);
       if (!cls) continue;                          // different-song tail (Pt. 2, Reprise, …)
       const cand = { artist, from: rec.title, to: baseRec.title, fromPlays: rec.plays, toPlays: baseRec.plays, tail, class: cls };
