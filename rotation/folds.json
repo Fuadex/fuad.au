@@ -259,6 +259,12 @@
     "to": "Challengers: Match Point",
     "type": "variant",
     "reason": "variant: distinct recording/version (Nic Fanciulli Smash Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "\"I Know\" [MIXED]",
+    "to": "\"I Know\"",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (MIXED) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -508,6 +514,12 @@
     "to": "Consument",
     "type": "spelling",
     "reason": "spelling: studio tracklist spells it Consument (Infernal Connection, 1994); the Polish-spelled MB recording is a different live take — ruled by MB evidence 2026-09-19"
+   },
+   {
+    "from": "Slow And Stoned",
+    "to": "Slow and Stoned (Method of Yonash)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -1889,6 +1901,12 @@
     "to": "Gimme Chocolate!!",
     "type": "variant",
     "reason": "variant: distinct recording/version (10 BABYMETAL BUDOKAN LIVE), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "The One - English Ver.",
+    "to": "The One",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (English Ver.), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -2009,6 +2027,12 @@
     "to": "Never Know",
     "type": "variant",
     "reason": "variant: distinct recording/version (Unplugged), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "ARTIFICIAL SUICIDE [UNZIPPED]",
+    "to": "ARTIFICIAL SUICIDE",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (UNZIPPED), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -2066,6 +2090,18 @@
     "to": "In Too Deep",
     "type": "variant",
     "reason": "variant: distinct recording/version (Lenno Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Valkyrie - Rework",
+    "to": "Valkyrie",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Rework), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "Belgrade (PXLTR)",
+    "to": "Belgrade",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (PXLTR), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "albums": [
@@ -2154,6 +2190,18 @@
     "to": "Lucky in Hell",
     "type": "spelling",
     "reason": "tier-2: leading \"Un\" is typo, canonical is \"Lucky in Hell\""
+   },
+   {
+    "from": "Free Man (accoustic)",
+    "to": "Free Man",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (accoustic), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "Free Man (orchestration)",
+    "to": "Free Man",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (orchestration), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -2493,6 +2541,12 @@
     "to": "No Need for Introductions, I've Read About Girls Like You on the Backs of Toilet Doors",
     "type": "variant",
     "reason": "variant: distinct recording/version (Benjamin Weinman Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Drown (New)",
+    "to": "Drown",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (New), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -3110,6 +3164,12 @@
     "to": "Breakout",
     "type": "variant",
     "reason": "variant: distinct recording/version (Scandroid Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Frozen (Celldweller vs. Blue Stahli)",
+    "to": "Frozen",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Celldweller vs. Blue Stahli), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -3168,6 +3228,18 @@
     "to": "This Is My Rifle",
     "type": "variant",
     "reason": "variant: distinct recording/version (Sgt. Hartman Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Never Surrender [HQ]",
+    "to": "Never Surrender",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (HQ) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Throat Full of Glass - DmC Devil May Cry OST",
+    "to": "Throat Full of Glass",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (DmC Devil May Cry OST), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -3274,6 +3346,18 @@
     "to": "Masked Jackal",
     "type": "variant",
     "reason": "variant: distinct recording/version (New Intro Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Divine Step",
+    "to": "Divine Step (Conspectu Mortis)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Grin",
+    "to": "Grin (Nails Hurt)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -4099,6 +4183,18 @@
     "to": "Ceremony",
     "type": "variant",
     "reason": "variant: distinct recording/version (WHOKILLEDXIX Ceremonial Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "My Own Summer",
+    "to": "My Own Summer (Shove It)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Change",
+    "to": "Change (In the House of Flies)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -5870,6 +5966,12 @@
     "to": "Join Me In Death",
     "type": "variant",
     "reason": "variant: distinct recording/version (Strongroom Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "It's All Tears",
+    "to": "It's All Tears (Drown In This Love)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -6046,6 +6148,12 @@
     "to": "Come With Me",
     "type": "variant",
     "reason": "variant: distinct recording/version (Daniel Taylor Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "SPOILER (Cyberpunk 2077)",
+    "to": "Spoiler",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Cyberpunk 2077), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -6596,6 +6704,30 @@
     "to": "Another Brick in the Wall",
     "type": "variant",
     "reason": "variant: distinct recording/version (Pink Floyd cover), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Got The Life (Official HD Video)",
+    "to": "Got the Life",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Official HD Video) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Cold (Official Visualizer)",
+    "to": "Cold",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Official Visualizer) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Word Up - HQ/Full",
+    "to": "Word Up!",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (HQ/Full) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Let The Dark Do The Rest - Requiem Mass",
+    "to": "Let the Dark do the Rest",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Requiem Mass), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -6688,6 +6820,12 @@
     "to": "Corpses of Liberty",
     "type": "spelling",
     "reason": "spelling: typo/diacritic tag variant of the official tracklist title (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "Hordes of Chaos (A Necrologue for the Elite)",
+    "to": "Hordes of Chaos",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (A Necrologue for the Elite) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -6932,6 +7070,18 @@
     "to": "Everything",
     "type": "variant",
     "reason": "variant: distinct recording/version (Album Version Explicit), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Rollin'",
+    "to": "Rollin' (Air Raid Vehicle)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Rollin' (Urban Assault Vehicle)",
+    "to": "Rollin'",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Urban Assault Vehicle), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -7657,6 +7807,12 @@
     "to": "The Catalyst",
     "type": "variant",
     "reason": "variant: distinct recording/version (Pendulum Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "With You (Rock am Ring 03.06.2001)",
+    "to": "With You",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Rock am Ring 03.06.2001), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "albums": [
@@ -7867,6 +8023,18 @@
     "to": "Killers & Kings",
     "type": "variant",
     "reason": "demo recording ((DEMO TRACK))"
+   },
+   {
+    "from": "Now We Die (OFFICIAL TRACK)",
+    "to": "Now We Die",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (OFFICIAL TRACK) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Is There Anybody Out There? (OFFICIAL TRACK)",
+    "to": "Is There Anybody Out There?",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (OFFICIAL TRACK) on the same recording — caption triage 2026-11-30"
    }
   ],
   "albums": [
@@ -9053,6 +9221,12 @@
     "to": "Tear Ya Down",
     "type": "variant",
     "reason": "variant: distinct recording/version (Instrumental Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Please Don't Touch (Performed By Headgirl)",
+    "to": "Please Don't Touch",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Performed By Headgirl), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -9779,6 +9953,30 @@
     "to": "Every Day Is Exactly the Same",
     "type": "variant",
     "reason": "variant: distinct recording/version (Sam Fog vs. Carlos D Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Every Day Is Exactly the Same (Rehersals)",
+    "to": "Every Day Is Exactly the Same",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Rehersals), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "The Collector (Rehersals)",
+    "to": "The Collector",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Rehersals), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "Love Is Not Enough (Rehersals)",
+    "to": "Love Is Not Enough",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Rehersals), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "The Downward Spiral (The Bottom)",
+    "to": "The Downward Spiral",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (The Bottom), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "albums": [
@@ -10136,6 +10334,12 @@
     "to": "透明少女",
     "type": "variant",
     "reason": "variant: distinct recording/version (Remastered 2014), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "EIGHT BEATER - 2001/8/29 渋谷 AX「騒やかな群像」",
+    "to": "EIGHT BEATER",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (2001/8/29 渋谷 AX「騒やかな群像」), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -11088,6 +11292,12 @@
     "to": "Different",
     "type": "variant",
     "reason": "variant: distinct recording/version (Live At Brixton Academy), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Halo - Matt Tuck Rework",
+    "to": "Halo",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Matt Tuck Rework), link to canonical for reads — caption triage 2026-11-30"
    }
   ],
   "artist": [
@@ -13905,6 +14115,12 @@
     "to": "The Funeral Party",
     "type": "variant",
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
+   },
+   {
+    "from": "A Forest (lyrics)",
+    "to": "A Forest",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (lyrics) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -14246,6 +14462,12 @@
     "to": "Mindfields",
     "type": "variant",
     "reason": "variant: distinct recording/version (René LaVice Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Everybody In The Place",
+    "to": "Everybody In The Place (155 And Rising)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -15048,6 +15270,18 @@
     "to": "Love You to Death",
     "type": "variant",
     "reason": "variant: distinct recording/version (piano cover), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Less Than Zero",
+    "to": "Less Than Zero (<0)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Black No. 1",
+    "to": "Black No. 1 (Little Miss Scare-All)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -15917,6 +16151,12 @@
     "to": "Chaeri",
     "type": "variant",
     "reason": "variant: distinct recording/version (Danny L Harle Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Image - Grimes Special",
+    "to": "Image",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Grimes Special), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -17574,6 +17814,72 @@
     "to": "Kyrie Eleison",
     "type": "spelling",
     "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "Trip (prod. Teken)",
+    "to": "Trip",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Teken) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Quebahombre (Prod. Teken)",
+    "to": "Quebahombre",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Prod. Teken) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Arabska noc (prod. Deemz)",
+    "to": "Arabska noc",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Deemz) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Oh My Buddha (prod. Sherlock)",
+    "to": "Oh My Buddha",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Sherlock) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Bumerang (prod. Foux)",
+    "to": "Bumerang",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Foux) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Szejk (prod. Teken)",
+    "to": "Szejk",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Teken) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "HYPE (prod. Chris Carson)",
+    "to": "HYPE",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Chris Carson) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Bollywood (prod. Gibbs)",
+    "to": "Bollywood",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Gibbs) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "C'est la Vie (prod. Wrotas LifeView)",
+    "to": "C’est la Vie",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. Wrotas LifeView) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "To nie jest hip-hop (prod. The Returners)",
+    "to": "To nie jest hip-hop",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. The Returners) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Changa (prod. FORXST)",
+    "to": "Changa",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (prod. FORXST) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -18487,6 +18793,18 @@
     "to": "Stormbending",
     "type": "variant",
     "reason": "variant: distinct live recording (YouTube-caption title), link to canonical for reads"
+   },
+   {
+    "from": "Night (720p)",
+    "to": "Night",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (720p) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Bastard (720p)",
+    "to": "Bastard",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (720p) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -18900,6 +19218,12 @@
     "to": "Complexion (A Zulu Love)",
     "type": "spelling",
     "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "Swimming Pools",
+    "to": "Swimming Pools (Drank)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -19457,6 +19781,12 @@
     "to": "Tank!",
     "type": "variant",
     "reason": "variant: distinct recording/version (Flix Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Tank! - TV stretch",
+    "to": "Tank!",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (TV stretch), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -19781,6 +20111,12 @@
     "to": "Is There Really No Happiness?",
     "type": "variant",
     "reason": "variant: distinct recording/version (Frost Children Remix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Mona Lisa - Maybe Mashup",
+    "to": "Mona Lisa",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Maybe Mashup), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -20829,6 +21165,12 @@
     "to": "Steh auf",
     "type": "variant",
     "reason": "variant: distinct recording/version (Live), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Ich weiß es nicht (Official AI-Video)",
+    "to": "Ich weiß es nicht",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Official AI-Video) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -21258,6 +21600,12 @@
     "to": "...Maybe!!?",
     "type": "variant",
     "reason": "variant: feat-credit title form (Oblivion Redux / feat. Bodyweb & Ryder Johnson), link to canonical — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Push rope - Carl Bown Redux",
+    "to": "Push Rope",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Carl Bown Redux), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -21473,6 +21821,30 @@
     "to": "Leaf",
     "type": "variant",
     "reason": "variant: distinct recording/version (Instrumental), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "I'm God [Lil B]",
+    "to": "I'm God",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Lil B) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Wassup [A$AP Rocky]",
+    "to": "Wassup",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (A$AP Rocky) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Angels [Mac Miller]",
+    "to": "Angels",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Mac Miller) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "One Last Thing [Mac Miller]",
+    "to": "One Last Thing",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Mac Miller) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -21577,6 +21949,12 @@
     "from": "The Systems Made Of Greed - Don’t Bet Our Tax ver.",
     "to": "The Systems Made of Greed",
     "type": "variant"
+   },
+   {
+    "from": "Wipeout - retake",
+    "to": "Wipeout",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (retake), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -21871,6 +22249,12 @@
     "to": "On The Edge",
     "type": "spelling",
     "reason": "spelling: tag qualifier variant of the official tracklist title — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "Hurricanes And Suns (New Track 2009)",
+    "to": "Hurricanes and Suns",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (New Track 2009) on the same recording — caption triage 2026-11-30"
    }
   ]
  },
@@ -24035,6 +24419,24 @@
     "to": "Flesh & Metal",
     "type": "variant",
     "reason": "variant: feat-credit title form (w/ build up), link to canonical — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Lazarus Combat (Skullhacker)",
+    "to": "Lazarus Combat",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Skullhacker) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "The Super Gore Nest (DOOM Eternal - Extended Gamerip)",
+    "to": "The Super Gore Nest",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (DOOM Eternal - Extended Gamerip), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "The Super Gore Nest (DOOM Eternal - Gamerip)",
+    "to": "The Super Gore Nest",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (DOOM Eternal - Gamerip), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  },
@@ -26281,6 +26683,102 @@
     "to": "Out My Body",
     "type": "variant",
     "reason": "variant: distinct recording/version (demo version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   }
+  ]
+ },
+ "Ylvis": {
+  "tracks": [
+   {
+    "from": "The Fox",
+    "to": "The Fox (What Does The Fox Say?)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Post Malone, Swae Lee": {
+  "tracks": [
+   {
+    "from": "Sunflower",
+    "to": "Sunflower (Spider-Man: Into the Spider-Verse)",
+    "type": "spelling",
+    "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Sparklehorse": {
+  "tracks": [
+   {
+    "from": "Piano Fire (Life Is Strange)",
+    "to": "Piano Fire",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (Life Is Strange) on the same recording — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Suilen": {
+  "tracks": [
+   {
+    "from": "Magnolia (HD)",
+    "to": "Magnolia",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (HD) on the same recording — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Otto's Daughter": {
+  "tracks": [
+   {
+    "from": "Don't Care (The Vampire diaries PROMO)",
+    "to": "Don't Care",
+    "type": "spelling",
+    "reason": "spelling: scrobble-noise decoration (The Vampire diaries PROMO) on the same recording — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Katy Perry": {
+  "tracks": [
+   {
+    "from": "Dark Horse (Sung in the style of System Of A Down)",
+    "to": "Dark Horse",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Sung in the style of System Of A Down), link to canonical for reads — caption triage 2026-11-30"
+   },
+   {
+    "from": "Dark Horse (Sung in the style of Type O Negative)",
+    "to": "Dark Horse",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Sung in the style of Type O Negative), link to canonical for reads — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Split Chain": {
+  "tracks": [
+   {
+    "from": "SPIT - DLX",
+    "to": "SPIT",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (DLX), link to canonical for reads — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Marshmello": {
+  "tracks": [
+   {
+    "from": "Alone (Streex Remake)",
+    "to": "Alone",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Streex Remake), link to canonical for reads — caption triage 2026-11-30"
+   }
+  ]
+ },
+ "Propellerheads": {
+  "tracks": [
+   {
+    "from": "Spybreak! - Short One",
+    "to": "Spybreak!",
+    "type": "variant",
+    "reason": "variant: distinct recording/version (Short One), link to canonical for reads — caption triage 2026-11-30"
    }
   ]
  }
