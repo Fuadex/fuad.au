@@ -1,6 +1,6 @@
 {
  "generated": "2026-11-29",
- "count": 623,
+ "count": 625,
  "shows": [
   {
    "date": "2026-11-29",
@@ -326,6 +326,19 @@
    "japanese": true,
    "url": "https://www.ticketjam.jp/tickets/coldrain/event_groups/337182",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-02",
+   "artist": "Evanescence",
+   "title": "Evanescence Japan Tour 2026",
+   "venue": "SGC Hall Ariake",
+   "city": "Tokyo",
+   "plays": 65,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": false,
+   "url": "https://www.creativeman.co.jp/artist/2026/12evanescence/",
+   "added": "2026-11-29"
   },
   {
    "date": "2026-12-02",
@@ -5256,6 +5269,19 @@
    "japanese": false,
    "url": "https://www.creativeman.co.jp/event/bleech93/",
    "added": "2026-11-12"
+  },
+  {
+   "date": "2027-02-27",
+   "artist": "Nothing’s Carved In Stone",
+   "title": "Nothing's Carved In Stone Special One-Man Live \"BEGINNING 2027\" feat. Silver Sun",
+   "venue": "Toyosu PIT",
+   "city": "Tokyo",
+   "plays": 202,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/0277210001-P0030350P021001?P1=0175",
+   "added": "2026-11-29"
   },
   {
    "date": "2027-02-27",

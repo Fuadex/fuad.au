@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-11-29 · 623 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-11-29 · 625 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## November 2026
@@ -31,6 +31,7 @@ Generated 2026-11-29 · 623 shows · date order. Tier: **top** = a strong match 
 - 2026-12-01 (Tue) · **UVERworld** — 大阪城ホール, Osaka · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 · https://www.uverworld.jp/feature/2026_live
 - 2026-12-02 (Wed) · **ZAZEN BOYS** — 豊洲PIT, Tokyo · 223 plays · seen live 1× · seen · THE MATSURI SESSION: ZAZEN BOYS, KIMONOS, Mukai Shutoku and Sakata Akira · https://eplus.jp/sf/detail/0630480001-P0030008P021001
 - 2026-12-02 (Wed) · **coldrain** — COMTEC PORTBASE, Nagoya · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.ticketjam.jp/tickets/coldrain/event_groups/337182
+- 2026-12-02 (Wed) · **Evanescence** — SGC Hall Ariake, Tokyo · 65 plays · not seen live · top · Evanescence Japan Tour 2026 · https://www.creativeman.co.jp/artist/2026/12evanescence/
 - 2026-12-02 (Wed) · **ASIAN KUNG-FU GENERATION** — 両国国技館, Tokyo · 61 plays · not seen live · top · 後藤正文50歳バースデーパーティー "Things That Keep Us Alive" · https://www.akglive.com/30th/
 - 2026-12-02 (Wed) · **a flood of circle** — CLUB CHAOS, Yokkaichi · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
 - 2026-12-02 (Wed) – 2026-12-03 · **aiko** — 日本ガイシホール, Nagoya · 41 plays · not seen live · top · aiko Live Tour「Love Like Pop vol.26」 · https://www.aiko.com/live/
@@ -415,6 +416,7 @@ Generated 2026-11-29 · 623 shows · date order. Tier: **top** = a strong match 
 - 2027-02-26 (Fri) · **Father Of Peace** — Shibuya CLUB QUATTRO, Tokyo · 18 plays · not seen live · top · Father Of Peace at Shibuya CLUB QUATTRO · https://www.creativeman.co.jp/event/father-of-peace27/
 - 2027-02-26 (Fri) · **Enfants** — Shindaita FEVER, Tokyo · 15 plays · not seen live · top · Apes presents. nobody · https://www.fever-popo.com/schedule/2027/02/2618.html
 - 2027-02-26 (Fri) · **Bleech 9:3** — Tokyo · 5 plays · not seen live · also · BLEECH 9:3 · https://www.creativeman.co.jp/event/bleech93/
+- 2027-02-27 (Sat) · **Nothing’s Carved In Stone** — Toyosu PIT, Tokyo · 202 plays · not seen live · top · Nothing's Carved In Stone Special One-Man Live "BEGINNING 2027" feat. Silver Sun · https://eplus.jp/sf/detail/0277210001-P0030350P021001?P1=0175
 - 2027-02-27 (Sat) · **ASIAN KUNG-FU GENERATION** — 熊本城ホール メインホール, Kumamoto · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-02-27 (Sat) · **Bon Jovi** — Tokyo Dome｜東京ドーム · 31 plays · not seen live · top · https://www.songkick.com/concerts/43494644-bon-jovi-at-tokyo-domedong-jing-domu
 - 2027-02-27 (Sat) · **Have a nice day!** — ENOSHIMA OPPA-LA, Fujisawa · 17 plays · not seen live · top · Have a nice day! live · https://l-tike.com/haveaniceday/
