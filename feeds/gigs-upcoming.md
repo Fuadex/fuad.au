@@ -1,27 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-11-28 · 641 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-11-29 · 623 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## November 2026
-- 2026-11-28 (Sat) · **Queens of the Stone Age** — Zepp Namba (Osaka), Osaka · 1926 plays · not seen live · top · You'll See Queens of the Stone Age World Tour · https://www.creativeman.co.jp/event/queens-of-the-stone-age_2026/
-- 2026-11-28 (Sat) · **9mm Parabellum Bullet** — 熊本B.9 V1, Kumamoto · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
-- 2026-11-28 (Sat) · **Tyrkouaz** — RAD SEVEN, Nagoya · 304 plays · not seen live · top · 2nd One-Man Tour (Nagoya) · https://tyrkouaz.official.ec/p/00003
-- 2026-11-28 (Sat) · **The Cabs** — Shibuya CLUB QUATTRO, Tokyo area · 83 plays · not seen live · top · downy, the cabs and heaven in her arms at Club Quattro · https://eplus.jp/sf/detail/4557100001-P0030001P021001?P1=0175
-- 2026-11-28 (Sat) · **PassCode** — 小樽 GOLDSTONE, Otaru · 73 plays · not seen live · top · PassCode UNLIMITED X · https://passcode-official.com/schedule/
-- 2026-11-28 (Sat) · **Enth** — DIAMOND HALL, Nagoya · 68 plays · seen live 1× · seen · ALL SUPER MAXXXXX!! (mudy on the 昨晩 20th anniversary final / 4th album release live) · https://eplus.jp/all-super-maxxxxx
-- 2026-11-28 (Sat) · **downy** — 渋谷CLUB QUATTRO, Tokyo · 29 plays · not seen live · top · LIGHT TO THE HOPE · https://www.livefans.jp/events/1968571
-- 2026-11-28 (Sat) · **171** — BIGCAT / SUNHALL / ANIMA 他, Osaka · 28 plays · not seen live · top · PK shampoo presents PSYCHIC FES 2026 · https://eplus.jp/sf/word/0000152434
-- 2026-11-28 (Sat) · **Survive Said The Prophet** — 群馬 DYVER, Takasaki · 21 plays · not seen live · top · Face | Face TOUR · https://survivesaidtheprophet.com/live
-- 2026-11-28 (Sat) · **mudy on the 昨晩** — DIAMOND HALL, Nagoya · 17 plays · not seen live · top · ALL SUPER MAXXXXX!! (mudy on the 昨晩 20th anniversary final / 4th album release live) · https://eplus.jp/all-super-maxxxxx
-- 2026-11-28 (Sat) · **The Bonez** — 信長 STAGE at 岐阜市文化センター, Gifu · 17 plays · seen live 1× · seen · MASTERPIECE 2026 · https://www.livefans.jp/search?keyword=The+BONEZ
-- 2026-11-28 (Sat) · **ORANGE RANGE** — シアターマド(丸亀市民会館), Marugame · 16 plays · not seen live · top · ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜 · https://orangerange.com/feature/25th
-- 2026-11-28 (Sat) · **Moreru** — CLUB CITTA', Kawasaki · 14 plays · not seen live · top · MIXED HELL 2026 second · https://ticketjam.jp/tickets/moreru
-- 2026-11-28 (Sat) · **fox capture plan** — 名古屋JAMMIN', Nagoya · 14 plays · not seen live · top · fox capture plan 2026 tour · https://eplus.jp/foxcaptureplan/
-- 2026-11-28 (Sat) · **eastern youth** — 名古屋クラブクアトロ, Nagoya · 13 plays · not seen live · top · eastern youth 全国巡業公演 ~ファイトバック現代 2026~ · https://www.livefans.jp/artists/2117
-- 2026-11-28 (Sat) · **yeti let you notice** — Shibuya WWW, Tokyo · 12 plays · not seen live · top · yeti let you notice TOUR 2026 Final · https://eplus.jp/sf/word/0000084976
-- 2026-11-28 (Sat) · **BUMP OF CHICKEN** — 広島グリーンアリーナ, Hiroshima · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
-- 2026-11-28 (Sat) · **Mrs. GREEN APPLE** — LaLa arena TOKYO-BAY, Funabashi · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-11-29 (Sun) · **9mm Parabellum Bullet** — DRUM LOGOS, Fukuoka · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://www.livefans.jp/groups/268254
 - 2026-11-29 (Sun) · **Tyrkouaz** — Yogibo HOLY MOUNTAIN, Osaka · 304 plays · not seen live · top · 2nd One-Man Tour (Osaka) · https://selebro.co.jp/holymountain/schedule/20261129/
 - 2026-11-29 (Sun) · **ZAZEN BOYS** — DIAMOND HALL, Nagoya · 223 plays · seen live 1× · seen · ALL SUPER MAXXXXX!! (mudy on the 昨晩 20th anniversary final / 4th album release live) · https://eplus.jp/all-super-maxxxxx
