@@ -15,6 +15,9 @@
 //                   A variant whose canonical has NO media row is reported separately (nothing
 //                   to point at — the variant is the only row, so search keeps it).
 //
+// Also sweeps the ARTIST-PAGE aggregates (artist-x topTracks / artist-detail rec.t /
+// artist-flow series) for folded titles build-data's variantCanonTitle should have folded.
+//
 // Usage: node tools/fold-search-sweep.js [--json out.json] [--all]
 //   --all  also list the variant rows that already resolve (default: summary count only)
 "use strict";
@@ -76,5 +79,54 @@ console.log(`\nvariant rows whose canonical has no media row — kept as-is (${n
 noCanon.forEach(r => console.log(line(r)));
 console.log(`\nvariant rows resolving to their canonical in search: ${resolved.length}`);
 if (showAll) resolved.forEach(r => console.log(line(r)));
-if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ checked, leaks, noCanon, resolved }, null, 1));
-process.exitCode = leaks.length ? 1 : 0;
+
+// ── artist-page aggregates (2026-11-29, the Ocean Grove "Fly Away" regression class): build-data's
+// variantCanonTitle folds ledger `variant` rows into their canonical inside the per-artist VIEW
+// aggregates — kept topTracks (artist-x.js), long-tail rec.t (artist-detail.js), flowmap series
+// (artist-flow.js). A folded `from` title (spelling OR variant) appearing in one of those lists
+// while its canonical has a media row is a LEAK: the aggregate did not resolve through the link.
+const vkeys = new Map();   // slug(artist)~slug(from) → fold rec (from/to slug differently only)
+for (const [artist, block] of Object.entries(folds)) {
+  if (!block || typeof block !== "object" || !Array.isArray(block.tracks)) continue;
+  for (const f of block.tracks) {
+    if (!f || !f.from || !f.to || slug(f.from) === slug(f.to)) continue;
+    vkeys.set(slug(artist) + "~" + slug(f.from), { artist, from: f.from, to: f.to, type: f.type });
+  }
+}
+const aggLeaks = [];
+const checkTitle = (aSlug, title, surface) => {
+  const f = vkeys.get(aSlug + "~" + slug(title));
+  if (!f) return;
+  if (!(rowByKey.get(aSlug + "~" + slug(f.to)) || []).length) return;   // no canonical row → kept on purpose
+  aggLeaks.push({ surface, aSlug, title, to: f.to, type: f.type });
+};
+const loadShard = (file, globalName) => {
+  const c = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROT, file), "utf8"), c);
+  return c.window[globalName];
+};
+{ // artist-x.js — an IIFE merging onto R.byId; lift its inline `var AX = {...};` payload instead
+  const src = fs.readFileSync(path.join(ROT, "artist-x.js"), "utf8");
+  const m = src.match(/var AX = (\{.*\});\n/);
+  if (!m) { console.log("\nartist-x.js: AX payload not found — sweep skipped (emit shape changed?)"); }
+  else {
+    const AX = JSON.parse(m[1]);
+    for (const [id, rec] of Object.entries(AX)) for (const t of rec.topTracks || []) checkTitle(id, t.title, "topTracks");
+  }
+}
+{ // artist-detail.js — interned titles
+  const AD = loadShard("artist-detail.js", "ROTATION_ADETAIL");
+  for (const [id, rec] of Object.entries(AD.d)) for (const [ti] of rec.t || []) checkTitle(id, AD.names[ti], "detail.t");
+}
+{ // artist-flow.js — top-level song series + per-album drill series
+  const FL = loadShard("artist-flow.js", "ROTATION_FLOW");
+  for (const [id, rec] of Object.entries(FL.byId)) {
+    for (const t of rec.tracks || []) if (!t.other) checkTitle(id, t.name, "flow.tracks");
+    for (const al of rec.albums || []) for (const t of al.tracks || []) if (!t.other) checkTitle(id, t.name, "flow.album.tracks");
+  }
+}
+console.log(`\nLEAKS — folded title in an artist-page aggregate (${aggLeaks.length}):`);
+aggLeaks.forEach(r => console.log(`  ${r.aSlug} :: "${r.title}" (${r.type}, ${r.surface}) → ledger to "${r.to}"`));
+
+if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ checked, leaks, noCanon, resolved, aggLeaks }, null, 1));
+process.exitCode = (leaks.length || aggLeaks.length) ? 1 : 0;

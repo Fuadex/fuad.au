@@ -1801,6 +1801,39 @@ const foldTrack = (artist, track) => {
   return TRACK_FOLD.get(artist + "\x00" + slug(track)) || track;
 };
 
+// variant -> canonical TITLE for per-artist VIEW aggregates (ARCHITECTURE.md resolution layer,
+// stage 2: the variant keeps its own browsable row, "only aggregations ... resolve through the
+// link"). variant-of.js carried the link but NO artist-page aggregate consumed it, so every CSV
+// sync re-surfaced rogue caption rows on artist pages (Ocean Grove's "Fly Away - Australia's
+// brilliant nu metal band perform in Manchester!" beside FLY AWAY -- Fuad 2026-11-29). Consumers:
+// _tBy (kept topTracks), the ARTIST DETAIL bucket (long-tail rec.t), ARTIST_FLOW (flowmap songs
+// + album drill). Same semantics as the search vof emit: `to` resolves through foldTrack
+// (a canonical that is itself a spelling-fold `from` lands on its surviving row) and chains
+// follow to a fixed point, loop-guarded. Callers fold ONLY where the canonical has its own
+// plays row under the artist (vof's miss rule -- a never-scrobbled canonical stays put); that
+// guard sits at the call sites because trackPlays fills later. Memoised: ARTIST_FLOW calls this
+// once per scrobble. Sweep: tools/fold-search-sweep.js now also walks these aggregates.
+const _vctMemo = new Map();
+const variantCanonTitle = (artist, track) => {
+  if (!track) return track;
+  const mk = artist + "\x00" + track;
+  const hit = _vctMemo.get(mk);
+  if (hit !== undefined) return hit;
+  const aS = slug(artist);
+  let t = track;
+  const seen = new Set();
+  for (;;) {
+    const vk = aS + "~" + slug(t);
+    if (seen.has(vk)) break;
+    const to = VARIANT_TRACK_TO[vk];
+    if (to == null) break;
+    seen.add(vk);
+    t = foldTrack(artist, to);
+  }
+  _vctMemo.set(mk, t);
+  return t;
+};
+
 const artistPlays = new Map();           // name → count
 const albumPlays = new Map();            // artist\x00album → count
 const trackPlays = new Map();            // artist\x00track → count
@@ -1943,10 +1976,15 @@ const ALBUMS_PER_ARTIST_VIEW = 40;   // artist page lists them all in a compact 
 const _tBy = new Map(), _aBy = new Map();
 for (const [k, plays] of trackPlays) {
   const ix = k.indexOf("\x00"); if (ix < 0) continue;
-  const artist = k.slice(0, ix), title = k.slice(ix + 1);
+  const artist = k.slice(0, ix); let title = k.slice(ix + 1);
   if (!include.has(artist)) continue;
+  // ledger `variant` rows fold INTO their canonical here, plays summed -- the top-tracks list is
+  // an aggregation, so it resolves through the link; the variant's own row/page stays elsewhere.
+  const _ct = variantCanonTitle(artist, title);
+  if (_ct !== title && trackPlays.has(artist + "\x00" + _ct)) title = _ct;
   if (!_tBy.has(artist)) _tBy.set(artist, []);
-  _tBy.get(artist).push({ title, plays });
+  const _arr = _tBy.get(artist), _prev = _arr.find(e => e.title === title);
+  if (_prev) _prev.plays += plays; else _arr.push({ title, plays });
 }
 for (const [k, plays] of albumPlays) {
   const ix = k.indexOf("\x00"); if (ix < 0) continue;
@@ -5503,8 +5541,10 @@ for (const a of EXPLORE) {
 {
   const detailNames = new Set(EXPLORE.filter(a => !byName[a.name]).map(a => a.name));
   const tBy = new Map(), aBy = new Map();
-  const bucket = (m, src) => { for (const [k, plays] of src) { const ix = k.indexOf("\x00"); if (ix < 0) continue; const artist = k.slice(0, ix); if (!detailNames.has(artist)) continue; if (!m.has(artist)) m.set(artist, []); m.get(artist).push([k.slice(ix + 1), plays]); } };
-  bucket(tBy, trackPlays); bucket(aBy, albumPlays);
+  // tracks resolve ledger `variant` rows into their canonical title (plays summed) -- the same
+  // aggregation law as the kept artists' _tBy; albums pass through untouched.
+  const bucket = (m, src, vfold) => { for (const [k, plays] of src) { const ix = k.indexOf("\x00"); if (ix < 0) continue; const artist = k.slice(0, ix); if (!detailNames.has(artist)) continue; let title = k.slice(ix + 1); if (vfold) { const ct = variantCanonTitle(artist, title); if (ct !== title && src.has(artist + "\x00" + ct)) title = ct; } if (!m.has(artist)) m.set(artist, []); const arr = m.get(artist), prev = arr.find(e => e[0] === title); if (prev) prev[1] += plays; else arr.push([title, plays]); } };
+  bucket(tBy, trackPlays, 1); bucket(aBy, albumPlays);
   const NAMES = [], NI = new Map();
   const intern = (s) => { let i = NI.get(s); if (i == null) { i = NAMES.length; NI.set(s, i); NAMES.push(s); } return i; };
   const top = (arr) => (arr || []).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([t, p]) => [intern(t), p]);
@@ -5651,8 +5691,12 @@ let ARTIST_FLOW = null;
   // artist → { albYear: Map(album→arr), albSong: Map(album→Map(song→arr)), songYear: Map(song→arr) }
   const exploreNames = new Set(EXPLORE.map(a => a.name));   // carry the flow to the long tail too
   const acc = new Map();
-  for (const [artist, rawAlbum, track, ms] of scrobbles) {
+  for (const [artist, rawAlbum, rawTrack, ms] of scrobbles) {
     if (!byName[artist] && !exploreNames.has(artist)) continue;
+    // fold ledger `variant` scrobbles into the canonical song (same aggregation law as _tBy and
+    // the detail bucket; the variant's own rows elsewhere are untouched).
+    let track = rawTrack;
+    if (track) { const _ct = variantCanonTitle(artist, track); if (_ct !== track && trackPlays.has(artist + "\x00" + _ct)) track = _ct; }
     const yi = yIdx.get(new Date(ms).getUTCFullYear());
     if (yi == null) continue;
     // singles→LP absorb: attribute an absorbed single's plays to its LP so the flowmap streams the
