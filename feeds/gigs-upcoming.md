@@ -1,26 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-11-29 · 625 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-11-30 · 608 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## November 2026
-- 2026-11-29 (Sun) · **9mm Parabellum Bullet** — DRUM LOGOS, Fukuoka · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://www.livefans.jp/groups/268254
-- 2026-11-29 (Sun) · **Tyrkouaz** — Yogibo HOLY MOUNTAIN, Osaka · 304 plays · not seen live · top · 2nd One-Man Tour (Osaka) · https://selebro.co.jp/holymountain/schedule/20261129/
-- 2026-11-29 (Sun) · **ZAZEN BOYS** — DIAMOND HALL, Nagoya · 223 plays · seen live 1× · seen · ALL SUPER MAXXXXX!! (mudy on the 昨晩 20th anniversary final / 4th album release live) · https://eplus.jp/all-super-maxxxxx
-- 2026-11-29 (Sun) · **Minor League** — Shindaita FEVER, Tokyo · 210 plays · seen live 1× · seen · MINOR LEAGUE "XXX" Anniversary Live at Shindaita FEVER · https://eplus.jp/sf/detail/4621150001-P0030001P021001
-- 2026-11-29 (Sun) · **coldrain** — 仙台GIGS, Sendai · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.ticketjam.jp/tickets/coldrain/event_groups/337182
-- 2026-11-29 (Sun) · **The Cabs** — DIAMOND HALL, Nagoya · 83 plays · not seen live · top · ALL SUPER MAXXXXX!! (mudy on the 昨晩 20th anniversary final / 4th album release live) · https://eplus.jp/all-super-maxxxxx
-- 2026-11-29 (Sun) · **YuToRi** — Spotify O-EAST, Tokyo · 19 plays · not seen live · top · yutori 2MAN TOUR 2026「対 vol.2」 · https://shibuya-o.com/east/schedule/yutori-2man-tour-2026%e3%80%8c%e5%af%be-vol-2%e3%80%8d/
-- 2026-11-29 (Sun) · **mudy on the 昨晩** — DIAMOND HALL, Nagoya · 17 plays · not seen live · top · ALL SUPER MAXXXXX!! (mudy on the 昨晩 20th anniversary final / 4th album release live) · https://eplus.jp/all-super-maxxxxx
-- 2026-11-29 (Sun) · **MUCC** — 京都MUSE, Kyoto · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/schedule
-- 2026-11-29 (Sun) · **eastern youth** — 梅田クラブクアトロ, Osaka · 13 plays · not seen live · top · eastern youth 全国巡業公演 ~ファイトバック現代 2026~ · https://www.livefans.jp/artists/2117
-- 2026-11-29 (Sun) · **ACIDMAN** — Ishinomaki · 12 plays · not seen live · top · KATSINA SESSION “SOUTHERN-TOHOKU TOUR 2026” 石巻公演(大木) · https://acidman.jp/liveinfo/katsinasessionsoutherntohokutour2026/
-- 2026-11-29 (Sun) · **BLUE ENCOUNT** — NHK大阪ホール, Osaka · 10 plays · not seen live · top · BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
-- 2026-11-29 (Sun) · **advantage Lucy** — Shimokitazawa CLUB Que, Tokyo · 9 plays · not seen live · top · 胸キュン☆アルペジオvol.22 福村貴行くんの24回忌 · https://clubque.net/schedule/16751/
-- 2026-11-29 (Sun) · **Reol** — GORILLA HALL OSAKA, Osaka · 8 plays · not seen live · top · Reol Secret Live 極秘LEGIT #2 〈西の宴〉 · https://fanplus.co.jp/news/detail/792?lang=en
-- 2026-11-29 (Sun) · **BUMP OF CHICKEN** — 広島グリーンアリーナ, Hiroshima · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
-- 2026-11-29 (Sun) · **Seiko Oomori** — 草月ホール, Tokyo · 5 plays · not seen live · also · Gibson Crossover Live vol.2 <大森靖子 × 森 大翔> · https://eplus.jp/sf/word/0000059792
-- 2026-11-29 (Sun) · **Mrs. GREEN APPLE** — LaLa arena TOKYO-BAY, Funabashi · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-11-30 (Mon) · **BLUE ENCOUNT** — NHK大阪ホール, Osaka · 10 plays · not seen live · top · BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
 
 ## December 2026
