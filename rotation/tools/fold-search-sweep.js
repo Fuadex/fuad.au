@@ -43,7 +43,7 @@ M.tracks.forEach((t, i) => {
 });
 
 const folds = JSON.parse(fs.readFileSync(path.join(ROT, "folds.json"), "utf8"));
-const leaks = [], resolved = [], noCanon = [];
+const leaks = [], resolved = [], noCanon = [], standalone = [];
 let checked = 0;
 for (const [artist, block] of Object.entries(folds)) {
   if (!block || typeof block !== "object" || !Array.isArray(block.tracks)) continue;
@@ -62,7 +62,8 @@ for (const [artist, block] of Object.entries(folds)) {
         canonTitle: canonRows.length ? M.tracks[canonRows[0]][0] : null };
       // vof may land on a chain ROOT (variant of a variant), or on the canonical's surviving
       // spelling — the link itself is the client contract, so take its target as the landing row.
-      if (f.type === "variant" && vof[ri] != null) {
+      if (f.type === "variant" && f.standalone) { standalone.push(rec); }   // ruled own row (2026-11-30)
+      else if (f.type === "variant" && vof[ri] != null) {
         rec.canonRow = vof[ri]; rec.canonTitle = M.tracks[vof[ri]][0]; resolved.push(rec);
       } else if (f.type === "variant" && !canonRows.length) noCanon.push(rec);
       else leaks.push(rec);
@@ -78,6 +79,8 @@ leaks.forEach(r => console.log(line(r)));
 console.log(`\nvariant rows whose canonical has no media row — kept as-is (${noCanon.length}):`);
 noCanon.forEach(r => console.log(line(r)));
 console.log(`\nvariant rows resolving to their canonical in search: ${resolved.length}`);
+console.log(`standalone-ruled variants keeping their own row: ${standalone.length}`);
+standalone.forEach(r => console.log(line(r)));
 if (showAll) resolved.forEach(r => console.log(line(r)));
 
 // ── artist-page aggregates (2026-11-29, the Ocean Grove "Fly Away" regression class): build-data's
@@ -90,6 +93,7 @@ for (const [artist, block] of Object.entries(folds)) {
   if (!block || typeof block !== "object" || !Array.isArray(block.tracks)) continue;
   for (const f of block.tracks) {
     if (!f || !f.from || !f.to || slug(f.from) === slug(f.to)) continue;
+    if (f.type === "variant" && f.standalone) continue;   // ruled own row - belongs in the lists
     vkeys.set(slug(artist) + "~" + slug(f.from), { artist, from: f.from, to: f.to, type: f.type });
   }
 }

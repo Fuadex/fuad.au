@@ -1776,7 +1776,10 @@ for (const [canonName, block] of Object.entries(FOLDS)) {
     } else if (f.type === "variant") {
       const aSlug = slug(canonName);
       const vk = aSlug + "~" + slug(f.from);
-      if (slug(f.from) !== slug(f.to)) { VARIANT_OF[vk] = aSlug + "~" + slug(f.to); VARIANT_TRACK_TO[vk] = f.to; }
+      // "standalone": true = ruled a genuinely different song (Fuad 2026-11-30, the Calva Louise
+      // ROMES remix): the nav/reads link stays (VARIANT_OF) but the row is EXEMPT from aggregate
+      // folding and search dedupe (no VARIANT_TRACK_TO entry) - it stands as its own song.
+      if (slug(f.from) !== slug(f.to)) { VARIANT_OF[vk] = aSlug + "~" + slug(f.to); if (!f.standalone) VARIANT_TRACK_TO[vk] = f.to; }
     }
   }
 }
