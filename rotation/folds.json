@@ -10351,6 +10351,30 @@
     "from": "Plenty",
     "to": "Obsidian",
     "type": "absorb"
+   },
+   {
+    "from": "Evian",
+    "to": "Anemoia",
+    "type": "absorb",
+    "reason": "absorb: single row folds into the parent LP (Fuad 2026-11-30, Anemoia campaign)"
+   },
+   {
+    "from": "deathwish",
+    "to": "Anemoia",
+    "type": "absorb",
+    "reason": "absorb: single row folds into the parent LP (Fuad 2026-11-30, Anemoia campaign)"
+   },
+   {
+    "from": "Crucified",
+    "to": "Anemoia",
+    "type": "absorb",
+    "reason": "absorb: single row folds into the parent LP (Fuad 2026-11-30, Anemoia campaign)"
+   },
+   {
+    "from": "CUT_it",
+    "to": "Anemoia",
+    "type": "absorb",
+    "reason": "absorb: single row folds into the parent LP (Fuad 2026-11-30, Anemoia campaign)"
    }
   ],
   "tracks": [
