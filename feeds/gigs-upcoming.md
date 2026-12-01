@@ -1,10 +1,7 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-11-30 · 608 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-01 · 607 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
-
-## November 2026
-- 2026-11-30 (Mon) · **BLUE ENCOUNT** — NHK大阪ホール, Osaka · 10 plays · not seen live · top · BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
 
 ## December 2026
 - 2026-12-01 (Tue) · **9mm Parabellum Bullet** — F.A.D YOKOHAMA, Yokohama · 424 plays · not seen live · top · THE SUN ALSO RISES vol.422 -F.A.D 30th Anniversary- · https://9mm.jp/live.php
