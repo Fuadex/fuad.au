@@ -1,46 +1,7 @@
 {
- "generated": "2026-12-01",
- "count": 607,
+ "generated": "2026-12-02",
+ "count": 615,
  "shows": [
-  {
-   "date": "2026-12-01",
-   "artist": "9mm Parabellum Bullet",
-   "title": "THE SUN ALSO RISES vol.422 -F.A.D 30th Anniversary-",
-   "venue": "F.A.D YOKOHAMA",
-   "city": "Yokohama",
-   "plays": 424,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://9mm.jp/live.php",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-01",
-   "artist": "coldrain",
-   "title": "OPTIMIZE = OPTDEMISE JAPAN TOUR 2026",
-   "venue": "Namba Hatch",
-   "city": "Osaka",
-   "plays": 126,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": true,
-   "url": "https://www.livenation.com/artist/K8vZ9173elf/coldrain-events",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-01",
-   "artist": "Ladybaby",
-   "title": "LADYBABY at Spotify O-EAST",
-   "venue": "Spotify O-EAST",
-   "city": "Tokyo area",
-   "plays": 101,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/detail/1994490001-P0030049P021001",
-   "added": "2026-11-03"
-  },
   {
    "date": "2026-12-01",
    "until": "2026-12-02",
@@ -54,19 +15,6 @@
    "japanese": false,
    "url": "https://www.creativeman.co.jp/artist/2026/12evanescence/",
    "added": "2026-10-25"
-  },
-  {
-   "date": "2026-12-01",
-   "artist": "UVERworld",
-   "title": "UVERworld LIVE “危ない” TOUR 2026",
-   "venue": "大阪城ホール",
-   "city": "Osaka",
-   "plays": 20,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.uverworld.jp/feature/2026_live",
-   "added": "2026-11-05"
   },
   {
    "date": "2026-12-02",
@@ -223,6 +171,19 @@
    "japanese": true,
    "url": "https://www.oricon.co.jp/news/2461508/full/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-03",
+   "artist": "aiko",
+   "title": "aiko Live Tour「Love Like Pop vol.26」",
+   "venue": "クロコくんホール(日本ガイシホール)",
+   "city": "Nagoya",
+   "plays": 41,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000001215",
+   "added": "2026-12-01"
   },
   {
    "date": "2026-12-03",
@@ -923,6 +884,19 @@
   },
   {
    "date": "2026-12-12",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "砺波市文化会館",
+   "city": "Toyama",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
+  },
+  {
+   "date": "2026-12-12",
    "artist": "toe",
    "title": "HIROSHIMA CLUB QUATTRO 25th ANNIVERSARY \"QUATTRO CROSSING\"",
    "venue": "広島CLUB QUATTRO",
@@ -1076,6 +1050,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/detail/0277210001-P0030349P021001?P1=0175",
    "added": "2026-10-30"
+  },
+  {
+   "date": "2026-12-13",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "本多の森北電ホール",
+   "city": "Kanazawa",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
   },
   {
    "date": "2026-12-13",
@@ -1417,6 +1404,19 @@
   },
   {
    "date": "2026-12-18",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "広島文化学園HBGホール",
+   "city": "Hiroshima",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
+  },
+  {
+   "date": "2026-12-18",
    "artist": "PassCode",
    "title": "PassCode UNLIMITED X -THE FINALE-",
    "venue": "Zepp DiverCity TOKYO",
@@ -1570,6 +1570,19 @@
    "japanese": false,
    "url": "https://www.fever-popo.com/schedule/2026/12/2016.html",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-20",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "米子コンベンションセンター BiG SHiP",
+   "city": "Yonago",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
   },
   {
    "date": "2026-12-20",
@@ -3004,6 +3017,19 @@
   },
   {
    "date": "2027-01-16",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "仙台サンプラザホール",
+   "city": "Sendai",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
+  },
+  {
+   "date": "2027-01-16",
    "artist": "171",
    "title": "JAPAN TOUR from 171",
    "venue": "長野CLUB JUNK BOX",
@@ -3067,6 +3093,19 @@
   },
   {
    "date": "2027-01-17",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "盛岡市民文化ホール",
+   "city": "Morioka",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
+  },
+  {
+   "date": "2027-01-17",
    "artist": "The Cabs",
    "title": "the cabs tour 2026-27 \"Anemoica\"",
    "venue": "KYOTO MUSE",
@@ -3103,6 +3142,19 @@
    "japanese": true,
    "url": "https://realsound.jp/2026/05/post-2386759.html",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-17",
+   "artist": "Marmalade butcher",
+   "title": "nullmachi × 吉祥寺WARP presents「バトルフロンティア vol.4」朋也編",
+   "venue": "Kichijoji WARP",
+   "city": "Tokyo",
+   "plays": 38,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "http://warp.rinky.info/schedules/2027-01/24528.html",
+   "added": "2026-12-01"
   },
   {
    "date": "2027-01-17",
@@ -3638,6 +3690,18 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-01-24",
+   "artist": "Broken By The Scream",
+   "venue": "Aoyama RizM",
+   "city": "Tokyo",
+   "plays": 5,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www.songkick.com/concerts/43545285-broken-by-the-scream-at-aoyama-rizm",
+   "added": "2026-12-01"
+  },
+  {
    "date": "2027-01-26",
    "artist": "Wienners",
    "title": "THE SUN ALSO RISES vol.426",
@@ -3701,6 +3765,19 @@
    "japanese": false,
    "url": "https://www.songkick.com/metro-areas/30717-japan-tokyo?page=3",
    "added": "2026-10-24"
+  },
+  {
+   "date": "2027-01-28",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "Niterra日本特殊陶業市民会館フォレストホール",
+   "city": "Nagoya",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
   },
   {
    "date": "2027-01-28",
@@ -3806,6 +3883,19 @@
    "japanese": true,
    "url": "https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-30",
+   "artist": "Lisa",
+   "title": "LiVE is Smile Always ～LACE UP～",
+   "venue": "長良川国際会議場メインホール",
+   "city": "Gifu",
+   "plays": 151,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000043843",
+   "added": "2026-12-01"
   },
   {
    "date": "2027-01-30",
@@ -5880,6 +5970,18 @@
    "japanese": true,
    "url": "https://55-69.com/schedule",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-04-07",
+   "artist": "Periphery",
+   "venue": "Shinagawa Prince Hotel Stellar Ball",
+   "city": "Tokyo",
+   "plays": 915,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": false,
+   "url": "https://www.songkick.com/concerts/43541747-periphery-at-shinagawa-prince-hotel-stellar-ball",
+   "added": "2026-12-01"
   },
   {
    "date": "2027-04-07",
