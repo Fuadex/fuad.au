@@ -208,4 +208,10 @@ async function clock72(now) {
   fs.writeFileSync(path.join(__dirname, "live-data.js"),
     `// GENERATED daily by sync-live.js — last.fm live snapshot. Do not edit by hand.\nwindow.ROTATION_LIVE = ${JSON.stringify(data)};\n`, "utf8");
   console.log(`live-data.js: ${data.total} scrobbles · now: ${data.now.artist} — ${data.now.track}${data.now.nowplaying ? " (live)" : ""}`);
-})();
+})().catch(e => {
+  // 2026-12-02: last.fm gated the whole API behind a Pro subscription for this key (error 33,
+  // Pro Required). A gated API must not block the site build: skip the snapshot refresh and keep
+  // the committed live-data.js. Every other failure stays fatal.
+  if (/Pro Required/i.test(e.message)) { console.error("last.fm API gated (Pro Required) -- skipping live snapshot, keeping the committed live-data.js. " + e.message); process.exit(0); }
+  console.error(e); process.exit(1);
+});

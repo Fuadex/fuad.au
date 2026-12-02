@@ -37,11 +37,17 @@ jobs:
         run: node build-data.js
 
       - name: last.fm tags (new artists only)
+        # 2026-12-02: last.fm gated the whole API behind Pro for this key (403 error 33);
+        # tolerate the failure so the non-last.fm enrichers below still run. Remove when restored.
+        continue-on-error: true
         env:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: node enrich-tags.js 10000
 
       - name: last.fm global stats
+        # 2026-12-02: last.fm gated the whole API behind Pro for this key (403 error 33);
+        # tolerate the failure so the non-last.fm enrichers below still run. Remove when restored.
+        continue-on-error: true
         env:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: node enrich-stats.js 10000
@@ -50,11 +56,17 @@ jobs:
       # (rank ~1761 in some index orderings, absent in others) fell through for months —
       # all caps now match at 10000 (raised from 6000, Fuad 2026-08-26 - background hum toward the long tail) so no layer has a private cutoff.
       - name: last.fm bios + similar
+        # 2026-12-02: last.fm gated the whole API behind Pro for this key (403 error 33);
+        # tolerate the failure so the non-last.fm enrichers below still run. Remove when restored.
+        continue-on-error: true
         env:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: node enrich-bios.js 10000
 
       - name: last.fm per-album tags
+        # 2026-12-02: last.fm gated the whole API behind Pro for this key (403 error 33);
+        # tolerate the failure so the non-last.fm enrichers below still run. Remove when restored.
+        continue-on-error: true
         env:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: node enrich-album-tags.js
