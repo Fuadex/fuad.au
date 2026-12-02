@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-02 · 615 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-02 · 618 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -38,6 +38,7 @@ Generated 2026-12-02 · 615 shows · date order. Tier: **top** = a strong match 
 - 2026-12-05 (Sat) · **OGRE YOU ASSHOLE** — Shangri-La, Osaka · 7 plays · not seen live · also · https://smash-jpn.com/live/?id=4753
 - 2026-12-05 (Sat) · **Redemption** — Shinjuku LOFT, Tokyo · 5 plays · not seen live · also · ONE FOUNDATION SPECIAL · https://www.loft-prj.co.jp/schedule/loft/schedule/365621
 - 2026-12-05 (Sat) – 2026-12-06 · **Pulling Teeth** — Shimokitazawa CLUB Que, Tokyo · 5 plays · not seen live · also · トーキョークダマキ其の肆 · https://clubque.net/schedule/15850/
+- 2026-12-06 (Sun) · **Melt-Banana** — Heavysick Zero, Nakano · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero
 - 2026-12-06 (Sun) · **9mm Parabellum Bullet** — 仙台Rensa, Sendai · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
 - 2026-12-06 (Sun) · **Paranoid void** — Flowers Loft, Tokyo area · 157 plays · seen live 1× · seen · paranoid void: Action release tour, Tokyo semi-final · https://eplus.jp/sf/detail/4552790001-P0030001P021001
 - 2026-12-06 (Sun) · **KILL la KILL** — フェニーチェ堺 大ホール, Sakai · 29 plays · not seen live · top · SawanoHiroyuki[nZk] LIVE 2026 · https://www.sonymusic.co.jp/artist/sawanohiroyukinzk/info/582544
@@ -266,6 +267,7 @@ Generated 2026-12-02 · 615 shows · date order. Tier: **top** = a strong match 
 - 2027-01-21 (Thu) · **Gecko&Tokage Parade** — WWW, Tokyo · 10 plays · seen live 1× · seen · Gecko&Tokage Parade live · https://music.apple.com/us/artist/gecko-tokage-parade/1296238692
 - 2027-01-22 (Fri) · **Paledusk** — 仙台Rensa, Sendai · 252 plays · seen live 1× · seen · Paledusk ”LIVE!!” TOUR · https://eplus.jp/sf/word/0000082521
 - 2027-01-22 (Fri) · **DAOKO** — LIVEHOUSE evoL, Fukuoka · 10 plays · not seen live · top · BIRTH IN BLUE TOUR 2027 · https://daoko.jp/live/4565/
+- 2027-01-23 (Sat) · **Melt-Banana** — Shibuya Cyclone, Shibuya · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone
 - 2027-01-23 (Sat) · **9mm Parabellum Bullet** — HEAVEN'S ROCK 宇都宮 VJ-2, Utsunomiya · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
 - 2027-01-23 (Sat) · **The Cabs** — PENNY LANE24, Sapporo · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-01-23 (Sat) · **ASIAN KUNG-FU GENERATION** — 大船渡市民文化会館 リアスホール, Ofunato · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
@@ -352,6 +354,7 @@ Generated 2026-12-02 · 615 shows · date order. Tier: **top** = a strong match 
 - 2027-02-13 (Sat) · **171** — 熊本B.9 V2, Kumamoto · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-02-13 (Sat) · **SUPER BEAVER** — あなぶきアリーナ香川, Takamatsu · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
 - 2027-02-13 (Sat) · **Trident** — LIQUIDROOM, Tokyo · 5 plays · not seen live · also · TRiDENT EP ”Yeeet!” RELEASE TOUR Yeeet! TOUR 2027 · https://www.liquidroom.net/schedule/trident_20270213
+- 2027-02-14 (Sun) · **Melt-Banana** — Spotify O-Nest, Shibuya · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest
 - 2027-02-14 (Sun) · **The Cabs** — GOLDEN PIGS RED STAGE, Niigata · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-02-14 (Sun) · **171** — 広島CAVE-BE, Hiroshima · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-02-14 (Sun) · **SUPER BEAVER** — あなぶきアリーナ香川, Takamatsu · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
