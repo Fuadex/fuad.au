@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-01",
+ "generated": "2026-12-03",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 848,
+ "count": 851,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -22162,6 +22162,79 @@
    "tier": "seen",
    "seenLive": 1,
    "lastSeen": "2025-05",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-03-melt-banana-2026-12-06",
+   "added": "2026-12-03",
+   "status": "new",
+   "title": "Melt-Banana",
+   "venue": "Heavysick Zero",
+   "city": "Nakano",
+   "href": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero",
+   "on": "2026-12-06",
+   "until": "2026-12-06",
+   "acts": [
+    "Melt-Banana",
+    "DEV/NULL",
+    "Passenger Of Shit"
+   ],
+   "artist": "Melt-Banana",
+   "plays": 511,
+   "japanese": false,
+   "tier": "seen",
+   "seenLive": 2,
+   "lastSeen": "2026-06-12",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-03-melt-banana-2027-01-23",
+   "added": "2026-12-03",
+   "status": "new",
+   "title": "Melt-Banana",
+   "venue": "Shibuya Cyclone",
+   "city": "Shibuya",
+   "href": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone",
+   "on": "2027-01-23",
+   "until": "2027-01-23",
+   "acts": [
+    "Melt-Banana",
+    "BLACK GANION",
+    "Goth-Trad",
+    "schizophragm"
+   ],
+   "artist": "Melt-Banana",
+   "plays": 511,
+   "japanese": false,
+   "tier": "seen",
+   "seenLive": 2,
+   "lastSeen": "2026-06-12",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-03-melt-banana-2027-02-14",
+   "added": "2026-12-03",
+   "status": "new",
+   "title": "Melt-Banana",
+   "venue": "Spotify O-Nest",
+   "city": "Shibuya",
+   "href": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest",
+   "on": "2027-02-14",
+   "until": "2027-02-14",
+   "acts": [
+    "Melt-Banana",
+    "OOIOO",
+    "Killer Bong"
+   ],
+   "artist": "Melt-Banana",
+   "plays": 511,
+   "japanese": false,
+   "tier": "seen",
+   "seenLive": 2,
+   "lastSeen": "2026-06-12",
    "rotation": true,
    "cat": "music"
   }
