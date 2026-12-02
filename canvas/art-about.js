@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "jacob-van-ruisdael-view-of-haarlem-from-the-northwest-with-t": {
+  "about": "The fields in the foreground of Ruisdael's small panorama were Haarlem's bleaching grounds, thought Europe's best: dull linen, steeped in wood-ash lye and buttermilk, lay on the grass for days while the sun whitened it.",
+  "deep": "The linen on the grass was as fixed a part of this kind of picture as the church on the skyline. Seventeenth-century inventories called such views Haarlempjes, the city's name made diminutive, and Ruisdael painted at least fifteen panoramas of the country behind the dunes near Haarlem and Alkmaar, as did other painters. The bleaching grounds almost always appear, the importance of the linen trade helping make such views popular. With linen and church fixed, each canvas settled its own weather, and as painters usually drew outdoors and finished at the easel, that weather could be composed. The weather chosen here is a bleaching day, the sun full on the near lengths of cloth.",
+  "by": "Opus 5.5"
+ },
+ "jan-steen-the-baker-arent-oostwaard-and-his-wife-catharina-k": {
+  "about": "On the back of Steen's panel, in January 1738, someone wrote down who the couple were, the Leiden baker Arent Oostwaard and his wife Catharina Keizerswaard, probably for the division of their last surviving child's estate.",
+  "deep": "Wouter Kloek found that Steen first meant the baker's wife to wear more colour than the dark bodice she has now, and opened the baker's shirt further than he began it. Kloek also noted the couple's 1657 marriage and judged that they possibly commissioned the panel to mark it. If so, both changes turn dress for the occasion into working clothes. The vine overhead leads the same way, since vines frame wifeless bakers in pictures by Adriaen van Ostade and Gabriel Metsu. With pretzels hung where a signboard would be, a possible wedding likeness takes its frame from the stock bakery picture, and its couple become that picture's types, baker and baker's wife.",
+  "by": "Opus 5.5"
+ },
+ "rembrandt-still-life-with-peacocks": {
+  "about": "Rembrandt painted two dead peacocks about 1639, one hanging, one on a ledge, with a girl watching; a restoration in the 1930s uncovered, under the lying bird, a pool of blood once painted out.",
+  "deep": "Not one eye-feather, the eyed plume of a peacock's train, shows on either bird. Schmidt-Degener, who published an essay on the canvas in 1918, reported that the absence had led some to call them peahens; he argued them back into cocks from legs, spurs, crests and neck colour, and read the missing trains as a choice, the birds painted already robbed of their display feathers. Nothing here is raised or spread for show. What fans open instead are the hanging bird's wings, dropped wide by its weight once it was strung up by the feet, the pale one turned toward the girl at the window, the other reaching almost to the right edge.",
+  "by": "Opus 5.5"
+ },
+ "carl-friedrich-lessing-flight-of-emperor-henry-iv-from-the-h": {
+  "about": "Besieged by rebel Saxons in his Harz castle in August 1073, the young king Henry IV slipped out by night; Lessing paints the three-day forest walk that followed, along a path a hunter had found.",
+  "deep": "Mid-stride at the head of the party, in working clothes with a bladed shaft, goes a man who fits the guide of the escape as Lampert of Hersfeld, an eleventh-century monk-chronicler, tells it: a hunter who had found a narrow path while searching out the hidden parts of the woods. Two details depart from the monk's account. Lampert sets the escape in August, three days on foot and, it was said, without food; the canvas lays snow on boughs, boulders and ground. The monk has the king send the regalia ahead with the baggage, yet under the red hood of the man the title calls emperor a gold band still crosses the brow.",
+  "by": "Opus 5.5"
+ },
+ "edouard-manet-women-at-the-races": {
+  "about": "Manet's large 1864 Longchamp race picture was later cut up; this canvas of two women at the rail is thought to be one of two surviving pieces, dated as a picture in its own right two years on.",
+  "deep": "The knot on the white post fastens a rope, and on a race day ropes sort the watchers from the running. If the picture is, as is thought, cut from a larger race scene, the cut took the race and saved the arrangements for watching it. One rope is painted across both women and another runs behind them over both carriage wheels, fencing them front and back. The faces converge on no single point: one is set square to us, the other's lids drop toward our right, neither turns to the other. Over the nearer rope the woman in ochre rests a slack hand.",
+  "by": "Opus 5.5"
+ },
+ "frederic-bazille-les-lauriers-roses-the-terrace-at-meric": {
+  "about": "With both his Salon entries refused in spring 1867, Bazille left Paris in May and, after a month at Aigues-Mortes, summered at Méric, his family's estate near Montpellier, painting this terrace and a large family group.",
+  "deep": "The signature offered as evidence that this canvas was finished lies in the shade between the bench's line-drawn legs and the woman's outlined hem, its closing dash stopping just short of her skirt. Michel Schulman, who catalogued Bazille's work, calls the picture unfinished, the woman scarcely drawn and badly fitted into the garden, the bench as badly drawn as could be; yet he grants Paul Perrin's point, made in a 2016–17 exhibition catalogue, that the canvas is signed. The misfit is literal: the garden was never stopped at her edge. If Perrin is right, Bazille chose to leave her as outline; if not, he signed between two passages he never came back to.",
+  "by": "Opus 5.5"
+ },
+ "kobayashi-kiyochika-taro-inari-shrine-at-asakusa": {
+  "about": "The Tachibana family's household shrine north of Asakusa became a fad in 1803, drawing worshippers and food stalls, then faded within about half a year. Kiyochika's woodblock shows it at night, some seventy-five years on.",
+  "deep": "Beyond this gate stands no hall, and the field runs flat to the horizon; nobody comes up the path toward it. Writing around 1914, the novelist Nagai Kafū prized Kiyochika's Tokyo views as unsurpassed material on the early Meiji city, a city that, within twenty or thirty years, was disappearing without trace. He meant the views, but this sheet records an older loss: the shrine had seen its crowds come and go long before the print. Besides the moon, the only lights are five pinpoints far out on the plain, lamps or windows perhaps, belonging elsewhere. Even the moon is made by removal, the block that printed the sky cut away there to bare paper.",
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-okiku-s-ghost-at-sara-mansion-from-the-se": {
+  "about": "Okiku, a servant in a samurai house, lost one of ten heirloom plates and was killed and thrown into a well; Hokusai draws the ghost who counts the plates every night, breaking off at nine.",
+  "deep": "Okiku's neck is a string of the plates her ghost must count. Her head closes under the chin, and the coil her hair becomes, rising out of the well, is what commentators in Japan read as a snake-like neck. The scholar Akama Ryō proposes Toriyama Sekien's earlier picture of plate-counting, where the plates hang above a well like fruit on branches, as Hokusai's probable source. To Akama the ghost is hardly frightening, and Hokusai plainly mindful of festival and sideshow made-things, figures assembled from everyday objects. The tale has her shriek, but one commentary half-hears a sigh in her thin breath.",
+  "by": "Opus 5.5"
+ },
+ "mizuno-toshikata-thirty-six-selected-beauties-april-woman-of": {
+  "about": "Soon after Yoshitoshi's death, a newspaper reported in July 1892 that his pupil Toshikata was put forward as Yoshitoshi II; that autumn their publisher, Akiyama Buemon, issued more sheets of Toshikata's thirty-six women from past eras.",
+  "deep": "The month in the title comes with a flower and a bird. Uzuki, the fourth month (the title's April), is said to be named for u-no-hana, the white deutzia, and its bird is the hototogisu, a small cuckoo whose first call Edo listened for as the sign of summer. In 1214 Fujiwara no Teika, asked for verses on each month's flower and bird to be inscribed on paintings, already paired these two for the fourth. The sheet labels neither. A bush is crowded with small white flowers, below the moon a bird flies with its beak open, and the month's bird was known by its call. The woman's face is lifted toward the bird's side.",
+  "by": "Opus 5.5"
+ },
+ "yamamoto-shoun-children-at-play-sumo-wrestling-of-dolls": {
+  "about": "The publisher Matsuki Heikichi issued woodblock prints of children at play by Yamamoto Shōun in the last days of 1906; this sheet's title calls its game of toy wrestlers a contest of toys.",
+  "deep": "Toy wrestlers smaller than a child's fist still get their belts and a topknot, and a third doll is dressed differently, as though the toys were documented. That care reaches the children's things: a sword thrust through a sash, a coat of brown horses galloping under spider webs. The lamp is cut by the border, the way a drawing made on the spot takes a room as it finds it. From 1894 Shōun drew for Fūzoku gahō, an illustrated magazine of customs, about 1,300 pictures in nearly twenty years, and he is remembered as a news painter. Perhaps that habit is at work here, down to the knot of a doll's belt.",
+  "by": "Opus 5.5"
+ },
  "wilhelm-leibl-portrait-of-the-sculptor-tobias-wei": {
   "about": "Tobias Weiß, a herdsman's son raised in an ivory carver's workshop at Fürth, moved to Munich in 1865 though his appointment to teach there fell through, and met Wilhelm Leibl, who painted him the following year.",
   "deep": "The face is where this portrait is careful, and the far shoulder is where it dares. Over the features no stroke breaks the likeness; the shoulder on our right is never outlined, and the eye finds it against ground rubbed paler behind. Emil Waldmann's 1914 monograph on Leibl set this portrait level with the one of his father from the same year. In both he heard Leibl speak hesitantly and quietly; after meeting the French realist Gustave Courbet in 1869, he would say the same without a care. The collar's lit wing and the hand holding the cigar already lean toward that later voice, their strokes left standing where the face's were worked together.",
