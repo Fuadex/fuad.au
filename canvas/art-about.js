@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "jan-davidsz-de-heem-festoon-of-fruit-and-flowers": {
+  "about": "When French armies invaded the Dutch Republic in 1672, de Heem left the Utrecht studio where others came to work with him and returned to Antwerp; a specialist places this garland in his first years back.",
+  "deep": "The dark behind this garland was painted after it, according to a technical study of the paint layers in five still lifes by de Heem, this one included. Here he first laid in the line the swag would follow and set the flowers as egg shapes larger than the finished blooms; on the orange, the arsenic yellows and oranges lie only on its lit side. In all five the dark came last, mostly lapping over outlines, so the space behind was made after what stands in front of it. The study found insects and wheat stalks painted over the dark, last of all. At upper right that dark shows through a beetle's spread hind wings.",
+  "by": "Opus 5.5"
+ },
+ "pieter-de-hooch-figures-in-a-courtyard-behind-a-house": {
+  "about": "De Hooch painted this yard a few years after moving from Delft to Amsterdam, where he first lived beyond the walls among the city's poorest; in 1663 a patron still commissioned a family portrait from him.",
+  "deep": "The love story read into this table rests on one face, his. John Smith, the London dealer who catalogued the canvas in 1833, called it The Lovers, made the standing woman the mistress of the house and lit the scene with a fine afternoon's sunshine. The man leans in, grinning; his companion shows little more than her back and two hands, one raising a yellow morsel over her wine. Later readers recast the household: in 1907 the standing woman became an older woman coming with a glass, and later a second maidservant, serving drinks while the one at the barrel scours. The standing woman's lowered eyes and turned-up mouth fit mistress and maid alike.",
+  "by": "Opus 5.5"
+ },
+ "attributed-to-carel-fabritius-the-beheading-of-john-the-bapt": {
+  "about": "The new national gallery had no Rembrandt when, in 1801, it bought this beheading, painted in his circle, as his. Its director judged the subject not very agreeable to private collectors but very suitable for a gallery.",
+  "deep": "Until a restoration in 1897, the picture showed no body below the dish: the bent back at its foot, hands corded together, lay under overpaint. Who covered it, and when, is unknown, but the description printed for its sale in 1801 mentions no body, and an etching after it shows none. The canvas was probably also cut down at left and bottom, where the back runs off the lower edge, perhaps to make the scene less gruesome. Covered, the dish carried the only dead flesh in sight. Uncovered, the head's drained colour runs on into a man with tied wrists, and the delivery of a head shows the killing of a prisoner too.",
+  "by": "Opus 5.5"
+ },
+ "ferdinand-hodler-the-sacred-hour": {
+  "about": "In 1911 Hodler worked the subject of this two-woman canvas on several fronts: retouching a version his wife had sat for, painting another with four women, and making a lithograph with six women, in a hundred impressions.",
+  "deep": "The two deep-blue strokes among the flowers at our far right are the lowest of three traces climbing that side of the meadow, each at a height the women fill. Level with their heads, a pink form about a head's width is ringed by red flowers like a wreath; level with their bodices, pale blue shows through the cream; the blue strokes stand where their hems fall. They are traces of further figures, how many the paint does not say. This canvas, with two women, is as large as the version with four, within about four centimetres each way. On the left, drawn lines cross the pink meadow and serve no flower.",
+  "by": "Opus 5.5"
+ },
+ "joseph-chinard-portrait-bust-of-a-woman-as-an-allegory-of-th": {
+  "about": "For over a century the woman in Chinard's marble of about 1800–10 was called a painter, by tradition Constance-Marie Charpentier; her present title makes her an allegory of the Arts, likeness and personification at once.",
+  "deep": "Because the bust has arms, her right hand can hold a chalk-holder, a draughtsman's tool. Germain Bapst, prefacing a sale of Chinard's sculpture, asked readers to notice how delicately and surely this marble's crossed arms were cut, and wrote, hedging it as his belief, that Chinard was the first sculptor to break with tradition and dare to put arms into a bust. First or not, the arms let the stone hold an emblem as a sitter holds a thing. The tool rests at a steep slant on the other forearm, an attribute folded into a pose of rest. Palette and brushes sit carved on the base, where an armless bust could have shown them too.",
+  "by": "Opus 5.5"
+ },
+ "jean-francois-millet-going-to-work": {
+  "about": "With cholera and street unrest in Paris, Millet took his family to Barbizon, at the forest's edge, in June 1849 and began painting field workers around him; here a man and woman walk out to work.",
+  "deep": "Walking out of the picture to our left, toward the open plain, with the light behind them, this man and woman held for the historian Robert L. Herbert something of Masaccio's Adam and Eve driven from Eden, perhaps an unconscious evocation: people going out to work for their salvation. In a letter listing this subject, Millet himself quotes the sentence passed on Adam, bread by the sweat of the brow, and says it of figures digging. Neither walker looks back. His arm reaches ahead across her, her face is bowed under the upturned basket, and while the fork's tines trail back toward the light, their shadows fall ahead of them on the path.",
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-sumida-river-in-snow-from-the-series-snow": {
+  "about": "The series title, Snow, Moon and Flowers, comes from a ninth-century poem by China's Bai Juyi; Hokusai gave each word its own print: snow to the Sumida, the moon to the Yodo River, flowers to Yoshino.",
+  "deep": "This snow covers ground its designer had drawn before. Hokusai was probably born near the Sumida's Honjo side, and a handscroll and a picture book of the early 1800s had set down both its banks; about 1833 he drew the river again, and the sheet can be taken as that working river, held still. The boat goes nowhere, oar trailing, a cape and hat under its mat roof suggesting someone sitting out the weather. Two walkers head left below the brown band, leaving no track in the snow. No roof has been cleared; on the shrine and a half-buried hut, the snow hangs over the eaves thick enough to show a deep blue underside.",
+  "by": "Opus 5.5"
+ },
+ "suzuki-harunobu-parodies-of-eight-scenes-from-noh-chants-ret": {
+  "about": "In Fashionable Eight Views of Noh Chants, a woodblock set of the late 1760s, Harunobu matched each classic landscape view with a Noh play; this sheet joins returning sails to Takasago, still chanted at weddings.",
+  "deep": "Over the passengers hang a bellied sail and a bare-ring moon, and the title seems to point to Takasago's wedding chant, which raises a sail on a bay boat to put out with the rising moon. The play's voyagers are an old couple who are the spirits of two pines, and a priest. In 1767 the comic poet Ōta Nanpo wrote that once full colour came in, two-colour prints stopped selling, and that the Torii school could not beat Harunobu's men and women in present-day looks. The raised hand here holds no prop to cast its owner in the old play, and Nanpo's present-day look is worn instead: a striped kimono, hair bound in lobes.",
+  "by": "Opus 5.5"
+ },
+ "ogata-gekko-collection-of-flowers-and-beautiful-women-japane": {
+  "about": "Gekkō's series pairing women and flowers with famous places began with this three-sheet print, issued in Tokyo by Matsuki Heikichi in September 1895: here Kameido's Ryūganji, a temple known for its bush clover.",
+  "deep": "The flowering sprays below the women are the temple's other name. The illustrated gazetteer Edo meisho zue recorded bush clover planted thickly in Ryūganji's garden, one of the marvels of mid-autumn, so that the temple was commonly called Hagidera, the bush-clover temple. Under the full moon the roofed gate far back on the centre sheet is small and grey, and when the standing woman points, her forefinger aims well below it, into the flowering stems along the bank. The plant reaches every sheet, its stems from that bank crossing the second seam into the third, and what looks like more of it growing behind her at the far left.",
+  "by": "Opus 5.5"
+ },
+ "christian-krohg-struggle-for-survival": {
+  "about": "Krohg began this scene of bread given out to the poor in 1886, the year his novel Albertine was seized as soon as it appeared; this broad canvas is one of some twenty studies, replicas and variants.",
+  "deep": "More hands close on the loaf near the canvas's left edge than the eye can trace to faces: the picture grips first in that plain sense. Krohg, who had seen such a handout himself, wrote in 1888 that a painter should grip, move, outrage or delight the great crowd by the very thing that had gripped him. The crowd he painted offers few faces to be moved by: most of it is turned to the wall, showing profiles or backs. A few lift their eyes, two children on its right flank and a woman hooded in blue-black. A viewer stands in the open snow, with the street's passers-by, and meets the press side-on.",
+  "by": "Opus 5.5"
+ },
  "jacob-van-ruisdael-view-of-haarlem-from-the-northwest-with-t": {
   "about": "The fields in the foreground of Ruisdael's small panorama were Haarlem's bleaching grounds, thought Europe's best: dull linen, steeped in wood-ash lye and buttermilk, lay on the grass for days while the sun whitened it.",
   "deep": "The linen on the grass was as fixed a part of this kind of picture as the church on the skyline. Seventeenth-century inventories called such views Haarlempjes, the city's name made diminutive, and Ruisdael painted at least fifteen panoramas of the country behind the dunes near Haarlem and Alkmaar, as did other painters. The bleaching grounds almost always appear, the importance of the linen trade helping make such views popular. With linen and church fixed, each canvas settled its own weather, and as painters usually drew outdoors and finished at the easel, that weather could be composed. The weather chosen here is a bleaching day, the sun full on the near lengths of cloth.",
