@@ -1,8 +1,8 @@
 # Seen — the Culture library (films, TV, animation, games, books)
 
-Generated 2026-12-03 · 3275 titles · per medium, favourites first, then by Fuad's own rating (1–10). Wishlist: fuad.au/culture/wishlist.md · both as JSON: fuad.au/culture/culture.json
+Generated 2026-12-03 · 3276 titles · per medium, favourites first, then by Fuad's own rating (1–10). Wishlist: fuad.au/culture/wishlist.md · both as JSON: fuad.au/culture/culture.json
 
-## Movies (1166)
+## Movies (1167)
 - **12 Angry Men** — 1957 · Sidney Lumet · US · Drama · rated 10/10 · favourite
 - **2001: A Space Odyssey** — 1968 · Stanley Kubrick · US · Science Fiction, Mystery, Adventure · rated 10/10 · favourite
 - **A Clockwork Orange** — 1971 · Stanley Kubrick · UK · Science Fiction, Crime · rated 10/10 · favourite
@@ -1003,6 +1003,7 @@ Generated 2026-12-03 · 3275 titles · per medium, favourites first, then by Fua
 - **Flubber** — 1997 · Les Mayfield · US · Comedy, Family, Science Fiction · seen 2003-11-26
 - **Forever Young** — 1992 · Steve Miner · US · Adventure, Fantasy, Drama · seen 2004-05-09
 - **Free Willy** — 1993 · Simon Wincer · US · Family, Adventure, Drama · seen 2005-05-12
+- **Gojira Mainasu Zero** (Godzilla Minus Zero) — 2026 · Takashi Yamazaki · JP · seen 2026-12-02
 - **Gone in Sixty Seconds** — 2000 · Dominic Sena · US · Action, Crime, Thriller · seen 2005-09-29
 - **Groundhog Day** — 1993 · Harold Ramis · US · Romance, Fantasy, Comedy · seen 2006-11-27
 - **Hancock** — 2008 · Peter Berg · US · Fantasy, Action · seen 2010-04-12
