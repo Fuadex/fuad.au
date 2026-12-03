@@ -101,6 +101,784 @@
 // Fields near Argenteuil / Bridge over a Pond of Water Lilies / Sur la plage à Trouville, Morisot
 // Autoportrait / Eugène Manet et sa fille à Bougival, Manet Berthe Morisot, Boudin The beach.
 window.CANVAS_INSPECT = {
+ "meindert-hobbema-a-watermill": {
+  "mv": 6,
+  "see": "A watermill at the edge of a wood. A low house with an orange-red tiled roof stands at right under trees, one of them white-barked, with a yard, barrels and small figures before its open door. At centre-left a timber channel spills water into a millpond beside a large spoked wheel. Reeds and flowering bushes crowd the near left bank; at the far left the trees part on flat fields. A towering cumulus sky takes most of the upper half. The picture reads in level bands, sky over dark wood over the mill's low line over still water, with the roof's diagonal cutting down between them.",
+  "about": "Everything in this clearing has been built to put a stream to work. The water comes out of the wood in a boxed timber channel and drops into the pond before the mill; beside the fall stands the wheel, and the wheel housing is built onto the miller's dwelling, so trade and home share one long run of tiled roof. Plank, post, bench and barrel are all made things, worn with use. Around this made place the wood closes in, opening once, at the far left, onto flat land. The place yields a household's living from moving water in a gap in the trees, on a day when nothing special is happening.",
+  "craft": "The water, Hofstede de Groot's 1912 catalogue says in its English translation, is \"thinly painted\", and the pond shows what he meant: the warm brown is laid smooth and flat, fine diagonal hatching shows in it, and its stillness is made with a few level ticks of pale paint, while reflections are pulled straight down into the brown. Over the land the darks went down first, and the lighter touches were laid over them one at a time, each left as a separate shape.",
+  "context": "Hobbema was baptized in Amsterdam in October 1638, so he was about twenty-five when he painted this panel around 1664. No book of his own century mentions him; the earliest reference to his work, in Johan van Gool's 1751 lexicon, names him in passing as a painter of \"modern landscapes\". A notarial deposition of July 1660 records that he had \"served and learned\" with Jacob van Ruisdael for a few years. Until that year his legal papers carried his baptismal name, Meyndert Lubbertsz, though he had signed pictures \"M. Hobbema\" since 1658, for reasons unknown, as he signed this one, on the water at lower left.",
+  "deeper": [
+   {
+    "t": "The falling water",
+    "x": 0.29,
+    "y": 0.53,
+    "w": 0.165,
+    "h": 0.35,
+    "body": "The lightest paint in the picture is not in the clouds but here, where water spills over the end of the mill's timber channel and drops into the pond. Watch the handling change as the water changes state. In the fall, white is dragged down in long, thin strokes, and the brown boarding behind stays visible between them: its dark battens carry on behind the streaks. Along the lip the strokes are fine and close; at the two ends they gather into heavier falls, the right-hand one the fullest. At the bottom the brush stops dragging and starts dabbing, short broken touches of white that throw the foam back up off the surface. Above it all, the grey channel is plain carpentry, plank and post, its pale lid lit by the sun."
+   },
+   {
+    "t": "The wheel beside the fall",
+    "x": 0.43,
+    "y": 0.6,
+    "w": 0.19,
+    "h": 0.27,
+    "body": "Follow the white water a step to the right and the picture plays a quiet trick. No fall or splash lands on the big spoked wheel, though its lowest rim comes down to the pond: all the falling water in this corner drops to its left. Look at how it is built. Its four arms do not spring from a hub. They run in two parallel pairs that cross and frame the centre in a square, and inside that square sits a half-round of darker wood. A heavy plank bench on two posts stands in front of the wheel with a second beam laid across it, and a pale upright rises from the bench toward the channel above. In the shadow between wheel and fall, a further curve of slatted timber sits half-hidden in the dark."
+   },
+   {
+    "t": "A roof tile by tile",
+    "x": 0.47,
+    "y": 0.4,
+    "w": 0.27,
+    "h": 0.22,
+    "body": "On the low wing of the mill each tile is painted separately: a curved orange shape with a lighter upper edge and a dark lip where it laps over the next, course after course down the slope. Along the gable edge runs a line of grey dabs, likely the mortar that beds the edge tiles, and low on the slope a single tile-sized gap shows dark. Higher up, a few tiles carry spots of yellow and grey-green, the weathering of an old roof. A round form in a paler pink than the tiles, likely a chimney, stands among them, half screened by a tree whose leaves are dabbed in cream and yellow-green straight over the tiles, each leaf a separate touch."
+   },
+   {
+    "t": "The cooler tree",
+    "x": 0.7,
+    "y": 0.12,
+    "w": 0.27,
+    "h": 0.5,
+    "body": "The white-barked tree in front of the house is painted in a different key from its neighbour. Its leaves are small separate touches of a cool, bluish green with paler tips, laid over a warm brown that shows between them. The tree just to its left, in front of the roof, is built the same way in yellow-green with cream lights, so the two read apart by temperature as much as by shape. The crown streams off toward our right, branches and leaf-clusters trailing on that side against the sky. Below it, the main roof's tiles become a lattice of thin dark lines over warm orange: a looser roof than the low wing's."
+   },
+   {
+    "t": "Red jacket, open door",
+    "x": 0.69,
+    "y": 0.58,
+    "w": 0.29,
+    "h": 0.27,
+    "body": "Low at the right edge of the yard, a small man under a broad straw-coloured hat is seen in profile, facing our left; his jacket holds the most intense red in the picture. Both his hands are on the rim of a standing barrel and one leg is thrown back as he leans his weight into it. Behind him a woman steps out of the dark doorway toward us: white cap, dark bodice, grey apron, red skirt, a stick in one hand. The white-barked trunk is brightest along its left edge, and the man's barrel is lit on that same side. Two more barrels wait by the wall, one upright and lit like his, one on its side behind the trunk."
+   },
+   {
+    "t": "Reeds leaning one way",
+    "x": 0.03,
+    "y": 0.66,
+    "w": 0.29,
+    "h": 0.32,
+    "body": "In the near left corner the reeds are drawn blade by blade, each a single stroke of grey-green, many tipped with ochre where a seed head catches the light, and most of them bending the same way, toward our right, as if one gust had laid them over. Behind them, flowering bushes are dabbed in cream and blue-green, and a rough crossing of planks on posts runs out toward the falling water. Low in the corner, strips of green lie flat on the dark surface, painted as level smears that sit on the water and do not sink into it."
+   },
+   {
+    "t": "The one view out",
+    "x": 0,
+    "y": 0.52,
+    "w": 0.2,
+    "h": 0.22,
+    "body": "At the far left the wood parts, and the picture gives its one view out. The ground runs flat to a low horizon, laid in level strips of ochre and green; on it stand rows of small round-headed trees, each a dab of pale grey-green on a short dark trunk, and beyond them a band of fainter trees fades into the sky. At the wood's edge a feathery tree, its leaves flicked out in quick blue-green strokes, holds the opening like a curtain drawn back."
+   },
+   {
+    "t": "A cloud built in curls",
+    "x": 0,
+    "y": 0,
+    "w": 0.58,
+    "h": 0.46,
+    "body": "The great cloud over the wood is built from curling, circling strokes you can follow round its billows, the brush turning the way the cloud swells. Its tops are a warm cream and its undersides a cooler grey, so it is lit from above and holds its shadow inside itself. Scattered over the lower cloud and the gap of blue beside it, a few birds are single dark flecks, each a quick twist of the brush, and they set the scale: the cloud they fly against is vast."
+   }
+  ],
+  "beside": "The stream is put to work at the miller's door here, and the work has left home in The Hay Wain, which John Constable painted in 1821. His cottage also stands at a millpond's edge under tall trees, yet no channel or wheel works his water: an empty hay cart stands in the shallows with its horses and two men aboard, and the pond is only a ford. At the cottage a single figure stoops to the water below its wall, and the labour is out beyond the trees, in a sunlit meadow where the people at work are small as flecks.",
+  "refs": [
+   {
+    "id": "the-hay-wain",
+    "text": "The Hay Wain"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "johannes-cornelisz-verspronck-portrait-of-maria-van-strijp": {
+  "mv": 6,
+  "see": "A woman sits three-quarter length, her left arm laid along the top of a chair turned sideways, its red-covered back toward us. She wears a black dress with a broad white falling collar and lace-edged cuffs, a black cap ringed with pearls, gold earrings, a bracelet on each wrist and a rosette at the collar. Her right hand holds a folding fan with ribbons; a green underskirt with gold braid shows where the black skirt parts. Light falls from our upper left onto a plain brown wall. Collar, cuffs and face are the lightest things in the picture, set among broad areas of black, brown and red.",
+  "about": "The ease is the subject, and it is arranged. She sits sideways on a chair with her arm along its back, a pose Verspronck had begun using around 1650, lending a formal likeness a passing looseness. Her body slants from the fan at lower left up through the collar to the head, braced by the hard block of the chair, while her lap swings out to our left, toward the widest stretch of bare wall. That wall is darkest across its upper left and lightens behind the shadowed side of her head and shoulder, and again low on the left behind her lap, so her lit edges lie against dark ground and her shaded ones against light, and no outline is needed to set her clear of it.",
+  "craft": "The flesh was built wet in wet, darks first and lights worked up over them, with its highlights put on at the end. The surface is smooth, with a slight relief of paint in a few highlights. The wall behind is two layers: a lighter greyish-brown with her shape left in reserve, then a darker grey-brown brushed in from the upper left corner. X-ray and infrared show a first collar narrower on the left and reaching lower. The Baltic oak panel's middle plank comes, a technical study found, from the same tree as a plank in her husband's portrait.",
+  "context": "Verspronck painted this family more than once. In 1644 he painted Maria's mother, Adriana Croes, five years a widow, in a dress that has been judged sober and a little old-fashioned beside her daughter's here. In 1652 came Maria and her husband Eduard Wallis as a pair, and in 1653 a man who is probably one of Eduard's brothers, two of whom also married Van Strijp sisters. When Maria died in 1707, her estate's inventory listed the couple's portraits and, next, her parents'. Then the names fell away. Lent by a descendant, the pair first went on public view in 1952 as an unknown couple, perhaps Beeldsnijders; by 1960 they were Wallis and Van Strijp again.",
+  "deeper": [
+   {
+    "t": "Eyes against the turn",
+    "x": 0.45,
+    "y": 0.2,
+    "w": 0.27,
+    "h": 0.24,
+    "body": "The head is turned a little to our left — the cheek on our right shows wider than the one on our left — yet both irises sit toward the right-hand corners of their eyes, with white showing on the left of each. Face and eyes move in opposite directions, and the eyes win: the look comes sideways back out of the picture to whoever stands in front of it. Each pupil carries one stiff white dab at its upper left, the same touch twice; the forehead and the cheek on our left are lit full, and the nose shades toward our right. The smooth flesh holds cool notes as well as warm: grey strokes lie under the lower lids and in the shadow beneath the chin, worked between pinks that deepen to a strong rose on the cheeks, so the skin turns without a hard edge, and a thin warm line of reflected light runs along the underside of the jaw."
+   },
+   {
+    "t": "Pearls in two touches",
+    "x": 0.55,
+    "y": 0.185,
+    "w": 0.2,
+    "h": 0.12,
+    "body": "Each pearl on the cap's band is made of two marks: a grey disc, and beside it on the left a smaller, paler dab for the shine. Over the front of the head, where the band faces the light, that dab is near-white and crisp. Follow the band round toward the back and the dabs dim, then stop; the last pearls are plain grey discs sinking into the black of the cap. The gold band beneath them is a run of orange and ochre flecks with a yellow touch here and there on a dark brown line. The cap's turn away from us is carried by how bright each dot is allowed to be."
+   },
+   {
+    "t": "The rosette at the collar",
+    "x": 0.43,
+    "y": 0.46,
+    "w": 0.13,
+    "h": 0.11,
+    "body": "At the collar's front corner the brush that smoothed the face starts to move fast. The rosette's loops are single grey strokes, each with a white lick along one edge, laid side by side like petals, and they are left unblended, stroke beside stroke. At the centre sits an oval with a pale, glassy rim, and inside it a scatter of orange, yellow and near-black flecks. Taken in at a glance, those separate marks run together into a sparkle; followed one at a time, they stay the quick strokes they are. The linen beneath is brushed even and grey-white, so the broken surface of the jewel sits on an unbroken one, and glitters against it."
+   },
+   {
+    "t": "Two ways with ornament",
+    "x": 0.52,
+    "y": 0.485,
+    "w": 0.28,
+    "h": 0.155,
+    "body": "Where the collar's outer band hangs over the black dress, the lace is not painted as white threads. It is painted as holes: the openings of the mesh are dotted in as rows of small grey dashes between solid white scrolls and flower-heads, and along the border a fringe of tiny white points stands out against the black. The pattern repeats closely enough to be taken for a particular lace. Directly below, the bodice poses the opposite problem, black ornament on black cloth. There the scrollwork and the dotted borders show as thin slate-grey lines in the dark ground, and the curving bands of pattern are pitched only a little lighter than the black, so the bodice still holds together as one dark mass with a soft sheen. Within a hand's breadth the painter works two ornamented fabrics in reverse: dark marks to open up white, light lines to pattern black."
+   },
+   {
+    "t": "The hand over the chair",
+    "x": 0.39,
+    "y": 0.6,
+    "w": 0.46,
+    "h": 0.19,
+    "body": "Her left forearm lies along the top of the chair back and the hand drops over its edge, fingers hanging, the nails and knuckles caught by small strokes of light. At the wrist a bracelet of gold patterned with rows of pale points carries black ovals, each lit by one highlight at its upper left. A ring set with a cluster of small stones sits on one finger. Across the plain part of the turned-back cuff runs a faint grid of straight lines, the creases of linen folded and pressed into squares."
+   },
+   {
+    "t": "The chair from behind",
+    "x": 0.46,
+    "y": 0.69,
+    "w": 0.52,
+    "h": 0.3,
+    "body": "The chair is set sideways, so what we see is the back of its back: a wooden frame filled with a red covering, fixed along the upright by a row of brass-headed nails, each an ochre disc with one pale touch. Most of that red is a broad, quiet plane. Under the cuff it darkens into a soft-edged shadow that slopes down toward the right edge, cast by the arm and cuff. The shadow lays the cuff over the top of the chair back, on our side of it, and keeps the arm from looking pasted on. Below the bottom rail, which runs parallel to the picture's lower edge just above it, a dark strip with blue-grey strokes is her skirt seen through the gap: the chair back stands between us and part of her, while her forearm and hand come over it to our side."
+   },
+   {
+    "t": "Fan, ribbons and underskirt",
+    "x": 0.017,
+    "y": 0.73,
+    "w": 0.45,
+    "h": 0.26,
+    "body": "Her right hand, its wrist circled by a bracelet like the one on the other arm, closes on the dark guard of a folding fan whose pleated grey leaf, patterned in white scrolls, runs off the left edge of the picture. Knotted below are two ribbons, one cream and one blue-green, both flecked with short gold marks. Lower still, where the black skirt parts, a green underskirt shows, crossed by two bands of gold braid. The hand is blended smooth; the passages under it are not. The underskirt's sheen is laid in with long dragged strokes of ochre over green, and each braid is a ladder of short dabs set side by side and left separate."
+   }
+  ],
+  "beside": "In Rembrandt's The Jewish Bride, of about 1665–69, a couple share one canvas, and three of their four hands rest on the other person: his right lies flat on her bodice, her fingers lie across the back of it, and his left reaches round to her far shoulder, all among a gold sleeve, pearls and red cloth. Maria van Strijp's husband sits on a panel of his own, her hands on a chair back and a fan. The named and dated marriage is the one painted in two halves, while the embrace belongs to a pair nobody has named for certain, read as Isaac and Rebecca or as a real couple.",
+  "refs": [
+   {
+    "id": "rembrandt-the-jewish-bride",
+    "text": "The Jewish Bride"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "willem-van-de-velde-the-younger-dutch-ships-in-a-calm": {
+  "mv": 6,
+  "see": "A fleet of big ships and smaller craft lies still on a flat sea under a towering cumulus. Two large ships hold the foreground, the nearer broadside at the left, the other seen from astern at the right, with a yellow-hulled, gilt-sterned yacht tucked behind the first. Between them a rowed barge carrying a trumpeter crosses open water, and porpoises surface in the dark foreground. Beyond, more ships recede in paling greys to a low horizon.",
+  "about": "The horizon sits so low that the sky fills more than four-fifths of the height. The barge and the rowing boats ride low in the thin strip of sea beneath it, but the two big hulls stand up across that line, their decks, crews and carved sterns well above it and their masts and sails climbing far into the sky. Everything that happens is small and scattered: men out on a yard, a gun's smoke at one bow, a boat of passengers crossing to a trumpet. Through all of it the fleet holds still, under air that barely moves. Those small events carry because the calm around them is so complete: a glassy surface and a wide, quiet sky leave nothing to compete with them.",
+  "craft": "Van de Velde painted on canvas and drew with the brush, setting fine line over smoothly blended fields of sea and sky. He graded the sky's blue from a deep tone at the top edge down to a pale one at the horizon. He signed it on the rowed boat at lower centre, willem:van velde f, spelling out the first name that the family studio's shared brand, W.V.V., often reduced to an initial. Robinson, the family's modern cataloguer, judged it probably entirely the Younger's work and found that it shows more clearly than most how the father's drawings were turned into colour.",
+  "context": "The verdict on this canvas came early and held. When it was sold in Amsterdam in 1778, the auction catalogue called it one of the finest showpieces, a pronkjuweel, by this excellent marine painter. In 1812, when the collector Claude-Joseph de Clos's pictures were sold in Paris after his death, the catalogue claimed he had very often refused considerable sums for it. By 1856 it hung in the dining room of the banker and former MP Abraham Wildey Robarts off Berkeley Square, where the German art historian Gustav Waagen, gathering material for his survey of collections in Great Britain, admired “reflections of singular transparency” and a gradation into the background “of the utmost delicacy”, and called it “in every respect one of the finest works of the master.”",
+  "deeper": [
+   {
+    "t": "The cloud that fixes the sun",
+    "x": 0.42,
+    "y": 0.06,
+    "w": 0.54,
+    "h": 0.48,
+    "body": "A single cumulus stands over the open water between the two groups of ships, and its shading fixes the sun. Each puff is warm and cream-lit on its upper left and slides through lilac grey into a heavy, shadowed underside on the lower right; the sails, decks and carved sterns below take their light from the same side, our left. The cloud's paint shows almost no brushmark, and even its edge against the blue softens over a narrow margin. From a few steps back that soft edge still gives a firm scalloped outline: the cloud has mass without a drawn line, while the ships beneath it are built of drawn line."
+   },
+   {
+    "t": "Flags lifting at the mastheads",
+    "x": 0.15,
+    "y": 0.18,
+    "w": 0.22,
+    "h": 0.44,
+    "body": "Climb the warship's mainmast to the long striped flag at its head. It does not hang dead: its tail lifts and curls toward our right, and the smaller flags on the masts either side lean the same way. So do the masthead flags of the right-hand ship and of the grey ship beyond the barge, while the flags flown low on the little yacht at the far left hang straight down. A breath of air is moving high up, from our left, and it leaves the water unruffled under the hulls. Below the flag, four men are out along a yard, each posed on his own, one folded over the spar, the others crouched or sitting upright. The sails under them hang loose in folds, so the crew's business with the canvas goes on without wind."
+   },
+   {
+    "t": "Two rows of guns run out",
+    "x": 0.08,
+    "y": 0.64,
+    "w": 0.34,
+    "h": 0.29,
+    "body": "The left-hand warship turns its full broadside to us, and the painter inventories it. Two rows of gunports stand open along the hull, each lid hinged up and painted red on its inner face, each with a black muzzle pushed out below. The lids throw dark wedges of shadow down and to our right across the brown planking. The detail does not thin toward the bow. Barrels and a busy crew crowd the forecastle, a sailor crouched on the rail holds one arm straight out, an anchor hangs slung at the bow with its arm down to the waterline, and the figurehead is a lion with a gilt mane and a red body, jaws open. Higher up, the mainsail carries two paler rectangles near its foot, patches: this ship, carved and gilded at both ends, is also mended, and the repair is painted as carefully as the ornament. Just past the lion, a compact bank of grey gunsmoke hangs low against the next hull, a gun fired and its smoke not yet spread."
+   },
+   {
+    "t": "The barge and its trumpeter",
+    "x": 0.4,
+    "y": 0.82,
+    "w": 0.22,
+    "h": 0.14,
+    "body": "Low on the water between the big hulls a long boat is being rowed, and its direction has to be read from its crew. The oarsmen sit facing our left, the way rowers face the stern, and at that left end sit the gentlemen, with a flag on its staff and a rudder hung below. At the raised right-hand end a man in red holds a long boathook ready, the bowman's post, and faint white streaks trail away on the water from the boat's left end. The boat is travelling to our right, toward the ships on that side. Its passengers are not working sailors. A man in a tall black hat stands with a gold sash across his chest and a hand held out; near him sit a man in a red coat and others with sashes across their coats; an older grey-bearded man points ahead. Near the bow a trumpeter sounds a trumpet hung with a green banner worked in gold, its bell turned the way they are going. Sashes, banner and trumpet mark a crossing by someone of rank, announced before it arrives."
+   },
+   {
+    "t": "A carved stern turned to us",
+    "x": 0.75,
+    "y": 0.66,
+    "w": 0.18,
+    "h": 0.25,
+    "body": "The right-hand ship is turned the other way and shows its stern almost square to us, its side running away to our left in steep foreshortening. A crowned shield held up by two rampant lions fills the upper panel under a carved crest; below, two tiers of windows are divided by small standing figures, each picked out in its own colours, and a row of painted ovals runs along the counter. From astern the ship presents a carved face, and the painter treats it as a decorated front. The foreshortened side tells more: two tiers of hinged-up lids with guns run out beneath them, and men standing at the rail above. This ship is armed and manned as well, turned so that its carving leads. Under the ornament the hull is plain dark timber."
+   },
+   {
+    "t": "A fleet that stays sharp",
+    "x": 0.47,
+    "y": 0.7,
+    "w": 0.23,
+    "h": 0.18,
+    "body": "Between the two big ships the eye runs out to the horizon through a crowd of ships, and for most of that distance they do not go soft as they recede. The nearer pair keep drawn detail: a stern with an oval medallion, a hull with its row of port lids, rigging laid in with single fine lines. What changes with distance is tone. Each ship further back is paler and greyer, closer to the haze behind it, and well out the hulls and sails are still pale notched shapes with clean edges. At the horizon itself the last sails thin to soft, faint marks. Distance is made with air and value while the edges of the nearer ships hold, so the fleet stays countable far out toward the horizon. The horizon is a faint but true line, and the middle-distance hulls keep their reflections beneath them."
+   },
+   {
+    "t": "Porpoises in the dark water",
+    "x": 0.68,
+    "y": 0.88,
+    "w": 0.22,
+    "h": 0.1,
+    "body": "Low in the right foreground, where the water darkens toward the bottom edge, five small black shapes break the surface: the backs and fins of porpoises, three further out and two nearer and larger. Each is a few dark strokes with a thin lick of light at the waterline, and the far three each sit on a short reflection of their own. A dead-flat sea gives the eye little to measure with; these surfacing backs set markers at different depths, shrinking as they go. Over on the right, the right-hand ship hangs upside down in the water as a long brown reflection, soft-edged and dropped straight, and the nearer porpoise on that side surfaces at its foot, where the brown fades into the dark band."
+   }
+  ],
+  "beside": "In The Night Watch, Rembrandt's company picture of 1642, an armed body is busy with its weapons and nowhere near a fight. Across that canvas the musket's drill runs one stage to a man: at our left a guardsman in red charges his barrel from a powder bottle, mid-canvas a shot flares beside the lieutenant's hat, and at our right another blows across his gun's lock. On this flat sea the same business is held at a distance, its crews small figures on yards and decks beyond open water. Rembrandt's arquebusiers, who bought their places in his crowd, come out of a dark gateway toward us, packed to the edges.",
+  "refs": [
+   {
+    "id": "rembrandt-the-night-watch",
+    "text": "The Night Watch"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "paul-cezanne-still-life-with-bread-and-eggs": {
+  "mv": 6,
+  "see": "A dark table runs across the lower part of a landscape-format picture, under a near-black wall. On it, from left to right, stand a tall grey metal can, two onions, two eggs, two long loaves with a folded white cloth behind them, a stemmed glass, and a dark knife laid from the bread onto a large white cloth that covers the table's right side and hangs over its front. The palette is narrow: black, browns and ochres, greys and whites.",
+  "about": "Nothing on this dark table is being cut or served, and no one is in the room: a kitchen's plain stock is set out under a bare, dark wall, with no story to lean on. What the objects offer instead is their differences of substance, crust against shell, glass against metal, cloth against wood. Of the two entries Ambroise Vollard, Cézanne's dealer, made for the picture in his stockbooks, one names the napkins alongside the bread and eggs, and the cloths do share top billing with the food.",
+  "craft": "Cézanne loads the lights and keeps the darks flatter, the wall brushed out in long strokes that slant down to the right. Each kind of object then gets its own kind of stroke, its direction set by the object's shape. In places colour goes on in separate touches, warm laid beside cool; along the crusts, by contrast, ochre and rust-brown are dragged into each other wet.",
+  "context": "Cézanne was twenty-six in 1865. Vollard's biography of him, published in 1914, nearly fifty years on, names this picture among several still lifes painted in a studio Cézanne took in the rue Beautreillis, near the Bastille, where by the same account he also painted a large sketch of women bathing, inspired by Rubens. In November 1907, a year after Cézanne's death, Rainer Maria Rilke wrote to his wife from a train leaving Prague, asking whether she would believe he had come there to see Cézannes. This canvas, lent by Vollard, was hanging in the show he had gone to, at the Mánes Pavilion.",
+  "deeper": [
+   {
+    "t": "The cloth, laid on thick",
+    "x": 0.37,
+    "y": 0.55,
+    "w": 0.63,
+    "h": 0.45,
+    "body": "The big white cloth is the largest light in the picture, and close to, its paint visibly stands up from the canvas. The strokes are broad and loaded, dragged in short passes that leave ridged edges; across the flat top where the glass stands they run roughly level, and on the fall over the table's front they turn and follow the hang downward. The shadows sit on the white as separate marks, grey and blue-grey strokes laid over it, among them a grey zigzag near the centre: a crease from a step away, a plain band of grey up close. A thin red stripe across the cloth does the drawing the whites cannot do: it enters near the cloth's left fold, runs down toward the right and kinks where folds cross it, so the drape's curve can be followed along that one line. The lightest greys are kept for the flat top; the hanging front sits a step lower."
+   },
+   {
+    "t": "A glass against three grounds",
+    "x": 0.44,
+    "y": 0.36,
+    "w": 0.3,
+    "h": 0.36,
+    "body": "The stemmed glass stands where the picture's three grounds meet: its foot on the cloth, its lower bowl in front of the loaves, its upper bowl and rim against the black wall. Down the lower bowl run vertical strokes of grey, blue-grey and the crust's ochre, so the loaf seems to carry on behind and through it. Above the loaves the wall's black does not come through: the upper bowl is painted pale grey-tan and blue right up to the rim, with a level edge crossing it a little below the rim. Against the long level strokes of the bread on either side, those upright strokes break the painted bowl into facets. Pale lines draw its two sides. The rim is a flattened ellipse with a white touch at its near lip, the foot a second ellipse settled into the cloth, and a bright touch sits where stem meets foot."
+   },
+   {
+    "t": "The knife between loaf and cloth",
+    "x": 0.62,
+    "y": 0.45,
+    "w": 0.33,
+    "h": 0.27,
+    "body": "The knife is the boldest dark line on the table. It lies in two near-black lengths running down to the right: the upper one, rounded at its end, along the far loaf's crust, the lower one over the crest of the cloth, ending just before the cloth's right-hand fold rises. Brushed in long strokes along its length, it brings the room's darkness down into the lit band of objects and stitches loaf to cloth in a single diagonal. Where the two lengths meet, a small pale dab marks the joint, right on the cloth's edge."
+   },
+   {
+    "t": "Two loaves and a folded cloth",
+    "x": 0.17,
+    "y": 0.41,
+    "w": 0.39,
+    "h": 0.23,
+    "body": "Two long loaves lie side by side, the far one sitting higher, a dark seam running where they press together. The brush travels with the bread: ochre, orange and rust strokes run lengthwise along each crust, with paler, creamy touches along the crests where the light catches them, and small dark flecks scattered across the near loaf. Behind them lies a second white cloth, folded, with a dark crease near its left end. Its white is pitched down into grey and cool blue, well below the lights of the eggs at the bottom of this view, so it sits back in shadow behind the bread."
+   },
+   {
+    "t": "Eggs turned by the brush",
+    "x": 0.25,
+    "y": 0.53,
+    "w": 0.3,
+    "h": 0.22,
+    "body": "The two eggs sit at different angles: the left one lies long side on, the right is turned so it reads nearly round. Neither is smoothed. The white goes on in curving strokes that wrap around each shell, whorls that follow the form the way a hand turns an egg, so the brush's direction models each shell in place of blended tone. The heaviest touch is a ridged slab of white on the left egg's left side, about halfway up; the right egg's light is a small bright dab placed just left of its centre, both on the side facing our left. At their peaks they run brighter than the big cloth's lights. Along its right-hand contour the right egg is ringed with rust-brown, the crust's colour, where grey shadow might be expected."
+   },
+   {
+    "t": "Onion skins in separate touches",
+    "x": 0.06,
+    "y": 0.57,
+    "w": 0.31,
+    "h": 0.23,
+    "body": "Beside the eggs, the two onions look a single copper-pink, yet the colour is built of touches laid side by side: a streak of red runs down the left onion's left contour, and the right onion's highlight carries a stroke of pale blue laid over the pink. The strokes curve around each bulb as they do on the eggs beside them. The dry necks rise toward the end of the loaf, and the roots trail off to the left across the bare table, ending in pale tips. The roots are drawn as much as painted: overlapping pulled strokes of pink build a tapering wedge, and a few thin pale lines pick out single strands."
+   },
+   {
+    "t": "The grey can and its loop",
+    "x": 0,
+    "y": 0.33,
+    "w": 0.27,
+    "h": 0.4,
+    "body": "At the left end of the table stands the picture's tallest object, a grey metal can. Its surface is made of short, flat dabs of grey, blue-grey and white, most laid roughly across the cylinder, so its sheen breaks into flecks. A paler band runs down its left side while its right flank sinks into the dark of the wall. One dark curved line leaves the rim at the top left, sags across the front and turns up the right side in a dark upright that climbs almost to the rim: most likely the can's wire handle, hanging down across its body."
+   },
+   {
+    "t": "A table as dark as the wall",
+    "x": 0.1,
+    "y": 0.7,
+    "w": 0.39,
+    "h": 0.29,
+    "body": "Below the objects the table is painted no lighter than the wall, so its body is told by its edges. A paler brown line marks the front of the top. Under it an upright drops at the left and two rectangular panels are set into the apron, framed in browns barely above black: carpentry that disappears from a distance and comes back at close range. At the right the cloth's corner hangs over the table edge and curls back on itself, its white lip wrapping a dark brown hollow. That curl fixes where the table's edge is and gives the cloth its weight."
+   }
+  ],
+  "beside": "Bread and eggs carry no scandal in their subject. In 1866 Gustave Courbet lodged one squarely in his own: Woman with a Parrot, a nude shown at the Salon, has a woman flung on her back across a white sheet, head thrown back and eyes shut, auburn hair poured loose over the cloth, one arm raised to a parrot gripping her fingers with its wings spread. No goddess or myth accounts for her. Courbet works the sheet and the hair in loose, heavy strokes, yet models her skin smooth and blended from shoulder to foot.",
+  "refs": [
+   {
+    "id": "woman-with-a-parrot",
+    "text": "Woman with a Parrot"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "thomas-couture-study-head-of-a-pifferaro": {
+  "mv": 6,
+  "see": "An oil sketch of a bearded man's head and shoulders, cut off at the chest. He wears a broad-brimmed dark hat, tilted so the brim rings his face, and a white shirt open at the neck; his head is bowed and mostly in shadow. Browns, ochres and dull greys carry most of the surface, set off by the cream-white shirt, salmon flesh at cheek and chest, and one small orange accent at the hatband. Paint lies thin over much of the picture, so the weave of the support shows through, and brushed contour stays visible, including a large outlined shape at upper left beside the hat.",
+  "about": "The sketch shows a man's outward signs and little of the man himself. The title calls him a pifferaro, one of the peasant pipers who came down from the Abruzzi to play in Rome; Berlioz found a mystical wildness in their whole appearance. Here the signs are hat, beard and open shirt, while the bowed face stays in the brim's shadow. The lights fall on one slant: the orange at the hatband high on our right, the lit cheek near the middle, the white shirt low on our left. Two of the three land on the signs, hat and shirt, and between them the head is one brown mass, with passages around it left unresolved.",
+  "craft": "Couture's 1867 book of studio talks warns against an ébauche, the first laying-in of paint, brushed too beautifully: it seduces the painter, then paralyses him, until fear of spoiling it destroys what began too well. His remedy was to copy the preparation onto a second canvas, keep the first as a guide, and dare everything on the copy. He once made such a copy in secret, and the friends who had praised the first never noticed the swap. Here stiff oil colour is pulled across the canvas with a nearly dry brush, catching on the raised threads of the weave and skipping the hollows, so the darker layer beneath shows through the lights as a broken grain.",
+  "context": "From 1869 Couture lived at a country house at Villiers-le-Bel, north of Paris. For years he had refused pupils. Then, as one of them told it, an American girl asked him for lessons with \"Je veux\", I want, instead of the politer \"Je désire\", and the imperiousness so amused him that he gave in. By the summer of 1876 a small class, largely American and mostly women, met at the house, while he turned some Frenchmen away. A larger pifferaro figure of his belongs to 1877. He died at Villiers-le-Bel in March 1879, and the estate show in Paris the next year was mostly studies and sketches: of about two hundred canvases, an American reviewer judged perhaps fifty finished pictures.",
+  "deeper": [
+   {
+    "t": "One lit plane makes the face",
+    "x": 0.22,
+    "y": 0.33,
+    "w": 0.36,
+    "h": 0.3,
+    "body": "Inside the dark disc of the brim, a single patch of salmon paint carries the face. It lies on our side of the nose, laid in short strokes that follow the swell of the cheek and end in a ragged edge where the shadow takes over. One touch of near-white rides on top of it, high on the bridge of the nose, and the tip below is a single wedge of warmer red-brown. Right of the nose the head drops into the brown of the hat's shade, much darker than the lit cheek, and that split says where the light comes from: our left, the sitter's right. The eyes stay inside the shadow as dark smudges. The beard's gold strokes begin directly under the lit plane, so the light seems to run on down into the hair."
+   },
+   {
+    "t": "The brim drawn with a line",
+    "x": 0,
+    "y": 0.27,
+    "w": 0.42,
+    "h": 0.34,
+    "body": "The brim's outer edge on our left is one thin line of cream paint, broken by the grain of the weave along its length. Inside it the underside of the brim is a single dark brown wash with no steps of tone; the line alone turns that wash into a hat. Low on the left the line runs double for a short stretch, two strokes side by side that rejoin further down, and both are left standing. Further round, the lower rim nearer the face changes to a thin reddish-brown line, warm on warm, softer where it passes beneath the face."
+   },
+   {
+    "t": "Two marks of orange in the band",
+    "x": 0.52,
+    "y": 0.06,
+    "w": 0.4,
+    "h": 0.3,
+    "body": "Two small marks of orange stand up from the hatband at its right end, over a smear of crimson that runs on along the band. The left is two touches, a short slanting foot and an upright whose tip bends over, and the right a single upright tapering to a point. They sit opaque on top of the crown's dark, which is brushed in diagonal strokes above them, with a few short upright darks to their left. Nothing else on the canvas reaches their intensity of colour. In a picture worked mostly in browns and ochres, so small a note still draws the eye up and to our right, away from the face, and sets a pitch against which every other warm in the picture looks muted, the salmon of the cheek included."
+   },
+   {
+    "t": "An outline the hat does not explain",
+    "x": 0,
+    "y": 0,
+    "w": 0.42,
+    "h": 0.38,
+    "body": "The upper left quarter holds a large shape the hat he wears does not account for. A thick, liquid dark line sweeps in from the left edge in a long curve and, higher up, loops over a rounded mass of grey-green strokes, feathery in texture, before running into the present crown. Between the two arcs the fill is a thin ochre, warmest low down near the left edge, scrubbed so lightly that the weave shows through it. Domed form above, broad oval below, both ringed by the same dark contour: the arrangement echoes a crown and brim set higher and further to our left than the hat now on his head."
+   },
+   {
+    "t": "A beard dragged over the weave",
+    "x": 0.25,
+    "y": 0.5,
+    "w": 0.34,
+    "h": 0.3,
+    "body": "Under the lit cheek the beard is built from short strokes of ochre-gold pulled downward over a dark brown underlayer. Between the strokes and in the pits of the weave the dark shows through, so the broken texture of the hair is partly the texture of the support. The strokes fan out and thin as they descend, and a short way above the collar the gold gives out, leaving the dark layer barely touched until the white of the collar picks the form up again."
+   },
+   {
+    "t": "A grey band at the shoulder",
+    "x": 0.6,
+    "y": 0.22,
+    "w": 0.4,
+    "h": 0.52,
+    "body": "On our right, the shirt's shoulder rises out of the shadow beside the beard as a block of dull white, its top edge drawn with a thin line of red-orange. Inside that warm contour the white is scrubbed thin over the weave, a greyer, duller white than the shirt on our left. Above the shoulder a diagonal band of dull grey sweeps up behind the brim's right edge and curls around it, laid in dragged strokes that follow the curve. Greyer than the ochre ground and a step lighter than the hat's dark, the band sets the brim off by colour as well as by tone, so the head's silhouette holds on its shadowed side."
+   },
+   {
+    "t": "The brightest paint is the shirt",
+    "x": 0.1,
+    "y": 0.68,
+    "w": 0.56,
+    "h": 0.32,
+    "body": "At our lower left, in the shirt, lies the brightest paint on the canvas, where cream-white is dragged in long strokes down the collar. Dark pits of the weave stay open through the white, and the cloth looks coarse and worn. At the throat the collar gathers to a knotted point, and long white strokes fall from it. Inside the open neck sits a flat V of salmon flesh, broken by the same dark pits; its hue matches the lit cheek above, so one flesh note appears twice, linking head and chest across the dark of the beard."
+   }
+  ],
+  "beside": "A bearded rustic piper, his white shirt loosened and the light on him from our left, sits for Hendrick ter Brugghen's Bagpipe Player, painted in 1624, and there he is caught at his trade. In strict profile under a heavily folded cap, he has the blowpipe beneath his drooping moustache and the brown bag swelling at his chest, both hands on the chanter below it, while two drones cross a bare shoulder the light strikes full. Couture's pifferaro takes his light from the same side, yet whatever pipes his title implies stay out of it: it finds the shirt and one cheek, and the face bows into the shade of the brim.",
+  "refs": [
+   {
+    "id": "hendrick-ter-brugghen-bagpipe-player",
+    "text": "Bagpipe Player"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "francisco-miralles-resting": {
+  "mv": 6,
+  "see": "A young woman lies in a meadow in a pale blue skirt and a white long-sleeved blouse, propped on one elbow, her head at the right resting in her hand. By her other hand a straw hat lies tipped on its side, showing a red lining; below her, a furled black parasol lies in the grass. At the lower right the meadow gives onto a pond with lily pads; at the upper right a split-rail fence stands before dark foliage. The meadow is broken into small touches of olive, tan and flower colour, and against that broken ground the figure, the hat and the parasol stand out as broad, solid shapes.",
+  "about": "What a lady carried out of doors has been set down around her: the straw hat lies by her fingers, the parasol in the grass below, and a pond spreads across the foreground to the right. Her eyes turn from all of it and leave the picture at its left edge. What holds her attention lies somewhere past that edge, so a picture crowded with things to look at is built around a look that goes elsewhere. Miralles is reported to have said that an elegant woman could never be altogether ugly, and the elegance here is in her dress and in the things set down around her.",
+  "craft": "The younger Catalan painter Santiago Rusiñol is reported to have called Miralles classical in composition but already modern in his way of painting, and both halves hold here. The classical half is the design: one long horizontal figure laid across the middle, and a dark band of foliage closing the back like a wall. The modern half is in the strokes, which mostly stay separate and legible, dragged thin, loaded thick, dabbed or flicked, and left unblended. The panel, with no canvas weave to break the paint, serves every speed: thin paint drags across it flat, and a loaded stroke sits up with the edge the brush gave it.",
+  "context": "Miralles turned thirty-three in April 1881, working from a Montmartre studio on the Boulevard de Clichy; he had first exhibited at the Salon in 1876. By the account of the Vizconde de Güell, whose father was his schoolfellow and lifelong friend, one dealer paid 500 gold francs for a sketch of a woman's head, and Miralles often made such heads while the buyer waited. He also left the city to paint: a watercolour of his is dated at Joinville, on the Marne, in 1881. He stayed in Paris until 1893, then went home to Barcelona.",
+  "deeper": [
+   {
+    "t": "The red lining",
+    "x": 0.57,
+    "y": 0.47,
+    "w": 0.3,
+    "h": 0.3,
+    "body": "The hottest colour in the picture sits by her hand, in the lining of the straw hat lying on its side, tipped so the red faces us. That red is laid in long strokes that follow the curve of the brim; a single ochre stroke rings it for the straw edge, a second crosses it for the crown band, and a spill of white and grey touches underneath stands for the trimming. The same red appears at full strength in only two other places, both small: her mouth, and one dab between the fence rails at the top right. Concentrated like this and set against green grass, the red stands out at once. Just above the hand on its rim, a flick of blue sits beside her other forearm, which is ringed by two gold bands and rises from there to her head."
+   },
+   {
+    "t": "Cheek on her hand",
+    "x": 0.45,
+    "y": 0.3,
+    "w": 0.3,
+    "h": 0.26,
+    "body": "Her face is blended where the clothes around it are built up in ridges. The flesh goes on in small, soft touches, and the features are set in last and firmly: the mouth in one short stroke, a warm dot at the nostril, a touch of blue in each iris that repeats the dress at the smallest scale. Next to it the blouse at her shoulder is thick white streaked with brown, and her chestnut fringe is dragged in loose strands, crossed by one pale stroke at the crown. The contrast in finish is a ranking, and the eye settles where the brush slowed. Her head rests on her hand, fingers curled against the cheek, and both irises are pushed toward our left: she looks at neither us nor the hat under her other hand."
+   },
+   {
+    "t": "Blue skirt, brown shoes",
+    "x": 0.04,
+    "y": 0.33,
+    "w": 0.5,
+    "h": 0.34,
+    "body": "The skirt is painted the way the face is not. Each fold of pale blue is one or two loaded strokes laid along its length, with deeper blue and a dull brown dragged into the hollows and thick white pulled over the crests, and the strokes keep their edges. The drawing under all that paint is firm: where hip meets grass the skirt holds one continuous contour, and the tiers of the hem end in squared-off frills edged with beige and grey dabs. Toward the left the figure runs out in a few strokes, grey-mauve stockings and two brown shoes, one tucked above and behind the other. Those few strokes are all that show of her legs beneath so much cloth."
+   },
+   {
+    "t": "The parasol set down",
+    "x": 0.18,
+    "y": 0.63,
+    "w": 0.48,
+    "h": 0.28,
+    "body": "The heaviest dark in the lower half of the picture is a furled black parasol lying in the grass below her. Its silk goes on as one dense black shape, and at its upper end the gathered rib tips are flicked out as short dark spikes. From that end a thin brown rod continues in the same line, past a pale tangle of grey-white strokes, and stops at the rim of the hat. Among the broken touches of the grass the rod is a drawn line, and it joins the two set-aside things into one long diagonal rising to the right beneath her."
+   },
+   {
+    "t": "Glassy water",
+    "x": 0.52,
+    "y": 0.77,
+    "w": 0.48,
+    "h": 0.23,
+    "body": "At the lower right the meadow ends at a bank and the picture turns to water. The surface is dragged sideways in thin, even grey-green, and reflections are pulled straight down through it in soft vertical streaks. On top of the calm the lily pads are set down firmly, each a flat oval with a lighter rim, with one small yellow flower among them. To the right a pale, flat-topped shape sits in the water, its lower half sliding into its own reflection."
+   },
+   {
+    "t": "Flowers in single touches",
+    "x": 0.7,
+    "y": 0.24,
+    "w": 0.3,
+    "h": 0.3,
+    "body": "To the right of her head the brush breaks the meadow into separate marks, and each flower is one touch or two: a pair of short mauve-blue dabs, a single blob of yellow, a scatter of white dots for a flowering head, rust-brown dashes laid on the diagonal for seed heads, and here and there a stalk drawn with a fine brush. Each flower is a colour set down at the size a bloom would occupy at this distance, with the botany left out. The ground they sit on is mostly ochre and tan, warmer than the green grass in front of her, so the far meadow looks drier and more sunlit than the near one."
+   },
+   {
+    "t": "The split-rail fence",
+    "x": 0.54,
+    "y": 0,
+    "w": 0.46,
+    "h": 0.3,
+    "body": "Behind her, at the top right, a split-rail fence closes the meadow on that side. It is the firmest drawing in the background: each rail a long horizontal pull of pinkish tan, each post an upright of warm brown, the two left-hand posts pale on the side toward our left and dark on the other. The hedge and trees around it are brushed in short criss-crossing strokes of olive and brown that do not resolve into separate leaves, so the fence's horizontals and verticals hold the upper right of the picture together."
+   }
+  ],
+  "beside": "The hat comes off in Luncheon on the Grass too, and so does everything else. At the lower left of Édouard Manet's picture of 1863, a straw hat with a blue bow lies on a heap of pale blue, dotted cloth, and the woman they seem to belong to sits beside them with nothing on. Miralles's young woman is out of only her hat and parasol, and lies in the meadow in her full blue skirt and long-sleeved white blouse.",
+  "refs": [
+   {
+    "id": "luncheon-on-the-grass",
+    "text": "Luncheon on the Grass"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "adolph-tidemand-wedding-procession-through-the-forest": {
+  "mv": 6,
+  "see": "A wedding party fords a stream in a pine forest, its figures strung in a band between dark trees and dark water. Left of centre a crowned bride in white rides a grey horse beside the groom on a dun; at centre and right the walkers deal with the water, wading, carried, or resting on the bank with a fiddler and a bottle. A cart carrying an elderly couple comes down the slope behind, and the rest of the column follows over the hill at upper right. At upper left the pines open onto sky, mountains and a church.",
+  "about": "A wedding party travelling through a pine wood has come to a stream across its road. Lorentz Dietrichson, Tidemand's friend and biographer, read the moment as the aftermath of heavy rain: the water is up, there is no footbridge, so everyone on foot must wade. The crossing sorts the wedding by its own order. The bride and groom keep their seats on horseback, the old folk follow in a cart, and the young and the children manage the water themselves. The column comes down through the trees from the upper right: the drinking dun, the cart horse and the horses still on the slope face our left, while the bride's grey steps through the water straight toward us. In Dietrichson's account the sky is clearing in the west, promising a fine evening at the wedding farm.",
+  "craft": "Tidemand began the picture in autumn 1869 and started a small oil sketch for it in November 1871. Figure drawings and a cartoon, the drawing from which a composition is carried onto canvas, fixed the figures and the groups; he began the underpainting on 2 January 1872 and finished on 20 March 1873. At least one figure drawing is dated after the underpainting began, so people were still being studied as the paint went down. The finish has two speeds of brush: figures closed with small, exact touches of colour, the pine canopy massed in broad, dark dabs around firm-edged trunks.",
+  "context": "A Norwegian, Tidemand had made his home in Düsseldorf since 1845. On 30 June 1872, to rest from the strain of this canvas, he left on a tour of the three Nordic kingdoms, part of it in Dietrichson's company. He complained of growing old and signed letters as an old grey friend; Dietrichson found him renewed. Writing after the painter's death in 1876, the friend called the picture “the last great beat of the wing” of an imagination that had so often carried him over Norway's valleys. He judged it lighter in tone than most of his folk-life pictures, though weaker in harmony of colour than his earlier work.",
+  "deeper": [
+   {
+    "t": "The crowned bride",
+    "x": 0.27,
+    "y": 0.3,
+    "w": 0.24,
+    "h": 0.32,
+    "body": "A gilt crown, its points caught in crisp touches of yellow and set with red stones, sits on a white linen headcloth knotted under the bride's chin; beneath the cloth her hair falls loose over her shoulders, and a red-and-blue band hung with a silver chain crosses her breast. She rides sideways on a seat of red cloth edged with brass studs, one hand at its rail, the other at the grey's mane. Beside her the groom has twisted round in his saddle. His lips are parted and his eyes are on her face; hers are lowered, turned down toward our left. His right hand holds a strap that runs across to the grey's bit: he is leading her horse through the water, as Dietrichson tells it. About half of the picture's strongest highlights gather in this crop, on her shawl, her headcloth and the grey's pale head."
+   },
+   {
+    "t": "The dun drinks",
+    "x": 0.14,
+    "y": 0.52,
+    "w": 0.25,
+    "h": 0.45,
+    "body": "The groom's dun has put its head down and its muzzle into the stream. Small rings of light spread from the nostrils across the dark water, each one a separate, deliberate stroke; the water here is drawn as firmly as the bridle, buckle by buckle. The groom's buckled shoe rests in a silver stirrup just clear of the water, under a saddle cloth woven in bands of green, orange and red, and the braided whip is held loosely above. The dun's reins sag in a long loop that almost touches the surface: it has stopped to drink, and he has given it its head."
+   },
+   {
+    "t": "Shoes dangling",
+    "x": 0.44,
+    "y": 0.55,
+    "w": 0.16,
+    "h": 0.4,
+    "body": "In the shallows just right of the grey's forelegs, a boy in a checked cap wades with a pair of shoes dangling from one hand, soles toward us and toes dipping to the surface in a spatter of white, while his other fist hitches his rolled trousers higher. Below the waterline his shins carry on as dimmer, slightly shifted shapes, and the bare legs of the man wading to our right do the same: near the bank the stream is painted as something seen into, a little further out as a dark mirror. Where each leg enters the water the break is a crisp band of broken white. The boy's face is turned up and to our right, toward the woman being carried past him, his mouth slightly open; the crossing is a show for him as much as a chore."
+   },
+   {
+    "t": "Carried over",
+    "x": 0.5,
+    "y": 0.44,
+    "w": 0.19,
+    "h": 0.44,
+    "body": "A man in a red jacket stands in the shallows with a young woman lifted against his chest. His fingers are laced together under her, a hold built for real weight, and his eyes are cast down; she sits high with an arm round his shoulders, her checked headcloth slipping back, and looks out past him, smiling. Her blue stockings and laced shoes hang well clear of the water. The comedy lies in the division of labour, and each half has its own face: his intent, hers delighted. His trousers are rolled to the knee and his bare calves stand beside a stone, the muscle modelled as carefully as her shoes. To the left an older woman in a patterned headscarf crouches at the water's edge and grins up at the pair. The strong red of his sleeve runs the eye along his arm and down onto the laced hands."
+   },
+   {
+    "t": "A glass refused",
+    "x": 0.63,
+    "y": 0.45,
+    "w": 0.23,
+    "h": 0.31,
+    "body": "Right of the carried pair, an older man in a brown coat and a battered hat leans in to a seated girl, a small glass held out and his free hand pressed flat to his chest: the hand-on-heart of a man pleading his case. She tilts her head, smiles, and raises an open palm. It is a refusal she is enjoying, and the woman beside her, smiling too, with a round silver brooch at her throat, is in on it. Above them a curly-haired young man lifts the bottle itself toward his open mouth and swings a red cap in his other hand, mid-shout, and at the old man's hip a round flask hangs on a cord. The drink comes down the group by stages, flask to bottle to glass, and stops at the girl's raised hand."
+   },
+   {
+    "t": "The fiddler's pause",
+    "x": 0.82,
+    "y": 0.47,
+    "w": 0.18,
+    "h": 0.33,
+    "body": "At the right edge, the fiddler has stopped. He sits a little apart with fiddle and bow gathered into one hand, the bow laid along the instrument, and with the other hand presses a red cloth to his balding head. His hat lies upturned beside him on a dark coat, its red lining showing. The scroll of the fiddle ends in a small carved animal head, picked out in a few warm touches. Behind him the slope opens into a patch of sunlit, acid-green grass."
+   },
+   {
+    "t": "One foot bare",
+    "x": 0.68,
+    "y": 0.66,
+    "w": 0.22,
+    "h": 0.28,
+    "body": "On the right-hand bank a boy in a green cap sits with one bare foot at the water's edge and both hands at the shoe on his other foot, its pale stocking still on; two loose shoes lie on the sand, one by his raised knee and one beside a yellow stocking. He looks off to our left, toward the ford. Shoes keep coming up along this crossing: a pair dangling from the wading boy's hand, a laced pair held clear of the stream on the carried woman, and this boy working at his own. The bank he sits on is a flat shelf of damp sand above dark water, with an orange-spotted boulder at right."
+   },
+   {
+    "t": "The tail of the column",
+    "x": 0.69,
+    "y": 0.12,
+    "w": 0.3,
+    "h": 0.36,
+    "body": "High on the right a man in a red stocking cap holds a pistol up over the crowd. A pale puff sits at the muzzle and a second, bluish drift of smoke has already floated off to the left, so the shot has just been fired. Below him the rest of the wedding is still coming down through the trees past a great mossy boulder, riders and women in white kerchiefs among them, and in front a boy races downhill with one arm flung up while a girl on the slope holds out a posy of yellow flowers. These figures are smaller and softer than those at the ford, yet each keeps a readable face and gesture."
+   },
+   {
+    "t": "The church in the gap",
+    "x": 0.2,
+    "y": 0.08,
+    "w": 0.2,
+    "h": 0.29,
+    "body": "Up at the left the pines part on the lightest stretch of the whole picture, a pale sky over a blue ridge of mountains. Set into it, between a thick pine trunk and two birches, stands a small church with a pointed spire, its walls touched with warm orange. The same warm glow lies on the left-hand faces of the pine trunks, on the birch bark here, and on the left side of the faces down at the ford: the light comes from our left, and the sun that strikes the church walls is the sun on the bride and her guests. Below, the forest stays in half-dark while the church, tiny at this distance, stands in full light."
+   }
+  ],
+  "beside": "Who carries whom sets the order of a party in Julian Fałat's Powrót z polowania na niedźwiedzia, a homecoming of 1892: a dozen men bring a dead bear home through the snow, in a scene the painter built from a Radziwiłł hunt at Nieśwież. Tidemand's wedding carries its own, and lightly. Horses bear the crowned bride and her groom at the front of the party, and a girl lifted in a man's arms smiles, so the work of the water turns to play, while Fałat's men walk home with a kill, its dead weight shared among them.",
+  "refs": [
+   {
+    "id": "julian-fa-at-powrot-z-polowania-na-niedzwiedzia",
+    "text": "Powrót z polowania na niedźwiedzia"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-whaling-off-the-goto-islands-from-the-ser": {
+  "mv": 6,
+  "see": "A great whale fills the left and middle of the sheet: a black body with fins and jaw set inside a larger, whale-shaped mass of speckled dark blue, its tail flukes raised clear of it at the upper left. Boats flying small square banners lie on both sides of it, one fleet strung across the far water, another massed in a cove below beside thatched shore buildings. A headland of flat yellow and dark-green shrub closes the right side: a thatched hut on its crown, an upright cartouche printed over the hut's right side, and a tree whose long branch reaches out over the sea.",
+  "about": "The print lays the hunt out as positions, in bands of distance. A far column of boats sits high on the paper, the whale across the middle, a crowded fleet in the cove, straw roofs along the bottom edge, and the headland closing the right side. The two fleets bracket the animal above and below, its nose pointing toward the foot of the headland. Boats, roofs and hut are things people made; the whale between the fleets is of another order, the animal the boats are out for.",
+  "craft": "The sheet is ink and colour printed from carved woodblocks onto paper. Whatever the carver cuts away from a block prints nothing and leaves the paper bare. A key block carries the outline; each colour has a block of its own, cut so its areas fall inside the key block's lines, and the blocks print in turn on one sheet. Here the yellow and pink blocks lie flat, with no modelling, and shapes inside them are drawn by cut line or by the edge where one colour block meets the next. Black, too, is printed in broad solid areas, not only in line. In places, where a tone must shift, a block is cut into a field of small dots in place of a solid area, though the cove water darkens without them.",
+  "context": "Hokusai was in his early seventies, in the years of his life most given to colour prints, designing series for more than one Edo publisher. Moriya Jihei, who issued this set of ten fishing scenes about 1833, had brought out his Eight Views of the Ryūkyūs in 1832, a distant kingdom drawn from a gazetteer. The ten titles otherwise keep to eastern Japan: Chōshi, Noboto, the Tone, Uraga, Kai and two more rivers, with two scenes naming no place. Gotō, off north-west Kyushu, is the one far-off name, in seas whose whaling was then at its height. Within a year or two Hokusai had all but stopped designing colour prints.",
+  "deeper": [
+   {
+    "t": "A whale wrapped twice",
+    "x": 0.007,
+    "y": 0.13,
+    "w": 0.693,
+    "h": 0.5,
+    "body": "The dark blue is one mass, entering at the left edge of the sheet and ending in a blunt, rounded nose that runs up against the dark-green shrub at the headland's foot. Its lower edge is one clean cut line, and so is its upper edge from the whale's back to the nose; round the tail stock at the upper left the blue breaks up into scattered dots. Inside it lies the black whale, all but its flukes. The blue has no tail or fins of its own, and its nose is rounded where the black jaw tapers to a point; it shares only the body's direction, which is enough to wrap the whale twice, once in black and once in deep blue. The scale is the surprise. The black body alone spans about three lengths of the nearest hulls, yet several banners of the near fleet are printed over the lower edge of the blue, which places the whale beyond those boats, in the middle distance. Set farther off than the cove, it is still drawn larger than anything on the water in front of it, and every boat in the print is measured against it."
+   },
+   {
+    "t": "Flukes in a burst of spray",
+    "x": 0.007,
+    "y": 0.07,
+    "w": 0.233,
+    "h": 0.3,
+    "body": "High at the left the tail flukes stand clear of the blue, solid black with hard, cut edges. Below them the tail stock is not drawn as a continuous body: it comes down as a broken chain of black chips with paper showing between them. Around the flukes and along the back, the pale-blue sea is pierced by small flecks of bare paper. Those flecks are made by subtraction: each white fleck is a tiny pit gouged out of the blue block, and the spray is the paper itself showing through."
+   },
+   {
+    "t": "Where the black turns to dots",
+    "x": 0.28,
+    "y": 0.3,
+    "w": 0.24,
+    "h": 0.22,
+    "body": "Follow the head to the tip of the jaw. The black is solid along the snout, with a pale line running back along the head, and it keeps a firm edge along the upper back and the fins. Toward the belly the same black loosens into separate chips. Past the chips come dots of dark blue, then dots of a paler blue, with bare paper between them all, and toward the rim of the mass the dark-blue dots close up again until they fuse into the solid band of the edge. Three blocks are at work, black, dark blue and pale blue, and each was cut into a field of small irregular dots. Each dot prints flat; the tone of the whole mass is graded by how closely the dots were cut. Where they crowd, a colour reads as solid; where they spread, the paper takes over. Beneath the jaw a row of hooked black strokes trails off into the speckle."
+   },
+   {
+    "t": "The far column",
+    "x": 0.33,
+    "y": 0.15,
+    "w": 0.48,
+    "h": 0.32,
+    "body": "Beyond the whale a second fleet strings out across the open water in a long, loose column, running from high on the left down to the foot of the headland, where the cliff edge overlaps its last hulls. The boats at its high end are slim and pale; lower down, nearer the headland, the hulls take on a stronger salmon-pink and a black band beneath, like the boats of the cove. Small square banners stand up along the column on poles, printed in one of two inks, a deep blue and a grey-green. The column carries its own recession: the hulls at its high left end are visibly shorter than those near the headland, so the line of boats seems to reach out toward the horizon. Behind it the sea is crossed by long buff bands that taper at both ends, strips where the blue was withheld."
+   },
+   {
+    "t": "The hut on the crown",
+    "x": 0.72,
+    "y": 0.04,
+    "w": 0.27,
+    "h": 0.3,
+    "body": "On the crown of the headland stands a thatched hut, its heavy straw roof drawn in fine parallel cuts, its front a frame of thin yellow posts left open toward the water. In that opening, low by the rail and against the pale inside of the hut, is a small figure in dark clothes; a grey closed panel fills the bay beside it. It is too small to read in detail, and easy to miss. The opening looks out over the whole bay, the far column, the whale and the crowded cove, from the highest building on the sheet. The tree rooted on the cliff below the hut throws its long, bending branch out over the sea, so the hut sits under dark clumps of foliage as well as straw, and the branch draws a roof across the top of the view."
+   },
+   {
+    "t": "Yellow ground, cut line",
+    "x": 0.68,
+    "y": 0.55,
+    "w": 0.31,
+    "h": 0.43,
+    "body": "The headland is one flat yellow, and its form is carried almost wholly by line. Long brown lines swing across the slope, each strung with clusters of teal leaves, and the yellow between them is sown with tiny dark ticks. The rounded masses of shrub are printed in a mottled dark green and hold their shapes by colour edge alone, scalloped where the block was cut. Toward the lower right the yellow gives way to grass: dense upright hatching in brown and olive laid over a greyer green, line turning into texture."
+   },
+   {
+    "t": "The cove fleet",
+    "x": 0.02,
+    "y": 0.55,
+    "w": 0.71,
+    "h": 0.22,
+    "body": "Below the whale the near fleet is packed into the cove, hulls crossing at every angle, their ends lifting in long upswept points. These boats are larger than any in the far column, and have the salmon-pink sides the column's hulls show only near the headland; their decks are heaped with a yellow lattice, oars and poles jut out, and under each hull lies a solid black band. That band sits under every boat whichever way it turns, so it is a printed waterline, a convention of the block. The water darkens around them. Pale blue beneath the whale, it deepens through a soft graded band to a dark blue nearest the shore. The banners repeat the far fleet's two inks at a larger size, small squares of colour standing up out of a tangle of diagonal hulls."
+   },
+   {
+    "t": "Straw along the shore",
+    "x": 0.007,
+    "y": 0.72,
+    "w": 0.493,
+    "h": 0.273,
+    "body": "The bottom edge belongs to straw. Thatched roofs crowd up from the margin, their surfaces cut as fans of fine parallel lines in buff and brown, and among them stand tall, narrow cones of the same buff, stippled lengthwise, rising in front of the nearest hulls and cutting across them. The roofs are seen from above: their ridges and whole slopes lie open toward us, and the sheet's lower edge slices the buildings off. That sets the print's vantage high on the land behind the village, looking down over its roofs into the cove."
+   }
+  ],
+  "beside": "Not one of the bannered boats crowding this bay comes near enough to touch the whale; in Winslow Homer's Hound and Hunter, painted in 1892, a hunt on water has come down to one boat and a hand already closed on its quarry. A boy lies across the gunwale, his fist shut on a deer's antler and a loop of rope in his other hand, the deer's head lifting out of a ring of churned white water, his hound swimming in behind. Some of the picture's first viewers took him for drowning the deer, and Homer said the animal was already dead. Either way, the boy has hold of it.",
+  "refs": [
+   {
+    "id": "winslow-homer-hound-and-hunter",
+    "text": "Hound and Hunter"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "utagawa-hiroshige-ii-one-hundred-famous-views-of-various-pro": {
+  "mv": 6,
+  "see": "A tall woodblock print of a lane at night. A straight road between fences and dark trees runs away from us up the middle of the sheet, and from behind the fences rise thin poles hung with red lanterns, the star lanterns, hoshi-dōrō, of the title; one white box lantern hangs among them at upper left. A full moon sits at top left, two lettered title panels at top right, a signature on the road at lower left with two seals in the margin. Walkers stroll both ways, some in pale robes and some in dark blue, a few holding fans. Colour is printed in broad bands that shade into one another, indigo above, green below, a paler sky and the grey road between, the lanterns' red scattered through it.",
+  "about": "The sheet is built on two sequences that diminish and meet. Overhead the red lights grow smaller and crowd closer toward the lane's far end; along the ground the walkers grow smaller as the road climbs between the fences. The point where the road gives out under the trees lies straight beneath the thickest cluster of lights, so the walkers' lane runs up into them.",
+  "craft": "Nothing in the print casts a shadow, and no trunk, pole or figure is modelled from the moon's side. What glows is paper the blocks left uninked, and the hour is set by tone on an ōban, the standard large sheet, stood upright: it darkens toward both ends, indigo pressing down from the top border, green climbing from the bottom one into the grey road. Pattern on cloth is printed as a surface laid over the figure. The lanterns' red comes back in the crowd below, tying the walkers to the lights overhead.",
+  "context": "By 1861 Hiroshige II's One Hundred Famous Views in the Provinces had come home to Edo. It had already shown the treaty port of Yokohama, opened to foreign trade in 1859: Noge that first year, and in 1860 the Gankirō, a brothel of the new port. This view, dated to the eighth month of 1861, sets beside them an old custom of the shogun's gunmen, the Hundred-Man corps, whose group residences stood on the Aoyama road and who raised lanterns on poles each seventh month. The custom is said to have lasted until the beginning of Meiji. The artist's footing went sooner: in 1865 his marriage into the master's family broke, and he left for Yokohama to work as Kisai Risshō.",
+  "deeper": [
+   {
+    "t": "The moon against the border",
+    "x": 0.06,
+    "y": 0.035,
+    "w": 0.7,
+    "h": 0.135,
+    "body": "Nothing was printed on the full moon at top left: its disc shows the same tone as the margin outside the border, with no outline, its edge simply the edge of the blue. Now follow the frame line along the top. It slices the crown off the disc, pressing the moon up against the border. At the far right the same line cuts the highest of three red lanterns flat, while the two poles just to their right stop short of it, their pointed tips ending in the blue."
+   },
+   {
+    "t": "The lantern seen up close",
+    "x": 0.775,
+    "y": 0.285,
+    "w": 0.16,
+    "h": 0.15,
+    "body": "Below the title panels hangs the nearest of the red lights, and the only one the print troubles to draw as an object: a round paper lantern with dark rings at top and bottom, a cord running up beside the pole, its body printed with a red lattice of six-pointed stars. Every other red light in the sky is a plain dot, and this one is the key to them all. The pole beside it has body too, two black edges with a grey-blue fill between, where the distant poles are single strokes."
+   },
+   {
+    "t": "Where the poles give out",
+    "x": 0.4,
+    "y": 0.42,
+    "w": 0.3,
+    "h": 0.22,
+    "body": "Down toward the far end of the lane, the lanterns stop needing poles. At the top of this crop each red dot is pinned to a black stroke; lower, against the darkening blue, most of them hang free, and several poles there end in open air with nothing hung from them. Poles and lights have come apart, and the parting changes what they are: a lantern on a pole is an object someone raised, while a red point with nothing under it is simply a light in the night sky. The print makes the change without a seam, and with tone as much as with drawing. The sky here darkens toward the trees, a blue rising from the tree line and fading upward to bare paper, the reverse of the indigo that hangs from the top border. The free dots crowd thickest low down, where that blue is deepest, a pocket of night sitting just above the end of the road. And the dark spires of the conifers stand up among them, so the lights seem caught in the treetops."
+   },
+   {
+    "t": "Two printings in the trees",
+    "x": 0.07,
+    "y": 0.29,
+    "w": 0.3,
+    "h": 0.28,
+    "body": "The tall trees on the left are made by two printings working together. A black printing lays down the foliage as clustered, notched stamps, each cluster a little fan of points, and a soft grey printing underneath shows past the black in patches along the crowns' edges, a dim fringe. Between the clusters the pale sky breaks through in small jagged holes, which is how such dark masses stay airy at night. Red lanterns show in those openings, as if seen through the branches. At the right of the crop a near pole climbs the full height of the trees, and it carries small bands along its length, joints between lengths of pole. At the lower left a pale green bank slopes down behind the trunks."
+   },
+   {
+    "t": "The fence that draws the lane",
+    "x": 0.68,
+    "y": 0.56,
+    "w": 0.255,
+    "h": 0.32,
+    "body": "The right side of the lane is walled by a fence of dark upright slats tied to horizontal rails, and every stroke of it builds the perspective. Near the bottom of the sheet the slats are long, broad and ragged at their lower ends; climbing toward the gateway they shorten and crowd into dashes, and each rail tilts to point up the sheet toward the lane's far end. At its foot the fence stands on a strip of green-blue tone that stops at the grey road in a crisp curve, with no black line drawn along it. Look up past the gateway posts: the lantern poles go down behind this fence into the trees, never into the road. The lights are raised from inside the enclosures that line it."
+   },
+   {
+    "t": "The man in the hood",
+    "x": 0.175,
+    "y": 0.615,
+    "w": 0.18,
+    "h": 0.27,
+    "body": "At the left edge of the crowd one man stands apart by the fence, his head wrapped in a pale cloth that leaves only the face open. His is the one open grin among the near faces, eyes squeezed to curves, turned to our right toward the women in the road. The rest of him is precise: a pink folding fan held flat against his chest, a long pale-green coat over a robe printed with small blue hash-marks, and at his hip a pale hilt, the dark scabbard angling out behind him past the coat. His face carries the same flesh tint as the fan, where the women's faces are left as plain paper. Behind his shoulder rise the posts and double crossbar of a gate set into the fence."
+   },
+   {
+    "t": "Two sashes, swapped",
+    "x": 0.3,
+    "y": 0.635,
+    "w": 0.21,
+    "h": 0.215,
+    "body": "Two figures here are turned away from us, a woman and a girl, and the print dresses them in one pair of colours turned inside out. The woman wears a pale robe scattered with dark-blue starbursts and a dark-blue sash at her back; the girl beside her wears dark blue with a cream sash bound in a broad bow. Same two tones, reversed. Seen from behind, the sash is what reads first, and the swap keeps the pair from merging into a single shape against the fence. Beyond them the bald man coming the other way holds his folding fan low, robe open on a bare chest, and looks down at the road."
+   },
+   {
+    "t": "The woman in the wave robe",
+    "x": 0.45,
+    "y": 0.6,
+    "w": 0.23,
+    "h": 0.3,
+    "body": "The largest figure on the sheet is the woman at the centre, and she is dressed in the night: a dark-blue robe crossed by white wave-arcs. Red underrobe shows at the hem, and both her clogs and the child's point toward us; these two come down the lane, while the long-haired woman at their side, her back to us, faces up it. The woman in the wave robe turns her face to our left with her chin raised, a round fan held at her chest. The child, in a pale robe with a red collar and a red hair ornament, carries a small green box on a cord. Behind their heads the lane climbs on in figures of shrinking size: whole bodies, then outlines, then a few strokes and a dot of a head, until the road runs out under the trees."
+   }
+  ],
+  "beside": "No star shows in this print's sky, only a moon: the stars its title promises are red lanterns, hoisted into it from behind the fences along the lane. Vincent van Gogh's Café Terrace at Night, painted in 1888, also runs a street back into the night, between dark house fronts toward a gap, with small walkers out on the paving, one of them a woman in red. Over its rooftops a wedge of deep blue holds real stars, and the light people made never climbs to meet them: it stays down in lit windows and a lamp under the yellow awning, above the terrace tables.",
+  "refs": [
+   {
+    "id": "cafe-terrace-at-night",
+    "text": "Café Terrace at Night"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "tsukioka-yoshitoshi-umewakamaru-abandoned-on-the-banks-of-th": {
+  "mv": 6,
+  "see": "A woodblock triptych: three upright sheets printed to join as one night scene on a riverbank. On the left a bearded man in a blue robe patterned with large white flowers, a straw-wrapped bundle and rope on his back, leans forward; in the centre a boy in a red robe and pale lavender trousers has sunk to the ground at the bank's edge; on the right a full moon hangs over open water. Blossoming branches frame the top, petals blow and fine rain slants throughout.",
+  "about": "The boy in red is Umewakamaru, in the legend the son of a Kyoto courtier, tricked on the shore at Ōtsu by a dealer in people and led away east. The bearded man with the rope and the straw bundle on his back is probably the legend's dealer. The print chooses the moment the boy's strength gives out on the bank. Laid side by side, the three sheets play as one stage read from left to right. Wind, rain and the man's reach all push from his sheet toward the moon's, the sky clears as it goes, and the last sheet, where all of it is heading, holds no figure at all.",
+  "craft": "Hair is printed stroke by stroke. The man's loose hair and the boy's bound hair are massed from fine, close black lines laid over a grey printing that shows between them. Where the hair meets the forehead the strokes thin out over a band of that grey before the skin begins, so neither hairline is closed by an outline. The design spans three large sheets set upright, each printed separately and drawn to be laid edge to edge, so the picture runs on through the joins.",
+  "context": "The same story is told in Sumidagawa, a Noh play by Kanze Motomasa. A mother crazed by her son's theft reaches the Sumida ferry; made to play the madwoman before she may cross, she answers with Narihira's poem from the Tale of Ise, which asks the miyakodori, the capital bird, whether the one he loves still lives. The dying boy of the legend had left a poem to that same bird, asking it to tell anyone who came looking that he had vanished like dew on the Sumida's bank. Unlike most madwoman plays, it ends in no reunion: the child is already dead when she arrives. In 1883 the same publisher also issued Yoshitoshi's triptych of Taira no Kiyomori in his fatal fever, in the same three-sheet format that here holds a stolen child.",
+  "deeper": [
+   {
+    "t": "Rain across a clear moon",
+    "x": 0.71,
+    "y": 0.06,
+    "w": 0.19,
+    "h": 0.36,
+    "body": "The full moon in the right-hand sheet has no cloud anywhere near it, yet thin diagonal lines run straight over its face. They are the rain, slanting from upper left to lower right as it does on every sheet. The lines show pale against the night sky and turn grey where they cross the yellow, so the shower plainly falls between us and the moon. Around the disc the blue warms faintly for a short distance, a printed halo graded off into the sky. The branch over the moon's upper right is a black silhouette, every twig sharp against the yellow. Two weathers share this sky: dark cloud banks over the left and centre sheets, a clear moon here, and the rain running through both."
+   },
+   {
+    "t": "The reaching hand",
+    "x": 0.12,
+    "y": 0.17,
+    "w": 0.2,
+    "h": 0.38,
+    "body": "The man's free hand is the leading edge of his whole body: open, fingers spread and slightly hooked, held out toward the centre sheet where the boy has fallen. Everything else on him leans the same way. He stoops, head thrust ahead of his shoulders, lips drawn back on a row of bared teeth, the eye narrowed in creases. The loose ends of the rope coiled about his shoulders lift and stream to the right, parallel to his arm, as do the petals beside his head, so wind and man press in one direction. The robe is deep blue stripes in several shades under large white many-petalled roundels and green leaves. His other hand closes round the corded grip of the long sword slung across his body, just below its yellow end."
+   },
+   {
+    "t": "The trunk between them",
+    "x": 0.24,
+    "y": 0.3,
+    "w": 0.2,
+    "h": 0.62,
+    "body": "One trunk rises from the bottom edge of the left sheet and climbs diagonally into the centre sheet, crossing the join between two separately printed sheets. The design carries it through the cut and on upward, so the same tree spreads its canopy over the middle, its branches running on along the top edge into the right sheet. The bark is printed as ragged black marks over a pale grey bed, its outline serrated like torn paper, a hard diagonal over a calm river whose horizon runs on behind it at nearly one height. The trunk is also what stands between the two figures. The man's open hand stops in the air on its left; the boy goes down on its right. Petals blown from the branches above the man cross it in a loose arc that falls toward the boy."
+   },
+   {
+    "t": "The tilted face",
+    "x": 0.43,
+    "y": 0.36,
+    "w": 0.14,
+    "h": 0.3,
+    "body": "The boy's head has dropped sideways toward his shoulder, so the face lies steeply tilted, the eye on our right set well below the other, both lowered under heavy lids, lips parted on a glimpse of teeth. Two dark ink smudges sit high on the forehead, well above the eyes: painted brows, which the bearded man does not wear. His skin is printed paler and cooler than the man's tan. Above him one arm is thrown up, the hand bent at the wrist with a crooked forefinger among the falling petals, and the sleeve behind it stands up stiff as a fan, flushed from red through pink to yellow. A few loose strands slip from the bound black hair and blow out to the right."
+   },
+   {
+    "t": "The hand at the brink",
+    "x": 0.36,
+    "y": 0.58,
+    "w": 0.26,
+    "h": 0.34,
+    "body": "The boy's last hold is a bare hand set palm-down on the brown bank, fingers bent at the knuckles and their tips pressed to the earth, a short reach from where the ground breaks off into the river. Beyond that lip the water darkens to a deep blue. The rest of him has folded onto his knees. His wide lavender trousers are drawn differently from the robe above: zigzag crease lines crowd their insides, cloth crumpling as he goes down, while the red robe is laid in broad flat planes marked with short dark fold strokes. Bundles of straw bind his ankles, bare toes showing beneath, travelling gear like the man's straw sandals on the left, and a black-scabbarded sword sits at his waist on pale green cords. That red is the strongest in the scene, matched only by the printed red block of lettering in the far corner, and it sits where the boy is weakest: low on the ground, at the edge."
+   },
+   {
+    "t": "The hat on the ground",
+    "x": 0.1,
+    "y": 0.6,
+    "w": 0.2,
+    "h": 0.37,
+    "body": "Behind the man's legs a wide straw hat lies on the bank, crown up, its brim printed as fine concentric bands of buff and olive, with pale ties showing beneath it. No one is wearing it; he has set it down or let it fall. His feet are planted one ahead of the other in straw sandals, calves bound in striped wrappings knotted at the ankle, each toe drawn. The ground is a flat brown, tufted with dark grass and strewn with petals, and one petal has settled on the hat's brim."
+   },
+   {
+    "t": "The moon's path",
+    "x": 0.7,
+    "y": 0.56,
+    "w": 0.22,
+    "h": 0.42,
+    "body": "Below the moon the river carries its reflection as a column of yellow flakes, printed in the same yellow as the disc itself and no dimmer. The column is warmest down its middle and paler at its frayed edges, and it widens as it comes toward us, from small chips at the horizon to broad torn shapes at the bottom. Between the flakes run the ripples, a darker blue-grey cut as short horizontal dashes. The water lightens toward this side, from deep blue at the boy's bank to a pale green-blue under the moon. Petals blown in from the left float on the path, outlined in black."
+   }
+  ],
+  "beside": "Neither boy dies within reach of the parent who would mourn him, and each picture puts strangers in that parent's place: beside Umewakamaru, while he still lives, the man who probably led him away; around Icarus, after death, three women who grieve. In The Lament for Icarus, which Herbert James Draper painted in 1898, the father of the myth is nowhere. His son lies on a rock across his own wings, still strapped into them, one arm hanging slack. Two women bend over the body, one raising a small lyre, and a third rises from the shallows below, mourners the old story never gave him.",
+  "refs": [
+   {
+    "id": "herbert-james-draper-the-lament-for-icarus",
+    "text": "The Lament for Icarus"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
  "jan-davidsz-de-heem-festoon-of-fruit-and-flowers": {
   "mv": 6,
   "see": "A garland hangs from a ring at the top edge, bound with a blue ribbon, in a dark, arched stone niche with a ledge at its foot. Its fruit runs from cherries, peaches and blackberries at the top, through grapes, a split pomegranate, pale plums, a fig, an orange and two large yellow fruits, one warty and one ribbed, to medlars, red tassels, wheat and catkins below. A rose, a white flower and blue morning glories sit near the top. Butterflies, beetles, ants, a fly and a snail sit on it and in the dark around it.",

@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "meindert-hobbema-a-watermill": {
+  "about": "Meindert Hobbema painted this watermill about 1664, and more than once from different sides: here the wheel stands beside the miller's tiled house, and a later scholar found the same building in several other pictures of his.",
+  "deep": "The man in red at the yard's right edge gave this picture its old title, for a job he is not doing: his two hands are set on the top of an upright cask, pushing, and neither holds a tool. John Smith, the dealer, singled him out in 1835 as repairing a cask, and his supplement of 1842 made that the name, A Man repairing Casks. The paint backs his choice of worker over building. Its two strongest notes, the red of that small jacket and the falling water's white, sit level with each other.",
+  "by": "Opus 5.5"
+ },
+ "johannes-cornelisz-verspronck-portrait-of-maria-van-strijp": {
+  "about": "Maria van Strijp, from a Haarlem cloth family, married Eduard Wallis, a cloth merchant, in 1647; five years later the couple went to Verspronck, who had painted her widowed mother, to paint them as a pair.",
+  "deep": "Her jewels and lace-trimmed dress have been reckoned worth far more than the portrait of her, and the black lace on that dress was made by taking paint away. Verspronck scored its pattern into the wet black of the bodice, so the fine grey lines it leaves are the dress's first coat of paint, showing through the cuts. The fan's ribs were incised into wet paint too, and the pale lines, some of them doubled, along its dark guard fit those cuts. Where he softened the last highlights while the paint was still tacky, a technical study found two of his fingerprints, in her ring finger and little finger.",
+  "by": "Opus 5.5"
+ },
+ "willem-van-de-velde-the-younger-dutch-ships-in-a-calm": {
+  "about": "Van de Velde's becalmed fleet dates from about 1665, as the Dutch Republic went to war with England; the curator Pieter Roelofs sees one new type of warship shown six times, from bow, stern and broadside.",
+  "deep": "Hanging slack from the yards of both big ships, the sailcloth fits either story told of this fleet. One reading sees a squadron making ready to sail, sails going up, anchors weighed. Robinson, who catalogued the van de Veldes, thought it probably a fleet of Indiamen, merchantmen of the Indies trade, on their return. The sailors strung along a yard may be loosing sail or stowing it, and the picture does not say which. The barge at least has a heading, its oarsmen pulling it to our right and its trumpet's bell raised toward the big carved stern ahead.",
+  "by": "Opus 5.5"
+ },
+ "paul-cezanne-still-life-with-bread-and-eggs": {
+  "about": "When cracks led a conservator to X-ray this canvas in 2022, it showed a man's portrait beneath, painted with the canvas upright before Cézanne turned it on its side for the bread and eggs.",
+  "deep": "The bread and eggs are as mild as subjects come; their paint is not. The arrangement is decorous: everything in one low band under a black wall, name and year at lower left, a date he put on only a handful of pictures. In March 1865 he wrote to Pissarro that he and another painter were taking canvases to the Salon to make the academicians blush with rage and despair; this one may have been among them, and refused. If so, its order courted the jury and its handling goaded it. The big cloth breaks that order, spilling past the table's front to the bottom edge, white heaped on white.",
+  "by": "Opus 5.5"
+ },
+ "thomas-couture-study-head-of-a-pifferaro": {
+  "about": "About a decade after his 1867 book told students to stop painting Italians and be Parisians, Couture painted this sketch of a pifferaro, an Abruzzi peasant piper of the kind who played in Rome before Christmas.",
+  "deep": "The beard shows the start of an order Couture taught. Below the cheek its short ochre strokes ride the crests of the weave, and a thin brown laid before them shows in the gaps. Ernest Longfellow, a pupil in Couture's last years, recorded his usual order: shadows laid in thin with a little bitumen and light red, then the lights loaded on, then, once the shadows turned sticky, the proper colours dragged into them. Where the light lands, on the cheek and the cream shirt, the paint sits opaque; under the brim the shadow lies thin.",
+  "by": "Opus 5.5"
+ },
+ "francisco-miralles-resting": {
+  "about": "Francisco Miralles, long settled in Paris, painted this fashionable young woman at rest in a meadow in 1881; dealers, a biographer later wrote, competed for his elegant women, and buyers from the Americas above all bought them.",
+  "deep": "Two photographs of this panel disagree about its signature. In the older one, cursive lettering sits in the corner below-left of the parasol's tip, read as A Stevens, as the Belgian Alfred Stevens signed. Miralles's biographer, his lifelong friend's son, linked the painter's work with Stevens's, whose elegant women fetched more, and declared himself sure that many Miralles paintings bought in the United States and Argentina carried Stevens's signature. He does not name this one, and no known record says how the photographs came to differ. In the current one that corner is bare grass, and a signature the older one lacks is brushed across the bottom of the pale shape in the pond.",
+  "by": "Opus 5.5"
+ },
+ "adolph-tidemand-wedding-procession-through-the-forest": {
+  "about": "Finished in 1873, this wedding party fording a stream went to that year's Vienna World Exhibition, where a correspondent wrote that Norway would make a stir chiefly through Tidemand and the landscapist Gude, each with a masterpiece.",
+  "deep": "The smiling pair offered a glass and the pines overhead go back to one summer, 1871: laughing girls and rocks painted at Vikør in Hardanger, a forest painted that August at Ekeberg, outside Christiania. In Düsseldorf the two were joined at one ford. A white horse studied in Hardanger may lie behind the bride's grey. The figure drawings include a man carrying a girl over the stream and one titled a boy pulling off his boots; on the bank a boy, one foot bare, grips the shoe still on the other. Another, a fiddler wiping sweat from his brow, is the man seated far right, mopping his forehead with a red cloth.",
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-whaling-off-the-goto-islands-from-the-ser": {
+  "about": "About 1833 Hokusai designed ten fishing scenes titled \"a thousand pictures of the sea\", which spoken can sound like \"a sea of wisdom\"; this sheet's title word kujira tsuki, \"whale-striking\", was an old name for whaling.",
+  "deep": "Two fleets, a thatched shore and a hut on the headland make one hunt, and on the Gotō Islands a hunt was the business of whole villages: one whale caught, ran a saying there, enriched seven bays. On one island the Arikawa whaling group, founded in 1691, posted watchmen on a whale-watching hill, and its founder sued a neighbouring village at Edo over the bay's sea boundary, and won. The water was claimed, watched and crewed. Nothing on the sheet names that bay. The hut high on the headland stands on the kind of ground those watchmen used, a small figure seated low at the rail of its open front.",
+  "by": "Opus 5.5"
+ },
+ "utagawa-hiroshige-ii-one-hundred-famous-views-of-various-pro": {
+  "about": "Signed simply “Hiroshige” in 1861, three years after Hiroshige died, this woodblock print of an Edo lane under tall lantern poles is by his pupil Shigenobu, who married into the master's family and took his name.",
+  "deep": "Each red light over this lane was hoisted for the dead, and hoisted to outdo the house next door. A cleric walking the Aoyama road in 1814 wrote that every gunman's house there raised a tall lantern to the spirits through Bon, each striving to hang highest, until they stood three times a temple lantern's height and, from far off, glittered like stars. The nickname remembered the glitter and forgot the dead. Over the lane's end the print seems to take that view: red points hang free of any pole in the deep blue, claimed by no house. One lantern hangs drawn in full on its cord, near enough to belong to someone.",
+  "by": "Opus 5.5"
+ },
+ "tsukioka-yoshitoshi-umewakamaru-abandoned-on-the-banks-of-th": {
+  "about": "This three-sheet woodblock print of 1883 shows the stolen boy Umewakamaru at the Sumida; a red block at lower right names its makers: Yoshitoshi by his everyday name, Tsukioka Yonejirō, publisher Akiyama, printer Tsune, carver Yamamoto.",
+  "deep": "The riverbank under the boy's hand is not yet a famous place. The legend makes it one only after he dies here: a holy man and the villagers heap a mound over him and plant a willow, a year later his mother finds the grave, and from her grief grows a temple. The print's title files the scene among the famous places of the east, yet in 1883 that temple stood abolished, renamed a shrine in the Meiji campaign against Buddhism, and was refounded only in 1888. Yoshitoshi sets his scene before anything has been raised. The tree arching over the fallen boy is in blossom, and no willow grows beside it.",
+  "by": "Opus 5.5"
+ },
  "jan-davidsz-de-heem-festoon-of-fruit-and-flowers": {
   "about": "When French armies invaded the Dutch Republic in 1672, de Heem left the Utrecht studio where others came to work with him and returned to Antwerp; a specialist places this garland in his first years back.",
   "deep": "The dark behind this garland was painted after it, according to a technical study of the paint layers in five still lifes by de Heem, this one included. Here he first laid in the line the swag would follow and set the flowers as egg shapes larger than the finished blooms; on the orange, the arsenic yellows and oranges lie only on its lit side. In all five the dark came last, mostly lapping over outlines, so the space behind was made after what stands in front of it. The study found insects and wheat stalks painted over the dark, last of all. At upper right that dark shows through a beetle's spread hind wings.",
