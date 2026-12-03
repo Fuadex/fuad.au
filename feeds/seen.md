@@ -706,6 +706,7 @@ Generated 2026-12-03 · 3276 titles · per medium, favourites first, then by Fua
 - **Glass Onion: A Knives Out Mystery** — 2022 · Rian Johnson · US · Comedy, Crime, Mystery · rated 6/10 · seen 2025-02-10
 - **Godzilla** — 2014 · Gareth Edwards · US · Action, Drama, Science Fiction · rated 6/10 · seen 2014-05-18
 - **Gojira Mainasu Wan** — 2023 · JP · rated 6/10 · seen 2023-12-18
+- **Gojira Mainasu Zero** (Godzilla Minus Zero) — 2026 · Takashi Yamazaki · JP · rated 6/10 · seen 2026-12-02
 - **Gone Girl** — 2014 · David Fincher · US · Mystery, Thriller, Drama · rated 6/10 · seen 2014-10-10
 - **Gravity** — 2013 · Alfonso Cuarón · US · Science Fiction, Thriller, Drama · rated 6/10 · seen 2014-03-10
 - **Hail, Caesar!** — 2016 · Joel Coen, Ethan Coen · US · Comedy, Mystery · rated 6/10 · seen 2018-01-30
@@ -1003,7 +1004,6 @@ Generated 2026-12-03 · 3276 titles · per medium, favourites first, then by Fua
 - **Flubber** — 1997 · Les Mayfield · US · Comedy, Family, Science Fiction · seen 2003-11-26
 - **Forever Young** — 1992 · Steve Miner · US · Adventure, Fantasy, Drama · seen 2004-05-09
 - **Free Willy** — 1993 · Simon Wincer · US · Family, Adventure, Drama · seen 2005-05-12
-- **Gojira Mainasu Zero** (Godzilla Minus Zero) — 2026 · Takashi Yamazaki · JP · seen 2026-12-02
 - **Gone in Sixty Seconds** — 2000 · Dominic Sena · US · Action, Crime, Thriller · seen 2005-09-29
 - **Groundhog Day** — 1993 · Harold Ramis · US · Romance, Fantasy, Comedy · seen 2006-11-27
 - **Hancock** — 2008 · Peter Berg · US · Fantasy, Action · seen 2010-04-12
