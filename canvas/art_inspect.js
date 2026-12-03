@@ -42168,7 +42168,7 @@ window.CANVAS_INSPECT = {
 
  "see": "Two young women in near-matching white day dresses sit side by side on a flowered sofa, filling the canvas almost edge to edge. Their pale spotted gowns fuse into one broad field of white; the chintz cushion riots with red and pink blooms behind them. Above hangs what reads as a mounted Japanese fan-painting on a plain wall; a slim plant rises at far left. The woman on the right holds an open wooden fan low at the center; the left one's hands rest in her lap. Cool blues, warm florals, and a great deal of high-key white carry the eye.",
 
- "about": "It is a picture about likeness and the small distances inside it. The two women, dressed alike, posed alike, become a single luminous mass, and the painting invites you to sort them: the darker, downcast composure on the left against the fairer, more alert bearing on the right. Morisot makes doubling the subject rather than portraiture of two individuals. The shared dress, the symmetry, the mirrored ovals of the faces press them toward one identity; the difference in coloring, gaze, and hands quietly pulls them apart. The real subject is that oscillation between merged and separate that so matched a pair can produce.",
+ "about": "It is a picture about likeness and the small distances inside it. The two women, dressed alike, posed alike, become a single luminous mass, and the painting invites you to sort them: the darker-haired woman on the left, who meets our eyes, against the fairer one on the right, whose eyes drop toward the fan. Morisot makes doubling the subject rather than portraiture of two individuals. The shared dress, the symmetry, the mirrored ovals of the faces press them toward one identity; the difference in coloring, gaze, and hands quietly pulls them apart. The real subject is that oscillation between merged and separate that so matched a pair can produce.",
 
  "craft": "The method is a bright, thinly loaded touch that keeps the whole surface breathing. White is built from cool grey-blue and warm cream so the two gowns read as one field yet never go chalky. Morisot orchestrates a near-symmetry and then breaks it: warm hair and floral chintz answer the cool dress, keeping the picture from freezing into a diagram. Contours stay open, brushed rather than drawn, so figures and patterned ground share one atmosphere. The framed fan above and the held fan below pin a vertical axis through the middle, steadying a composition that is otherwise all lateral spread.",
 
@@ -42188,7 +42188,7 @@ window.CANVAS_INSPECT = {
 
    "h": 0.42,
 
-   "body": "Set the two faces against each other and the painting's whole game surfaces. Both are the same oval, same central part, same downward-tilted calm, and at first they read as one face printed twice. Then the differences declare themselves: the woman on the left is darker-haired, her eyes lowered and inward, her mouth set; the one on the right is fairer, warmer in the cheek, her gaze angled off to the side and more awake to the room. Morisot has weighted them unequally on purpose. The left face is cooler and more shadowed, the right catches more light and warmer skin, so even the paint temperature separates them. Look how little it takes to individuate near-identical sitters, and how the eye, once it starts, cannot stop measuring one against the other. That restless comparing is the picture's true engine, staged in the smallest distances between two nearly matching heads.",
+   "body": "Set the two faces against each other and the painting's whole game surfaces. Both are the same oval, same central part, same composed calm, and at first they read as one face printed twice. Then the differences declare themselves: the woman on the left is darker-haired, her eyes level and turned out to meet ours, her mouth set; the one on the right is fairer, warmer in the cheek, her eyes lowered and inward, angled down toward the fan. Morisot has weighted them unequally on purpose. The left face is cooler and paler, the right warmer in the skin, so even the paint temperature separates them. Look how little it takes to individuate near-identical sitters, and how the eye, once it starts, cannot stop measuring one against the other. That restless comparing is the picture's true engine, staged in the smallest distances between two nearly matching heads.",
 
    "flags": []
 
@@ -56483,13 +56483,13 @@ window.CANVAS_INSPECT = {
 
    "t": "The name written on the ground",
 
-   "x": 0.0465,
+   "x": 0.049,
 
    "y": 0.7895,
 
-   "w": 0.207,
+   "w": 0.2045,
 
-   "h": 0.161,
+   "h": 0.1535,
 
    "body": "The signature is not tucked into a corner but laid flat on the paving in the empty foreground: JVLES ADLER in capitals, and under it a second line with the city and the year. It is the only writing in the picture, set at the height of the feet, in the zone the queue does not occupy. Just above it a pale scrap lies on the stone, the brightest mark on the whole of the paving, and the ground around it is dragged in long horizontal strokes that let the canvas weave show through. The choice of place matters. He puts his name in the empty part, on the stone the poor are standing on, rather than in the dark where it would disappear. Thirty-eight years after he wrote it there, in March 1944, Adler was denounced by a pharmacist for being in the square des Batignolles, a garden closed to Jews, and interned at the hospice Picpus, an annexe of Drancy."
 
@@ -58187,13 +58187,13 @@ window.CANVAS_INSPECT = {
 
    "t": "The load",
 
-   "x": 0.2758,
+   "x": 0.269,
 
-   "y": 0.2781,
+   "y": 0.2643,
 
-   "w": 0.1919,
+   "w": 0.1992,
 
-   "h": 0.1768,
+   "h": 0.1841,
 
    "body": "Start with the bear, riding above the line of the hats, the only large warm dark in a field of cold. Fałat gives it far less drawing than he gives the men: the body is a slab of burnt brown and dull red pulled on in wide dragging strokes, resolving into an animal only at the right end, where a muzzle, an ear and an eye come out of the mass. That vagueness is deliberate. Carried, the bear is no longer a creature but a weight, and it is painted as weight. Notice what it does to the silhouette too. Because it bridges four or five men, the group reads at first glance as one large body with too many legs, which is exactly what a bear-carrying party looks like from a distance."
 
@@ -58203,13 +58203,13 @@ window.CANVAS_INSPECT = {
 
    "t": "Where the blood is",
 
-   "x": 0.3655,
+   "x": 0.3621,
 
-   "y": 0.3256,
+   "y": 0.3138,
 
-   "w": 0.1338,
+   "w": 0.1389,
 
-   "h": 0.2357,
+   "h": 0.2455,
 
    "body": "The crimson here is a scatter of red flecks over the bearer's collar, where the bear's jaw, tongue lolling, comes down on his shoulder. The other warm notes, the brick faces, the rust of a sheepskin, a dark red coat at the back of the party, the clouds, are laid as broader, quieter colour; this one is broken into separate touches, and here the paint is allowed to look wet. Fałat then sets the two heads nearly level and close in size: the animal's, mouth open, and the man's, mouth open, bearded, cheek scoured red by cold. He keeps the man's eyes lowered, off the thing on his shoulder. The argument of the whole canvas is made here, in one small patch, without a gesture or a raised trophy anywhere."
 
@@ -58219,13 +58219,13 @@ window.CANVAS_INSPECT = {
 
    "t": "A rank of hats",
 
-   "x": 0.1595,
+   "x": 0.1482,
 
-   "y": 0.3167,
+   "y": 0.3046,
 
-   "w": 0.1919,
+   "w": 0.1992,
 
-   "h": 0.1964,
+   "h": 0.2046,
 
    "body": "Watch how the crowd is built. Fałat finishes a few heads and lets the rest carry on their hats alone: tall fur, low fur, soft cloth, each a different silhouette against the snow, so you count individuals by headgear before you reach a face. The light is low and warm and catches cheeks, beards and the edges of the caps against coats kept in shadow; that is what stops a row of dark shapes collapsing into a smudge. Behind the second head two gun barrels angle up and cross. One more rises among the stragglers behind the bear, another over a hooded shoulder in the wood, yet in a picture about a shooting every gun is stowed or shouldered, none held to aim."
 
@@ -58235,13 +58235,13 @@ window.CANVAS_INSPECT = {
 
    "t": "The bare hand",
 
-   "x": 0.0898,
+   "x": 0.0759,
 
-   "y": 0.4542,
+   "y": 0.4478,
 
-   "w": 0.0989,
+   "w": 0.1027,
 
-   "h": 0.1833,
+   "h": 0.1909,
 
    "body": "A fist closed on a bare wooden pole, ungloved, in weather that has frozen everything else in the picture. Fałat paints it a dark chapped red and gives it firmer edges than he gives most of the faces. One detail carries the class of the work: nobody who owns this forest walks it barehanded. The pole matters as well. It is the tallest unbroken vertical on the left side, planted at a slight angle against the slope, and it steadies a corner of the design that is otherwise all diagonal movement. Take it away and the left third would slide straight out of the frame."
 
@@ -58251,13 +58251,13 @@ window.CANVAS_INSPECT = {
 
    "t": "The chain",
 
-   "x": 0.2338,
+   "x": 0.2254,
 
-   "y": 0.6447,
+   "y": 0.6462,
 
-   "w": 0.1395,
+   "w": 0.1448,
 
-   "h": 0.2292,
+   "h": 0.2387,
 
    "body": "At hip height, at the front of the party, a dark hound pushes its head out with its jaws open on a fleck of red tongue, and a chain runs from the bearded man's fist in a slack loop down to the snow and back toward the dog. The chain is perhaps fifteen touches of near-black paint, and the pressure changes along its length, heavier where a link catches the light, feathered where it turns, so it reads as forged iron rather than a drawn line. It repays attention because it is almost the only true line in a picture built from masses. It also carries information: the hunt's dog is still held in, led home on the chain beside the men who worked it. Fałat sets it against open snow, where a thin dark thread becomes the loudest thing available."
 
@@ -58267,13 +58267,13 @@ window.CANVAS_INSPECT = {
 
    "t": "Two kinds of snow",
 
-   "x": 0.2135,
+   "x": 0.2043,
 
-   "y": 0.7485,
+   "y": 0.7543,
 
-   "w": 0.3721,
+   "w": 0.3863,
 
-   "h": 0.2095,
+   "h": 0.2182,
 
    "body": "The most instructive square in the painting, because the two ways Fałat paints snow sit side by side. At the left, where boots have just been, the snow is broken into thick lilac and white clods with real relief on the surface; you can see the ridges the brush left standing. A hand's width to the right, where boots have left only separate prints, it goes thin and flat, long horizontal sweeps of grey-blue with the canvas weave reading through them, plus a few small lavender dashes for twigs and debris. Disturbance is painted as thickness of paint. It tells you something about the moment, too: past the clods there are only separate prints and no churned track running back to the treeline, so the trail is short and fresh, and you are watching a passing rather than a route."
 
@@ -58283,13 +58283,13 @@ window.CANVAS_INSPECT = {
 
    "t": "Two clouds",
 
-   "x": 0.2769,
+   "x": 0.2701,
 
-   "y": 0.0219,
+   "y": 0,
 
-   "w": 0.1744,
+   "w": 0.181,
 
-   "h": 0.144,
+   "h": 0.1475,
 
    "body": "The sky is thin, cold and nearly empty, and then two small apricot smears placed off-centre. They do a great deal of work. They fix the hour, a low sun late in a short winter day, which also suits the cool blue cast over the snow below. And they license every warm note beneath them; without these, the brick faces and the rust-brown bear would read as arbitrary colour instead of as one light falling on everything. Look at the handling as well. This is one of the thinnest passages in the picture, thin enough that the weave reads through the blue, while frost-covered twigs are drawn up into it in dark hooks. Sky thin, the snow on the branches thick, the reverse of what you would expect."
 
@@ -58299,13 +58299,13 @@ window.CANVAS_INSPECT = {
 
    "t": "The half with no story",
 
-   "x": 0.5813,
+   "x": 0.5861,
 
-   "y": 0.121,
+   "y": 0.1007,
 
-   "w": 0.2937,
+   "w": 0.3049,
 
-   "h": 0.8269,
+   "h": 0.8613,
 
    "body": "Almost half the canvas has no event in it, only a hooded straggler with a gun and another figure half-lost in the brush, and Fałat spends some of his best painting there. Each load of snow on the young tree in front is a separate loaded touch with a blue-grey shadow set underneath, so the branch acquires a front and a back; behind it the thicket goes cool and unfocused, which is what holds the fir forward. Leaning and fallen trunks cross the space on long diagonals and lean the right side back toward the figures. Nothing here is treated as backdrop. It competes with the men for attention, and the picture is stronger for it, because this is the wood that gave up the bear and it carries no mark of what happened. The place has already gone back to being cold and quiet."
 
@@ -58315,13 +58315,13 @@ window.CANVAS_INSPECT = {
 
    "t": "Signed into the snow",
 
-   "x": 0.835,
+   "x": 0.8495,
 
-   "y": 0.895,
+   "y": 0.9069,
 
-   "w": 0.1475,
+   "w": 0.1505,
 
-   "h": 0.091,
+   "h": 0.0931,
 
    "body": "Bottom right, in open snow at the far end of the diagonal from the bear: Juljan Fałat, and 92, written with a fine brush in a grey-blue only a shade darker than the snow it lies in, far lighter than the dark stems of the young trees to its left. It makes a useful calibration tool. Hold that grey against a true white and the whole field declares itself; the open snow here is not white but a family of blues, lilacs and creams. It is also placed where the eye arrives once it has finished walking the party across the canvas, which is a way of ending a picture rather than stamping it."
 

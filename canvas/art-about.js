@@ -1742,7 +1742,7 @@ by: "Opus 4.8" },
 
 "julian-fa-at-powrot-z-polowania-na-niedzwiedzia": {
 
- "about": "A dozen men carrying a dead bear home through the snow, 1892: two metres of studio canvas built from a Radziwiłł hunt at Nieśwież that, Fałat said, sent him back to Warsaw a different artist.",
+ "about": "A dozen men bringing a dead bear home through the snow, 1892: two and a half metres of studio canvas built from a Radziwiłł hunt at Nieśwież that, Fałat said, sent him back to Warsaw a different artist.",
 
  "deep": "The kill is here; the shot is not. Count the guns: four barrels, slung or shouldered, none aimed. Fałat takes the scale and finish of a magnate's trophy picture and spends them on the village that beat, hauled and carried. Look for the crimson — a scatter of red where the bear's jaw comes down on a bearer's shoulder, the paint there allowed to look wet. Animal head and man's head sit at the same height, both mouths open, and he keeps the man's eyes lowered. Then the right half gives it all up: untouched snow, no churned track back to the treeline. The wood has already closed over it.",
 
@@ -8372,7 +8372,7 @@ by: "Opus 4.8" },
 },
 "morisot-the-sisters": {
  "about": "The two women in matching white gowns, traditionally titled sisters, are named in Berthe Morisot's letters as the demoiselles Delaroche — not her siblings, and perhaps unrelated to each other; the near-twinning, painted in 1869, is her invention.",
- "deep": "Dressed as one, they resist it. Two women spread across the canvas as a luminous field, their white gowns merging without a seam; at first glance the picture reads as sameness. Then small distances assert themselves: darker hair and lowered eyes on the left, fairer skin and a more alert gaze on the right, a ring catching light on one folded hand. The argument turns on that oscillation — symmetry and shared dress driving them toward a single self, difference quietly fracturing it. Flowered chintz behind them supplies warmth the pale gowns withhold; twin fan shapes, one mounted high and one held low, anchor a spine through the center. The setting is domestic, the subject restless.",
+ "deep": "Dressed as one, they resist it. Two women spread across the canvas as a luminous field, their white gowns merging without a seam; at first glance the picture reads as sameness. Then small distances assert themselves: darker hair and a level gaze out at us on the left, fairer skin and lowered eyes on the right, a ring catching light on one folded hand. The argument turns on that oscillation — symmetry and shared dress driving them toward a single self, difference quietly fracturing it. Flowered chintz behind them supplies warmth the pale gowns withhold; twin fan shapes, one mounted high and one held low, anchor a spine through the center. The setting is domestic, the subject restless.",
  "by": "Opus 4.8",
  "deepBy": "Sonnet 4.6"
 },
