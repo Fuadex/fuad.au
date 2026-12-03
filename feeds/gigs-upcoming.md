@@ -1,22 +1,10 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-02 · 618 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-03 · 606 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-01 (Tue) – 2026-12-02 · **Evanescence** — SGC HALL ARIAKE, Tokyo area · 65 plays · not seen live · top · Evanescence at SGC Hall Ariake · https://www.creativeman.co.jp/artist/2026/12evanescence/
-- 2026-12-02 (Wed) · **ZAZEN BOYS** — 豊洲PIT, Tokyo · 223 plays · seen live 1× · seen · THE MATSURI SESSION: ZAZEN BOYS, KIMONOS, Mukai Shutoku and Sakata Akira · https://eplus.jp/sf/detail/0630480001-P0030008P021001
-- 2026-12-02 (Wed) · **coldrain** — COMTEC PORTBASE, Nagoya · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.ticketjam.jp/tickets/coldrain/event_groups/337182
-- 2026-12-02 (Wed) · **Evanescence** — SGC Hall Ariake, Tokyo · 65 plays · not seen live · top · Evanescence Japan Tour 2026 · https://www.creativeman.co.jp/artist/2026/12evanescence/
-- 2026-12-02 (Wed) · **ASIAN KUNG-FU GENERATION** — 両国国技館, Tokyo · 61 plays · not seen live · top · 後藤正文50歳バースデーパーティー "Things That Keep Us Alive" · https://www.akglive.com/30th/
-- 2026-12-02 (Wed) · **a flood of circle** — CLUB CHAOS, Yokkaichi · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
 - 2026-12-02 (Wed) – 2026-12-03 · **aiko** — 日本ガイシホール, Nagoya · 41 plays · not seen live · top · aiko Live Tour「Love Like Pop vol.26」 · https://www.aiko.com/live/
-- 2026-12-02 (Wed) · **THE NOVEMBERS** — WWW X, Tokyo · 37 plays · not seen live · top · 情けの首 with SYNCHRONICITY · https://www-shibuya.jp/schedule/020021.php
-- 2026-12-02 (Wed) · **People In The Box** — 浜松 窓枠, Hamamatsu · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-02 (Wed) · **downy** — WWW X · 29 plays · not seen live · top · 情けの首 with SYNCHRONICITY · https://mag.digle.tokyo/news/281936
-- 2026-12-02 (Wed) · **UVERworld** — 大阪城ホール, Osaka · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 · https://www.uverworld.jp/feature/2026_live
-- 2026-12-02 (Wed) · **MUCC** — HEAVEN'S ROCK Saitama Shintoshin VJ-3, Tokyo area · 15 plays · not seen live · top · MUCC at HEAVEN'S ROCK Saitama-Shintoshin VJ-3 · https://www.songkick.com/metro-areas/30717-japan-tokyo?page=2
-- 2026-12-02 (Wed) · **Mrs. GREEN APPLE** — GLION ARENA KOBE, Kobe · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-03 (Thu) · **aiko** — クロコくんホール(日本ガイシホール), Nagoya · 41 plays · not seen live · top · aiko Live Tour「Love Like Pop vol.26」 · https://eplus.jp/sf/word/0000001215
 - 2026-12-03 (Thu) · **Fear, and Loathing in Las Vegas** — Fukuoka DRUM LOGOS, Fukuoka · 33 plays · not seen live · top · Fear, and Loathing in Las Vegas live · https://www.ticket.co.jp/sys/d/11071.htm
 - 2026-12-03 (Thu) · **EMNW** — Zepp Shinjuku, Tokyo · 11 plays · not seen live · top · EMNW To KAMASU “LOVING TO GET US BY” TOUR 2026 · https://eplus.jp/emnw
