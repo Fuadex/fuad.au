@@ -1,6 +1,316 @@
 {
- "generated": "2026-11-26",
+ "generated": "2026-12-04",
  "picks": [
+  {
+   "act": "Slight Slappers",
+   "events": [
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana, Slight Slappers, Kriegshog, and NEPENTHES",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "MOUNTAIN HIGH",
+     "venue": "Shindaita FEVER",
+     "city": "Tokyo",
+     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana @ Live House Fever",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 14.8
+  },
+  {
+   "act": "NEPENTHES",
+   "events": [
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana, Slight Slappers, Kriegshog, and NEPENTHES",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "MOUNTAIN HIGH",
+     "venue": "Shindaita FEVER",
+     "city": "Tokyo",
+     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana @ Live House Fever",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 14.8
+  },
+  {
+   "act": "DEV/NULL",
+   "events": [
+    {
+     "d": "2026-12-06",
+     "title": "Melt-Banana",
+     "venue": "Heavysick Zero",
+     "city": "Nakano",
+     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
+    },
+    {
+     "d": "2026-12-06",
+     "title": "Melt-Banana, DEV/NULL, and Passenger Of Shit",
+     "venue": "Heavysick Zero",
+     "city": "Nakano",
+     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
+    },
+    {
+     "d": "2026-12-06",
+     "title": "Melt-Banana @ Heavysick Zero",
+     "venue": "Heavysick Zero",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "Passenger Of Shit",
+   "events": [
+    {
+     "d": "2026-12-06",
+     "title": "Melt-Banana",
+     "venue": "Heavysick Zero",
+     "city": "Nakano",
+     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
+    },
+    {
+     "d": "2026-12-06",
+     "title": "Melt-Banana, DEV/NULL, and Passenger Of Shit",
+     "venue": "Heavysick Zero",
+     "city": "Nakano",
+     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
+    },
+    {
+     "d": "2026-12-06",
+     "title": "Melt-Banana @ Heavysick Zero",
+     "venue": "Heavysick Zero",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "Kriegshog",
+   "events": [
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana, Slight Slappers, Kriegshog, and NEPENTHES",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    },
+    {
+     "d": "2026-12-20",
+     "title": "Melt-Banana @ Live House Fever",
+     "venue": "Live House Fever",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "OOIOO",
+   "events": [
+    {
+     "d": "2027-02-14",
+     "title": "Melt-Banana",
+     "venue": "Spotify O-Nest",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+    },
+    {
+     "d": "2027-02-14",
+     "title": "Melt-Banana @ Spotify O-Nest",
+     "venue": "Spotify O-Nest",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+    },
+    {
+     "d": "2027-02-14",
+     "title": "AMA no MATSURI AMA music&food party",
+     "venue": "Spotify O-nest",
+     "city": "Tokyo",
+     "url": "https://shibuya-o.com/nest/schedule/ama-no-matsuri/"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "DAVE HILL",
+   "events": [
+    {
+     "d": "2026-12-15",
+     "title": "A Perfect Circle plus Special Guests PUSCIFER / DAVE HILL",
+     "venue": "Zepp DiverCity Tokyo",
+     "city": "Tokyo",
+     "url": "https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/"
+    },
+    {
+     "d": "2026-12-17",
+     "title": "A Perfect Circle plus Special Guests PUSCIFER / DAVE HILL",
+     "venue": "Zepp Osaka Bayside",
+     "city": "Osaka",
+     "url": "https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/"
+    }
+   ],
+   "with": [
+    "A Perfect Circle",
+    "Puscifer"
+   ],
+   "score": 8.5
+  },
+  {
+   "act": "BLACK GANION",
+   "events": [
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana",
+     "venue": "Shibuya Cyclone",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana @ Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 7.4
+  },
+  {
+   "act": "Goth-Trad",
+   "events": [
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana",
+     "venue": "Shibuya Cyclone",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana @ Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 7.4
+  },
+  {
+   "act": "schizophragm",
+   "events": [
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana",
+     "venue": "Shibuya Cyclone",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana @ Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 7.4
+  },
+  {
+   "act": "Killer Bong",
+   "events": [
+    {
+     "d": "2027-02-14",
+     "title": "Melt-Banana",
+     "venue": "Spotify O-Nest",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+    },
+    {
+     "d": "2027-02-14",
+     "title": "Melt-Banana @ Spotify O-Nest",
+     "venue": "Spotify O-Nest",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 7.4
+  },
   {
    "act": "Suede",
    "events": [
@@ -92,190 +402,6 @@
     "Bloc Party"
    ],
    "score": 4.9
-  },
-  {
-   "act": "hardnuts",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "hardnuts pre. (what we) pray for vol.1",
-     "venue": "Spotify O-nest",
-     "city": "Tokyo",
-     "url": "https://shibuya-o.com/nest/schedule/hardnuts-pre-what-we-pray-for-vol-1/"
-    },
-    {
-     "d": "2027-02-21",
-     "title": "Moon in June pre. “saturdays = Youth” #9",
-     "venue": "Shimokitazawa SHELTER",
-     "city": "Tokyo",
-     "url": "https://www.loft-prj.co.jp/schedule/shelter/369393"
-    }
-   ],
-   "with": [
-    "Enfants",
-    "Moon in June"
-   ],
-   "score": 4.3
-  },
-  {
-   "act": "ROCKY&TheSWEDEN",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "SLIGHT SLAPPERS",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "RAGS",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "KRIEGSHÖG",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "NEPENTHES",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "AI (BATORS MADNESS)",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "DADDY-O-NOV (BACK FROM THE GRAVE)",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "MOUNTAIN HIGH",
-     "venue": "Shindaita FEVER",
-     "city": "Tokyo",
-     "url": "https://www.fever-popo.com/schedule/2026/12/2016.html"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 3.7
-  },
-  {
-   "act": "カオスのオーロラソース",
-   "events": [
-    {
-     "d": "2027-01-12",
-     "title": "カオスのオーロラソース THE KEBABS／9mm parabellum bullet",
-     "venue": "LIQUIDROOM",
-     "city": "Tokyo",
-     "url": "https://www.liquidroom.net/schedule/chaosaurorasauce_20270112"
-    }
-   ],
-   "with": [
-    "9mm Parabellum Bullet"
-   ],
-   "score": 3.6
-  },
-  {
-   "act": "THE KEBABS",
-   "events": [
-    {
-     "d": "2027-01-12",
-     "title": "カオスのオーロラソース THE KEBABS／9mm parabellum bullet",
-     "venue": "LIQUIDROOM",
-     "city": "Tokyo",
-     "url": "https://www.liquidroom.net/schedule/chaosaurorasauce_20270112"
-    }
-   ],
-   "with": [
-    "9mm Parabellum Bullet"
-   ],
-   "score": 3.6
-  },
-  {
-   "act": "SODA!",
-   "events": [
-    {
-     "d": "2026-12-22",
-     "title": "nest 30th Anniversary “ZAZEN BOYS × SODA!”",
-     "venue": "Spotify O-nest",
-     "city": "Tokyo",
-     "url": "https://shibuya-o.com/nest/schedule/nest-30th-anniversary-zazen-boys-x-soda/"
-    }
-   ],
-   "with": [
-    "ZAZEN BOYS"
-   ],
-   "score": 3.4
   }
  ]
 }
