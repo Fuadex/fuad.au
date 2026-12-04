@@ -1,98 +1,7 @@
 {
- "generated": "2026-12-03",
- "count": 606,
+ "generated": "2026-12-04",
+ "count": 609,
  "shows": [
-  {
-   "date": "2026-12-02",
-   "until": "2026-12-03",
-   "artist": "aiko",
-   "title": "aiko Live Tour「Love Like Pop vol.26」",
-   "venue": "日本ガイシホール",
-   "city": "Nagoya",
-   "plays": 41,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.aiko.com/live/",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-03",
-   "artist": "aiko",
-   "title": "aiko Live Tour「Love Like Pop vol.26」",
-   "venue": "クロコくんホール(日本ガイシホール)",
-   "city": "Nagoya",
-   "plays": 41,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/word/0000001215",
-   "added": "2026-12-01"
-  },
-  {
-   "date": "2026-12-03",
-   "artist": "Fear, and Loathing in Las Vegas",
-   "title": "Fear, and Loathing in Las Vegas live",
-   "venue": "Fukuoka DRUM LOGOS",
-   "city": "Fukuoka",
-   "plays": 33,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.ticket.co.jp/sys/d/11071.htm",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-03",
-   "artist": "EMNW",
-   "title": "EMNW To KAMASU “LOVING TO GET US BY” TOUR 2026",
-   "venue": "Zepp Shinjuku",
-   "city": "Tokyo",
-   "plays": 11,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://eplus.jp/emnw",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-03",
-   "artist": "Fcukers",
-   "venue": "Yogibo META VALLEY",
-   "city": "Osaka",
-   "plays": 10,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": false,
-   "url": "https://smash-jpn.com/live/?id=4776",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-03",
-   "artist": "lilbesh ramko",
-   "title": "Ramko Helvetica",
-   "venue": "Zepp DiverCity TOKYO",
-   "city": "Tokyo",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/word/0000159112",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-03",
-   "artist": "Mrs. GREEN APPLE",
-   "title": "Mrs. GREEN APPLE Ringo Jam Tour \"SHADOWS\"",
-   "venue": "GLION ARENA KOBE",
-   "city": "Kobe",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": true,
-   "url": "https://www.oricon.co.jp/news/2461508/full/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-04",
    "artist": "i_o",
@@ -948,6 +857,19 @@
   },
   {
    "date": "2026-12-13",
+   "artist": "Panorama Panama Town",
+   "title": "\"FLOWERCHILD FES. 2026\"",
+   "venue": "Shimokitazawa BASEMENTBAR",
+   "city": "Tokyo",
+   "plays": 17,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": false,
+   "url": "https://toos.co.jp/calabash.b1f/event/flowerchild-fes-2026/",
+   "added": "2026-12-04"
+  },
+  {
+   "date": "2026-12-13",
    "artist": "ORANGE RANGE",
    "title": "ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜",
    "venue": "荘銀タクト鶴岡 大ホール",
@@ -1322,6 +1244,19 @@
    "japanese": true,
    "url": "https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-19",
+   "artist": "i_o",
+   "title": "Goat Gals vol.12 × shimokitazawa THREE 17th anniversary",
+   "venue": "Shimokitazawa THREE",
+   "city": "Tokyo",
+   "plays": 236,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": false,
+   "url": "https://toos.co.jp/calabash.b1f/event/goat-gals-vol-12-x-shimokitazawa-three-17th-anniversary/",
+   "added": "2026-12-04"
   },
   {
    "date": "2026-12-19",
@@ -2322,6 +2257,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/word/0000171378",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-05",
+   "artist": "österreich",
+   "title": "New Year Party 2027 at FEVER",
+   "venue": "Shindaita FEVER",
+   "city": "Tokyo",
+   "plays": 18,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.fever-popo.com/schedule/2027/01/0519.html",
+   "added": "2026-12-04"
   },
   {
    "date": "2027-01-05",
@@ -3754,6 +3702,19 @@
   },
   {
    "date": "2027-01-30",
+   "artist": "Bleach",
+   "title": "踊る首 Vol.2",
+   "venue": "Shimokitazawa BASEMENTBAR",
+   "city": "Tokyo",
+   "plays": 168,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://toos.co.jp/calabash.b1f/event/%e8%b8%8a%e3%82%8b%e9%a6%96-vol-2/",
+   "added": "2026-12-04"
+  },
+  {
+   "date": "2027-01-30",
    "artist": "Lisa",
    "title": "LiVE is Smile Always ～LACE UP～",
    "venue": "長良川国際会議場メインホール",
@@ -3936,6 +3897,19 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-02-03",
+   "artist": "Fennel",
+   "title": "URGE FILM presents KEROSENE 454 JAPAN TOUR 2027",
+   "venue": "Shimokitazawa SHELTER",
+   "city": "Tokyo",
+   "plays": 22,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.loft-prj.co.jp/schedule/shelter/368397",
+   "added": "2026-12-04"
+  },
+  {
    "date": "2027-02-04",
    "artist": "KANA-BOON",
    "title": "KANA-BOON / NELKE 「GRIOTTO」",
@@ -4025,6 +3999,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/word/0000152434",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-06",
+   "artist": "mudy on the 昨晩",
+   "title": "mudy on the 昨晩 4th Album「The Golden Age」リリースツアー 『The Golden TOUR』",
+   "venue": "Shindaita FEVER",
+   "city": "Tokyo",
+   "plays": 17,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.fever-popo.com/schedule/2027/02/0617.html",
+   "added": "2026-12-04"
   },
   {
    "date": "2027-02-06",
@@ -4233,6 +4220,19 @@
    "japanese": false,
    "url": "https://www.songkick.com/concerts/43499916-cancer-bats-at-shibuya-cyclone",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-12",
+   "artist": "downy",
+   "title": "COCK ROACH結成30周年presents第一弾 地球大会〜亜種の宴～",
+   "venue": "Spotify O-EAST",
+   "city": "Tokyo",
+   "plays": 29,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://shibuya-o.com/east/schedule/%e5%9c%b0%e7%90%83%e5%a4%a7%e4%bc%9a%e3%80%9c%e4%ba%9c%e7%a8%ae%e3%81%ae%e5%ae%b4%ef%bd%9e/",
+   "added": "2026-12-04"
   },
   {
    "date": "2027-02-12",
@@ -4957,6 +4957,19 @@
    "added": "2026-11-04"
   },
   {
+   "date": "2027-02-25",
+   "artist": "SleepInside",
+   "title": "SleepInside — WWW presents SleepInside ONE-MAN SHOW \"Being in a Band\"",
+   "venue": "Shibuya WWW",
+   "city": "Tokyo",
+   "plays": 31,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://www-shibuya.jp/schedule/020276.php",
+   "added": "2026-12-04"
+  },
+  {
    "date": "2027-02-26",
    "artist": "ASIAN KUNG-FU GENERATION",
    "title": "ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 \"Take The World Back Again\"",
@@ -5501,6 +5514,19 @@
   },
   {
    "date": "2027-03-17",
+   "artist": "ZAZEN BOYS",
+   "title": "PLAY VOL.174",
+   "venue": "Spotify O-EAST",
+   "city": "Tokyo",
+   "plays": 227,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://shibuya-o.com/east/schedule/play-vol-174/",
+   "added": "2026-12-04"
+  },
+  {
+   "date": "2027-03-17",
    "artist": "Mrs. GREEN APPLE",
    "title": "Mrs. GREEN APPLE on \"Harmony2\"",
    "venue": "Kアリーナ横浜",
@@ -5615,6 +5641,19 @@
    "japanese": true,
    "url": "https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-03-26",
+   "artist": "Mogwai",
+   "title": "MOGWAI",
+   "venue": "SGC HALL ARIAKE",
+   "city": "Tokyo",
+   "plays": 264,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": false,
+   "url": "https://smash-jpn.com/live/?id=4826",
+   "added": "2026-12-04"
   },
   {
    "date": "2027-03-26",
