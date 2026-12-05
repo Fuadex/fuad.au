@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 861,
+ "count": 864,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -22529,6 +22529,72 @@
    "text": "WWW presents SleepInside ONE-MAN SHOW \"Being in a Band\"",
    "lat": 35.69,
    "lng": 139.692
+  },
+  {
+   "id": "2026-12-05-suspended-4th-2026-12-15",
+   "added": "2026-12-05",
+   "status": "new",
+   "title": "Suspended 4th",
+   "venue": "太陽と虎",
+   "city": "Kobe",
+   "href": "https://eplus.jp/sf/word/0000082352",
+   "on": "2026-12-15",
+   "until": "2026-12-15",
+   "acts": [
+    "Suspended 4th"
+   ],
+   "artist": "Suspended 4th",
+   "plays": 25,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-05-suspended-4th-2026-12-21",
+   "added": "2026-12-05",
+   "status": "new",
+   "title": "Suspended 4th",
+   "venue": "YANAGASE ANTS",
+   "city": "Gifu",
+   "href": "https://eplus.jp/sf/word/0000082352",
+   "on": "2026-12-21",
+   "until": "2026-12-21",
+   "acts": [
+    "Suspended 4th"
+   ],
+   "artist": "Suspended 4th",
+   "plays": 25,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-05-sawanohiroyuki-nzk-2027-02-27",
+   "added": "2026-12-05",
+   "status": "new",
+   "title": "澤野弘之 × THE SOUND OF GUNDAM - 機動戦士ガンダムUC・NT・HATHAWAY Concert -",
+   "venue": "東京ガーデンシアター",
+   "city": "Tokyo",
+   "href": "https://www.sh-nzk.net/live/",
+   "on": "2027-02-27",
+   "until": "2027-02-27",
+   "acts": [
+    "SawanoHiroyuki[nZk]"
+   ],
+   "artist": "SawanoHiroyuki[nZk]",
+   "plays": 6,
+   "japanese": true,
+   "tier": "also",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
   }
  ]
 }
