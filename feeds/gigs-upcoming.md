@@ -1,14 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-04 · 609 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-05 · 607 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-04 (Fri) · **i_o** — LIQUIDROOM, Tokyo · 236 plays · not seen live · top · “the Juzzy Reprise” part Ⅱ · https://www.liquidroom.net/schedule/keiju_20261204
-- 2026-12-04 (Fri) · **Evanescence** — Zepp Osaka Bayside, Osaka · 65 plays · not seen live · top · EVANESCENCE · https://www.creativeman.co.jp/artist/2026/12evanescence/
-- 2026-12-04 (Fri) · **a flood of circle** — PEPPERLAND, Okayama · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
-- 2026-12-04 (Fri) · **People In The Box** — 神戸 VARIT., Kobe · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-04 (Fri) · **Survive Said The Prophet** — 新潟GOLDEN PIGS BLACK STAGE, Niigata · 21 plays · not seen live · top · Face | Face TOUR · https://survivesaidtheprophet.com/live
 - 2026-12-05 (Sat) · **9mm Parabellum Bullet** — 山形ミュージック昭和SESSION, Yamagata · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
 - 2026-12-05 (Sat) · **Minor League** — Yokohama BAYSIS, Tokyo area · 210 plays · seen live 1× · seen · MINOR LEAGUE at T.C.L's FREAK OUT SHOW vol.19, Yokohama · https://eplus.jp/sf/detail/4615240001-P0030001P021001
 - 2026-12-05 (Sat) · **a flood of circle** — AZTiC laughs, Yonago · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
@@ -83,6 +78,7 @@ Generated 2026-12-04 · 609 shows · date order. Tier: **top** = a strong match 
 - 2026-12-15 (Tue) · **A Perfect Circle** — Zepp DiverCity Tokyo, Tokyo area · 1685 plays · not seen live · top · A Perfect Circle, with Puscifer, at Zepp DiverCity · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
 - 2026-12-15 (Tue) · **Puscifer** — Zepp DiverCity Tokyo, Tokyo · 269 plays · not seen live · top · A Perfect Circle · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
 - 2026-12-15 (Tue) · **People In The Box** — 大阪 BananaHall, Osaka · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
+- 2026-12-15 (Tue) · **Suspended 4th** — 太陽と虎, Kobe · 25 plays · not seen live · top · https://eplus.jp/sf/word/0000082352
 - 2026-12-15 (Tue) · **Reol** — Zepp Shinjuku (TOKYO), Tokyo · 8 plays · not seen live · top · Reol Secret Live 極秘LEGIT #2 〈東の宴〉 · https://fanplus.co.jp/news/detail/792?lang=en
 - 2026-12-15 (Tue) · **Mrs. GREEN APPLE** — 宮城セキスイハイムスーパーアリーナ, Rifu (Miyagi) · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-16 (Wed) · **9mm Parabellum Bullet** — 新宿LOFT, Tokyo · 424 plays · not seen live · top · SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026 · https://9mm.jp/live.php
@@ -121,6 +117,7 @@ Generated 2026-12-04 · 609 shows · date order. Tier: **top** = a strong match 
 - 2026-12-20 (Sun) · **ART-SCHOOL** — Zepp Shinjuku (TOKYO), Tokyo · 7 plays · not seen live · also · ART-SCHOOL TOUR 2026「The Fragile Songs」 · https://eplus.jp/artschool/
 - 2026-12-20 (Sun) · **Mrs. GREEN APPLE** — ぴあアリーナMM, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-21 (Mon) · **MAN WITH A MISSION** — Zepp Osaka Bayside, Osaka · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
+- 2026-12-21 (Mon) · **Suspended 4th** — YANAGASE ANTS, Gifu · 25 plays · not seen live · top · https://eplus.jp/sf/word/0000082352
 - 2026-12-21 (Mon) · **UVERworld** — 横浜アリーナ, Yokohama · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 · https://www.uverworld.jp/feature/2026_live
 - 2026-12-21 (Mon) · **Texas 3000** — 奈良NEVER LAND, Nara · 19 plays · seen live 1× · seen · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
 - 2026-12-21 (Mon) · **österreich** — Shindaita FEVER, Tokyo · 18 plays · not seen live · top · Tattletale pre. "LANDSCAPE" Live at FEVER · https://www.fever-popo.com/schedule/2026/12/2117.html
@@ -400,6 +397,7 @@ Generated 2026-12-04 · 609 shows · date order. Tier: **top** = a strong match 
 - 2027-02-27 (Sat) · **Bon Jovi** — Tokyo Dome｜東京ドーム · 31 plays · not seen live · top · https://www.songkick.com/concerts/43494644-bon-jovi-at-tokyo-domedong-jing-domu
 - 2027-02-27 (Sat) · **Have a nice day!** — ENOSHIMA OPPA-LA, Fujisawa · 17 plays · not seen live · top · Have a nice day! live · https://l-tike.com/haveaniceday/
 - 2027-02-27 (Sat) · **KANA-BOON** — なんばHatch, Osaka · 11 plays · not seen live · top · KANA-BOON Jack in tour 2027 · https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/
+- 2027-02-27 (Sat) · **SawanoHiroyuki[nZk]** — 東京ガーデンシアター, Tokyo · 6 plays · not seen live · also · 澤野弘之 × THE SOUND OF GUNDAM - 機動戦士ガンダムUC・NT・HATHAWAY Concert - · https://www.sh-nzk.net/live/
 - 2027-02-27 (Sat) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
 - 2027-02-28 (Sun) · **toddle** — 心斎橋SUNHALL / ANIMA / Pangea / HOKAGE / iiie, Osaka · 17 plays · not seen live · top · Hyper Luv Pop 2027 · https://www.livefans.jp/events/2019971
 - 2027-02-28 (Sun) · **KANA-BOON** — なんばHatch, Osaka · 11 plays · not seen live · top · KANA-BOON Jack in tour 2027 · https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/

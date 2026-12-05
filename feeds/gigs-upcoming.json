@@ -1,72 +1,7 @@
 {
- "generated": "2026-12-04",
- "count": 609,
+ "generated": "2026-12-05",
+ "count": 607,
  "shows": [
-  {
-   "date": "2026-12-04",
-   "artist": "i_o",
-   "title": "“the Juzzy Reprise” part Ⅱ",
-   "venue": "LIQUIDROOM",
-   "city": "Tokyo",
-   "plays": 236,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": false,
-   "url": "https://www.liquidroom.net/schedule/keiju_20261204",
-   "added": "2026-11-19"
-  },
-  {
-   "date": "2026-12-04",
-   "artist": "Evanescence",
-   "title": "EVANESCENCE",
-   "venue": "Zepp Osaka Bayside",
-   "city": "Osaka",
-   "plays": 65,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": false,
-   "url": "https://www.creativeman.co.jp/artist/2026/12evanescence/",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-04",
-   "artist": "a flood of circle",
-   "title": "TOUR 革命未遂の蝶が見る夢",
-   "venue": "PEPPERLAND",
-   "city": "Okayama",
-   "plays": 44,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://realsound.jp/2026/05/post-2386759.html",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-04",
-   "artist": "People In The Box",
-   "title": "People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour -",
-   "venue": "神戸 VARIT.",
-   "city": "Kobe",
-   "plays": 33,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.peopleinthebox.com/live",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-04",
-   "artist": "Survive Said The Prophet",
-   "title": "Face | Face TOUR",
-   "venue": "新潟GOLDEN PIGS BLACK STAGE",
-   "city": "Niigata",
-   "plays": 21,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://survivesaidtheprophet.com/live",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-05",
    "artist": "9mm Parabellum Bullet",
@@ -1026,6 +961,18 @@
   },
   {
    "date": "2026-12-15",
+   "artist": "Suspended 4th",
+   "venue": "太陽と虎",
+   "city": "Kobe",
+   "plays": 25,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000082352",
+   "added": "2026-12-05"
+  },
+  {
+   "date": "2026-12-15",
    "artist": "Reol",
    "title": "Reol Secret Live 極秘LEGIT #2 〈東の宴〉",
    "venue": "Zepp Shinjuku (TOKYO)",
@@ -1516,6 +1463,18 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/detail/0557730001",
    "added": "2026-11-08"
+  },
+  {
+   "date": "2026-12-21",
+   "artist": "Suspended 4th",
+   "venue": "YANAGASE ANTS",
+   "city": "Gifu",
+   "plays": 25,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000082352",
+   "added": "2026-12-05"
   },
   {
    "date": "2026-12-21",
@@ -5082,6 +5041,19 @@
    "japanese": true,
    "url": "https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-27",
+   "artist": "SawanoHiroyuki[nZk]",
+   "title": "澤野弘之 × THE SOUND OF GUNDAM - 機動戦士ガンダムUC・NT・HATHAWAY Concert -",
+   "venue": "東京ガーデンシアター",
+   "city": "Tokyo",
+   "plays": 6,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www.sh-nzk.net/live/",
+   "added": "2026-12-05"
   },
   {
    "date": "2027-02-27",
