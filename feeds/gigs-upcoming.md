@@ -1,18 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-05 · 607 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-06 · 598 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-05 (Sat) · **9mm Parabellum Bullet** — 山形ミュージック昭和SESSION, Yamagata · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
-- 2026-12-05 (Sat) · **Minor League** — Yokohama BAYSIS, Tokyo area · 210 plays · seen live 1× · seen · MINOR LEAGUE at T.C.L's FREAK OUT SHOW vol.19, Yokohama · https://eplus.jp/sf/detail/4615240001-P0030001P021001
-- 2026-12-05 (Sat) · **a flood of circle** — AZTiC laughs, Yonago · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
-- 2026-12-05 (Sat) · **People In The Box** — 広島 Live space Reed, Hiroshima · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-05 (Sat) · **The Bonez** — 出島メッセ長崎, Nagasaki · 17 plays · seen live 1× · seen · BLAZE UP NAGASAKI 2026 · https://www.livefans.jp/search?keyword=The+BONEZ
-- 2026-12-05 (Sat) · **Hajime Mizoguchi** — 小田原三の丸ホール 大ホール, Odawara · 14 plays · not seen live · top · 小田原三の丸ホール プレミアムコンサートvol.1 溝口肇 with 東儀秀樹「幻想夜」 · https://eplus.jp/sf/word/0000000800
-- 2026-12-05 (Sat) · **BLUE ENCOUNT** — 岡谷鋼機名古屋公会堂, Nagoya · 10 plays · not seen live · top · BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
-- 2026-12-05 (Sat) · **OGRE YOU ASSHOLE** — Shangri-La, Osaka · 7 plays · not seen live · also · https://smash-jpn.com/live/?id=4753
-- 2026-12-05 (Sat) · **Redemption** — Shinjuku LOFT, Tokyo · 5 plays · not seen live · also · ONE FOUNDATION SPECIAL · https://www.loft-prj.co.jp/schedule/loft/schedule/365621
 - 2026-12-05 (Sat) – 2026-12-06 · **Pulling Teeth** — Shimokitazawa CLUB Que, Tokyo · 5 plays · not seen live · also · トーキョークダマキ其の肆 · https://clubque.net/schedule/15850/
 - 2026-12-06 (Sun) · **Melt-Banana** — Heavysick Zero, Nakano · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero
 - 2026-12-06 (Sun) · **9mm Parabellum Bullet** — 仙台Rensa, Sendai · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
