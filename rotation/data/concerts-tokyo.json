@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-06",
+ "generated": "2026-12-07",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 864,
+ "count": 867,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -22593,6 +22593,72 @@
    "tier": "also",
    "seenLive": 0,
    "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-07-zazen-boys-2027-04-17",
+   "added": "2026-12-07",
+   "status": "new",
+   "title": "ジゴロック 大分 2027 supported by ニカソー",
+   "venue": "大分スポーツ公園",
+   "city": "Oita",
+   "href": "https://eplus.jp/sf/detail/4005260001-P0030006P021001?P1=0175",
+   "on": "2027-04-17",
+   "until": "2027-04-17",
+   "acts": [
+    "ZAZEN BOYS"
+   ],
+   "artist": "ZAZEN BOYS",
+   "plays": 227,
+   "japanese": true,
+   "tier": "seen",
+   "seenLive": 1,
+   "lastSeen": "2026-02-12",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-07-minor-league-2027-03-21",
+   "added": "2026-12-07",
+   "status": "new",
+   "title": "H81 presents 【咆哮】-STAINLESS \"TAKE DA CROWN\" Tokyo 2027-",
+   "venue": "新宿ANTIKNOCK",
+   "city": "Tokyo",
+   "href": "https://eplus.jp/sf/detail/4639840001-P0030001P021001?P1=0175",
+   "on": "2027-03-21",
+   "until": "2027-03-21",
+   "acts": [
+    "Minor League"
+   ],
+   "artist": "Minor League",
+   "plays": 215,
+   "japanese": true,
+   "tier": "seen",
+   "seenLive": 1,
+   "lastSeen": "2026-09-27",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-07-paranoid-void-2026-12-18",
+   "added": "2026-12-07",
+   "status": "new",
+   "title": "paranoid void",
+   "venue": "梅田クラブクアトロ (Umeda Club Quattro)",
+   "city": "Osaka",
+   "href": "https://eplus.jp/sf/detail/3689430001-P0030003P021001?P1=0175",
+   "on": "2026-12-18",
+   "until": "2026-12-18",
+   "acts": [
+    "paranoid void"
+   ],
+   "artist": "Paranoid void",
+   "plays": 157,
+   "japanese": true,
+   "tier": "seen",
+   "seenLive": 1,
+   "lastSeen": "2025-05-05",
    "rotation": true,
    "cat": "music"
   }
