@@ -1,23 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-06 · 598 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-08 · 587 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-05 (Sat) – 2026-12-06 · **Pulling Teeth** — Shimokitazawa CLUB Que, Tokyo · 5 plays · not seen live · also · トーキョークダマキ其の肆 · https://clubque.net/schedule/15850/
-- 2026-12-06 (Sun) · **Melt-Banana** — Heavysick Zero, Nakano · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero
-- 2026-12-06 (Sun) · **9mm Parabellum Bullet** — 仙台Rensa, Sendai · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
-- 2026-12-06 (Sun) · **Paranoid void** — Flowers Loft, Tokyo area · 157 plays · seen live 1× · seen · paranoid void: Action release tour, Tokyo semi-final · https://eplus.jp/sf/detail/4552790001-P0030001P021001
-- 2026-12-06 (Sun) · **KILL la KILL** — フェニーチェ堺 大ホール, Sakai · 29 plays · not seen live · top · SawanoHiroyuki[nZk] LIVE 2026 · https://www.sonymusic.co.jp/artist/sawanohiroyukinzk/info/582544
-- 2026-12-06 (Sun) · **171** — 千葉LOOK, Chiba · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
-- 2026-12-06 (Sun) · **Survive Said The Prophet** — 渋谷CYCLONE, Tokyo · 21 plays · not seen live · top · Face | Face TOUR · https://survivesaidtheprophet.com/live
-- 2026-12-06 (Sun) · **yeti let you notice** — TBA, Tokyo · 12 plays · not seen live · top · Oaiko FES 2026 winter · https://ticketjam.jp/tickets/yetiletyounotice
-- 2026-12-06 (Sun) · **溶けない名前** — Tokyo · 11 plays · not seen live · top · Oaiko FES 2026 winter · https://www.livefans.jp/events/2021471
-- 2026-12-06 (Sun) · **BLUE ENCOUNT** — 岡谷鋼機名古屋公会堂, Nagoya · 10 plays · not seen live · top · BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
-- 2026-12-06 (Sun) · **fulusu** — Tokyo · 8 plays · not seen live · top · Oaiko FES 2026 winter · https://www.livefans.jp/events/2021471
-- 2026-12-06 (Sun) · **SawanoHiroyuki[nZk]** — フェニーチェ堺 大ホール, Sakai · 6 plays · not seen live · also · SawanoHiroyuki[nZk] LIVE 2026 · https://www.sonymusic.co.jp/artist/sawanohiroyukinzk/info/582544
-- 2026-12-07 (Mon) · **Cephalo** — Spotify O-nest, Tokyo · 13 plays · not seen live · top · Oaiko pre.「これからはじまる」 supported by GIGGS · https://shibuya-o.com/nest/schedule/oaiko-pre-%e3%80%8c%e3%81%93%e3%82%8c%e3%81%8b%e3%82%89%e3%81%af%e3%81%98%e3%81%be%e3%82%8b%e3%80%8dsupported-by-giggs/
-- 2026-12-07 (Mon) · **BLUE ENCOUNT** — CLUB UPSET NAGOYA IKESHITA, Nagoya · 10 plays · not seen live · top · 田邊駿一弾き語りワンマンツアー "alone, not alone. 〜chapter3〜" · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
 - 2026-12-08 (Tue) · **coldrain** — Toyosu PIT, Tokyo · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.livenation.com/artist/K8vZ9173elf/coldrain-events
 - 2026-12-08 (Tue) · **MUCC** — LiveHouse浜松窓枠, Hamamatsu · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/schedule
 - 2026-12-08 (Tue) · **Moreru** — Shindaita FEVER, Tokyo · 14 plays · not seen live · top · 「少しは社会になじめたか?」 Live Album Release Tour · https://www.fever-popo.com/schedule/2026/12/0819.html
@@ -82,6 +68,7 @@ Generated 2026-12-06 · 598 shows · date order. Tier: **top** = a strong match 
 - 2026-12-17 (Thu) – 2026-12-18 · **PassCode** — Zepp DiverCity Tokyo, Tokyo area · 73 plays · not seen live · top · PassCode: UNLIMITED X, the tour finale at Zepp DiverCity · https://www.creativeman.co.jp/event/passcode-unlimited-x/
 - 2026-12-17 (Thu) · **赤いくらげ** — 梅田Zeela, Osaka · 15 plays · not seen live · top · JUNKY58% もえ & Zeela MOTTY presents “TAKE IT EASY” -Zeela 13th ANNIVERSARY- · https://www.livefans.jp/search?keyword=赤いくらげ
 - 2026-12-17 (Thu) · **Cat Power** — GORILLA HALL OSAKA, Osaka · 5 plays · not seen live · also · CAT POWER · https://www.creativeman.co.jp/event/cat-power26/
+- 2026-12-18 (Fri) · **Paranoid void** — 梅田クラブクアトロ (Umeda Club Quattro), Osaka · 157 plays · seen live 1× · seen · paranoid void · https://eplus.jp/sf/detail/3689430001-P0030003P021001?P1=0175
 - 2026-12-18 (Fri) · **Lisa** — 広島文化学園HBGホール, Hiroshima · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
 - 2026-12-18 (Fri) · **PassCode** — Zepp DiverCity TOKYO, Tokyo · 73 plays · not seen live · top · PassCode UNLIMITED X -THE FINALE- · https://eplus.jp/sf/word/0000066651
 - 2026-12-18 (Fri) · **a flood of circle** — SECOND CRUTCH, Hiroshima · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
@@ -432,6 +419,7 @@ Generated 2026-12-06 · 598 shows · date order. Tier: **top** = a strong match 
 - 2027-03-20 (Sat) · **ASIAN KUNG-FU GENERATION** — 那覇文化芸術劇場なはーと, Naha · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-03-20 (Sat) · **凛として時雨** — 青森Quarter, Aomori · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
 - 2027-03-20 (Sat) · **SUPER BEAVER** — 三重県営サンアリーナ, Ise · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
+- 2027-03-21 (Sun) · **Minor League** — 新宿ANTIKNOCK, Tokyo · 215 plays · seen live 1× · seen · H81 presents 【咆哮】-STAINLESS "TAKE DA CROWN" Tokyo 2027- · https://eplus.jp/sf/detail/4639840001-P0030001P021001?P1=0175
 - 2027-03-21 (Sun) · **SUPER BEAVER** — 三重県営サンアリーナ, Ise · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
 - 2027-03-25 (Thu) · **KANA-BOON** — EX THEATER ROPPONGI, Tokyo · 11 plays · not seen live · top · KANA-BOON Jack in tour 2027 · https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/
 - 2027-03-26 (Fri) · **Mogwai** — SGC HALL ARIAKE, Tokyo · 264 plays · not seen live · top · MOGWAI · https://smash-jpn.com/live/?id=4826
@@ -466,6 +454,7 @@ Generated 2026-12-06 · 598 shows · date order. Tier: **top** = a strong match 
 - 2027-04-16 (Fri) · **Ling Tosite Sigure** — Nagoya CLUB QUATTRO, Nagoya · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
 - 2027-04-16 (Fri) · **MAN WITH A MISSION** — 福井県県民ホール, Fukui · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-04-16 (Fri) · **凛として時雨** — 名古屋CLUB QUATTRO, Nagoya · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
+- 2027-04-17 (Sat) · **ZAZEN BOYS** — 大分スポーツ公園, Oita · 227 plays · seen live 1× · seen · ジゴロック 大分 2027 supported by ニカソー · https://eplus.jp/sf/detail/4005260001-P0030006P021001?P1=0175
 - 2027-04-17 (Sat) – 2027-04-18 · **ASIAN KUNG-FU GENERATION** — Pia Arena MM, Yokohama · 61 plays · not seen live · top · 30th Anniversary arena tour - Yokohama · https://www.sonymusic.co.jp/artist/ASIANKUNG-FU/info/585309
 - 2027-04-18 (Sun) · **MAN WITH A MISSION** — キッセイ文化ホール(長野県松本文化会館)中ホール, Matsumoto · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-04-20 (Tue) · **MUCC** — 柏PALOOZA, Kashiwa · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
