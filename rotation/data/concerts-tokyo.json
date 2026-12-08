@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 867,
+ "count": 868,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -22659,6 +22659,28 @@
    "tier": "seen",
    "seenLive": 1,
    "lastSeen": "2025-05-05",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-08-aimer-2026-12-26",
+   "added": "2026-12-08",
+   "status": "new",
+   "title": "FM802 ROCK FESTIVAL RADIO CRAZY 2026",
+   "venue": "インテックス大阪",
+   "city": "Osaka",
+   "href": "https://eplus.jp/sf/detail/0344660008-P0030029P021001?P1=0175",
+   "on": "2026-12-26",
+   "until": "2026-12-28",
+   "acts": [
+    "Aimer"
+   ],
+   "artist": "Aimer",
+   "plays": 377,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
    "rotation": true,
    "cat": "music"
   }
