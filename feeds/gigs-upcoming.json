@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-08",
- "count": 587,
+ "count": 588,
  "shows": [
   {
    "date": "2026-12-08",
@@ -1412,6 +1412,20 @@
    "japanese": true,
    "url": "https://survivesaidtheprophet.com/tour/mh/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-26",
+   "until": "2026-12-28",
+   "artist": "Aimer",
+   "title": "FM802 ROCK FESTIVAL RADIO CRAZY 2026",
+   "venue": "インテックス大阪",
+   "city": "Osaka",
+   "plays": 377,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/0344660008-P0030029P021001?P1=0175",
+   "added": "2026-12-08"
   },
   {
    "date": "2026-12-26",

@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-08 · 587 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-08 · 588 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -113,6 +113,7 @@ Generated 2026-12-08 · 587 shows · date order. Tier: **top** = a strong match 
 - 2026-12-25 (Fri) · **ZAZEN BOYS** — 名古屋CLUB QUATTRO, Nagoya · 223 plays · seen live 1× · seen · ZAZEN BOYS MATSURI SESSION · https://www.livefans.jp/events/2019257
 - 2026-12-25 (Fri) · **UVERworld** — 日本武道館, Tokyo · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 — PREMIUM LIVE on Xmas · https://www.thefirsttimes.jp/?p=842162
 - 2026-12-26 (Sat) · **9mm Parabellum Bullet** — 豊洲PIT, Tokyo · 424 plays · not seen live · top · Survive Said The Prophet Presents “MAGIC HOUR FESTIVAL” · https://survivesaidtheprophet.com/tour/mh/
+- 2026-12-26 (Sat) – 2026-12-28 · **Aimer** — インテックス大阪, Osaka · 377 plays · not seen live · top · FM802 ROCK FESTIVAL RADIO CRAZY 2026 · https://eplus.jp/sf/detail/0344660008-P0030029P021001?P1=0175
 - 2026-12-26 (Sat) · **ASIAN KUNG-FU GENERATION** — 幕張メッセ 国際展示場, Chiba · 61 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 1 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-26 (Sat) · **Survive Said The Prophet** — Toyosu PIT, Tokyo · 21 plays · not seen live · top · MAGIC HOUR FESTIVAL · https://www.livefans.jp/news/63446
 - 2026-12-26 (Sat) · **UVERworld** — 日本武道館, Tokyo · 20 plays · not seen live · top · UVERworld vs BE:FIRST · https://www.uverworld.jp/feature/2026_live
