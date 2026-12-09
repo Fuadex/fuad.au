@@ -5099,14 +5099,11 @@ function MapView({ go }) {
     return EXHIBITIONS.filter(x => MUS_BY_ID[x.venue]).map(x => {
       const m = MUS_BY_ID[x.venue];
       const days = (x.visits || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && visitEligible(d, m.country)).sort();
-      // "18 Oct · 14 Nov 2026" — the year once per run of same-year dates
-      const when = days.map((d, i) => {
-        const [y, mo, dd] = d.split("-");
-        const next = days[i + 1];
-        return +dd + " " + MON[+mo - 1] + (next && next.slice(0, 4) === y ? "" : " " + y);
-      }).join(" · ");
-      return { ...x, n: n[x.name] || 0, last: days[days.length - 1] || "", when, venueName: m.name.replace(/\s*\(.*\)$/, ""), city: m.city };
-    }).sort((a, b) => (b.last || "").localeCompare(a.last || "") || a.name.localeCompare(b.name));
+      // One date per show, the first visit (Fuad 2026-12-09: repeat visits listed every date).
+      const first = days[0] || "";
+      const when = first ? (([y, mo, dd]) => +dd + " " + MON[+mo - 1] + " " + y)(first.split("-")) : "";
+      return { ...x, n: n[x.name] || 0, first, when, venueName: m.name.replace(/\s*\(.*\)$/, ""), city: m.city };
+    }).sort((a, b) => (b.first || "").localeCompare(a.first || "") || a.name.localeCompare(b.name));
   }, []);
 
   // zoom + pan: the viewBox is state; wheel zooms toward the cursor, drag pans. Marker/label sizes
