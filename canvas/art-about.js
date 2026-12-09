@@ -3,6 +3,16 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "claude-monet-ships-riding-on-the-seine-at-rouen": {
+  "about": "Monet painted these two sailing ships at Rouen in 1872 or the year after, visiting his elder brother Léon, who worked in the dye trade there and was a founding member of the city's industrial society.",
+  "deep": "These ships idle under slack sail at a moment when Rouen's port, as James H. Rubin describes it, was in temporary decline, with silt preventing the biggest ships from docking and the railway competing for its traffic. Rubin finds Monet's pictures of the harbour recording more traditional kinds of work, and this canvas bears him out: two sailing hulls on the stream, the old trade of the river, and no smoke rising anywhere in its sky. Monet gave the railway a canvas of its own in the same Rouen years, a goods train. In this one the near ship's lower sail hangs unfilled beneath its yard.",
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-toru-no-otodo-from-the-series-imagery-of": {
+  "about": "For Shika shashinkyō, his woodblock series on poets, about 1833–35, Hokusai drew the ninth-century minister Minamoto no Tōru, whose Kyoto garden copied Shiogama, a famous northern bay, down to seawater boiled in it for salt.",
+  "deep": "The moon, the boats and the birds seem to descend the sheet in the order of a passage from the nō play Tōru, attributed to Zeami. In its closing dance the chorus asks why the new moon gives so little light, and the passage likens that thin shape to a boat, then lodges birds in the trees by the pond. At the top, the crescent opens upward to our right; below it, roofed boats, the thing it was likened to, and the minister ashore beside them; at the foot, three birds settled among needled branches, two huddled on one bough, one alone below.",
+  "by": "Opus 5.5"
+ },
  "j-m-w-turner-the-lake-and-town-of-brienz-moonlight": {
   "about": "Turner drew this view in pencil from a boat on Lake Brienz in 1802 and marked the sketch with an F, taken to stand for his patron Walter Fawkes; this moonlit studio watercolour preceded Fawkes's finished picture.",
   "deep": "The moon over this lake lights no boat, though the view began afloat. The finished watercolour later made for Fawkes has boats on its water; this study draws neither boat nor figure, and the moon's reflection lies low, just above the sheet's lower edge, below the disc. That stretch is about as near as the lake comes to whoever looks, and, if the study holds to the vantage of the 1802 pencil sketch, close to where Turner's own boat lay when he drew it. A boat drawn there would float in the reflection itself, among the few warm dashes on the near water.",
@@ -4030,8 +4040,10 @@ by: "Opus 4.8" },
 },
 
 "scene-from-a-midsummer-night-s-dream": {
-about: "Commissioned by engineer Isambard Kingdom Brunel and praised by Queen Victoria as 'a gem' in her diary on its 1851 Royal Academy debut, Landseer's painting of Titania besotted with Bottom is the only fairy scene he ever painted.",
-by: "Opus 4.8" },
+  "about": "Isambard Kingdom Brunel, the engineer, commissioned ten Shakespeare scenes for his mock-Elizabethan dining room, looking over the painters' sketches at dinner. Landseer, painting 1848–51, chose the fairy queen Titania, spellbound, doting on the ass-headed weaver Bottom.",
+  "deep": "The ass's head is magic worn on the outside, a change of shape and nothing more. The deeper spell is Titania's: in the play a drug has made her dote, and the canvas puts all of it in her touch, fingertips holding a rose against his chest, a second hand settled on his forearm. Nothing in him reaches back. Under the borrowed head Bottom the weaver is still a man, and his own hand, the most human part of him, lies open and slack, low at the centre of the canvas, as if nothing had been asked of it.",
+  "by": "Opus 5.5"
+ },
 
 "the-victory-of-faith": {
 about: "Two condemned Christian women sleep naked in the moments before being fed to the lions — a Roman damnatio ad bestias — while contemporaries read their embrace as sisterly and modern scholar Kobena Mercer has named it an interracial lesbian image. Saint George Hare, 1891.",
@@ -4053,8 +4065,10 @@ about: "The title works three ways at once: a hit Melbourne play of 1883, Ricket
 by: "Opus 4.8" },
 
 "the-purple-noon-s-transparent-might": {
-about: "Streeton painted this Hawkesbury River heat-haze in two days on a ledge in 42°C shade, working in what he called \"a kind of artistic intoxication with thoughts of Shelley in my mind\"; the 1896 title comes from Shelley's Stanzas Written in Dejection.",
-by: "Opus 4.8" },
+  "about": "Over two days on a Hawkesbury ledge, Streeton painted this 1896 view in shade he recorded at 108°F, and later wrote to Tom Roberts of \"a kind of artistic intoxication with thoughts of Shelley\".",
+  "deep": "In this noon the weight is in the water: the river below the sandbank is a blue far darker than the pale sky above the ranges, and that weight argues for the title's last word. The title is a line of Shelley's, and his manuscript has might. The first editions printed light, after a copyist's eye slipped between two rhyme words. The picture went by the misprint too: The Studio's London notice of 1898 and a 1919 monograph both call it …Transparent Light, yet that reviewer praised the force of its colour. Light, here, is the pale, worked crust overhead. The force lies under it, in the blue that begins at the sand's yellow lip.",
+  "by": "Opus 5.5"
+ },
 
 "the-watermill": {
 about: "Ruisdael and his pupil Hobbema both sketched the same Deventer mill on the Ijssel in the early 1660s; this 1660 painting records that shared subject, the overshot wheel and rushing sluice rendered with a drama typical of Ruisdael at full command.",
@@ -5952,8 +5966,10 @@ by: "Opus 4.8" },
  },
 
 "the-execution-of-lady-jane-grey": {
-about: "Delaroche painted the blindfolded sixteen-year-old queen groping for the block in 1833, and the canvas was a sensation at the 1834 Paris Salon. It then vanished into storage, was assumed destroyed in the 1928 Thames flood, and lay forgotten until a Tate curator unrolled it by accident in 1973 — with another painting rolled inside it.",
-by: "Opus 4.8" },
+  "about": "Delaroche told how, on the 1834 Paris Salon's opening day, an old man in the crowd acclaiming this Jane Grey tapped his shoulder and told him to enjoy it: he would never have another such day.",
+  "deep": "Jane came out in the black gown of her trial, tied her own blindfold in the open air and felt for the block until a bystander guided her to it, by the contemporary chronicle. The canvas moves her into a dim stone room and dresses her in white satin. The critic Gustave Planche wrote that the Salon crowd cared little that the picture was more theatrical than dramatic. The 1834 Salon booklet, quoting a martyrology of 1588, named the guide Sir Bruge and set his hand on her shoulder; the painted man's second hand grips her arm just below. The guiding is caught unfinished: her fingertips hang about four centimetres of canvas above the wood.",
+  "by": "Opus 5.5"
+ },
 
 "beata-beatrix": {
 about: "Rossetti began this as a memorial after his wife Elizabeth Siddal died of a laudanum overdose in 1862, working on it until around 1870. The bird delivering a white poppy to her half-open hands is a deliberate symbol: the poppy stands for the opium derivative that killed her.",
@@ -5964,8 +5980,10 @@ about: "Pieter Bruegel the Elder painted this Nativity scene on a single winter'
 by: "Opus 4.8" },
 
 "the-annunciation-with-saint-emidius": {
-about: "Carlo Crivelli painted this Annunciation in 1486 to celebrate the papal bull of 1482 granting Ascoli Piceno the right to self-government; the words LIBERTAS ECCLESIASTICA are inscribed across the bottom frame, and the local patron saint Emidius stands beside the angel holding a miniature model of the town.",
-by: "Opus 4.8" },
+  "about": "News of a degree of self-government from the pope reached Ascoli Piceno on the feast of the Annunciation, 25 March 1482; four years later Crivelli painted the liberty's name, LIBERTAS ECCLESIASTICA, along this Annunciation's painted step.",
+  "deep": "The side wall of Mary's house sorts its visitors: a barred window for the angel and, higher up, a gold-rimmed hole in the cornice for the light. Gabriel kneels in the street by the young bishop and turns to him; by de Klerck's account the window's iron lattice is his only way to Mary, at what Lightbown called a respectful distance. In two Annunciation panels for Camerino in 1482, Crivelli had let the rays in through such a window. Here the rays run straight into the hole. The beholder, de Klerck argues, is privileged over angel and saint, seeing through the open front to the gold's end, a jewelled clasp on her hair band.",
+  "by": "Opus 5.5"
+ },
 
 "rosetta-stone": {
 about: "A priestly decree issued in 196 BC under Ptolemy V, carved in hieroglyphic, Demotic, and Greek; the Greek text gave Jean-François Champollion the key to announce his decipherment of hieroglyphs on 27 September 1822, ending fourteen centuries in which the script was unreadable. Now the British Museum's most-visited object.",
@@ -6094,8 +6112,10 @@ about: "In a letter dated 10 July 1890, Van Gogh told Theo and Jo he had made a 
 by: "Opus 4.8" },
 
 "still-life-with-bible": {
-about: "Painted in 1885 just after his father's sudden death, Van Gogh placed his own well-worn copy of Zola's La Joie de vivre — a novel about enduring life's suffering — against the massive open family Bible, which is turned to Isaiah 53; the extinguished candle to the right reads as the pastor's life cut short, and the two books as irreconcilable worldviews set in plain confrontation.",
-by: "Opus 4.8" },
+  "about": "Answering his brother Theo's letter on the black in Manet's Dead Toreador, Van Gogh painted his late father's Bible beside a yellow Zola novel in October 1885 — done, he wrote, \"in one go, in a single day\".",
+  "deep": "When the day he wrote of ended, the Bible lay open at a page the picture did not yet name. The 1999 catalogue's technical study found that the heading ISAIE and the chapter number LIII were painted at a second sitting, over paint already more or less dry, as was the signature. The candlestick was added somewhat later: it was neither sketched in nor blocked out in the brown underlayer. Book, table and dark background seem to have been painted before the picture named Isaiah's chapter of the suffering servant or stood an unlit candle beyond its pages. The heading's letters lie on the ridged cream as thin brown strokes, clean-edged and unmixed with it.",
+  "by": "Opus 5.5"
+ },
 
 "view-of-arles-with-irises-in-the-foreground": {
 about: "Painted en plein air in May 1888, Van Gogh described the view around Arles as 'like a Japanese dream'; the diagonal band of purple irises cutting across a yellow wheat field directly applies the compositional logic of the Japanese woodblock prints he collected — bold foreground detail, flat colour zones, no conventional depth — to the landscape in front of him.",
@@ -6241,8 +6261,10 @@ about: "Conder was twenty years old and had been in Melbourne only a few weeks w
 by: "Opus 4.8" },
 
 "nemesis": {
-about: "The Alpine valley Nemesis floats above is real: Dürer sketched Klausen (Chiusa) in the Valle d'Isarco on his road to Venice, and embedded its topography directly into this engraving of the winged goddess of retribution. She holds a bridle for the wicked and a goblet for the just, balancing on a sphere — Dürer's image of fortune as unstable ground.",
-by: "Opus 4.8" },
+  "about": "Dürer called this engraving Nemesin, a Latin form of Nemesis, goddess of retribution, in his 1520 Netherlands journal; collectors long knew it as the Great Fortune, until Bernhard Hausmann showed the word meant this print.",
+  "deep": "Poliziano's Latin Manto of 1482, which Giehlow identified as the source, hangs Nemesis in empty air over the proud, wings whirring, bridle and libation dish in hand, with no footing and nothing below. The print keeps the wings and the bridle, then adds Fortune's ball and a real town; even in her hand the shallow dish seems to have become a lidded goldsmith's cup. G. Ulrich Großmann finds the town pulled apart, its parish church and bridge brought to the middle. There, as if the poem's threat had found its mark, a plumb line from the ball's centre would nearly touch the town's tallest spire.",
+  "by": "Opus 5.5"
+ },
 
 "a-break-away": {
 about: "Roberts painted this during a real drought in southern New South Wales in 1891, when Australia's economy depended so heavily on wool that the era was said to ride on the sheep's back — making a mob of thirst-maddened sheep stampeding for a dam both a dramatic scene and an economic fact. He built the composition from accumulated drawings rather than a single witnessed event.",
@@ -6339,8 +6361,10 @@ by: "Opus 4.8" },
  },
 
 "harold-septimus-power-the-battle-before-villers-bretonneux-a": {
-about: "August 8, 1918 — the day Ludendorff called \"the black day of the German Army\" — saw Australian and Canadian forces break the German line near Amiens; official Australian war artist Harold Septimus Power painted this scene in 1920, centering the charge of horse-drawn artillery as the visible engine of a collapse that led Ludendorff to counsel seeking an armistice.",
-by: "Opus 4.8" },
+  "about": "The German general Ludendorff called 8 August 1918 \"the black day of the German Army\" in his memoirs; two years later the Australian war artist Septimus Power painted horse-drawn gun teams galloping in that day's advance.",
+  "deep": "Horses carry the close drawing in a picture of the Amiens offensive, where, by one historian's account, the British army used every available tank. The care goes to what joins horse to gun and driver to horse: bridle buckles, trace-chain links, the lead driver's rein to the riderless bay. Even the gun being hauled sits back in shadow, roughly brushed. On a day of massed tanks the picture seems to put the horse in front, the tanks well up the plain. The nearer tank's side is a few broad dabs of cream around a dark green block, while a single buckle on the bay's bridle gets its own bright touch.",
+  "by": "Opus 5.5"
+ },
 
 "new-york-interior": {
 about: "Glimpsed as if from a passing elevated train, the woman in Hopper's 1921 painting sits with her back entirely to the viewer, sewing — an early instance of his signature voyeuristic frame that grants intimacy while withholding identity, the vertical bands of shadow on either side formalising the viewer's limited line of sight.",
@@ -7275,8 +7299,10 @@ by: "Opus · Fable" },
  },
 
 "j-m-w-turner-seascape-with-distant-coast": {
-about: "It took A. J. Finberg until 1909 to inventory the nineteen thousand sheets the Turner Bequest contained; the unexhibited oils, this c. 1840 seascape among them, waited even longer for individual identities. Painted with no buyer, subject-title or exhibition in mind — a private late marine from a painter done explaining himself.",
-by: "Opus · Fable" },
+  "about": "At upper right of this sea of about 1840, letters were painted, apparently in Turner's studio before the paint dried. Their meaning is unknown; the nearest parallel is a set scratched into his painting Forum Romanum.",
+  "deep": "Land, if that is what it is, comes down to drawing, a thin warm line at the upper edge of the bright haze and, high up, a stepped row of points whose grey outlines enclose the sky's pale tone. The title promises a distant coast but seems not to be Turner's; whoever supplied it took the shore on trust. The cataloguers Butlin and Joll record traces of watercolour in the middle of the sky, and the procedure looks like a watercolourist's: atmosphere first, then a few contours saying where solid ground might stand. The coast's claim rests on marks that slight, the grey edge of each point and the warm line riding the haze.",
+  "by": "Opus 5.5"
+ },
 
 
 
