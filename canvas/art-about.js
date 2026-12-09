@@ -3,6 +3,41 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "j-m-w-turner-the-lake-and-town-of-brienz-moonlight": {
+  "about": "Turner drew this view in pencil from a boat on Lake Brienz in 1802 and marked the sketch with an F, taken to stand for his patron Walter Fawkes; this moonlit studio watercolour preceded Fawkes's finished picture.",
+  "deep": "The moon over this lake lights no boat, though the view began afloat. The finished watercolour later made for Fawkes has boats on its water; this study draws neither boat nor figure, and the moon's reflection lies low, just above the sheet's lower edge, below the disc. That stretch is about as near as the lake comes to whoever looks, and, if the study holds to the vantage of the 1802 pencil sketch, close to where Turner's own boat lay when he drew it. A boat drawn there would float in the reflection itself, among the few warm dashes on the near water.",
+  "by": "Opus 5.5"
+ },
+ "alfred-sisley-moret-at-sunset": {
+  "about": "In 2020 a conservator took the yellowed varnish off Sisley's sunset over Moret and the Loing, and found it was dulling the canvas's cool, violet-tinged tone: yellow, violet's opposite on the colour wheel, mutes it.",
+  "deep": "Moret is held at the width of a river: the picture looks at the town from the other bank and goes no further. In 1888 Sisley was living just outside it, and that year he worked his way round it in groups of canvases, each group from its own viewpoint. Here our side of the water is a bank of grass and reeds and nothing more, and the town across it is all in view and never reached. Even its bulk is withheld. Behind the screen of trees at right stands a building as broad on the canvas as the gabled buildings on the bridge, and the trees' trunks let it through only in pieces.",
+  "by": "Opus 5.5"
+ },
+ "jean-baptiste-camille-corot-the-bend-in-the-seine-at-port-ma": {
+  "about": "Georges Rodrigues, a former stockbroker who had chosen Corot as his teacher, laid in this view at Port-Marly; Corot finished it in 1872, signed it and dedicated it “A mon ami G. Rodrigues”: to my friend.",
+  "deep": "The tall tree's rim, where the dabs come loose into the sky, is a procedure learned by watching, and watching was what Corot had offered. Asked by Georges Rodrigues for advice, he replied, by his biographer Moreau-Nélaton's account, that theories are worth less than practice and that he would come and paint in front of him in the country. This picture of the pupil's own countryside is that offer made good, begun by one and finished by the other. In 1873 Corot worked every Monday and Thursday in Rodrigues's studio on a smaller copy of an old Corot that the pupil had started. Two lines of writing at lower right call the pupil a friend.",
+  "by": "Opus 5.5"
+ },
+ "gustave-courbet-sunset-vevey-switzerland": {
+  "about": "An order for a Cincinnati judge waited: in 1873 Courbet, ill, pressed to rebuild the toppled Vendôme column, wrote that he could not yet paint the judge's picture. This sunset was reportedly chosen in Swiss exile.",
+  "deep": "Stone holds the near shore where a figure might stand, in boulders built in hard planes. One had been asked for: Moncure Conway, the American pastor credited with choosing this canvas in Courbet's studio, said there he would prefer a picture with a figure. Courbet replied, as Conway recalled some thirty years on, that a figure would belittle the mountains, and that since leaving Ornans he had no heart to paint people. None is painted here, and the canvas's own mountain is cut off by the left edge. The figure's place goes instead to one stone, the broad boulder at the rocks' left end.",
+  "by": "Opus 5.5"
+ },
+ "utagawa-hiroshige-naruto-whirlpool-at-awa-from-the-series-vi": {
+  "about": "Hiroshige designed this woodblock print of the Naruto strait, off Shikoku, in 1855, for a series of famous places across Japan. No visit there is recorded; the scholar Ōkubo Jun'ichi notes he went almost nowhere beyond Edo's environs.",
+  "deep": "Up past the left cliff climbs a tall white plume, and opposite it foam buries the rocks at the right: the two sides of a gate, and the place's name says as much. In Naruto, naru is the roar of the waters and to is a gate. The sheet's own title, at upper right, names wind and waves at Naruto and has no word for a whirlpool; the English titles add one. The whirlpool those titles single out belongs to the waves: its outer arc runs on, unbroken, into the surf. The roar comes as white thrown up: the plume over the cliff, and two waves rearing between cliff and rocks.",
+  "by": "Opus 5.5"
+ },
+ "giovanni-battista-tiepolo-the-banquet-of-cleopatra": {
+  "about": "Cleopatra bet Antony she could spend ten million sesterces on one dinner, Pliny tells, then dropped one of her two great pearls into vinegar and drank it; Tiepolo's oil sketch of the 1740s stages the feast.",
+  "deep": "Cloth and gown lay two broad whites across the table, but the wager rests on a third, a single drop set on the picture's upright axis. Pliny, who calls Cleopatra regina meretrix, the queen-courtesan, writes that while Antony waited to see what she would do, expectante Antonio, she took a pearl from her ear. The sketch stops inside that wait: her arm stretched over the cloth, his open hand already raised. Ten million sesterces come down to one touch of the brush, while a rearing horse, the stair and the crowd fill the breadth around it. The drop still hangs below her curled fingers.",
+  "by": "Opus 5.5"
+ },
+ "bartolome-esteban-murillo-the-infant-saint-john-with-the-lam": {
+  "about": "Murillo painted the infant Baptist hugging a lamb as half of a pair with a Christ Child as the Good Shepherd; in 1665 both stood on an outdoor altar at a church festival in Seville.",
+  "deep": "The boy has given the lamb his cheek and both his hands: the left arm goes round behind its neck, surfacing as fingers on its back, and the right presses the near side of its chest. One of those fingers stands upright, and Anna Jameson in 1842 read it as a gesture in place of the grown Baptist's words naming the Lamb of God. The historian Pérez reads this canvas and its companion as one cycle of the lamb, Christ the shepherd there and the lamb here. Neither hand is free for the cross, which lies with its lettered ribbon in shadow at his feet.",
+  "by": "Opus 5.5"
+ },
  "rembrandt-syndics-of-the-drapers-guild": {
   "about": "Three preparatory drawings survive for this 1662 portrait of the syndics, five cloth inspectors of Amsterdam's drapers' guild, though Rembrandt seldom made such studies; X-rays show their bareheaded servant first stood at the far right.",
   "deep": "The carpet under the syndics' book carries its pattern in raised paint, ochre and cream loops standing off the red, so the cloth on their table can be judged by its relief as well as its colour. Cloth was the sitters' business: as inspectors for Amsterdam's drapers' guild they met in a hall called the Staalhof, named for the stalen, the swatches they used, and their open book may hold swatches or may be accounts. Their portrait gives cloth the strongest light as well. The brightest touches of all sit on the white collars and on the open pages, with few on any of the six faces.",
@@ -6966,8 +7001,10 @@ by: "Fable" },
 // provenance/ownership lines stripped per the same-day ruling; 6 redrafts and 1 parked row follow.
 
 "j-m-w-turner-sunrise-a-castle-on-a-bay-solitude": {
-about: "Turner never sent this 1842 study to exhibition — it belongs to the group found in his studio at his death in 1851 and gifted to the nation as the Turner Bequest in 1856. Its subtitle 'Solitude' is one of the poetic tags the ageing painter attached to these near-abstract experiments in light.",
-by: "Opus · Fable" },
+  "about": "A castle between trees was the subject of an untitled Turner print of 1814; later books called it 'Solitude', a title he is not known to have used. This unfinished oil repaints that design decades on.",
+  "deep": "The far castle once shared this design with a woman under the trees. Turner's print of it laid a reclining Magdalen there, her book lost in shade, a deer grazing near her; one scholar notes she appears nowhere else in his work. His one known note on the design appears to name them both, the woman by an abbreviation read as Magdalen. The canvas omits her. Emptied, the dark clump and the drawn tree at the right frame a pale gap that draws straight through to the castle. Solitude, the later title's word, describes that change. Under the trees where the print had her, the knoll is brown and rust brushwork running downhill.",
+  "by": "Opus 5.5"
+ },
 
 "j-m-w-turner-norham-castle-sunrise": {
   "about": "Late Turner on the ruin he credited with his career — coaching past Norham, his biographer Thornbury reports, he doffed his hat and bowed: an early Norham of his 'took', he said, and work had poured in since.",
@@ -6993,8 +7030,10 @@ by: "Opus · Fable" },
  },
 
 "john-constable-a-cornfield": {
-about: "Distinct from the famous 1826 \"Cornfield\" in the National Gallery, this smaller Suffolk study of about 1817 dates from the period when Constable worked outdoors in his native Stour valley, building the naturalistic landscapes that made his name.",
-by: "Opus · Fable" },
+  "about": "Outdoors near East Bergholt, probably in 1817, Constable began this canvas of Fen Lane, his boyhood path to school in Dedham, on the stay that proved the last time he painted there in oils from nature.",
+  "deep": "One account suggests that the corn of the title, the carefully painted ears above the left-hand bank, may have been added in Constable's studio. By the same account the trees at right were once higher, probably lowered to give the sky more room when he worked the canvas up for The Cornfield, the picture he exhibited in 1826. If the suggestion about the corn holds, the title rests on marks made away from the place the picture shows: the ears along the crest of that bank, upright strokes with dark accents, crisper than the leaves and earth around them.",
+  "by": "Opus 5.5"
+ },
 
 "john-everett-millais-dew-drenched-furze": {
 
@@ -7224,8 +7263,10 @@ by: "Opus · Fable" },
 // rebuilt on per-work verified hooks (1906 Tate showing, Finberg 1909, Gesunda 1906, Bullerö 1908).
 
 "j-m-w-turner-a-river-seen-from-a-hill": {
-about: "A late canvas Turner kept entirely to himself — no title of his own, no exhibition, no known buyer in mind; the descriptive name is the Bequest cataloguers' best guess at what they were looking at. Unusually for the group it is nearly square, and worked far enough to hold a full composition before he set it aside.",
-by: "Opus · Fable" },
+  "about": "In the 1840s Turner left this view of a river valley unfinished on a square canvas like those he showed at the Royal Academy, usually in pairs. No partner is known; the river is unidentified.",
+  "deep": "The valley is laid in broad masses of blue, yellow, orange and brown, and on those masses sit a few thick whites, in an arch near the bridge's left end and in touches down the river. In 1852 the engraver John Burnet described Turner's unfinished pictures as blue masses where water or sky was to come, the rest broad orange-yellow falling into delicate brown for trees and land. That fits, but the trees go brown-black, and the description has no thick white. Late on, Turner took to finishing pictures before exhibitions, in front of fellow painters. Do the arch's white and the water's touches begin such a finish, or simply mark the light?",
+  "by": "Opus 5.5"
+ },
 
 "j-m-w-turner-sunrise-with-a-boat-between-headlands": {
   "about": "Late in life Turner began a run of canvases, never finished, that mostly rework designs of his old Liber Studiorum prints — this sunrise of c. 1840–5 is one of only two that seem wholly new.",

@@ -998,6 +998,7 @@ window.CANVAS_ARTWORKS = [
     seenAt: "nationalmuseum", seenConfidence: "sure", floored: true },
   { id: "claude-monet-snow-scene-at-argenteuil", title: "Snow Scene at Argenteuil", artist: "Claude Monet", artistId: "monet", qid: "Q7548371", qidTrusted: true, year: 1875,
     seenAt: "national-gallery-london", seenConfidence: "sure", loved: true },
+  // 2026-12-10 (wave 59): holder date 1660-5 (1662 kept as the canon integer; reader text '1660-5').
   { id: "bartolome-esteban-murillo-the-infant-saint-john-with-the-lam", title: "The Infant Saint John with the Lamb", artist: "Bartolomé Esteban Murillo", artistId: "murillo", qid: "Q26707921", qidTrusted: true, year: 1662,
     seenAt: "national-gallery-london", seenConfidence: "sure", loved: true },
   { id: "j-m-w-turner-queen-mab-s-cave", title: "Queen Mab’s Cave", artist: "J. M. W. Turner", artistId: "turner", qid: "Q28538641", qidTrusted: true, year: 1846,
@@ -1059,8 +1060,10 @@ window.CANVAS_ARTWORKS = [
     seenAt: "orsay", seenConfidence: "sure", loved: true },
   { id: "chaim-soutine-untitled", title: "Arbre couché", artist: "Chaïm Soutine", artistId: "chaim-soutine", qid: "Q137697526", qidTrusted: true, year: 1923,
     seenAt: "orangerie", seenConfidence: "sure", loved: true, note: "Musée de l'Orangerie dates it between 1923 and 1924, RF 1963 91." },
+  // 2026-12-10 (wave 59): img = Tate's own file N01985_10 (1536 x 1154); the Commons overlay is cropped differently (1.352 vs 1.331).
+  // 2026-12-10 (wave 59): holder date c.1840-5 (B&J c.1840-50); 1842 = Wikidata decade artefact (kept as the integer; reader text c.1840-5).
   { id: "j-m-w-turner-sunrise-a-castle-on-a-bay-solitude", title: "Sunrise, a Castle on a Bay: ‘Solitude’", artist: "J. M. W. Turner", artistId: "turner", qid: "Q28539826", qidTrusted: true, year: 1842,
-    seenAt: "tate-britain", seenConfidence: "sure", floored: true },
+    seenAt: "tate-britain", seenConfidence: "sure", floored: true, img: "https://media.tate.org.uk/art/images/work/N/N01/N01985_10.jpg", imgGrid: "https://media.tate.org.uk/art/images/work/N/N01/N01985_9.jpg", imgZoom: "https://media.tate.org.uk/art/images/work/N/N01/N01985_10.jpg" },
   { id: "nicholas-chevalier-the-buffalo-ranges", title: "The Buffalo Ranges", artist: "Nicholas Chevalier", artistId: "nicholas-chevalier", qid: "Q20441299", qidTrusted: true, year: 1864,
     seenAt: "aus-performing-arts", seenConfidence: "sure" },
   { id: "eva-gonzales-portrait-of-a-seated-lady", title: "Portrait of a Seated Lady", artist: "Eva Gonzalès", artistId: "gonzales", qid: "Q23008998", qidTrusted: true, year: 1879,
@@ -1148,8 +1151,10 @@ window.CANVAS_ARTWORKS = [
     seenAt: "national-gallery-london", seenConfidence: "sure", loved: true },
   { id: "claude-monet-les-coquelicots", title: "Les Coquelicots", artist: "Claude Monet", artistId: "monet", qid: "Q3231771", qidTrusted: true, year: 1873,
     seenAt: "orsay", seenConfidence: "sure", floored: true },
+  // 2026-12-10 (wave 59): img = Tate's own file N05475_10 (1536 x 1533); the Commons overlay is cropped differently (0.976 vs 1.002).
+  // 2026-12-10 (wave 59): holder date c.1840-5; 1842 is Wikidata's decade-precision artefact (kept as the canon integer; reader text 'the 1840s').
   { id: "j-m-w-turner-a-river-seen-from-a-hill", title: "A River Seen from a Hill", artist: "J. M. W. Turner", artistId: "turner", qid: "Q28533428", qidTrusted: true, year: 1842,
-    seenAt: "tate-britain", seenConfidence: "sure", floored: true },
+    seenAt: "tate-britain", seenConfidence: "sure", floored: true, img: "https://media.tate.org.uk/art/images/work/N/N05/N05475_10.jpg", imgGrid: "https://media.tate.org.uk/art/images/work/N/N05/N05475_9.jpg", imgZoom: "https://media.tate.org.uk/art/images/work/N/N05/N05475_10.jpg" },
   { id: "claude-monet-tempete-cotes-de-belle-ile", title: "Tempête, côtes de Belle-Ile", artist: "Claude Monet", artistId: "monet", qid: "Q3983137", qidTrusted: true, year: 1886,
     seenAt: "artizon", via: "exhibition", exhibition: "Monet: Questioning Nature", home: "Q23402", seenConfidence: "sure", loved: true },
   // Re-keyed 2026-09-14: qid was Q49985736, which Wikidata types "painting series" (no P195, no
@@ -1323,8 +1328,10 @@ window.CANVAS_ARTWORKS = [
     seenAt: "mnw", seenConfidence: "sure", loved: true },
   { id: "jean-pierre-norblin-de-la-gourdaine-bathing-in-a-park", title: "Bathing in a park", artist: "Jean-Pierre Norblin de La Gourdaine", artistId: "jean-pierre-norblin-de-la-gourdaine", qid: "Q22911410", qidTrusted: true, year: 1785,
     seenAt: "mnw", seenConfidence: "sure", loved: true },
+  // 2026-12-10 (wave 59): img = Tate's own file T11862_9 (984 x 1200), the plate the tour's boxes were measured on.
+  // 2026-12-10 (wave 59): holder date '?1817' (1817 kept as the canon integer; reader text says 'probably 1817').
   { id: "john-constable-a-cornfield", title: "A Cornfield", artist: "John Constable", artistId: "constable", qid: "Q28554585", qidTrusted: true, year: 1817,
-    seenAt: "tate-britain", seenConfidence: "sure", floored: true },
+    seenAt: "tate-britain", seenConfidence: "sure", floored: true, img: "https://media.tate.org.uk/art/images/work/T/T11/T11862_9.jpg", imgGrid: "https://media.tate.org.uk/art/images/work/T/T11/T11862_9.jpg", imgZoom: "https://media.tate.org.uk/art/images/work/T/T11/T11862_9.jpg" },
   { id: "unknown-marine-with-rocks", title: "Marine with rocks", artist: "August Strindberg", artistId: "strindberg", qid: "Q17494181", qidTrusted: true, year: 1894,
     seenAt: "orsay", seenConfidence: "sure", floored: true },
   { id: "john-william-inchbold-the-lake-of-lucerne-mont-pilatus-in-th", title: "The Lake of Lucerne,  Mont Pilatus in the Distance", artist: "John William Inchbold", artistId: "john-william-inchbold", qid: "Q119082488", qidTrusted: true, year: 1857,
@@ -1435,6 +1442,7 @@ window.CANVAS_ARTWORKS = [
     seenAt: "petit-palais", seenConfidence: "sure", loved: true },
   { id: "vincent-van-gogh-portrait-of-adeline-ravoux", title: "Portrait of Adeline Ravoux", artist: "Vincent van Gogh", artistId: "van-gogh", qid: "Q3399371", qidTrusted: true, year: 1890,
     seenAt: "national-gallery-london", seenConfidence: "sure", loved: true },
+  // 2026-12-10 (wave 59): holder date '1740s'; 1744 = Wikidata decade artefact and the Melbourne sister's year (kept as the integer; reader text 'the 1740s').
   { id: "giovanni-battista-tiepolo-the-banquet-of-cleopatra", title: "The Banquet of Cleopatra", artist: "Giovanni Battista Tiepolo", artistId: "tiepolo", qid: "Q26699491", qidTrusted: true, year: 1744,
     seenAt: "national-gallery-london", seenConfidence: "sure", loved: true },
   { id: "kazimierz-sichulski-spooked-horses", title: "Spooked horses", artist: "Kazimierz Sichulski", artistId: "kazimierz-sichulski", qid: "Q123524179", qidTrusted: true, year: 1911,

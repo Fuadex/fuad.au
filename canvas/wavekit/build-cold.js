@@ -6,6 +6,8 @@
 const fs = require('fs'), path = require('path');
 const W = __dirname, OUT = path.join(W, 'cold');
 fs.mkdirSync(OUT, { recursive: true });
+// wave 59: the cold reader may open ONLY cold/ — so the brief must be in it (a reader was blocked without it).
+if (fs.existsSync(path.join(W, 'COLD_BRIEF.md'))) fs.copyFileSync(path.join(W, 'COLD_BRIEF.md'), path.join(OUT, 'COLD_BRIEF.md'));
 const canon = JSON.parse(fs.readFileSync(path.join(W, 'canon.json'), 'utf8'));
 const IDS = process.argv.slice(2).length ? process.argv.slice(2) : JSON.parse(fs.readFileSync(path.join(W, 'ids.json'), 'utf8'));
 const rd = f => fs.existsSync(path.join(W, f)) ? fs.readFileSync(path.join(W, f), 'utf8').trim() : null;
