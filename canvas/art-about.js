@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "rembrandt-syndics-of-the-drapers-guild": {
+  "about": "Three preparatory drawings survive for this 1662 portrait of the syndics, five cloth inspectors of Amsterdam's drapers' guild, though Rembrandt seldom made such studies; X-rays show their bareheaded servant first stood at the far right.",
+  "deep": "The carpet under the syndics' book carries its pattern in raised paint, ochre and cream loops standing off the red, so the cloth on their table can be judged by its relief as well as its colour. Cloth was the sitters' business: as inspectors for Amsterdam's drapers' guild they met in a hall called the Staalhof, named for the stalen, the swatches they used, and their open book may hold swatches or may be accounts. Their portrait gives cloth the strongest light as well. The brightest touches of all sit on the white collars and on the open pages, with few on any of the six faces.",
+  "by": "Opus 5.5"
+ },
+ "jan-steen-the-sick-woman": {
+  "about": "As a doctor takes a woman's pulse in Jan Steen's mid-1660s sickroom, a thread runs into a dish of embers by the foot warmer, probably a quack's test: her clothing smouldered to smell out her secret.",
+  "deep": "Only the young woman and whoever stands before the canvas exchange a look. The doctor gives his method full ceremony, cap pulled low, a fingertip set on her forearm, his shaded face turned down to the arm. Her flushed face turns to us, not up to him, so whatever it might let slip passes him by. Blue ties her cap, bands her sleeve and colours her slipper, and none of it touches his black and brown. On the boards a blue thread, probably the strip of her clothing put to the smell test, crosses the foot warmer and sinks into the ash in the dish beside it.",
+  "by": "Opus 5.5"
+ },
+ "jacob-van-ruisdael-winter-landscape": {
+  "about": "Below the square tower in this small canvas, painted about 1665 and undated like all Ruisdael's known winters, a few figures work the ice and no skaters crowd it: the season's hardship, not its sport.",
+  "deep": "The tower stands squarely under the near-black mass of cloud, yet its narrow brick face is lit from the other side of the sky: at our left the overcast has torn open onto blue and a cream band along the horizon, low enough for its light to reach across the ice. All the commotion is overhead, the sky opening and massing at once. Beneath, the business is ordinary: two figures at a dark load, a third shouldering a pole, a boat out of use by the reeds. Among the houses the air shows itself in a thread of smoke from the small cottage chimney, bending left as it rises, then drawn off to our right.",
+  "by": "Opus 5.5"
+ },
+ "theodore-rousseau-woodland-scene-morning": {
+  "about": "A friend recorded Rousseau saying he tried to paint as nature heaps up silt, then finish with scraper, thumb and brush-handle when need be; this panel of a tree over a pond lays its ground in separate dabs.",
+  "deep": "Beyond the pond, low and just right of the great trunk, lies the light the title calls morning, and the tree, the roof half-hidden at left and the grey boulder all turn shaded faces toward us. What light they catch sits on their tops and right-hand edges: a pale line down one slope of the roof, cream on the raw end of the snapped limb, the boulder's top above its darker front. The trunk climbs the left margin of the bright gap, past the palest sky and, below it, the brightest water. The man in the punt works head down, his back to the bright water.",
+  "by": "Opus 5.5"
+ },
+ "camille-pissarro-the-orchard-at-the-manoir-d-ango-with-hens": {
+  "about": "Pissarro found Arques, near Dieppe, \"too panoramic, while I am in search of nooks and corners\" in June 1899; that September he went to Varengeville, where he painted this grey-day orchard of a sixteenth-century manor.",
+  "deep": "On the grounds of a manor built by a Dieppe shipowner, the palest paint low on the canvas gathers in poultry. Jean Ango raised it at Varengeville between 1530 and 1545, with a courtyard loggia and a dovecote patterned in brick and flint; by 1899 it was reportedly a farm. The canvas shows buildings only in part: a pink-walled house through boughs, another building in strips between trunks, and nothing says whether either is Ango's house. The painting has two titles, and they too name other things: the manor's inn and grey weather in one, its orchard and hens in the other. Whole and unscreened, in open grass beside the path, stand the birds.",
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-the-banana-garden-at-nakashima-from-the-s": {
+  "about": "Hokusai never went to the Ryūkyū kingdom, today Okinawa. He drew this village among banana plants from a Chinese envoy's illustrated account, reprinted in Japan in 1831, adding figures, a boat and the mist.",
+  "deep": "If writers on the print are right, the yellow pillar of rock among the yards is the great stone of Nakashima, a prefectural monument in Naha. The village around it came to Hokusai through the Chinese envoy's account of the 1750s, whose upturned Chinese eaves, by one scholar's reading, he turned into Japanese roofs; the rocks were already in its illustration. In Naha's Kumemura quarter the stone was called the writing-brush peak, and an eighteenth-century Ryukyuan text made it the pearl of a dragon whose body was the quarter's main street. The stone sits near a bus terminal; its wave-worn base is the trace of the shore this print lays out below the rock.",
+  "by": "Opus 5.5"
+ },
+ "shotei-hokuju-ochanomizu-in-the-eastern-capital": {
+  "about": "The gorge in Shōtei Hokuju's early-nineteenth-century woodblock print was dug: on the shogunate's orders, the Sendai domain cut this channel through the Kanda plateau to carry the river as Edo Castle's outer moat, finishing in 1661.",
+  "deep": "The high ground was cut in two to make this gorge, and the print draws its halves as two substances: the pink buttresses at left split like stone, the green slope at right folds like cloth. Neither wall admits it was dug. The trench was a castle moat and a flood outlet, and when the sheet was printed it was about a century and a half old, long enough to pass for landscape. Of the water works, only the lidded box on braced trestles is drawn as carpentry. Probably the raised trough of the Kanda water line, it carries water over water, its deck empty while walkers come and go on the road above.",
+  "by": "Opus 5.5"
+ },
+ "utagawa-hiroshige-eight-night-views-of-kanazawa-in-musashi-p": {
+  "about": "Kanazawa's eight famous views, on a bay south of Edo, were each named for a time or weather, sunset at Nojima, night rain at Koizumi; Hiroshige's 1857 triptych folds all eight into one night view.",
+  "deep": "The moon, the sails still under way and the thinning foot of the spit are all bare paper. Lit by nothing but that paper, the bay has a light that can neither set nor move. That is how eight views, each named for its own time or weather, evening snow at one, a temple's evening bell at another, come to share a single hour, with no pine or roof throwing a shadow to tell it. The spit climbs the centre sheet in switchbacks, as if the bay could be toured in stages, and every stage lies under the same moon.",
+  "by": "Opus 5.5"
+ },
+ "james-tissot-young-women-looking-at-japanese-articles": {
+  "about": "In his accounts Tissot listed this 1869 canvas as “Women looking at a Japanese ship”, after the lacquered model on the table, a piece from his own collection of Japanese things that two young Parisian women examine.",
+  "deep": "Dressed to call, the woman in red keeps her hands at her muff. Gloved, they rest at its mouth, one pinching a folded scrap of white, and while she leans in to the model ship her fingers reach nothing set out for show. The bareheaded woman, buttoned into a house gown, has both hands bare, and both are occupied: one goes round the caller's shoulders, holding the guest before the ship. Owning these things means handling them; visiting means being shown them. Her other hand rests at the table's corner, its bare fingers laid on the flowered robe beneath the ship, a piece of the collection itself.",
+  "by": "Opus 5.5"
+ },
+ "utagawa-kuniyoshi-famous-places-in-edo-shin-yoshiwara": {
+  "about": "In 1833 the designer Keisai Eisen noted that Kuniyoshi now seemed to draw like Dutch, that is European, pictures; in this woodblock, every walker on the night road to the Yoshiwara pleasure quarter stands on a printed shadow.",
+  "deep": "The quarter this sheet is named for is held back from view, and the people on its road give away little more. Shin-Yoshiwara, the licensed quarter of Edo's courtesans, was hidden by design: the lane from the Nihon embankment road down to its gate was bent so the quarter could not be seen from that road. The print stays up there, where the low town across the fields, read by some as the quarter, is a strip of roofs. One hooded walker lifts a cloth to the mouth as the other turns from us, the bearers show us their backs, and the man in stripes tips his head back, eyes shut, mouth open.",
+  "by": "Opus 5.5"
+ },
  "meindert-hobbema-a-watermill": {
   "about": "Meindert Hobbema painted this watermill about 1664, and more than once from different sides: here the wheel stands beside the miller's tiled house, and a later scholar found the same building in several other pictures of his.",
   "deep": "The man in red at the yard's right edge gave this picture its old title, for a job he is not doing: his two hands are set on the top of an upright cask, pushing, and neither holds a tool. John Smith, the dealer, singled him out in 1835 as repairing a cask, and his supplement of 1842 made that the name, A Man repairing Casks. The paint backs his choice of worker over building. Its two strongest notes, the red of that small jacket and the falling water's white, sit level with each other.",

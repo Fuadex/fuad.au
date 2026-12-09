@@ -13,7 +13,7 @@ const fs = require('fs');
 const C = 'c:/Users/Fuad/Documents/GitHub/fuad.au/canvas/';
 function load(f, k) { global.window = {}; eval(fs.readFileSync(C + f, 'utf8')); return window[k]; }
 const CANON = new Set(load('artworks.js', 'CANVAS_ARTWORKS').map(w => w.id));
-const plan = JSON.parse(fs.readFileSync('plan_wave13.json', 'utf8'));
+const plan = JSON.parse((require('child_process').execSync('node build-plan.js', { stdio: 'inherit' }), fs.readFileSync('plan_wave.json', 'utf8')));
 const problems = []; let seen = 0, paras = 0;
 const walk = (where, ownerId, para, refs) => {
   if (!refs || !refs.length) return;
