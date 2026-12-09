@@ -1,15 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-08 · 588 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-09 · 582 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-08 (Tue) · **coldrain** — Toyosu PIT, Tokyo · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.livenation.com/artist/K8vZ9173elf/coldrain-events
-- 2026-12-08 (Tue) · **MUCC** — LiveHouse浜松窓枠, Hamamatsu · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/schedule
-- 2026-12-08 (Tue) · **Moreru** — Shindaita FEVER, Tokyo · 14 plays · not seen live · top · 「少しは社会になじめたか?」 Live Album Release Tour · https://www.fever-popo.com/schedule/2026/12/0819.html
-- 2026-12-08 (Tue) · **Jane Remover** — duo MUSIC EXCHANGE, Tokyo area · 12 plays · not seen live · top · Jane Remover at duo MUSIC EXCHANGE · https://smash-jpn.com/live/?id=4769
-- 2026-12-08 (Tue) · **TOTALFAT** — NAGOYA Jammin', Nagoya · 5 plays · not seen live · also · TOTALFAT × MAYSON's PARTY 共同企画 "PARTY WARS" · https://eplus.jp/sf/word/0000020111
-- 2026-12-08 (Tue) · **bentham** — Shimokitazawa SHELTER, Tokyo · 5 plays · not seen live · also · Bentham 15th Anniversary Release Order One Man Live!! 事実は小節より奇なり 2019 – 2021 · https://www.loft-prj.co.jp/schedule/shelter/366987
 - 2026-12-09 (Wed) · **coldrain** — 豊洲PIT, Tokyo · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.ticketjam.jp/tickets/coldrain/event_groups/337182
 - 2026-12-09 (Wed) · **Wienners** — shibuya eggman, Tokyo · 36 plays · not seen live · top · DOTAMA 3マンLIVE「社交辞令 vol.44」 · https://eplus.jp/sf/word/0000033997
 - 2026-12-09 (Wed) · **Have a nice day!** — 新宿LOFT, Tokyo · 17 plays · not seen live · top · Have a nice day! live (L-Tike listing) · https://l-tike.com/haveaniceday/
