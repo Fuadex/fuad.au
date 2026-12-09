@@ -815,7 +815,7 @@ const MARK_FILTERS = [
   ["floored", "peaked", "★", "peaked — the in-the-moment knockout"],
   ["loved", "loved", "♥", "loved — marked, and you know you stood in front of it"],
   ["liked", "liked", null, "liked — marked, but not yet properly met"],
-  ["unmarked", "unmarked", false, "unmarked — no verdict recorded. Cross it with “seen” for the ones you stood in front of and never rated.", "○"],
+  ["unmarked", "OK", false, "OK — no stronger verdict recorded. Cross it with “seen” for the ones you stood in front of and never rated.", "○"],
 ];
 const STATUS_FILTERS = [["sure", "seen", "seen"], ["unsure", "unsure", "unsure"], ["wish", "not seen", "not seen"]];
 // EYE ICONS for the seen axis on phones (Fuad 2026-08-30). The three states are one idea at three
