@@ -812,7 +812,7 @@ const CAP = 48;
 // glyphs, and the word there is both long and the odd one out. ○ is the negative space of the other
 // three, which is exactly what it means at that size (Fuad 2026-09-14).
 const MARK_FILTERS = [
-  ["floored", "floored", "★", "floored me — the in-the-moment knockout"],
+  ["floored", "peaked", "★", "peaked — the in-the-moment knockout"],
   ["loved", "loved", "♥", "loved — marked, and you know you stood in front of it"],
   ["liked", "liked", null, "liked — marked, but not yet properly met"],
   ["unmarked", "unmarked", false, "unmarked — no verdict recorded. Cross it with “seen” for the ones you stood in front of and never rated.", "○"],
@@ -2135,7 +2135,7 @@ function Wall({ go, styleIds }) {
             (Fuad 2026-09-01, brought the label back on PC). */}
         <button className="cv-hang-chip" data-on={hang} onClick={() => setHang(v => !v)}
           aria-label="today's hang"
-          title="today's hang — a curated rotation of works that floored me">
+          title="today's hang — a curated rotation of the works where I peaked">
           {/* NO INLINE display HERE (Fuad 2026-09-10) — an inline `display:inline-flex` on the full
               label beat the 620px `.cv-f-full { display: none }` rule, so a phone drew BOTH spans:
               a stray second ⌂ next to the words. The inline-flex/gap lives in .cv-hang-chip
@@ -3303,7 +3303,7 @@ function Reader({ id, go }) {
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go("wall", movSlug(t)); } }}
                 onClick={() => go("wall", movSlug(t))}>{t}</span>
             ))}
-            {w.floored && <span className="cv-chip" data-k="floored">★ floored me</span>}
+            {w.floored && <span className="cv-chip" data-k="floored">★ peaked</span>}
             {!w.floored && w.favorite && <span className="cv-chip" data-k="floored">★ favorite</span>}
             {isLoved(w) && <span className="cv-chip" data-k="floored">♥ loved</span>}
             {isLiked(w) && <span className="cv-chip" data-k="floored"><ThumbIcon /> liked</span>}
@@ -3909,7 +3909,7 @@ function MuseumView({ museumId, go }) {
             {DATA && DATA.works
               ? <span title="your coverage of the collection">{met.length} work{met.length !== 1 ? "s" : ""} met · of ~{fmtWorks(DATA.works)}</span>
               : <span title={`sure ${conf.sure} · probably ${conf.probably} · unsure ${conf.unsure}`}>{met.length} work{met.length !== 1 ? "s" : ""} met</span>}
-            {floored.length ? <span>★ {floored.length} floored</span> : null}
+            {floored.length ? <span>★ {floored.length} peaked</span> : null}
             {loved ? <span>♥ {loved} loved</span> : null}
             {liked ? <span><ThumbIcon /> {liked} liked</span> : null}
             {/* the quiet chase tally: works catalogued to this collection but not yet met here
@@ -4206,7 +4206,7 @@ function Deck({ museumId, part, go }) {
       <div className="cv-deck">
         {partNav}
         <div className="cv-deck-head">{VIRTUAL ? mus.name.replace(/\s*\(.*\)$/, "") : <a className="cv-deck-headlink" onClick={() => go("museum", museumId)}>{mus.name.replace(/\s*\(.*\)$/, "")}</a>} — Part {safePart} done{queuedCount > 0 ? <span className="cv-deck-queued"> · {queuedCount} from artist pages</span> : null}</div>
-        <p className="cv-deck-sum">{seen.length} recognised across all parts ({seen.filter(r => r.love === 2).length} floored) · {rows.filter(r => r.seen === "unsure").length} unsure · {discoveries.length} discoveries you'd love to see.</p>
+        <p className="cv-deck-sum">{seen.length} recognised across all parts ({seen.filter(r => r.love === 2).length} peaked) · {rows.filter(r => r.seen === "unsure").length} unsure · {discoveries.length} discoveries you'd love to see.</p>
         {nextPart && (
           <a className="cv-deck-btn cv-deck-btn-next" href={partHref(nextPart)}>Continue to Part {nextPart} →</a>
         )}
@@ -4371,7 +4371,7 @@ function ArtistView({ artistId, go }) {
           ].filter(Boolean).join(" · ")}</div>
           <div className="cv-a-chips">
             <span className="cv-a-chip">{works.length} in your canon</span>
-            {floored > 0 && <span className="cv-a-chip">★ {floored} floored</span>}
+            {floored > 0 && <span className="cv-a-chip">★ {floored} peaked</span>}
             {loved > 0 && <span className="cv-a-chip">♥ {loved} loved</span>}
             {liked > 0 && <span className="cv-a-chip"><ThumbIcon /> {liked} liked</span>}
             {venues.length > 0 && <span className="cv-a-chip" title={venues.map(v => v.name).join(", ")}>
