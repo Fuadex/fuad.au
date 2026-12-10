@@ -3738,7 +3738,7 @@ const TMAP_REGIONS = {
   warsaw: { x0: 455, y0: 75, x1: 605, y1: 160 },
   tokyo:  { x0: 855, y0: 130, x1: 920, y1: 175 },
 };
-function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focus }) {
+function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focus, radius }) {
   const [world, setWorld] = React.useState(window.ROTATION_WORLD || null);
   const [worldGone, setWorldGone] = React.useState(false);   // world-map.js settled with no data (audit B2 2026-09-22)
   const [off, setOff] = React.useState(() => new Set());   // "cc|city" keys toggled OFF via a chip
@@ -3886,6 +3886,13 @@ function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focu
           style={{ cursor: "grab", touchAction: "pan-y" }}>
           <g ref={gRef} transform={`translate(${tf.x} ${tf.y}) scale(${tf.k})`}>
             {landEls}
+            {/* radius ring (Fuad 2026-12-11) — the dashed extent of the city-radius filter. An
+                ellipse, not a circle: the equirect projection stretches east–west by 1/cos(lat),
+                so a true-km ring must too. Geometry comes in from TourSection; stroke counter-
+                scales with zoom like every other overlay. */}
+            {radius && <ellipse cx={radius.x} cy={radius.y} rx={radius.rx} ry={radius.ry}
+              fill="var(--accent)" fillOpacity="0.05" stroke="var(--accent)" strokeOpacity="0.45"
+              strokeWidth={0.8 / rk} strokeDasharray={`${3 / rk} ${2.2 / rk}`} style={{ pointerEvents: "none" }} />}
             {/* routes for the selected city's bands — links the clicked circle to their other dates */}
             {routeEls}
             {dotEls}
@@ -3976,16 +3983,45 @@ function TourSection({ go, gigDate }) {
     for (const x of flat) if (x.e.st === "want") m.set(x.e.d, (m.get(x.e.d) || 0) + 1);
     return m;
   }, [flat]);
-  const byCity = (x) => city == null || (x.e.cc + "|" + x.e.city) === city;
+  // RADIUS FILTER (Fuad 2026-12-11) — Live Nation-style: a selected city can widen to a radius,
+  // so Milan takes in Rho's fairground halls and Tokyo its Yokohama/Saitama arenas. 0 = the city
+  // alone. byCity feeds the calendar, the cascade and the list, so they all widen together, and
+  // the map draws the ring. Steps: 50 (metro), 150 (regional), 400 km (an intercity trip).
+  const [radKm, setRadKm] = React.useState(0);
+  const cityLL = React.useMemo(() => {
+    if (!city) return null;
+    for (const x of flat) if ((x.e.cc + "|" + x.e.city) === city && x.e.ll) return x.e.ll;
+    return null;
+  }, [flat, city]);
+  const distKm = (a, b) => {   // haversine, km
+    const r = Math.PI / 180, sa = Math.sin((b[0] - a[0]) * r / 2), so = Math.sin((b[1] - a[1]) * r / 2);
+    const s = sa * sa + Math.cos(a[0] * r) * Math.cos(b[0] * r) * so * so;
+    return 12742 * Math.asin(Math.sqrt(s));
+  };
+  const byCity = (x) => city == null || (x.e.cc + "|" + x.e.city) === city
+    || (radKm > 0 && cityLL != null && x.e.ll != null && distKm(cityLL, x.e.ll) <= radKm);
   const byTime = (x) => selKey == null || keyOf(x.e.d) === selKey;
   // each vis sees the OTHER two filters; the list sees all three
-  const calEvents = React.useMemo(() => pool.filter(x => byGenre(x) && byCity(x)), [pool, gkey, sub, city]);
+  const calEvents = React.useMemo(() => pool.filter(x => byGenre(x) && byCity(x)), [pool, gkey, sub, city, radKm]);
   const mapEvents = React.useMemo(() => pool.filter(x => byGenre(x) && byTime(x)), [pool, gkey, sub, selKey, gran]);
   const cascArts = React.useMemo(() => {
     const seen = new Map();
     for (const x of pool) if (byCity(x) && byTime(x) && !seen.has(x.a.id)) seen.set(x.a.id, x.a);
     return [...seen.values()];
-  }, [pool, city, selKey, gran]);
+  }, [pool, city, radKm, selKey, gran]);
+  // CITY PICKER (Fuad 2026-12-11): the map's click-a-dot filter, reachable by name — busiest
+  // first, then everyone A–Z. Options come from the market/seen-filtered pool, same as the dots.
+  const cityOpts = React.useMemo(() => {
+    const m = new Map();
+    for (const x of pool) { const k = x.e.cc + "|" + x.e.city; m.set(k, (m.get(k) || 0) + 1); }
+    const all = [...m.entries()];
+    return { top: all.slice().sort((a, b) => b[1] - a[1]).slice(0, 10),
+      az: all.sort((a, b) => a[0].slice(a[0].indexOf("|") + 1).localeCompare(b[0].slice(b[0].indexOf("|") + 1))) };
+  }, [pool]);
+  // LIST SORT (Fuad 2026-12-11): most played (the standing order) vs soonest — who of this slice
+  // is on a stage next. Soonest ranks each artist by their first upcoming date WITHIN the current
+  // filters (events[] is already date-sorted); ties go to the bigger act.
+  const [sortBy, setSortBy] = React.useState("plays");
   const artists = React.useMemo(() => {
     const m = new Map();
     for (const x of pool) {
@@ -3995,8 +4031,18 @@ function TourSection({ go, gigDate }) {
     }
     const arr = [...m.values()];
     for (const r of arr) r.events.sort((p, q) => (p.d < q.d ? -1 : 1));
+    if (sortBy === "next") {
+      // rank by the first date from TODAY forward, not events[0] — the weekly feed keeps rows
+      // that have already happened, and a bare events[0] sort surfaced a month-old show at #1.
+      // Local date, not toISOString (UTC would hold yesterday "upcoming" until 9am JST). An
+      // artist with only past dates sinks ("~" > any digit), plays breaking ties throughout.
+      const now = new Date();
+      const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      for (const r of arr) { r.next = "~"; for (const e of r.events) if (e.d >= today) { r.next = e.d; break; } }
+      return arr.sort((p, q) => p.next < q.next ? -1 : p.next > q.next ? 1 : q.plays - p.plays);
+    }
     return arr.sort((p, q) => q.plays - p.plays);
-  }, [pool, gkey, sub, city, selKey, gran]);
+  }, [pool, gkey, sub, city, radKm, selKey, gran, sortBy]);
   // routes are opt-in per artist via the row checkboxes (drawing every band at once was a mess —
   // Fuad). Each checked artist's FULL itinerary (within the genre/time filter, all cities) is drawn.
   // HOISTED ABOVE THE EARLY RETURN (2026-09-22): this memo and the page-reset effect below sat
@@ -4013,7 +4059,7 @@ function TourSection({ go, gigDate }) {
     }
     return [...byA.values()].filter(r => r.pts.length >= 2);
   }, [mapEvents, checked]);
-  React.useEffect(() => { setLimit(20); }, [gkey, sub, city, selKey, gran, mkt]);   // fresh slice → back to the first page
+  React.useEffect(() => { setLimit(20); }, [gkey, sub, city, radKm, selKey, gran, mkt, sortBy]);   // fresh slice or order → back to the first page
   const T = R.TOUR;
   if (!T) return null;
   const hiArt = hi ? artists.find(a => a.id === hi) : null;
@@ -4032,9 +4078,19 @@ function TourSection({ go, gigDate }) {
   const cityRead = (() => {
     if (!city) return null;
     const i = city.indexOf("|"), cc = city.slice(0, i), name = city.slice(i + 1);
-    let n = 0; for (const x of mapEvents) if (x.e.cc === cc && x.e.city === name) n++;
-    return { cc, name, n };
+    // byCity, not an exact match, so the readout honours the radius: events AND distinct cities
+    // inside the ring, the same slice every other view is showing.
+    let n = 0; const within = new Set();
+    for (const x of mapEvents) if (byCity(x)) { n++; within.add(x.e.cc + "|" + x.e.city); }
+    return { cc, name, n, m: within.size };
   })();
+  // the radius ring's map geometry — true km on the equirect projection (both axes are
+  // 1000/360 px per degree; east–west stretches by 1/cos(lat), clamped near the poles)
+  const radGeo = (city && radKm > 0 && cityLL) ? {
+    x: (cityLL[1] + 180) / 360 * 1000, y: (90 - cityLL[0]) / 180 * 500,
+    rx: radKm / (111.32 * Math.max(0.2, Math.cos(cityLL[0] * Math.PI / 180))) * (1000 / 360),
+    ry: radKm / 110.574 * (500 / 180),
+  } : null;
   const chips = [];
   if (selKey) chips.push([selKey, () => setSelKey(null)]);
   if (city) chips.push([city.split("|")[1], () => setCity(null)]);
@@ -4065,10 +4121,33 @@ function TourSection({ go, gigDate }) {
             {m.label} <b>{m.matched}</b>{mkt === m.id ? " ✕" : ""}{m.stale ? " ⚠" : ""}
           </span>
         ))}
+        {/* city by NAME (Fuad 2026-12-11) — the same filter as clicking a dot on the map, for
+            whoever knows where they're going. Busiest cities first, then the whole slate A–Z. */}
+        <select className="gv-tour-city" value={city || ""} aria-label="filter by city"
+          onChange={(e) => setCity(e.target.value || null)}
+          title="filter to one city by name — the same filter as clicking its dot on the map; widen it with the radius control that appears">
+          <option value="">city…</option>
+          <optgroup label="busiest">
+            {cityOpts.top.map(([k, n]) => <option key={"t" + k} value={k}>{k.slice(k.indexOf("|") + 1)} ({k.slice(0, k.indexOf("|"))}) · {n}</option>)}
+          </optgroup>
+          <optgroup label="all cities">
+            {cityOpts.az.map(([k, n]) => <option key={"a" + k} value={k}>{k.slice(k.indexOf("|") + 1)} ({k.slice(0, k.indexOf("|"))}) · {n}</option>)}
+          </optgroup>
+        </select>
         {chips.map(([lbl, clear], i) => (
           <span key={lbl + i} className="gv-tour-chip" onClick={clear}>{lbl} ✕</span>
         ))}
-        {anyFilt && <span className="gv-tour-chip gv-tour-chip-all" onClick={() => { setGkey(null); setSub(null); setCity(null); setSelKey(null); setSeenFilt("all"); setMkt(null); }}>clear all</span>}
+        {/* the radius control rides WITH the city chip — it widens that filter, so it only exists
+            while a city is picked. The ring it buys is the dashed ellipse on the map. */}
+        {city && (
+          <div className="r-seg r-seg-sm gv-tour-rad"
+            title="widen the city filter to a radius — neighbouring towns' shows count too (the dashed ring on the map)">
+            {[[0, "city"], [50, "50 km"], [150, "150 km"], [400, "400 km"]].map(([km, l]) => (
+              <button key={km} data-on={radKm === km} onClick={() => setRadKm(km)}>{l}</button>
+            ))}
+          </div>
+        )}
+        {anyFilt && <span className="gv-tour-chip gv-tour-chip-all" onClick={() => { setGkey(null); setSub(null); setCity(null); setRadKm(0); setSelKey(null); setSeenFilt("all"); setMkt(null); }}>clear all</span>}
         {/* pinned right on this row; margin-left:auto rather than a wrapper so it still wraps with
             the rest when the market chips run long */}
         <div className="r-seg r-seg-sm gv-tour-seen">
@@ -4077,17 +4156,25 @@ function TourSection({ go, gigDate }) {
               title={k === "unseen" ? "only artists you have never caught live" : "every artist with upcoming dates"}>{l}</button>
           ))}
         </div>
+        {/* list order (Fuad 2026-12-11) — a sort, not a filter: the map, calendar and pills
+            ignore it. "Soonest" = each artist's next date in this slice, nearest first. */}
+        <div className="r-seg r-seg-sm gv-tour-sortseg">
+          {[["plays", "most played"], ["next", "soonest"]].map(([k, l]) => (
+            <button key={k} data-on={sortBy === k} onClick={() => setSortBy(k)}
+              title={k === "next" ? "order the list by each artist's next upcoming date — whoever takes a stage first, first" : "order the list by your lifetime plays"}>{l}</button>
+          ))}
+        </div>
       </div>
       {!tour && <div className="r-mono" style={{ color: "var(--ink-faint)", padding: 16 }}>loading tour dates…</div>}
       {tour && <>
         <div className="r-card gv-tmap-card">
           {/* allEvents is the UNFILTERED pool — the map builds its dot key set from it so a genre
               click moves radii instead of unmounting circles. See the note above dotCities. */}
-          <TourMap events={mapEvents} allEvents={pool} city={city} setCity={setCity} hiPath={hiPath} hiHue={hiArt ? hiArt.hue : 40} routes={checkedRoutes} focus={mktFocus} />
+          <TourMap events={mapEvents} allEvents={pool} city={city} setCity={setCity} hiPath={hiPath} hiHue={hiArt ? hiArt.hue : 40} routes={checkedRoutes} focus={mktFocus} radius={radGeo} />
           <div className="gv-tmap-foot">
             <span className="r-mono gv-tmap-hint">{hiArt ? <>tracing <b>{hiArt.name}</b>'s route — dots numbered in date order</>
               : checked.size ? <>mapping <b>{(checkedRoutes || []).length}</b> route{(checkedRoutes || []).length !== 1 ? "s" : ""} — tick artists below to add · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setChecked(new Set())}>clear ✕</em></>
-              : cityRead ? <><b>{cityRead.name}</b> ({cityRead.cc}) — {cityRead.n} event{cityRead.n !== 1 ? "s" : ""} in this slice · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setCity(null)}>clear ✕</em></>
+              : cityRead ? <><b>{cityRead.name}</b> ({cityRead.cc}){radKm > 0 ? <> +{radKm} km</> : null} — {cityRead.n} event{cityRead.n !== 1 ? "s" : ""}{radKm > 0 && cityRead.m > 1 ? <> across {cityRead.m} cities</> : null} in this slice · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setCity(null)}>clear ✕</em></>
               : <>where — <span className="r-fine">scroll to zoom · drag to pan · click a city to filter</span><span className="r-coarse">pinch to zoom · drag sideways to pan · tap a city to filter</span> · tick artists below to draw their tour routes</>}</span>
           </div>
           <TourCal events={calEvents} gran={gran} setGran={setGran} selKey={selKey} setSelKey={setSelKey} keyOf={keyOf} />
@@ -4754,6 +4841,13 @@ function GigsView({ go }) {
         .gv-tour-all:hover { border-color: var(--accent-dim); color: var(--accent); }
         .gv-tour-chip { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--accent); border: 1px solid var(--accent-dim); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
         .gv-tour-chip-all { color: var(--ink-faint); border-color: var(--rule); }
+        /* city-by-name picker + the radius and sort segs (Fuad 2026-12-11) — picker dressed as a
+           chip so the row reads as one family; segs centre themselves off the baseline row the
+           same way gv-tour-seen does */
+        .gv-tour-city { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 3px 8px; max-width: 160px; cursor: pointer; }
+        .gv-tour-city:focus { outline: none; border-color: var(--accent-dim); color: var(--accent); }
+        .gv-tour-city option, .gv-tour-city optgroup { background: var(--bg-2); color: var(--ink); }
+        .gv-tour-rad, .gv-tour-sortseg { align-self: center; flex: none; }
         .gv-tour-row[data-hi="true"] { border-color: var(--rule-2); background: var(--bg-2); }
         /* genre filter — legible pills (sits UNDER the map); a real family unfolds its subgenres */
         .gv-casc { margin: 2px 0 12px; }
