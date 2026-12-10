@@ -1,14 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-09 · 582 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-09 (Wed) · **coldrain** — 豊洲PIT, Tokyo · 126 plays · seen live 1× · seen · OPTIMIZE = OPTDEMISE JAPAN TOUR 2026 · https://www.ticketjam.jp/tickets/coldrain/event_groups/337182
-- 2026-12-09 (Wed) · **Wienners** — shibuya eggman, Tokyo · 36 plays · not seen live · top · DOTAMA 3マンLIVE「社交辞令 vol.44」 · https://eplus.jp/sf/word/0000033997
-- 2026-12-09 (Wed) · **Have a nice day!** — 新宿LOFT, Tokyo · 17 plays · not seen live · top · Have a nice day! live (L-Tike listing) · https://l-tike.com/haveaniceday/
-- 2026-12-09 (Wed) · **Jane Remover** — WWW X, Tokyo · 12 plays · not seen live · top · https://smash-jpn.com/live/?id=4769
-- 2026-12-09 (Wed) · **Mrs. GREEN APPLE** — マリンメッセ福岡A館, Fukuoka · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-10 (Thu) · **MAN WITH A MISSION** — SGC HALL ARIAKE, Tokyo · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
 - 2026-12-10 (Thu) · **Enth** — 名古屋CLUB QUATTRO, Nagoya · 68 plays · seen live 1× · seen · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
 - 2026-12-10 (Thu) · **a flood of circle** — Shinjuku LOFT, Tokyo · 44 plays · not seen live · top · DREAM MATCH 2026 · https://www.loft-prj.co.jp/schedule/loft/schedule/363095

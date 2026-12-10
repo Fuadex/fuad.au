@@ -1,71 +1,7 @@
 {
- "generated": "2026-12-09",
- "count": 582,
+ "generated": "2026-12-10",
+ "count": 577,
  "shows": [
-  {
-   "date": "2026-12-09",
-   "artist": "coldrain",
-   "title": "OPTIMIZE = OPTDEMISE JAPAN TOUR 2026",
-   "venue": "豊洲PIT",
-   "city": "Tokyo",
-   "plays": 126,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": true,
-   "url": "https://www.ticketjam.jp/tickets/coldrain/event_groups/337182",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-09",
-   "artist": "Wienners",
-   "title": "DOTAMA 3マンLIVE「社交辞令 vol.44」",
-   "venue": "shibuya eggman",
-   "city": "Tokyo",
-   "plays": 36,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/word/0000033997",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-09",
-   "artist": "Have a nice day!",
-   "title": "Have a nice day! live (L-Tike listing)",
-   "venue": "新宿LOFT",
-   "city": "Tokyo",
-   "plays": 17,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://l-tike.com/haveaniceday/",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-09",
-   "artist": "Jane Remover",
-   "venue": "WWW X",
-   "city": "Tokyo",
-   "plays": 12,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": false,
-   "url": "https://smash-jpn.com/live/?id=4769",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-09",
-   "artist": "Mrs. GREEN APPLE",
-   "title": "Mrs. GREEN APPLE Ringo Jam Tour \"SHADOWS\"",
-   "venue": "マリンメッセ福岡A館",
-   "city": "Fukuoka",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": true,
-   "url": "https://www.oricon.co.jp/news/2461508/full/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-10",
    "artist": "MAN WITH A MISSION",
