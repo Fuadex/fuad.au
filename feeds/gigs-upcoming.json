@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-10",
- "count": 577,
+ "count": 584,
  "shows": [
   {
    "date": "2026-12-10",
@@ -1547,6 +1547,19 @@
   },
   {
    "date": "2026-12-28",
+   "artist": "板歯目",
+   "title": "O-Crest 2026 Year End Party",
+   "venue": "Spotify O-Crest",
+   "city": "Tokyo",
+   "plays": 15,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-2/",
+   "added": "2026-12-10"
+  },
+  {
+   "date": "2026-12-28",
    "artist": "Sable Hills",
    "title": "Sammy presents NEW HORIZON FEST 2026",
    "venue": "TOYOTA ARENA TOKYO",
@@ -1766,6 +1779,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/word/0000059792",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-31",
+   "artist": "Naked Identity Created by King",
+   "title": "O-Crest 2026 Year End Party",
+   "venue": "Spotify O-Crest",
+   "city": "Tokyo",
+   "plays": 5,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-5/",
+   "added": "2026-12-10"
   },
   {
    "date": "2027-01-04",
@@ -2574,6 +2600,19 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-01-17",
+   "artist": "bentham",
+   "title": "FASTMUSIC CARNIVAL 2027",
+   "venue": "Shinjuku LOFT",
+   "city": "Tokyo",
+   "plays": 5,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www.loft-prj.co.jp/schedule/loft/schedule/370767",
+   "added": "2026-12-10"
+  },
+  {
    "date": "2027-01-18",
    "artist": "Kalafina",
    "title": "Kalafina (title unconfirmed)",
@@ -3365,6 +3404,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/word/0000020111",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-30",
+   "artist": "Barebones",
+   "title": "DEAD or ALIVE 番外編 Shinwaホールディングス(株) New years party",
+   "venue": "Shimokitazawa CLUB Que",
+   "city": "Tokyo",
+   "plays": 5,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": false,
+   "url": "https://clubque.net/schedule/17979/",
+   "added": "2026-12-10"
   },
   {
    "date": "2027-01-31",
@@ -4583,6 +4635,19 @@
   },
   {
    "date": "2027-02-27",
+   "artist": "The Cabs",
+   "title": "nest 30th Anniversary “the cabs × テレビ大陸音頭”",
+   "venue": "Spotify O-nest",
+   "city": "Tokyo",
+   "plays": 83,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": false,
+   "url": "https://shibuya-o.com/nest/schedule/nest-30th-anniversary-the-cabs-x-%e3%83%86%e3%83%ac%e3%83%93%e5%a4%a7%e9%99%b8%e9%9f%b3%e9%a0%ad/",
+   "added": "2026-12-10"
+  },
+  {
+   "date": "2027-02-27",
    "artist": "ASIAN KUNG-FU GENERATION",
    "title": "ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 \"Take The World Back Again\"",
    "venue": "熊本城ホール メインホール",
@@ -4737,6 +4802,19 @@
   },
   {
    "date": "2027-03-05",
+   "artist": "9mm Parabellum Bullet",
+   "title": "時速36km 時速36km presents “Super Ordinary vol.5”",
+   "venue": "LIQUIDROOM",
+   "city": "Tokyo",
+   "plays": 424,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.liquidroom.net/schedule/36kmperhour_20270305",
+   "added": "2026-12-10"
+  },
+  {
+   "date": "2027-03-05",
    "artist": "KANA-BOON",
    "title": "KANA-BOON Jack in tour 2027",
    "venue": "名古屋DIAMOND HALL",
@@ -4838,6 +4916,19 @@
    "japanese": true,
    "url": "https://ticketjam.jp/tickets/asian-kung-fu-generation/event/1143371",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-03-07",
+   "artist": "CVLTE",
+   "title": "CVLTE — U",
+   "venue": "Shibuya WWW X",
+   "city": "Tokyo",
+   "plays": 37,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www-shibuya.jp/schedule/020264.php",
+   "added": "2026-12-10"
   },
   {
    "date": "2027-03-07",

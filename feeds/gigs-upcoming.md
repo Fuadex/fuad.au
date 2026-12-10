@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-10 · 584 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -123,6 +123,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2026-12-27 (Sun) · **Prompts** — Shindaita FEVER, Tokyo · 5 plays · not seen live · also · "PIZZA OF DEATH RECOREDS presesnts Hub Slice9" · https://www.fever-popo.com/schedule/2026/12/2717.html
 - 2026-12-28 (Mon) · **PassCode** — TOYOTA ARENA TOKYO, Tokyo · 73 plays · not seen live · top · Sammy presents NEW HORIZON FEST 2026 · https://eplus.jp/sf/word/0000066651
 - 2026-12-28 (Mon) · **The Bonez** — TOYOTA ARENA TOKYO, Tokyo · 17 plays · seen live 1× · seen · Sammy presents NEW HORIZON FEST 2026 · https://www.livefans.jp/search?keyword=The+BONEZ
+- 2026-12-28 (Mon) · **板歯目** — Spotify O-Crest, Tokyo · 15 plays · not seen live · top · O-Crest 2026 Year End Party · https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-2/
 - 2026-12-28 (Mon) · **Sable Hills** — TOYOTA ARENA TOKYO, Tokyo · 14 plays · not seen live · top · Sammy presents NEW HORIZON FEST 2026 · https://www.livefans.jp/events/1983156
 - 2026-12-28 (Mon) · **Mrs. GREEN APPLE** — Aichi Sky Expo, Tokoname · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-29 (Tue) · **9mm Parabellum Bullet** — 幕張メッセ 国際展示場, Chiba · 424 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
@@ -140,6 +141,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2026-12-31 (Thu) · **赤いくらげ** — Shimokitazawa CLUB Que, Tokyo · 15 plays · not seen live · top · “QUE'S COUNTDOWN 2027” · https://clubque.net/schedule/17507/
 - 2026-12-31 (Thu) · **BLUE ENCOUNT** — Makuhari Messe, Chiba · 10 plays · not seen live · top · COUNTDOWN JAPAN 26/27 (12/31) · https://countdownjapan.jp/2627/artist/
 - 2026-12-31 (Thu) · **Seiko Oomori** — 新宿 LOFT, Tokyo · 5 plays · not seen live · also · 大森靖子カウントダウンライブ2026-2027 · https://eplus.jp/sf/word/0000059792
+- 2026-12-31 (Thu) · **Naked Identity Created by King** — Spotify O-Crest, Tokyo · 5 plays · not seen live · also · O-Crest 2026 Year End Party · https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-5/
 
 ## January 2027
 - 2027-01-04 (Mon) · **Bruno Mars** — Vantelin Dome Nagoya, Nagoya · 15 plays · not seen live · also · The Romantic Tour in Japan · https://www.livenationhip.co.jp/all-events/bruno-mars-tickets-ae147754
@@ -204,6 +206,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2027-01-17 (Sun) · **Sable Hills** — 恵比寿LIQUIDROOM, Tokyo · 14 plays · not seen live · top · Homura Japan Tour 2027 · https://www.livefans.jp/events/2002400
 - 2027-01-17 (Sun) · **ANORAK!** — LiveHouse鹿, Kofu · 14 plays · not seen live · top · 鹿オープンイベント “鹿由 -kayu- 2MAN” · https://www.livefans.jp/search?keyword=ANORAK!
 - 2027-01-17 (Sun) · **SUPER BEAVER** — Kアリーナ横浜, Yokohama · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
+- 2027-01-17 (Sun) · **bentham** — Shinjuku LOFT, Tokyo · 5 plays · not seen live · also · FASTMUSIC CARNIVAL 2027 · https://www.loft-prj.co.jp/schedule/loft/schedule/370767
 - 2027-01-18 (Mon) · **Kalafina** — 東京国際フォーラム ホールA, Tokyo · 5 plays · not seen live · also · Kalafina (title unconfirmed) · https://l-tike.com/hikaru-x/
 - 2027-01-19 (Tue) · **Crystal Lake** — Shindaita FEVER, Tokyo · 42 plays · not seen live · top · JasonAndrew presents."10YEARS DAWN"NewSingle「Time's Up...」Release Tour Final · https://www.fever-popo.com/schedule/2027/01/1918.html
 - 2027-01-19 (Tue) · **Bruno Mars** — Kyocera Dome Osaka, Osaka · 15 plays · not seen live · also · The Romantic Tour in Japan · https://www.livenationhip.co.jp/all-events/bruno-mars-tickets-ae147754
@@ -265,6 +268,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2027-01-30 (Sat) · **[Alexandros]** — Mizuho PayPay Dome Fukuoka, Fukuoka · 17 plays · not seen live · top · FUKUOKA MUSIC FES.2027 (Day 1) · https://fukuokamusic-fes.com/2027/index.html
 - 2027-01-30 (Sat) · **BLUE ENCOUNT** — Mizuho PayPay Dome Fukuoka, Fukuoka · 10 plays · not seen live · top · FUKUOKA MUSIC FES.2027 (Day 1) · https://fukuokamusic-fes.com/2027/index.html
 - 2027-01-30 (Sat) · **TOTALFAT** — 渋谷CLUB QUATTRO, Tokyo · 5 plays · not seen live · also · TOTALFAT (tour name TBA) · https://eplus.jp/sf/word/0000020111
+- 2027-01-30 (Sat) · **Barebones** — Shimokitazawa CLUB Que, Tokyo · 5 plays · not seen live · also · DEAD or ALIVE 番外編 Shinwaホールディングス(株) New years party · https://clubque.net/schedule/17979/
 - 2027-01-31 (Sun) · **9mm Parabellum Bullet** — 大阪BIGCAT, Osaka · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
 - 2027-01-31 (Sun) · **Fontaines D.C.** — なんばHatch, Osaka · 179 plays · not seen live · top · FONTAINES D.C. · https://smash-jpn.com/live/?id=4784
 - 2027-01-31 (Sun) · **ASIAN KUNG-FU GENERATION** — サンポートホール高松 大ホール, Takamatsu · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
@@ -361,6 +365,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2027-02-26 (Fri) · **Enfants** — Shindaita FEVER, Tokyo · 15 plays · not seen live · top · Apes presents. nobody · https://www.fever-popo.com/schedule/2027/02/2618.html
 - 2027-02-26 (Fri) · **Bleech 9:3** — Tokyo · 5 plays · not seen live · also · BLEECH 9:3 · https://www.creativeman.co.jp/event/bleech93/
 - 2027-02-27 (Sat) · **Nothing’s Carved In Stone** — Toyosu PIT, Tokyo · 202 plays · not seen live · top · Nothing's Carved In Stone Special One-Man Live "BEGINNING 2027" feat. Silver Sun · https://eplus.jp/sf/detail/0277210001-P0030350P021001?P1=0175
+- 2027-02-27 (Sat) · **The Cabs** — Spotify O-nest, Tokyo · 83 plays · not seen live · top · nest 30th Anniversary “the cabs × テレビ大陸音頭” · https://shibuya-o.com/nest/schedule/nest-30th-anniversary-the-cabs-x-%e3%83%86%e3%83%ac%e3%83%93%e5%a4%a7%e9%99%b8%e9%9f%b3%e9%a0%ad/
 - 2027-02-27 (Sat) · **ASIAN KUNG-FU GENERATION** — 熊本城ホール メインホール, Kumamoto · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-02-27 (Sat) · **Bon Jovi** — Tokyo Dome｜東京ドーム · 31 plays · not seen live · top · https://www.songkick.com/concerts/43494644-bon-jovi-at-tokyo-domedong-jing-domu
 - 2027-02-27 (Sat) · **Have a nice day!** — ENOSHIMA OPPA-LA, Fujisawa · 17 plays · not seen live · top · Have a nice day! live · https://l-tike.com/haveaniceday/
@@ -375,6 +380,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2027-03-02 (Tue) · **The Cabs** — UMEDA CLUB QUATTRO, Osaka · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-03-03 (Wed) · **The Cabs** — UMEDA CLUB QUATTRO, Osaka · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-03-04 (Thu) · **KANA-BOON** — 名古屋DIAMOND HALL, Nagoya · 11 plays · not seen live · top · KANA-BOON Jack in tour 2027 · https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/
+- 2027-03-05 (Fri) · **9mm Parabellum Bullet** — LIQUIDROOM, Tokyo · 424 plays · not seen live · top · 時速36km 時速36km presents “Super Ordinary vol.5” · https://www.liquidroom.net/schedule/36kmperhour_20270305
 - 2027-03-05 (Fri) · **KANA-BOON** — 名古屋DIAMOND HALL, Nagoya · 11 plays · not seen live · top · KANA-BOON Jack in tour 2027 · https://www.japanconcerttickets.com/event/kana-boon-in-tokyo-2027-03-26/
 - 2027-03-05 (Fri) · **lilbesh ramko** — Shibuya WWW X, Tokyo · 5 plays · not seen live · also · 崎山蒼志 / lilbesh ramko — ningen_ryoko_2027 · https://www-shibuya.jp/schedule/020201.php
 - 2027-03-06 (Sat) · **MAN WITH A MISSION** — 米子コンベンションセンター BiG SHiP 多目的ホール, Yonago · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
@@ -383,6 +389,7 @@ Generated 2026-12-10 · 577 shows · date order. Tier: **top** = a strong match 
 - 2027-03-06 (Sat) · **SUPER BEAVER** — 朱鷺メッセ新潟コンベンションセンター, Niigata · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
 - 2027-03-06 (Sat) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
 - 2027-03-07 (Sun) · **ASIAN KUNG-FU GENERATION** — Matto Bunka Kaikan Pino, Hakusan · 61 plays · not seen live · top · 30th Anniversary Tour 2027 · https://ticketjam.jp/tickets/asian-kung-fu-generation/event/1143371
+- 2027-03-07 (Sun) · **CVLTE** — Shibuya WWW X, Tokyo · 37 plays · not seen live · top · CVLTE — U · https://www-shibuya.jp/schedule/020264.php
 - 2027-03-07 (Sun) · **ORANGE RANGE** — 水戸市民会館, Mito · 16 plays · not seen live · top · LIVE TOUR 026-027 ニコニコカーニバル · https://www.ticketjam.jp/tickets/orange-range/prefecture/ibaraki
 - 2027-03-07 (Sun) · **SUPER BEAVER** — 朱鷺メッセ新潟コンベンションセンター, Niigata · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
 - 2027-03-07 (Sun) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
