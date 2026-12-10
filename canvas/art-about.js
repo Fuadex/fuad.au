@@ -5994,8 +5994,10 @@ about: "Norse chess pieces carved from walrus ivory, made in Norway c.1150–120
 by: "Opus 4.8" },
 
 "portland-vase": {
-about: "A Roman cameo-glass vessel made c.1–25 AD, with white mythological figures carved in relief against a deep cobalt-blue ground; on 7 February 1845 a visitor smashed it into more than 200 fragments, and it has since been painstakingly reassembled twice. Josiah Wedgwood spent years trying to replicate its layered glass technique in Jasperware.",
-by: "Opus 4.8" },
+  "about": "In Rome early in the first century AD, white glass fused over dark blue was carved, probably by a gem-cutter, into figures. Tales tie the vase's finding to a sarcophagus; its written record begins in 1601.",
+  "deep": "The reclining woman's arm, folded over her head, could mean sleep, exhaustion or grief, and the torch hung head-down by her lowered hand is where the readings divide. The poet Erasmus Darwin, in 1791, took a torch turned down for the old sign of a life put out, and named her Mortal Life, dying. D. E. L. Haynes thought the same torch looked burnt low, and saw Thetis, tired after her wedding. Susan Walker read grief: Octavia, deserted by Antony. The squared blocks beneath her split the readers too, a ruin's loose stones to Darwin, wild country to Walker, and no name has been agreed. The torch's head, bound and splayed, rests against the stone.",
+  "by": "Opus 5.5"
+ },
 
 "black-obelisk-of-shalmaneser-iii": {
 about: "A six-foot black limestone obelisk carved around 825 BC in Nimrud (ancient Kalhu), recording the campaigns of the Assyrian king Shalmaneser III. It was excavated by Austen Henry Layard in 1846 and is now in the British Museum.",
@@ -6267,12 +6269,16 @@ by: "Opus 4.8" },
  },
 
 "a-break-away": {
-about: "Roberts painted this during a real drought in southern New South Wales in 1891, when Australia's economy depended so heavily on wool that the era was said to ride on the sheep's back — making a mob of thirst-maddened sheep stampeding for a dam both a dramatic scene and an economic fact. He built the composition from accumulated drawings rather than a single witnessed event.",
-by: "Opus 4.8" },
+  "about": "Tom Roberts carted this large canvas across country near Corowa, New South Wales, in 1891 to paint parts of it out of doors: a horseman wrenches his mount round to check sheep bolting downhill to water.",
+  "deep": "The foreground sheep and the foreshortened horse pleased an 1891 reviewer in Table Talk; it faulted a raw-paint sky, dust as blank as a wall and one streak for a column on the far crest, and called the canvas unfinished. Read again, those faults carry the rush. The reviewer had already fallen for two of them, describing a whirlwind in that streak and, behind the wall, a flock's main body only an opaque cloud could hide. The drover, the notice added, sat as no bushman would. His seat reads as balance at the gallop: the hat arm out over the sheep, the leg flung out on our left, where the rein hauls the horse's head.",
+  "by": "Opus 5.5"
+ },
 
 "view-of-bracciano": {
-about: "A panoramic view of the lakeside hill town of Bracciano, northwest of Rome, with a horse-drawn carriage in the foreground and the Orsini-Odescalchi castle crowning the town above. Painted by the Flemish landscapist Paul Bril, who spent his career in Rome and became perhaps its most popular landscape painter around 1600.",
-by: "Opus 4.8" },
+  "about": "Paul Bril, a Flemish painter in Rome whose landscapes were mostly invented, painted an actual town in the early 1620s: Bracciano and its Orsini castle above the lake, presumably for the duke who held them.",
+  "deep": "The orange-red coach runs on lit road, where a rule Bril gave an English friend calls for deep shadow. The friend, a miniature painter, wrote it down: lay lit and shadowed grounds in turn to carry the eye away, and close the front in strong dark. The turns are here, five or six deep, plainest from the lower-left corner to the town: shaded bank, lit road, shaded slope, lit slope, pale houses. Elsewhere the bottom edge is lit, the first deep shadow a step back. Strong dark at the front survives only in that corner, the wedge of shaded bank under the herdsman, its edge dropping to the road.",
+  "by": "Opus 5.5"
+ },
 
 "winter-morning-after-rain-gardiner-s-creek": {
 about: "A timber trestle bridge over Gardiner's Creek on the outskirts of Melbourne, a figure on horseback driving cattle across it, painted with loose, light-saturated brushwork characteristic of European Impressionism newly transplanted to Australian bush. Tom Roberts had recently returned from studying in Europe when he made this work.",
@@ -6303,8 +6309,10 @@ about: "Saint-Vaast-la-Hougue is the Normandy harbour where twelve French warshi
 by: "Opus 4.8" },
 
 "priestess-of-delphi": {
-about: "The Pythia of Apollo's temple at Delphi delivered her oracles in a trance brought on by vapours rising through a fissure beneath her tripod. Geologists in the 1990s confirmed the fissure was real and the gases likely included ethylene. John Collier painted this in 1891, just as Victorian science was beginning to take the ancient accounts seriously.",
-by: "Opus 4.8" },
+  "about": "The Pythia, Apollo's oracle, sits laurel in hand high over a chasm whose rising vapour, ancient writers said, brought her trance; John Collier painted her in 1891, a year before French archaeologists began their great dig at Delphi.",
+  "deep": "Shut-eyed in the shade of her hood, the priestess sits over a chasm that the great French excavation at Delphi had not yet gone looking for. Collier signed the canvas in 1891, while the sanctuary still lay buried under the village of Kastri; the dig that removed the village began in mid-October 1892. By 1904 the scholar A. P. Oppé reported that the excavators had found no trace of the chasm the ancient writers placed under her seat. Yet the vapour said to rise from it is painted with full assurance, in long upward drags of pale paint, one of them crossing the gold of the left-hand paw.",
+  "by": "Opus 5.5"
+ },
 
 "a-wijdschip-and-a-kaag-in-an-inlet-close-to-a-sea-wall": {
 about: "A wijdschip was a broad-beamed Dutch cargo vessel; a kaag a small flat-bottomed coastal trader. Van de Velde the Younger, who would later move his studio to London at the invitation of Charles II, perfected the 'calm' — a genre of glassy-water marine painting that made Dutch harbourscapes the defining image of seventeenth-century maritime power.",

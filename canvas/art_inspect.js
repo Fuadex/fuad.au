@@ -101,6 +101,314 @@
 // Fields near Argenteuil / Bridge over a Pond of Water Lilies / Sur la plage à Trouville, Morisot
 // Autoportrait / Eugène Manet et sa fille à Bougival, Manet Berthe Morisot, Boudin The beach.
 window.CANVAS_INSPECT = {
+ "portland-vase": {
+  "mv": 6,
+  "see": "A two-handled vessel of dark glass carries a band of carved white figures around its swelling body. The white is a second layer of glass over the dark, cut back so the figures stand in low relief against it. On this side the band holds a reclining woman at the centre and a figure turned inward at each edge, under a tree whose crown runs along the shoulder, over a ground of stacked stone. Above the crowns, shoulder and neck are uncarved. The light and the bright shoulder reflections are the photograph's; the blurred room and plinth are not the work.",
+  "about": "This side holds one stretch of a frieze that continues round the vessel, composed from its middle. A woman lies at the centre beneath a single tree, propped on a draped seat over courses of cut stone. A figure at each edge turns a profile head inward and the tree's two crowns spread toward them, so both ends lean toward her even as the curve of the glass carries them out of sight.",
+  "craft": "Every white form on the vessel was carved out of one continuous skin of glass. The blank was made by the dip-overlay method: an elongated bubble of dark blue glass was partly dipped into a crucible of molten white, and the two were blown out together, fusing white over blue. Once the glass had cooled, the white was cut away, probably by a gem-cutter, a carver of engraved gems and cameos. Depth is that carver's single control over colour: white left at full thickness stands nearest and brightest, white ground thin lets the blue show through as grey, and white removed entirely becomes dark ground.",
+  "context": "Cameo glass was probably made for only about two generations, while glass-blowing, discovered around 50 BC, was still young. The vase as it now stands owes much to 7 February 1845, when a young man using an assumed name smashed it and its glass case; he admitted he \"had been indulging in intemperance for a week before\" and, by an Irish Times account, was Mulcahy, a Trinity College Dublin student. John Doubleday reassembled it within seven months, so deftly that the Gentleman's Magazine reviewer of January 1846 remarked that \"most ordinary spectators … will perhaps be disappointed that they can detect so few traces of the havoc\".",
+  "deeper": [
+   {
+    "t": "Her arm over her head",
+    "x": 0.47,
+    "y": 0.53,
+    "w": 0.31,
+    "h": 0.21,
+    "body": "The largest figure on this side lies at its centre, her head cradled in her own raised arm. The right arm lifts and folds back over her crown, the forearm resting on the curls, a pose Greek and Roman sculptors gave to figures asleep, overcome or wholly at ease. The face does not choose among them: the lids are heavy and the eyes drop toward her left shoulder, on our right. At this distance the carving changes scale. Each lock of hair is a separate rolled curl with its own shadowed groove; two loose strands escape onto the neck and collarbone as threads of raised white; lips, nostril and eyelid are cut with the precision of an engraved gem. The torso is handled differently, in broad soft swellings where breast, ribs and belly turn by small changes in the thickness of the white. The body opens toward the viewer while the face turns down and away from it."
+   },
+   {
+    "t": "Leaves at two depths",
+    "x": 0.49,
+    "y": 0.42,
+    "w": 0.38,
+    "h": 0.15,
+    "body": "The tree's crown spreads along the shoulder of the vessel above her, and its foliage sits at two depths. The front leaves, broad and lobed, are opaque white with crisp edges and raised midribs. Between and behind them lies a second layer of leaves in misty blue-grey, granular and soft at the edge. That grey is the white left thin, the dark body showing through, and here thinness becomes distance. Under the tips of the front leaves the white is cut right down to the dark, opening slivers that push each leaf forward. The limb carrying the crown, by contrast, is a smooth rod of full-thickness white, so it reads as nearest."
+   },
+   {
+    "t": "Hairlines through trunk and arm",
+    "x": 0.32,
+    "y": 0.54,
+    "w": 0.32,
+    "h": 0.17,
+    "body": "Just below the fork of the trunk a fine dark line runs across the white, and two more cross the woman's raised arm, one past the elbow and one across the upper arm. None follows a carved form. A carver's line would turn with the swell of a limb or the edge of a branch; these run straight through rounded relief, indifferent to what they cross. They are cracks, later than the carving, most likely lines along which the vessel broke in 1845 and was afterwards rejoined, and they are fine enough that at an ordinary distance the eye slides over them."
+   },
+   {
+    "t": "The man at the left turn",
+    "x": 0.04,
+    "y": 0.46,
+    "w": 0.27,
+    "h": 0.27,
+    "body": "At the left, where the vessel starts to turn away, a muscular man leans one forearm on a draped support and looks inward, toward the tree. His profile is cut crisp: heavy brow, straight nose, a cap of thick curls. Yet his body is already sliding round the curve; the far side of the torso narrows, and the outer arm and hip thin into the vessel's edge. A figure this close to the handle can only be met edge-on from the front of the scene. Level with his head, just under the handle and right at the silhouette, a small white form is seen end-on: the edge of a mask set below the handle, carried out of view by the curve."
+   },
+   {
+    "t": "The woman at the right edge",
+    "x": 0.74,
+    "y": 0.45,
+    "w": 0.24,
+    "h": 0.42,
+    "body": "The woman at the right edge sits on a stack of squared slabs, nude to the hips, her drapery falling from the lap down the side of the stack. One arm hangs straight, the hand resting on the top slab. The torso faces outward while the head turns in strict profile to our left, inward toward the scene. Classical relief often joins a frontal body to a profile head this way: the body is shown whole, the head directs attention. Those slabs, white grading to grey, are carved like the ground beneath the reclining woman, so the two women share one place of cut stone."
+   },
+   {
+    "t": "Stacked stone, shaded by thinning",
+    "x": 0.16,
+    "y": 0.71,
+    "w": 0.64,
+    "h": 0.28,
+    "body": "Under the reclining woman the ground is built from horizontal bars stacked like courses of masonry, with squared blocks lying tilted at the lower left as if fallen. Each bar is brightest along its upper edge and dims steadily downward into smoky grey, then breaks off sharply against dark glass. Two layers of glass are made to behave like light falling from above onto cut stone. At the right the white has been cleared entirely, leaving a dark upright shaft whose stepped edge is formed by the ends of the bars. Over this masonry the woman's drapery spills in a knotted fold, and a torch, long and slender and bound at intervals, hangs head-down from beside her lowered hand across several courses, its lower end splaying into tied strands. Cut at full thickness, it lies over the courses it crosses, a hard diagonal against the horizontals."
+   },
+   {
+    "t": "Blue inside the neck",
+    "x": 0.22,
+    "y": 0.03,
+    "w": 0.56,
+    "h": 0.27,
+    "body": "Above the frieze the vessel is bare glass, and in this photograph it reads as near-black, except at one patch inside the flared neck where it glows deep blue. Where the neck narrows, light from the bright space behind comes through the glass and shows its colour. The dark ground behind every figure below is this same blue. Where each handle meets the neck, the glass is flattened into a pad and creased in folds, the marks of glass pressed into place while soft: hot work at the furnace, a different craft from the cold cutting of the frieze."
+   }
+  ],
+  "beside": "On the glass and in Johannes Vermeer's A Girl Asleep, of about 1657, a woman lets her head droop, touching a raised arm, and in neither picture does the pose settle which state it shows. Vermeer's young woman sits at a table, cheek on her fist and eyelids down, behind a lidded jug, a blue-and-white dish of fruit and a crumpled white cloth. The woman on the glass has a figure turned toward her from each edge of her scene. Vermeer leaves his alone, beside a door that opens on a further room, lit, furnished and empty.",
+  "refs": [
+   {
+    "id": "a-girl-asleep",
+    "text": "A Girl Asleep"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "priestess-of-delphi": {
+  "mv": 6,
+  "see": "A woman in a red hood and mantle sits high on a tall seat that stands on gold-coloured lion's paws, her eyes shut. One hand holds a shallow dish at knee height; the other grips a branch of laurel. Under the red she wears an olive-brown gown sprinkled with small rosettes. Behind her the upper canvas is an even brown-black, and her lit face, bare shoulder and hands stand out against it. Below her the floor, a grey-brown paler than any other broad stretch of the picture, is split by a crack, and pale vapour rises from it through the lower half.",
+  "about": "She is the Pythia, Apollo's priestess at Delphi. As ancient writers told it, she sat on a large tripod over an opening in the ground, and vapour rising from it brought on her trance. The canvas stacks that account in three bands: the split floor at the base, vapour climbing to her lap, the lit figure above with eyes shut. She holds laurel and a shallow dish whose use the picture leaves unstated. Her seat lifts her clear of the ground whose breath was said to fill her.",
+  "craft": "Collier keeps the surface smooth and closely blended, and saves the separate stroke for places where a material asks for it. He paints no setting around her: the dark behind is a plain field with no architecture or landscape in it, so nothing shows how far the space behind her goes.",
+  "context": "In 1891 Collier, 41, was a London portraitist; among his Royal Academy exhibits that year was \"Professor Huxley\", his father-in-law. The ancient record lets the trance go wrong: in Plutarch's dialogue on the oracles' decline, the speaker Lamprias tells of a priestess who went down \"unwillingly\", shrieked, and \"lived on for a few days\". In 2001–02 scientists proposed faults under the sanctuary and ethylene gas as the trance's cause; in 2007 Foster and Lehoux called the ethylene case \"implausible\", and its authors replied the next year.",
+  "deeper": [
+   {
+    "t": "Shut eyes in the hood's shade",
+    "x": 0.29,
+    "y": 0.105,
+    "w": 0.44,
+    "h": 0.175,
+    "body": "The face is lit from our left, and the eyes are not. The rim of the hood throws a band of shade across the brow, so the closed lids sit in a dim stripe inside a face otherwise modelled in warm, smoothly blended light: the nose's lit plane on our left, its shadow on our right. The chin is lifted and the throat lengthens into shadow under the jaw, and that small lift together with the shut lids carries the whole state of trance; there is no strain in brow or jaw to help it. Above the shade, the top of the hood is worked in tiny pale dashes and zigzags of embroidery, separate touches of paint sitting over the cloth, while the flesh below is blended smooth. The red falls on past the bare shoulder, where the collarbone takes one firm streak of light."
+   },
+   {
+    "t": "A dish turned to show its inside",
+    "x": 0.19,
+    "y": 0.355,
+    "w": 0.33,
+    "h": 0.11,
+    "body": "The hand on our left, her right, holds the dish from beneath, fingers curled under its body and thumb hooked over the rim on our left, the arm hanging straight from the shoulder. The dish is tipped toward the picture far enough for its interior to face out: a band of scrolled ornament runs below the rim, and a thin pale line marks the near lip where the light catches it. Collier keeps the dish dark and dull against the lit red behind it, so it reads by outline and that one rim-light. Held at knee height on an open palm, it is the slack half of a pair; the other hand is shut tight."
+   },
+   {
+    "t": "One fist, branch and hoop",
+    "x": 0.52,
+    "y": 0.255,
+    "w": 0.33,
+    "h": 0.24,
+    "body": "The fist on our right, her left, closes on two things. Through it runs the laurel stem, and into it curves a gold-coloured hoop rising from the seat's post: the hoop's lit arc disappears into the fingers and a gold bar comes out again below them, so the hand reads as gripping both. The knuckles are drawn as separate rounded bumps creased at each joint, far firmer than the open hand under the dish. Above, the branch climbs toward her shoulder, each leaf set down in a few strokes with a sharp edge against the dark."
+   },
+   {
+    "t": "Ridges on the red, sheen on the gown",
+    "x": 0.3,
+    "y": 0.42,
+    "w": 0.4,
+    "h": 0.2,
+    "body": "Two fabrics meet across her lap, and each gets its own kind of light. The red mantle takes its highlights as narrow, hard-edged ridges along the crests of its folds, and its surface is combed with short parallel strokes that read as the texture of woven silk. The gown on her thigh takes light differently: it spreads in a broad sheen brushed lengthwise down the curve of the leg, with small rosettes scattered over it. Lower down, pale curls of vapour drift across the red folds and over the gown without hiding either."
+   },
+   {
+    "t": "Feet that hang",
+    "x": 0.3,
+    "y": 0.6,
+    "w": 0.3,
+    "h": 0.215,
+    "body": "Her feet do not reach the floor. They hang bare, one set just in front of the other, toes pointing down, with the seat's rung some way below them and vapour and the seat's leg beneath the soles. Each toe of the near foot is separated and its nail set with a small pale touch. Just above the ankles the gown ends in a border: dark angular figures between two pinkish stripes, painted as crisp linear marks over the softer cloth."
+   },
+   {
+    "t": "The crack, and what rises from it",
+    "x": 0.23,
+    "y": 0.78,
+    "w": 0.5,
+    "h": 0.22,
+    "body": "Between the paws of the seat the floor splits. A dark, stepped opening runs from under the seat down toward the lower edge on our left, and its lips are drawn hard: a firm, broken outline, with the floor's lit edge catching along the near side. From it the vapour rises in two kinds of stroke. One is the long straight ribbon of pale blue-grey, pulled upward in a single drag; several stand nearly upright over the floor, and one crosses the gold paw on our left, laid on top of the finished metal so the claws still show through it. The other is the curl: inside the opening the wisps are combed in fine parallel hairlines, and above it the same hairlines bend into loops."
+   },
+   {
+    "t": "Laurel on the floor",
+    "x": 0.55,
+    "y": 0.86,
+    "w": 0.45,
+    "h": 0.14,
+    "body": "A second piece of laurel lies on the floor beside the paw on our right, with one loose leaf nearer the lower edge. This sprig carries berries, small dark ovals each with a point of light, clustered toward the lower-left end of its stem. The leaves sit on soft shadows of their own, and the leg throws a long one up the floor behind the paw, off to our right. The paw is painted as polished metal, sharp claws and creased toes, while the floor around it is dragged thin and flat."
+   }
+  ],
+  "beside": "The Pythia is filled shut-eyed by vapour climbing from the crack beneath her; in Circe Invidiosa, painted by John William Waterhouse in 1892, the potion runs the other way, down from a woman out of Greek tradition into the element her spell passes through. Circe stands over a pool and lifts a green bowl in both hands, tipping it from the rim in one unbroken stream down to the water where, in the story, the nymph Scylla bathes. Her brows are drawn down over open eyes. She is the source, and her magic leaves her own hands aimed downward at a rival.",
+  "refs": [
+   {
+    "id": "circe-invidiosa",
+    "text": "Circe Invidiosa"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "a-break-away": {
+  "mv": 6,
+  "see": "A flock of sheep pours down a dry slope toward the bottom right corner, raising a pink-orange dust cloud that rolls across the middle of the left half and climbs between tall gum trees. A rider on a brown horse, seen from behind, gallops among the sheep; dogs work the flock's edges, a second horseman is half lost in the cloud, and a log fence slants down from the centre to the right edge. Beyond lie a pale paddock, a treed ridge and hard blue sky.",
+  "about": "Roberts staged the rush as a single minute; the historian Leigh Astbury reads it as nearer to memory. By 1891, he argues, long-distance droving had given way to rail, so such a rush was already an unlikely event, and the outdated chock-and-log fence shows Roberts’s nostalgia for the country before wire. A period writer quoted by Astbury explains that the Riverina, the region the picture was painted in, as a rule now ran only sheep, so sheep, not cattle, were painted “for consistency’s sake”. On the far crest a thin column in the dust’s warm colour, what the reviewer called a whirlwind, is the country’s weather; the great cloud below, under a nearly cloudless sky, is the flock’s own.",
+  "craft": "Roberts built the action from studies: a curator calls the scene a composite of many drawings and observations. For the heat he worked in oil out of doors; Astbury describes open-air oil sketches made to capture “searing heat and light”, one of them of the fence, its lights and darks marked so strongly they suggest fierce overhead sunlight.",
+  "context": "By 17 July 1891 the big canvas was on view in Roberts’s Collins Street studio in Melbourne, and the reviewer from the weekly Table Talk came to see it. The unsigned notice allowed that “one feels the story”, then turned: “alas! here Mr. Roberts’ art stops.” Early that year, Astbury says, Roberts had been at work in the Corowa district on the Murray, sketching at Collendina station and working in the woolshed at Brocklesby; parts of the canvas were painted out of doors there, and more in the studio.",
+  "deeper": [
+   {
+    "t": "Pulled three ways",
+    "x": 0.545,
+    "y": 0.56,
+    "w": 0.24,
+    "h": 0.38,
+    "body": "The rider's body is being pulled in three directions at once. A taut rein hauls the horse's head round to our left into full profile, the bit dragging at its open mouth; his right arm flings a hat out to our right, over the sheep streaming past the fence corner; and his left leg kicks straight out sideways, clear of the saddle flap. Read together, the pose is a man wrenching his mount across the run while waving the nearest sheep off with his hat, at a flat gallop. Everything that carries the strain is drawn hard: the bridle straps, the stacked leather of the saddle, the shirt dragged tight across his shoulder blades, the tendons of the horse's hocks. The tail and mane are what is let go, flung out in long raking strokes that flare to our left. Speed is told through that contrast, while the horse's legs stay drawn joint by joint."
+   },
+   {
+    "t": "A can at the fence foot",
+    "x": 0.755,
+    "y": 0.53,
+    "w": 0.245,
+    "h": 0.22,
+    "body": "The log fence is built with a carpenter's firmness: each rail is a whole round log with a pale top and a shaded underside, blue-violet on the lower rails, and the top rail sits in the fork of two crossed stakes. At the foot of that crossing lies a tin can with a wire handle, tipped on its side, its open mouth dark, a scrap of human gear in the path of the run. The fence's diagonal is the picture's fixed line: it runs downhill to the right edge at the flock's own slant, and the sheep stream along its foot toward the corner."
+   },
+   {
+    "t": "The crush at the water",
+    "x": 0.76,
+    "y": 0.73,
+    "w": 0.24,
+    "h": 0.27,
+    "body": "Along the right edge the orange ground gives way to a flat band of grey-blue water. Its far bank shows above it as a strip of orange shore, the canvas edge cuts off its right-hand reach, and its shallows run under the sheep along the bottom edge. Backs press into backs in a solid bank of fleece; in the middle of the pile one animal has reared almost vertical on its hind legs above the backs around it, forced upward by the press from behind. At the front, several lie sprawled along the edge with their heads at the surface. The fleeces here are laid in thick, broken touches like matted wool, where the dust further up the slope is laid smooth, so the crowd has physical bulk where it stops."
+   },
+   {
+    "t": "A shadow that has let go",
+    "x": 0,
+    "y": 0.79,
+    "w": 0.44,
+    "h": 0.21,
+    "body": "Two sheep in the foreground are off the ground. The proof is not in their legs, folded under one chest and stretched out behind, but in their shadow: a long dark bar lying below and to the right of them, cut off from the hooves by a strip of bare orange earth. Its fall also gives the light, high and from the left. To their left the whole corner sinks into a mottled pool of purple-brown, broken by patches of orange where sun gets through, the dappled shade of foliage standing outside the frame on the near side. That shade is the warm ground taken darker, so the corner stays warm even where the sun is cut off."
+   },
+   {
+    "t": "Faces in the dust",
+    "x": 0.08,
+    "y": 0.53,
+    "w": 0.15,
+    "h": 0.22,
+    "body": "Down the left side a file of sheep comes head-on down the slope. The two leaders are each reduced to a frontal mask: a pale wedge of face, two dark touches for eyes, a dark stroke at the muzzle, and below it legs set down as a few dark vertical strokes. Higher in the cloud the bodies are lost and the faces soften into pale wedges with no eyes to read, yet each still stands for one animal coming on. A dark dog runs beside the leaders on our left, its head turned toward them, the one dense dark mass on this stretch of slope."
+   },
+   {
+    "t": "The second horseman",
+    "x": 0.015,
+    "y": 0.375,
+    "w": 0.14,
+    "h": 0.19,
+    "body": "Just right of the dark gum trunk at the left edge a second rider comes out of the dust on a pale horse, hat on, reins gathered, the horse's head turned to our right. Hat brim, shirt, a dark band down his front, the horse's nose and bridle: all are fully drawn, and then he is submerged. His white shirt, which should be the lightest note on him, is in fact a shade darker than the cloud below his horse. The legs go first, then the belly, so horse and man seem to wade in dust up to the girth. Held back inside the cloud, he marks how far the dust has spread behind the run."
+   },
+   {
+    "t": "A trunk without a foot",
+    "x": 0.255,
+    "y": 0.3,
+    "w": 0.22,
+    "h": 0.36,
+    "body": "The broad pale gum left of centre is painted with sharp edges and the smooth, blotched bark of its kind for most of its height, and then its foot is gone. The dust passes in front of it, and the trunk fades into a pink veil before it reaches the ground. That loss states where the cloud sits in space: in front of this tree, behind the running sheep below it. The dust itself is no single wash. It is dragged, semi-opaque paint laid pink over the orange ground, dense enough to hide the trunk's foot. A crooked bare branch springing from beside the trunk leans out to the right and stays sharp from the cloud's edge up to its tip among the leaves."
+   },
+   {
+    "t": "A bird over the far paddock",
+    "x": 0.61,
+    "y": 0.22,
+    "w": 0.33,
+    "h": 0.26,
+    "body": "Beyond the fence the commotion stops. A brown bird flies low over the pale grass, wings raised, near a stump, a dead sapling and two small upright boards; on the slope above, a dark tree throws a short blue shadow to its right. The paddock is laid in level horizontal strokes with fine upright flecks for grass, and the cloud does not reach it. Up close the dark tree is netted with fine cracks: its foliage paint has crazed while the paddock around it has stayed whole."
+   }
+  ],
+  "beside": "The rush to the water, which one historian reads as a droving scene already out of date in 1891, holds a passing bush life to a single minute and opens no window on what replaced it. Frederick McCubbin's The Pioneer, painted in 1904, looks back at settler life across three canvases, from camp to grave: a woman in green seated on the ground near a covered dray; a bearded man on a fresh-cut log, an axe beside it, a woman holding a child beside him; a man crouched at the low timbers of a grave. At the story's end the trees behind him part on water, a bridge and a town's roofs.",
+  "refs": [
+   {
+    "id": "the-pioneer",
+    "text": "The Pioneer"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "view-of-bracciano": {
+  "mv": 6,
+  "see": "A wide view from a high road. On a crest left of centre a hill town climbs to a castle of round towers, with a tall bell tower beside it; to the right a lake opens under piled white cloud, its far shores stepping back into blue mountains. A tree closes the left edge. The foreground road carries the picture's people: a herdsman with his grazing animals on a dark bank, walkers, a galloping team pulling a covered coach, men on foot and dogs.",
+  "about": "The Orsini held Bracciano as dukes, and the canvas paints it as their lordship as much as a view: it gives their castle the crest, stacks the town beneath it and spreads farms, road and lake around them as the ground it commands. The width is weighted unevenly: a tree and a hill crowded with walls hold the left, while the right falls open to water and cloud. On the road at the front the order of a fief plays out: walkers go bareheaded as a guarded coach comes toward them, its passengers, by one account, probably Orsini.",
+  "craft": "Bril changes his brushwork with the job each passage does. Distant building is drawn with the tip of a fine brush, in small separate strokes. The tree at the left is built of dark masses with clustered yellow-green touches dabbed over them in scalloped bunches, sky left showing between. The hillsides go on in broad, smooth sweeps that follow the slope. The figures on the road get the fullest modelling, strokes running down the folds of cloaks and contours pulled in dark. Strong colour is spent almost wholly on the road along the bottom; town, castle and lake stay in greys, greens and blues of little intensity.",
+  "context": "Bril had worked in Rome since about 1580, and around 1620–21 he was made head of the Accademia di San Luca, a rank foreign artists rarely reached. The canvas was presumably made for Paolo Giordano II Orsini, who married in 1622 and was made an Imperial prince in 1625; an Orsini inventory of 1698 lists an overdoor showing the country of Bracciano, attributed to a painter named Tempesta, possibly this one. Bril died in Rome on 7 October 1626. More than twenty years later the English miniaturist Edward Norgate wrote down “one generall rule I had from my old friend, Paulo Brill” for making a landscape walk away into depth: “Darke against Light, and light against Darke.”",
+  "deeper": [
+   {
+    "t": "Towers on the crest",
+    "x": 0.225,
+    "y": 0.236,
+    "w": 0.205,
+    "h": 0.225,
+    "body": "The castle stands far back on the hill, and it is still built piece by piece. Each round tower ends in a projecting crown whose rim is a row of tiny brackets set down one at a time; small windows run in rows down the walls; an arcaded lantern rises from the inner block, and a square crenellated tower stands up behind. Bril gives it very little colour, a grey-green close to the town's stone, and lets the drawing carry it. The towers also show where the light comes from. The middle and right-hand round towers brighten toward their right flanks and drop into shade on their left, and the tall bell tower takes the same light down its right side: the sun is on our right, the side where the lake opens."
+   },
+   {
+    "t": "A man points along the road",
+    "x": 0.07,
+    "y": 0.393,
+    "w": 0.255,
+    "h": 0.27,
+    "body": "Below the town two men stand on the open slope, one wrapped in a cloak, the other stretching an arm out to our right, along the road and away from the street behind them. That street runs straight back between gabled houses into the town, with tiny figures on it. The two men stand about two-fifths the height of the walkers in the foreground; the figures further out on the road and the tiny ones in the street are smaller again. Set in steps like this, figures become the picture's measuring rod, telling how far the slope runs before the town begins."
+   },
+   {
+    "t": "The lake below the wall",
+    "x": 0.5,
+    "y": 0.42,
+    "w": 0.32,
+    "h": 0.2,
+    "body": "At the left of the crop a curved wall holds the cliff edge where the town ends above the water, its face pale. Beyond it the lake lies as one flat sheet, nearly as light as the sky at the horizon. The view is built in bands, and each band keeps a firm top edge: a green near ridge, a blue-green line of shore with a wooded point, then mountains with a clearly drawn outline. Along the near ridge small trees are set out one at a time against the water, each a dark crown on a thin trunk, spaced like stitches. They mark this ridge as a skyline, with the lake lying well below it."
+   },
+   {
+    "t": "Openings in the bank",
+    "x": 0.56,
+    "y": 0.595,
+    "w": 0.27,
+    "h": 0.14,
+    "body": "Between the town and the road, below a pale house on the slope, the green bank is cut with pale squared openings, their flat faces firm-edged and lighter than the grass around them, and a dark round-mouthed hollow opens beside them. Further right, nearly lost in foliage, a row of round arches runs along the slope, the arcade of a structure half sunk in the hill. Their dull brown sits close to the foliage around them and their outlines are soft, so they pass at first for more hillside."
+   },
+   {
+    "t": "The herdsman on the dark bank",
+    "x": 0.06,
+    "y": 0.63,
+    "w": 0.2,
+    "h": 0.37,
+    "body": "The lower-left corner is a bank in deep shadow, brown-green scrub, and a herdsman stands on its crest leaning on a long staff. His red waistcoat and white sleeve catch the light while his cloak and his back sink into the dark of the bank; he is turned to our right, toward the road. At his feet his animals graze in the shadow, one grey back picked out with its dark head lowered to the turf, the others barely separable from the ground. The bank is the near step into the picture: the eye starts on this dark ground and climbs out of it onto the pale road. His red is also the first of a run of reds the foreground passes along, from walker to riders to coach."
+   },
+   {
+    "t": "Hats off on the road",
+    "x": 0.287,
+    "y": 0.686,
+    "w": 0.162,
+    "h": 0.298,
+    "body": "Three walkers come along the road toward our right, and all three are bareheaded. The oldest, bald and barefoot, carries a bundle slung from a stick over his shoulder and holds his hat low at his side. The man in the red waistcoat has a brown cloak thrown over one shoulder; he grips his hat by the brim up at that shoulder, his other hand at the boy's back. The boy lifts his hat high at arm's length, toward the right. What they face is the coach and its galloping team, coming the other way down the same road, so the hats are off before it reaches them. The three gestures step down from the boy's eager wave to the old man's lowered hand. The old man's bare feet and stick-bundle share one strip of road with the coach's spoked wheels."
+   },
+   {
+    "t": "The team at the gallop",
+    "x": 0.495,
+    "y": 0.663,
+    "w": 0.205,
+    "h": 0.225,
+    "body": "The coach is pulled by a long team in pairs, and a rider sits on the near horse of the leading pair and of a pair further back. The leader, his back to us, flourishes a whip above his head, its lash curling against the green slope. The horses overlap almost completely, and Bril keeps them apart by colour, setting near-black horses beside bays so each pair reads as two animals with an edge between them. The leading horse has its forelegs folded up off the road, the stretched pose that turns the line of bodies into speed. Beneath them the pale road darkens with the team's shadow, one band that carries the whole group along the ground."
+   },
+   {
+    "t": "A guarded coach",
+    "x": 0.69,
+    "y": 0.7,
+    "w": 0.31,
+    "h": 0.27,
+    "body": "The coach is the largest mass of strong colour in the picture, an orange-red body under a rounded cover, with a darker band across the roof edged by a patterned strip. People fill its openings: a passenger leans his forearms on the sill of the open side, a face looks out of the small rear window, and a man in a grey coat rides standing on the back with a hand on the roof. Two dogs run beside the coach and its team, one tan, one white and grey with its tongue out. The guns are easy to miss: at the front a seated man holds a long gun upright, and behind, two men on foot run after the coach, the first with a gun on his shoulder."
+   }
+  ],
+  "beside": "At a ford in Adolph Tidemand's Wedding Procession Through the Forest, finished in 1873, the road sorts travellers into riders and walkers, as it does below Bracciano, but inside a single party. The crowned bride sits sideways on a grey that the groom leads through the stream from his dun; an elderly couple follow in a cart; others wade, trousers rolled and shoes in hand, or are carried over. Bril's road divides two parties moving in opposite directions, walkers with their hats off and a coach under guard. Tidemand's riders and waders belong to one wedding, and in the wood behind them a pistol goes off over the tail of the column, smoke drifting off.",
+  "refs": [
+   {
+    "id": "adolph-tidemand-wedding-procession-through-the-forest",
+    "text": "Wedding Procession Through the Forest"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
  "j-m-w-turner-seascape-with-distant-coast": {
   "mv": 6,
   "see": "A sea under a sky of cream, grey and pale yellow; the horizon lies low, and the sky fills most of the canvas. Just above the horizon, left of centre, hangs a glowing haze; a low, faint profile, perhaps land, runs through that haze, and high over the centre a grey crag-shaped form and a saw-toothed ridge rise into the clouds. A patch of clear blue opens at top left. Nearly everything above the sea's edge sits in a narrow range of pale tones, so the first impression is a glow. The near water, brown and green, darkens toward the lower right.",
