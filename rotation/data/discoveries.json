@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-10",
  "picks": [
   {
    "act": "Slight Slappers",
@@ -13,7 +13,7 @@
     },
     {
      "d": "2026-12-20",
-     "title": "Melt-Banana, Slight Slappers, Kriegshog, and NEPENTHES",
+     "title": "Melt-Banana at Live House Fever",
      "venue": "Live House Fever",
      "city": "Tokyo",
      "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
@@ -50,7 +50,7 @@
     },
     {
      "d": "2026-12-20",
-     "title": "Melt-Banana, Slight Slappers, Kriegshog, and NEPENTHES",
+     "title": "Melt-Banana at Live House Fever",
      "venue": "Live House Fever",
      "city": "Tokyo",
      "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
@@ -76,66 +76,6 @@
    "score": 14.8
   },
   {
-   "act": "DEV/NULL",
-   "events": [
-    {
-     "d": "2026-12-06",
-     "title": "Melt-Banana",
-     "venue": "Heavysick Zero",
-     "city": "Nakano",
-     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
-    },
-    {
-     "d": "2026-12-06",
-     "title": "Melt-Banana, DEV/NULL, and Passenger Of Shit",
-     "venue": "Heavysick Zero",
-     "city": "Nakano",
-     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
-    },
-    {
-     "d": "2026-12-06",
-     "title": "Melt-Banana @ Heavysick Zero",
-     "venue": "Heavysick Zero",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 11.1
-  },
-  {
-   "act": "Passenger Of Shit",
-   "events": [
-    {
-     "d": "2026-12-06",
-     "title": "Melt-Banana",
-     "venue": "Heavysick Zero",
-     "city": "Nakano",
-     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
-    },
-    {
-     "d": "2026-12-06",
-     "title": "Melt-Banana, DEV/NULL, and Passenger Of Shit",
-     "venue": "Heavysick Zero",
-     "city": "Nakano",
-     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
-    },
-    {
-     "d": "2026-12-06",
-     "title": "Melt-Banana @ Heavysick Zero",
-     "venue": "Heavysick Zero",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/concerts/43549457-meltbanana-at-heavysick-zero"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 11.1
-  },
-  {
    "act": "Kriegshog",
    "events": [
     {
@@ -147,7 +87,7 @@
     },
     {
      "d": "2026-12-20",
-     "title": "Melt-Banana, Slight Slappers, Kriegshog, and NEPENTHES",
+     "title": "Melt-Banana at Live House Fever",
      "venue": "Live House Fever",
      "city": "Tokyo",
      "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
@@ -158,6 +98,96 @@
      "venue": "Live House Fever",
      "city": "Tokyo",
      "url": "https://www.songkick.com/concerts/43549483-meltbanana-at-live-house-fever"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "BLACK GANION",
+   "events": [
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana",
+     "venue": "Shibuya Cyclone",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana at Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana @ Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "Goth-Trad",
+   "events": [
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana",
+     "venue": "Shibuya Cyclone",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana at Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana @ Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 11.1
+  },
+  {
+   "act": "schizophragm",
+   "events": [
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana",
+     "venue": "Shibuya Cyclone",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana at Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Melt-Banana @ Shibuya Cyclone",
+     "venue": "Shibuya Cyclone",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
     }
    ],
    "with": [
@@ -196,7 +226,7 @@
    "score": 11.1
   },
   {
-   "act": "DAVE HILL",
+   "act": "Dave Hill",
    "events": [
     {
      "d": "2026-12-15",
@@ -220,75 +250,6 @@
    "score": 8.5
   },
   {
-   "act": "BLACK GANION",
-   "events": [
-    {
-     "d": "2027-01-23",
-     "title": "Melt-Banana",
-     "venue": "Shibuya Cyclone",
-     "city": "Shibuya",
-     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
-    },
-    {
-     "d": "2027-01-23",
-     "title": "Melt-Banana @ Shibuya Cyclone",
-     "venue": "Shibuya Cyclone",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 7.4
-  },
-  {
-   "act": "Goth-Trad",
-   "events": [
-    {
-     "d": "2027-01-23",
-     "title": "Melt-Banana",
-     "venue": "Shibuya Cyclone",
-     "city": "Shibuya",
-     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
-    },
-    {
-     "d": "2027-01-23",
-     "title": "Melt-Banana @ Shibuya Cyclone",
-     "venue": "Shibuya Cyclone",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 7.4
-  },
-  {
-   "act": "schizophragm",
-   "events": [
-    {
-     "d": "2027-01-23",
-     "title": "Melt-Banana",
-     "venue": "Shibuya Cyclone",
-     "city": "Shibuya",
-     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
-    },
-    {
-     "d": "2027-01-23",
-     "title": "Melt-Banana @ Shibuya Cyclone",
-     "venue": "Shibuya Cyclone",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone"
-    }
-   ],
-   "with": [
-    "Melt-Banana"
-   ],
-   "score": 7.4
-  },
-  {
    "act": "Killer Bong",
    "events": [
     {
@@ -310,6 +271,29 @@
     "Melt-Banana"
    ],
    "score": 7.4
+  },
+  {
+   "act": "THE KEBABS",
+   "events": [
+    {
+     "d": "2027-01-12",
+     "title": "9mm Parabellum Bullet presents カオスのオーロラソース",
+     "venue": "LIQUIDROOM",
+     "city": "Tokyo",
+     "url": "https://eplus.jp/sf/detail/4617080001-P0030001P021001?P1=0175"
+    },
+    {
+     "d": "2027-01-12",
+     "title": "カオスのオーロラソース THE KEBABS／9mm parabellum bullet",
+     "venue": "LIQUIDROOM",
+     "city": "Tokyo",
+     "url": "https://www.liquidroom.net/schedule/chaosaurorasauce_20270112"
+    }
+   ],
+   "with": [
+    "9mm Parabellum Bullet"
+   ],
+   "score": 7.3
   },
   {
    "act": "Suede",
@@ -402,6 +386,30 @@
     "Bloc Party"
    ],
    "score": 4.9
+  },
+  {
+   "act": "hardnuts",
+   "events": [
+    {
+     "d": "2026-12-20",
+     "title": "hardnuts pre. (what we) pray for vol.1",
+     "venue": "Spotify O-nest",
+     "city": "Tokyo",
+     "url": "https://shibuya-o.com/nest/schedule/hardnuts-pre-what-we-pray-for-vol-1/"
+    },
+    {
+     "d": "2027-02-21",
+     "title": "Moon in June pre. “saturdays = Youth” #9",
+     "venue": "Shimokitazawa SHELTER",
+     "city": "Tokyo",
+     "url": "https://www.loft-prj.co.jp/schedule/shelter/369393"
+    }
+   ],
+   "with": [
+    "Enfants",
+    "Moon in June"
+   ],
+   "score": 4.3
   }
  ]
 }
