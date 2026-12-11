@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-11 · 579 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-11 · 581 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -156,6 +156,7 @@ Generated 2026-12-11 · 579 shows · date order. Tier: **top** = a strong match 
 - 2027-01-09 (Sat) · **DAOKO** — MACANA, Sendai · 10 plays · not seen live · top · BIRTH IN BLUE TOUR 2027 · https://daoko.jp/live/4565/
 - 2027-01-10 (Sun) · **Paledusk** — 広島LIVE VANQUISH, Hiroshima · 252 plays · seen live 1× · seen · Paledusk ”LIVE!!” TOUR · https://eplus.jp/sf/word/0000082521
 - 2027-01-10 (Sun) · **The Cabs** — YEBISU YA PRO, Okayama · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
+- 2027-01-10 (Sun) · **aiko** — Asue Arena Osaka (Main Arena), Osaka · 41 plays · not seen live · top · aiko Live Tour「Love Like Pop vol.26」 · https://eplus.jp/sf/detail/0005810001-P0030330P021004?P1=0175
 - 2027-01-10 (Sun) · **171** — 仙台darwin, Sendai · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-01-10 (Sun) · **Bruno Mars** — Sapporo Dome, Sapporo · 15 plays · not seen live · also · The Romantic Tour in Japan · https://www.livenationhip.co.jp/all-events/bruno-mars-tickets-ae147754
 - 2027-01-10 (Sun) · **BLUE ENCOUNT** — cube garden, Sapporo · 10 plays · not seen live · top · 田邊駿一弾き語りワンマンツアー "alone, not alone. 〜chapter3〜" · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
@@ -259,6 +260,7 @@ Generated 2026-12-11 · 579 shows · date order. Tier: **top** = a strong match 
 - 2027-01-30 (Sat) · **The Cabs** — HEAVEN'S ROCK 宇都宮 VJ-2, Utsunomiya · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-01-30 (Sat) · **ASIAN KUNG-FU GENERATION** — 松山市民会館 大ホール, Matsuyama · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-01-30 (Sat) – 2027-01-31 · **a flood of circle** — OutPut, Okinawa · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 (extra) · https://realsound.jp/2026/05/post-2386759.html
+- 2027-01-30 (Sat) · **aiko** — Nippon Budokan, Tokyo · 41 plays · not seen live · top · aiko Live Tour「Love Like Pop vol.26」 · https://eplus.jp/sf/detail/0005810001-P0030331P021005?P1=0175
 - 2027-01-30 (Sat) · **171** — 奈良ネバーランド, Nara · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-01-30 (Sat) · **[Alexandros]** — Mizuho PayPay Dome Fukuoka, Fukuoka · 17 plays · not seen live · top · FUKUOKA MUSIC FES.2027 (Day 1) · https://fukuokamusic-fes.com/2027/index.html
 - 2027-01-30 (Sat) · **BLUE ENCOUNT** — Mizuho PayPay Dome Fukuoka, Fukuoka · 10 plays · not seen live · top · FUKUOKA MUSIC FES.2027 (Day 1) · https://fukuokamusic-fes.com/2027/index.html

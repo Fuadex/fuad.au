@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-11",
- "count": 579,
+ "count": 581,
  "shows": [
   {
    "date": "2026-12-11",
@@ -1954,6 +1954,19 @@
   },
   {
    "date": "2027-01-10",
+   "artist": "aiko",
+   "title": "aiko Live Tour「Love Like Pop vol.26」",
+   "venue": "Asue Arena Osaka (Main Arena)",
+   "city": "Osaka",
+   "plays": 41,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/0005810001-P0030330P021004?P1=0175",
+   "added": "2026-12-11"
+  },
+  {
+   "date": "2027-01-10",
    "artist": "171",
    "title": "JAPAN TOUR from 171",
    "venue": "仙台darwin",
@@ -3288,6 +3301,19 @@
    "japanese": true,
    "url": "https://realsound.jp/2026/05/post-2386759.html",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-30",
+   "artist": "aiko",
+   "title": "aiko Live Tour「Love Like Pop vol.26」",
+   "venue": "Nippon Budokan",
+   "city": "Tokyo",
+   "plays": 41,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/0005810001-P0030331P021005?P1=0175",
+   "added": "2026-12-11"
   },
   {
    "date": "2027-01-30",
