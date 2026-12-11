@@ -3445,7 +3445,7 @@ function GenreCascade({ R, arts, gkey, sub, setGkey, setSub }) {
   );
 }
 
-function TourCal({ events, gran, setGran, selKey, setSelKey, keyOf }) {
+function TourCal({ events, gran, setGran, selKey, setSelKey, keyOf, radiusSeg }) {
   const MONS = window.MON;
   const buckets = React.useMemo(() => {
     const counts = new Map();
@@ -3479,6 +3479,7 @@ function TourCal({ events, gran, setGran, selKey, setSelKey, keyOf }) {
           {selKey ? <>filtering <b>{selKey}</b> · <em onClick={() => setSelKey(null)}>clear ✕</em></>
             : <>when — <span className="r-fine">click</span><span className="r-coarse">tap</span> a {gran === "d" ? "day" : gran === "w" ? "week" : "month"} to filter</>}
         </span>
+        {radiusSeg}
         <div className="r-seg r-seg-sm">
           {["d", "w", "m"].map(k => <button key={k} data-on={gran === k} onClick={() => { setGran(k); setSelKey(null); }}>{k}</button>)}
         </div>
@@ -4159,19 +4160,19 @@ function TourSection({ go, gigDate }) {
               : checked.size ? <>mapping <b>{(checkedRoutes || []).length}</b> route{(checkedRoutes || []).length !== 1 ? "s" : ""} — tick artists below to add · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setChecked(new Set())}>clear ✕</em></>
               : cityRead ? <><b>{cityRead.name}</b> ({cityRead.cc}){radKm > 0 ? <> +{radKm} km</> : null} — {cityRead.n} event{cityRead.n !== 1 ? "s" : ""}{radKm > 0 && cityRead.m > 1 ? <> across {cityRead.m} cities</> : null} in this slice · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setCity(null)}>clear ✕</em></>
               : <>where — <span className="r-fine">scroll to zoom · drag to pan · click a city to filter</span><span className="r-coarse">pinch to zoom · drag sideways to pan · tap a city to filter</span> · tick artists below to draw their tour routes</>}</span>
-            {/* the radius control lives HERE, under the map, so a tapped dot puts it in view
-                (Fuad 2026-12-11: it used to sit in the chips row above, where a map click never
-                led the eye — and read as if the radius only worked through the city dropdown). */}
-            {city && (
+          </div>
+          {/* the radius control rides the calendar's head row, in line with the d/w/m seg —
+              putting it in the map foot inflated that line whenever a city was picked
+              (Fuad 2026-12-11). Still appears only while a city is selected. */}
+          <TourCal events={calEvents} gran={gran} setGran={setGran} selKey={selKey} setSelKey={setSelKey} keyOf={keyOf}
+            radiusSeg={city ? (
               <div className="r-seg r-seg-sm gv-tour-rad"
                 title="widen the city filter to a radius — neighbouring towns' shows count too (the dashed ring on the map)">
                 {[[0, "city"], [50, "50 km"], [150, "150 km"], [400, "400 km"]].map(([km, l]) => (
                   <button key={km} data-on={radKm === km} onClick={() => setRadKm(km)}>{l}</button>
                 ))}
               </div>
-            )}
-          </div>
-          <TourCal events={calEvents} gran={gran} setGran={setGran} selKey={selKey} setSelKey={setSelKey} keyOf={keyOf} />
+            ) : null} />
         </div>
         <GenreCascade R={R} arts={cascArts} gkey={gkey} sub={sub} setGkey={setGkey} setSub={setSub} />
         <div className="gv-tour">
