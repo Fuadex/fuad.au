@@ -71,7 +71,10 @@
     },
     "note": "Liverpool metalcore/shoegaze band (formed ~2014). MB matched an unrelated Maltese 'Loathe' → wrongly placed the map bubble in Malta. MBID songs-verified 2026-09-21; the stats-side last.fm mbid resolved to a Maltese death metal band."
   },
-  "Ok Goodnight": {"gender": "Female", "note": "Casey Lee Williams (lead vocals, correctly picked from the MB lineup) is female across every public bio; MusicBrainz's own entity carries a stale Non-binary tag — this routes around upstream, not around our data (gender/vx audit, Fuad-approved 2026-09-21)."},
+  "Ok Goodnight": {
+    "gender": "Female",
+    "note": "Casey Lee Williams (lead vocals, correctly picked from the MB lineup) is female across every public bio; MusicBrainz's own entity carries a stale Non-binary tag — this routes around upstream, not around our data (gender/vx audit, Fuad-approved 2026-09-21)."
+  },
   "Bloodywood": {
     "mbid": "4e478f4f-a1e5-4ac9-84a3-f58f5c6454ab",
     "gender": "Male",
@@ -357,7 +360,8 @@
   },
   "Diva": {
     "spotify": "3eAdyHcHAUbAiLQYrznu5u",
-    "clearLife": true, "clearImage": true,
+    "clearLife": true,
+    "clearImage": true,
     "clearStyles": true,
     "origin": {
       "country": "NO",
@@ -778,5 +782,20 @@
     "spotify": "1Ha9FtCeuoajMbOG4Kz2d7",
     "note": "Jem Godfrey's UK prog band (Milliontown, Falling Satellites, Day and Age, Life in the Wires). artist-images.json held Discogs \"Frost (11)\" (A-299360, a different act: dark silhouette in an arch) from a name-search collision; clearImage falls through to the Spotify photo (band of four on a sofa). Deezer artist 9029912 = Frost* (albums verified), picture hash 61be0814eee73a0a57f0311d3de83b49. Verified 2026-11-26.",
     "clearImage": true
+  },
+  "Pale": {
+    "mbid": "4e73ae06-0e46-47ae-9aa6-53ff6d5af4da",
+    "tags": [
+      [
+        "black metal",
+        100
+      ],
+      [
+        "post-black metal",
+        50
+      ]
+    ],
+    "bio": "pale are a post-black metal band from Tokyo, formed in 2016. Over a run of EPs - Demo EP (2017), EP (2018) and Two (2019, alongside the single Dakhme) - they folded shrieked black metal into luminous post-rock builds, a blend they carried onto their first full-length, Our Hearts in Your Heaven (2025).",
+    "note": "Last.fm name-page is a many-band pile (German Aachen indie band dominated: mbid eb33f4e4, Aachen origin, indie/german tags, Deezer photo). Correct entity = the Tokyo post-black metal group (MB 4e73ae06, begin 2016, Our Hearts in Your Heaven 2025 - the scrobbled album). artist-mb/origins/bios/stats/tag-cache/deezer-artist-img repointed by hand 2026-12-11; this pin keeps refetches honest. Deezer artist 120410702 (album 692673581 verified)."
   }
 }
