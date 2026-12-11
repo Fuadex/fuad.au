@@ -1,71 +1,7 @@
 {
- "generated": "2026-12-10",
- "count": 584,
+ "generated": "2026-12-11",
+ "count": 579,
  "shows": [
-  {
-   "date": "2026-12-10",
-   "artist": "MAN WITH A MISSION",
-   "venue": "SGC HALL ARIAKE",
-   "city": "Tokyo",
-   "plays": 416,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/detail/0557730001",
-   "added": "2026-11-08"
-  },
-  {
-   "date": "2026-12-10",
-   "artist": "Enth",
-   "title": "ANORAK! Presents FINGERS CROSSED Tour 2026",
-   "venue": "名古屋CLUB QUATTRO",
-   "city": "Nagoya",
-   "plays": 68,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": false,
-   "url": "https://www.livefans.jp/search?keyword=ANORAK!",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-10",
-   "artist": "a flood of circle",
-   "title": "DREAM MATCH 2026",
-   "venue": "Shinjuku LOFT",
-   "city": "Tokyo",
-   "plays": 44,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.loft-prj.co.jp/schedule/loft/schedule/363095",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-10",
-   "artist": "ANORAK!",
-   "title": "ANORAK! Presents FINGERS CROSSED Tour 2026",
-   "venue": "名古屋CLUB QUATTRO",
-   "city": "Nagoya",
-   "plays": 14,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.livefans.jp/search?keyword=ANORAK!",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-10",
-   "artist": "Mrs. GREEN APPLE",
-   "title": "Mrs. GREEN APPLE Ringo Jam Tour \"SHADOWS\"",
-   "venue": "マリンメッセ福岡A館",
-   "city": "Fukuoka",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": true,
-   "url": "https://www.oricon.co.jp/news/2461508/full/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-11",
    "artist": "Fear, and Loathing in Las Vegas",

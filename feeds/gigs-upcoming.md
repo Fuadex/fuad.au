@@ -1,14 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-10 · 584 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-11 · 579 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-10 (Thu) · **MAN WITH A MISSION** — SGC HALL ARIAKE, Tokyo · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
-- 2026-12-10 (Thu) · **Enth** — 名古屋CLUB QUATTRO, Nagoya · 68 plays · seen live 1× · seen · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-12-10 (Thu) · **a flood of circle** — Shinjuku LOFT, Tokyo · 44 plays · not seen live · top · DREAM MATCH 2026 · https://www.loft-prj.co.jp/schedule/loft/schedule/363095
-- 2026-12-10 (Thu) · **ANORAK!** — 名古屋CLUB QUATTRO, Nagoya · 14 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-12-10 (Thu) · **Mrs. GREEN APPLE** — マリンメッセ福岡A館, Fukuoka · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-11 (Fri) · **Fear, and Loathing in Las Vegas** — CRAZYMAMA KINGDOM, Okayama · 33 plays · not seen live · top · Fear, and Loathing in Las Vegas live · https://www.ticket.co.jp/sys/d/11071.htm
 - 2026-12-11 (Fri) · **People In The Box** — 札幌 近松, Sapporo · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
 - 2026-12-11 (Fri) · **ANORAK!** — F.A.D YOKOHAMA, Yokohama · 14 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
