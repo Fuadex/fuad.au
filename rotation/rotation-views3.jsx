@@ -4066,6 +4066,14 @@ function TourSection({ go, gigDate }) {
   const hiPath = hiArt ? hiArt.events.filter(e => e.ll).map(e => [(e.ll[1] + 180) / 360 * 1000, (90 - e.ll[0]) / 180 * 500]) : null;
   const anyFilt = gkey != null || sub != null || city != null || selKey != null || seenFilt !== "all" || mkt != null;
   const shown = artists.slice(0, limit);
+  // days-until chip (trial, Fuad 2026-12-11) — rides the first date from today forward on every
+  // row, both sorts. Same local-date framing as the soonest sort above (UTC is wrong until 9am JST).
+  const todayStr = (() => { const n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); })();
+  const daysTo = (d) => {
+    const a = todayStr.split("-"), b = d.split("-");
+    return Math.round((new Date(+b[0], +b[1] - 1, +b[2]) - new Date(+a[0], +a[1] - 1, +a[2])) / 864e5);
+  };
+  const untilTxt = (n) => n === 0 ? "today" : n === 1 ? "tomorrow" : n <= 60 ? `in ${n} days` : `in ${Math.round(n / 30.44)} mo`;
   // 2026-09-22 (audit B6) — the map's per-stop readout. Every dot carries a <title> ("London (GB)
   // · 391 events") and a native tooltip is a HOVER, so a phone could select a city and never read
   // the count it just selected. The foot line under the map already swaps by state, so the selected
@@ -4184,6 +4192,12 @@ function TourSection({ go, gigDate }) {
           {shown.map(a => {
             const known = !!R.byId[a.id];
             const multi = a.events.filter(e => e.ll).length >= 2;   // has a route to draw
+            // the row's first-from-today date (identity, not e.d — duplicate dates exist). Under
+            // the soonest sort the visible three START here, else the ranking date could hide
+            // behind stale rows the weekly feed keeps; stale-only rows keep their full list.
+            const upIdx = a.events.findIndex(e => e.d >= todayStr);
+            const up = upIdx >= 0 ? a.events[upIdx] : null;
+            const evs = sortBy === "next" && upIdx > 0 ? a.events.slice(upIdx) : a.events;
             return (
               <div key={a.id + a.name} className="gv-tour-row" data-hi={hi === a.id} data-checked={checked.has(a.id)}
                 onMouseEnter={() => setHi(a.id)} onMouseLeave={() => setHi(null)}>
@@ -4208,16 +4222,18 @@ function TourSection({ go, gigDate }) {
                   {a.react ? <span className="gv-react" title="listed as disbanded on MusicBrainz/Wikidata — yet here they are with fresh dates">reactivated</span> : null}
                 </div>
                 <div className="gv-tour-ev">
-                  {a.events.slice(0, 3).map((e, i) => (
+                  {evs.slice(0, 3).map((e, i) => (
                     <a key={(e.url || e.d) + i} href={e.url || undefined} target="_blank" rel="noopener noreferrer"
-                      onClick={(ev) => ev.stopPropagation()} data-dead={!e.url}>
+                      onClick={(ev) => ev.stopPropagation()} data-dead={!e.url}
+                      data-next={sortBy === "next" && e === up ? "true" : undefined}>
                       <span className="gv-tour-d">{gigDate(e.d, false)}</span>
+                      {e === up ? <span className="gv-tour-until">{untilTxt(daysTo(e.d))}</span> : null}
                       <span className="gv-tour-w">{e.v}{e.city ? `, ${e.city}` : ""}{e.cc ? ` (${e.cc})` : ""}{e.ev && e.ev.toLowerCase().indexOf(a.name.toLowerCase()) < 0 ? ` — ${e.ev}` : ""}</span>
                       {e.st === "want" && <span className="gv-mark-star" title={wantDates.get(e.d) > 1 ? "marked want — but it clashes with another want-show this night" : "marked want"}>{wantDates.get(e.d) > 1 ? "⚡" : "★"}</span>}
                       {e.url ? <span className="gv-tour-out">↗</span> : null}
                     </a>
                   ))}
-                  {a.events.length > 3 && <div className="gv-tour-more">+{a.events.length - 3} more dates</div>}
+                  {evs.length > 3 && <div className="gv-tour-more">+{evs.length - 3} more dates</div>}
                 </div>
               </div>
             );
@@ -4835,6 +4851,8 @@ function GigsView({ go }) {
         .gv-tour-ev a[data-dead="true"] { pointer-events: none; }
         .gv-tour-d { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; flex: none; }
         .gv-tour-w { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gv-tour-ev a[data-next="true"] .gv-tour-d { color: var(--ink); font-weight: 700; }
+        .gv-tour-until { flex: none; font-family: var(--mono); font-size: 9.5px; color: var(--accent); white-space: nowrap; letter-spacing: .04em; }
         .gv-tour-out { flex: none; font-size: 10px; color: var(--ink-faint); }
         .gv-tour-more { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); letter-spacing: .06em; }
         .gv-tour-all { margin-top: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; background: none; border: 1px solid var(--rule); color: var(--ink-soft); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
