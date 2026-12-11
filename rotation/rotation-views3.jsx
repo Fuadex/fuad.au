@@ -4146,17 +4146,7 @@ function TourSection({ go, gigDate }) {
         {chips.map(([lbl, clear], i) => (
           <span key={lbl + i} className="gv-tour-chip" onClick={clear}>{lbl} ✕</span>
         ))}
-        {/* the radius control rides WITH the city chip — it widens that filter, so it only exists
-            while a city is picked. The ring it buys is the dashed ellipse on the map. */}
-        {city && (
-          <div className="r-seg r-seg-sm gv-tour-rad"
-            title="widen the city filter to a radius — neighbouring towns' shows count too (the dashed ring on the map)">
-            {[[0, "city"], [50, "50 km"], [150, "150 km"], [400, "400 km"]].map(([km, l]) => (
-              <button key={km} data-on={radKm === km} onClick={() => setRadKm(km)}>{l}</button>
-            ))}
-          </div>
-        )}
-        {anyFilt && <span className="gv-tour-chip gv-tour-chip-all" onClick={() => { setGkey(null); setSub(null); setCity(null); setRadKm(0); setSelKey(null); setSeenFilt("all"); setMkt(null); }}>clear all</span>}
+        {anyFilt &&<span className="gv-tour-chip gv-tour-chip-all" onClick={() => { setGkey(null); setSub(null); setCity(null); setRadKm(0); setSelKey(null); setSeenFilt("all"); setMkt(null); }}>clear all</span>}
         {/* pinned right on this row; margin-left:auto rather than a wrapper so it still wraps with
             the rest when the market chips run long */}
         <div className="r-seg r-seg-sm gv-tour-seen">
@@ -4189,6 +4179,17 @@ function TourSection({ go, gigDate }) {
               : checked.size ? <>mapping <b>{(checkedRoutes || []).length}</b> route{(checkedRoutes || []).length !== 1 ? "s" : ""} — tick artists below to add · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setChecked(new Set())}>clear ✕</em></>
               : cityRead ? <><b>{cityRead.name}</b> ({cityRead.cc}){radKm > 0 ? <> +{radKm} km</> : null} — {cityRead.n} event{cityRead.n !== 1 ? "s" : ""}{radKm > 0 && cityRead.m > 1 ? <> across {cityRead.m} cities</> : null} in this slice · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setCity(null)}>clear ✕</em></>
               : <>where — <span className="r-fine">scroll to zoom · drag to pan · click a city to filter</span><span className="r-coarse">pinch to zoom · drag sideways to pan · tap a city to filter</span> · tick artists below to draw their tour routes</>}</span>
+            {/* the radius control lives HERE, under the map, so a tapped dot puts it in view
+                (Fuad 2026-12-11: it used to sit in the chips row above, where a map click never
+                led the eye — and read as if the radius only worked through the city dropdown). */}
+            {city && (
+              <div className="r-seg r-seg-sm gv-tour-rad"
+                title="widen the city filter to a radius — neighbouring towns' shows count too (the dashed ring on the map)">
+                {[[0, "city"], [50, "50 km"], [150, "150 km"], [400, "400 km"]].map(([km, l]) => (
+                  <button key={km} data-on={radKm === km} onClick={() => setRadKm(km)}>{l}</button>
+                ))}
+              </div>
+            )}
           </div>
           <TourCal events={calEvents} gran={gran} setGran={setGran} selKey={selKey} setSelKey={setSelKey} keyOf={keyOf} />
         </div>
