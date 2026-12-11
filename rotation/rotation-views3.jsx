@@ -4009,15 +4009,8 @@ function TourSection({ go, gigDate }) {
     for (const x of pool) if (byCity(x) && byTime(x) && !seen.has(x.a.id)) seen.set(x.a.id, x.a);
     return [...seen.values()];
   }, [pool, city, radKm, selKey, gran]);
-  // CITY PICKER (Fuad 2026-12-11): the map's click-a-dot filter, reachable by name — busiest
-  // first, then everyone A–Z. Options come from the market/seen-filtered pool, same as the dots.
-  const cityOpts = React.useMemo(() => {
-    const m = new Map();
-    for (const x of pool) { const k = x.e.cc + "|" + x.e.city; m.set(k, (m.get(k) || 0) + 1); }
-    const all = [...m.entries()];
-    return { top: all.slice().sort((a, b) => b[1] - a[1]).slice(0, 10),
-      az: all.sort((a, b) => a[0].slice(a[0].indexOf("|") + 1).localeCompare(b[0].slice(b[0].indexOf("|") + 1))) };
-  }, [pool]);
+  // (a by-name city <select> lived here 2026-12-11 → 2026-12-11; removed on Fuad's call — the
+  // map dot IS the city picker.)
   // LIST SORT (Fuad 2026-12-11): most played (the standing order) vs soonest — who of this slice
   // is on a stage next. Soonest ranks each artist by their first upcoming date WITHIN the current
   // filters (events[] is already date-sorted); ties go to the bigger act.
@@ -4130,19 +4123,6 @@ function TourSection({ go, gigDate }) {
             {m.label} <b>{m.matched}</b>{mkt === m.id ? " ✕" : ""}{m.stale ? " ⚠" : ""}
           </span>
         ))}
-        {/* city by NAME (Fuad 2026-12-11) — the same filter as clicking a dot on the map, for
-            whoever knows where they're going. Busiest cities first, then the whole slate A–Z. */}
-        <select className="gv-tour-city" value={city || ""} aria-label="filter by city"
-          onChange={(e) => setCity(e.target.value || null)}
-          title="filter to one city by name — the same filter as clicking its dot on the map; widen it with the radius control that appears">
-          <option value="">city…</option>
-          <optgroup label="busiest">
-            {cityOpts.top.map(([k, n]) => <option key={"t" + k} value={k}>{k.slice(k.indexOf("|") + 1)} ({k.slice(0, k.indexOf("|"))}) · {n}</option>)}
-          </optgroup>
-          <optgroup label="all cities">
-            {cityOpts.az.map(([k, n]) => <option key={"a" + k} value={k}>{k.slice(k.indexOf("|") + 1)} ({k.slice(0, k.indexOf("|"))}) · {n}</option>)}
-          </optgroup>
-        </select>
         {chips.map(([lbl, clear], i) => (
           <span key={lbl + i} className="gv-tour-chip" onClick={clear}>{lbl} ✕</span>
         ))}
@@ -4868,9 +4848,6 @@ function GigsView({ go }) {
         /* city-by-name picker + the radius and sort segs (Fuad 2026-12-11) — picker dressed as a
            chip so the row reads as one family; segs centre themselves off the baseline row the
            same way gv-tour-seen does */
-        .gv-tour-city { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 3px 8px; max-width: 160px; cursor: pointer; }
-        .gv-tour-city:focus { outline: none; border-color: var(--accent-dim); color: var(--accent); }
-        .gv-tour-city option, .gv-tour-city optgroup { background: var(--bg-2); color: var(--ink); }
         .gv-tour-rad, .gv-tour-sortseg, .gv-tour-untilseg { align-self: center; flex: none; }
         .gv-tour-row[data-hi="true"] { border-color: var(--rule-2); background: var(--bg-2); }
         /* genre filter — legible pills (sits UNDER the map); a real family unfolds its subgenres */
