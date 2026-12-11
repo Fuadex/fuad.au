@@ -4022,6 +4022,7 @@ function TourSection({ go, gigDate }) {
   // is on a stage next. Soonest ranks each artist by their first upcoming date WITHIN the current
   // filters (events[] is already date-sorted); ties go to the bigger act.
   const [sortBy, setSortBy] = React.useState("plays");
+  const [until, setUntil] = React.useState(true);   // the "today / in N days" chip — toggleable (Fuad 2026-12-11)
   const artists = React.useMemo(() => {
     const m = new Map();
     for (const x of pool) {
@@ -4172,6 +4173,10 @@ function TourSection({ go, gigDate }) {
               title={k === "next" ? "order the list by each artist's next upcoming date — whoever takes a stage first, first" : "order the list by your lifetime plays"}>{l}</button>
           ))}
         </div>
+        <div className="r-seg r-seg-sm gv-tour-untilseg">
+          <button data-on={until} onClick={() => setUntil(u => !u)}
+            title="show a 'today / tomorrow / in N days' chip on each artist's next upcoming date">countdown</button>
+        </div>
       </div>
       {!tour && <div className="r-mono" style={{ color: "var(--ink-faint)", padding: 16 }}>loading tour dates…</div>}
       {tour && <>
@@ -4227,7 +4232,7 @@ function TourSection({ go, gigDate }) {
                       onClick={(ev) => ev.stopPropagation()} data-dead={!e.url}
                       data-next={sortBy === "next" && e === up ? "true" : undefined}>
                       <span className="gv-tour-d">{gigDate(e.d, false)}</span>
-                      {e === up ? <span className="gv-tour-until">{untilTxt(daysTo(e.d))}</span> : null}
+                      {until && e === up ? <span className="gv-tour-until">{untilTxt(daysTo(e.d))}</span> : null}
                       <span className="gv-tour-w">{e.v}{e.city ? `, ${e.city}` : ""}{e.cc ? ` (${e.cc})` : ""}{e.ev && e.ev.toLowerCase().indexOf(a.name.toLowerCase()) < 0 ? ` — ${e.ev}` : ""}</span>
                       {e.st === "want" && <span className="gv-mark-star" title={wantDates.get(e.d) > 1 ? "marked want — but it clashes with another want-show this night" : "marked want"}>{wantDates.get(e.d) > 1 ? "⚡" : "★"}</span>}
                       {e.url ? <span className="gv-tour-out">↗</span> : null}
@@ -4865,7 +4870,7 @@ function GigsView({ go }) {
         .gv-tour-city { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 3px 8px; max-width: 160px; cursor: pointer; }
         .gv-tour-city:focus { outline: none; border-color: var(--accent-dim); color: var(--accent); }
         .gv-tour-city option, .gv-tour-city optgroup { background: var(--bg-2); color: var(--ink); }
-        .gv-tour-rad, .gv-tour-sortseg { align-self: center; flex: none; }
+        .gv-tour-rad, .gv-tour-sortseg, .gv-tour-untilseg { align-self: center; flex: none; }
         .gv-tour-row[data-hi="true"] { border-color: var(--rule-2); background: var(--bg-2); }
         /* genre filter — legible pills (sits UNDER the map); a real family unfolds its subgenres */
         .gv-casc { margin: 2px 0 12px; }
