@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 875,
+ "count": 877,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -22903,6 +22903,50 @@
    "area": "Shimokitazawa",
    "lat": 35.69,
    "lng": 139.692
+  },
+  {
+   "id": "2026-12-11-aiko-2027-01-10",
+   "added": "2026-12-11",
+   "status": "new",
+   "title": "aiko Live Tour「Love Like Pop vol.26」",
+   "venue": "Asue Arena Osaka (Main Arena)",
+   "city": "Osaka",
+   "href": "https://eplus.jp/sf/detail/0005810001-P0030330P021004?P1=0175",
+   "on": "2027-01-10",
+   "until": "2027-01-10",
+   "acts": [
+    "aiko"
+   ],
+   "artist": "aiko",
+   "plays": 41,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-11-aiko-2027-01-30",
+   "added": "2026-12-11",
+   "status": "new",
+   "title": "aiko Live Tour「Love Like Pop vol.26」",
+   "venue": "Nippon Budokan",
+   "city": "Tokyo",
+   "href": "https://eplus.jp/sf/detail/0005810001-P0030331P021005?P1=0175",
+   "on": "2027-01-30",
+   "until": "2027-01-30",
+   "acts": [
+    "aiko"
+   ],
+   "artist": "aiko",
+   "plays": 41,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
   }
  ]
 }
