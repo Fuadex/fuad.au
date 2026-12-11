@@ -4231,25 +4231,8 @@ function TourSection({ go, gigDate }) {
             {limit >= artists.length ? "show fewer" : `show ${Math.min(40, artists.length - limit)} more · ${limit} of ${artists.length}`}
           </button>
         )}
-        {/* worth a look — non-library acts that keep sharing bills with library artists
-            (scripts/discover.py co-billing scorer, riding the lazy tour payload). A separate
-            capped shelf with the REASON shown, so it never dilutes the matched list above. */}
-        {tour.discover && tour.discover.length > 0 && (
-          <div className="gv-discover">
-            <div className="gv-label" style={{ marginTop: 28 }}>Worth a look · acts sharing bills with your rotation</div>
-            {tour.discover.slice(0, 12).map(p => (
-              <div key={p.act} className="gv-disc-row">
-                <span className="gv-disc-act">{p.act}</span>
-                <span className="gv-disc-why">with {(p.with || []).slice(0, 3).join(", ")}</span>
-                {p.events && p.events[0] && (
-                  <a className="gv-disc-ev" href={p.events[0].url || undefined} target="_blank" rel="noopener noreferrer">
-                    {gigDate(p.events[0].d, false)} · {p.events[0].venue || p.events[0].city}{p.events.length > 1 ? ` · +${p.events.length - 1} more` : ""}{p.events[0].url ? " ↗" : ""}
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {/* ("Worth a look" — the discover.py co-billing shelf — lived here until 2026-12-11;
+            phased out on Fuad's call. tour.discover still rides the payload, unused.) */}
       </>}
     </section>
   );
@@ -4812,11 +4795,6 @@ function GigsView({ go }) {
         .gv-tour-mkt[data-stale="true"] { border-color: oklch(0.62 0.16 45 / .6); color: oklch(0.78 0.14 55); }
         .gv-tour-mkt[data-on="true"] { border-color: var(--accent); color: var(--accent); }
         .gv-mark-star { margin-left: 6px; flex: none; }
-        .gv-disc-row { display: flex; align-items: baseline; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--rule); min-width: 0; flex-wrap: wrap; }
-        .gv-disc-act { font-weight: 600; flex: none; }
-        .gv-disc-why { color: var(--ink-soft); font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .gv-disc-ev { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin-left: auto; flex: none; text-decoration: none; }
-        .gv-disc-ev:hover { color: var(--accent); }
         .gv-tour-warn { margin: 2px 0 12px; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; line-height: 1.5;
           color: oklch(0.85 0.06 60); background: oklch(0.6 0.13 55 / .12); border: 1px solid oklch(0.62 0.16 55 / .4); }
         .gv-tour-warn b { color: oklch(0.82 0.15 60); }
