@@ -6213,7 +6213,15 @@ if (TM_RAW && TM_RAW.events && TM_RAW.events.length) {
   const _FAR_TM = /^(jazz|classical|country|comedy|theat|children|religious|new age)/i;
   const _LOUD_FAM = new Set([0, 1, 2, 3, 5, 7, 8]); // Thrash/Death..Punk/Hardcore, Shoegaze/Grunge, Industrial, Electronic
   const _genreDropped = new Map(); // artist -> count, for the log line
+  // PAST-EVENT SHELF (Fuad 2026-12-12): the weekly TM pull keeps rows that have already
+  // happened (the Japan lane below always filtered; this lane never did), so every consumer —
+  // the list, the map, the calendar, the artist badge — carried dead dates and the UI grew
+  // guards around them. Prune at ingest instead: an artist whose dates are ALL past is never
+  // even created. UTC date, same convention as the Japan lane; the daily build keeps it fresh.
+  const _todayTM = new Date().toISOString().slice(0, 10);
+  let _pastDropped = 0;
   for (const e of TM_RAW.events) {
+    if (e.date && e.date < _todayTM) { _pastDropped++; continue; }
     for (const [nm, viaMb] of e.hits) {
       const _pn = pinOf(nm);
       if (_pn && _pn.tmExclude) continue;   // pinned: TM name-match is a wrong entity (e.g. the "Bleach" Nirvana tribute act)
@@ -6356,7 +6364,7 @@ if (TM_RAW && TM_RAW.events && TM_RAW.events.length) {
     + "window.ROTATION_TOUR = " + JSON.stringify({ fetched: TOUR.fetched, markets: TOUR.markets, artists: _slimArtists,
       discover: (_disc && _disc.picks) || [] }) + ";\n";
   fs.writeFileSync(path.join(__dirname, "tm-tour-lazy.js"), _tourOut, "utf8");
-  console.log(`tm-tour-lazy: ${_tourArtists.length} artists on tour (${(_tourOut.length / 1024).toFixed(0)} KB) · ${TOUR.reactivated} reactivated · ${_pkgDropped} package/VIP dupes merged`);
+  console.log(`tm-tour-lazy: ${_tourArtists.length} artists on tour (${(_tourOut.length / 1024).toFixed(0)} KB) · ${TOUR.reactivated} reactivated · ${_pkgDropped} package/VIP dupes merged · ${_pastDropped} past TM events shelved`);
   // ─ gigs.ics: calendar feed of the shows marked "want" in concerts-tokyo.json. Subscribed
   // once in Google Calendar (fuad.au/rotation/gigs.ics), it then tracks the marks by itself:
   // the mark workflow commits to main → deploy regenerates this file (Fuad 2026-11-05).

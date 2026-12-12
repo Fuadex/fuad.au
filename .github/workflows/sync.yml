@@ -184,7 +184,10 @@ jobs:
           fi
           # the readable lists (5b) -- a separate commit so the scrobble history stays readable.
           # A GITHUB_TOKEN push does not start another workflow run, so this cannot loop.
-          git add feeds
+          # hub-stats.json rides along: it is rebuilt fresh every run (step 2c) and deploys
+          # from the staged copy either way, but the COMMITTED copy is the repo-side fallback
+          # and had drifted five months behind the live one (audit 2026-12-11).
+          git add feeds hub-stats.json
           if git diff --staged --quiet; then
             echo "feeds unchanged"
           else
