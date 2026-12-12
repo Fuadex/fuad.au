@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-12 · 577 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-12 · 579 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -107,6 +107,7 @@ Generated 2026-12-12 · 577 shows · date order. Tier: **top** = a strong match 
 - 2026-12-27 (Sun) · **ZAZEN BOYS** — 恵比寿LIQUIDROOM, Tokyo · 223 plays · seen live 1× · seen · 神聖かまってちゃん「17歳の処方箋」 · https://www.livefans.jp/events/2007531
 - 2026-12-27 (Sun) · **Wienners** — 幕張メッセ 国際展示場, Chiba · 36 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 2 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-27 (Sun) · **Age Factory** — 幕張メッセ 国際展示場, Chiba · 31 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 2 · https://www.cinra.net/article/202610-whn-cdj_edteam
+- 2026-12-27 (Sun) · **butohes** — 下北沢ERA, Tokyo · 29 plays · not seen live · top · butohes First one man live · https://livepocket.jp/e/drslv
 - 2026-12-27 (Sun) · **TK from Ling tosite sigure** — Nippon Budokan, Tokyo · 12 plays · not seen live · also · TK solo one-man (15th anniversary of solo debut) · https://www.sonymusic.co.jp/artist/lingtositesigure/info/581297
 - 2026-12-27 (Sun) · **SUPER BEAVER** — 幕張メッセ 国際展示場, Chiba · 8 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 2 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-27 (Sun) · **Graupel** — Shindaita FEVER, Tokyo · 6 plays · not seen live · also · "PIZZA OF DEATH RECOREDS presesnts Hub Slice9" · https://www.fever-popo.com/schedule/2026/12/2717.html
@@ -277,6 +278,7 @@ Generated 2026-12-12 · 577 shows · date order. Tier: **top** = a strong match 
 - 2027-02-06 (Sat) · **9mm Parabellum Bullet** — F.A.D YOKOHAMA, Yokohama · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
 - 2027-02-06 (Sat) · **MAN WITH A MISSION** — アスティとくしま 多目的ホール, Tokushima · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-02-06 (Sat) · **ASIAN KUNG-FU GENERATION** — 広島文化学園HBGホール, Hiroshima · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
+- 2027-02-06 (Sat) · **Wienners** — Yogibo META VALLEY, Osaka · 36 plays · not seen live · top · https://eplus.jp/sf/detail/1033790001-P0030167P021001?P1=0175
 - 2027-02-06 (Sat) · **171** — 高松DIME, Takamatsu · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-02-06 (Sat) · **mudy on the 昨晩** — Shindaita FEVER, Tokyo · 17 plays · not seen live · top · mudy on the 昨晩 4th Album「The Golden Age」リリースツアー 『The Golden TOUR』 · https://www.fever-popo.com/schedule/2027/02/0617.html
 - 2027-02-06 (Sat) · **ORANGE RANGE** — 飯塚 コスモスコモン, Iizuka · 16 plays · not seen live · top · LIVE TOUR 026-027 ニコニコカーニバル · https://l-tike.com/concert/mevent/?mid=352670

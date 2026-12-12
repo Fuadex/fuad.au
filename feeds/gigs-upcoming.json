@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-12",
- "count": 577,
+ "count": 579,
  "shows": [
   {
    "date": "2026-12-12",
@@ -1337,6 +1337,19 @@
    "japanese": true,
    "url": "https://www.cinra.net/article/202610-whn-cdj_edteam",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-27",
+   "artist": "butohes",
+   "title": "butohes First one man live",
+   "venue": "下北沢ERA",
+   "city": "Tokyo",
+   "plays": 29,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://livepocket.jp/e/drslv",
+   "added": "2026-12-12"
   },
   {
    "date": "2026-12-27",
@@ -3496,6 +3509,18 @@
    "japanese": true,
    "url": "https://www.akglive.com/30th/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-06",
+   "artist": "Wienners",
+   "venue": "Yogibo META VALLEY",
+   "city": "Osaka",
+   "plays": 36,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/1033790001-P0030167P021001?P1=0175",
+   "added": "2026-12-12"
   },
   {
    "date": "2027-02-06",
