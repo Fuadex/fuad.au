@@ -1031,4 +1031,7 @@ Until one of those lands, treat 1000 as the ceiling.
 ## Parking lot (unranked)
 Vinyl/format breakdown (Discogs release formats) · supergroup detection (MB rels) · festival
 lineup auto-pull (setlist.fm/Wikipedia) · Discogs collection value tracker · listening-goal
-widgets (streak defense) · "十年前 today" push-style digest page.
+widgets (streak defense) · "十年前 today" push-style digest page · **"since you were here"
+deltas** (Fuad bookmarked 2026-12-12 at the estate audit: a localStorage last-visit stamp on
+the Gigs page → "N new events, M new artists on tour" on return; pairs with the parked
+"new since last visit" badge from the 2026-11-05 gigs program).
