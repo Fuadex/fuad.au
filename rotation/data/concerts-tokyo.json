@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-12",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 877,
+ "count": 879,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -22941,6 +22941,50 @@
    ],
    "artist": "aiko",
    "plays": 41,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-12-wienners-2027-02-06",
+   "added": "2026-12-12",
+   "status": "new",
+   "title": "Wienners",
+   "venue": "Yogibo META VALLEY",
+   "city": "Osaka",
+   "href": "https://eplus.jp/sf/detail/1033790001-P0030167P021001?P1=0175",
+   "on": "2027-02-06",
+   "until": "2027-02-06",
+   "acts": [
+    "Wienners"
+   ],
+   "artist": "Wienners",
+   "plays": 36,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-12-butohes-2026-12-27",
+   "added": "2026-12-12",
+   "status": "new",
+   "title": "butohes First one man live",
+   "venue": "下北沢ERA",
+   "city": "Tokyo",
+   "href": "https://livepocket.jp/e/drslv",
+   "on": "2026-12-27",
+   "until": "2026-12-27",
+   "acts": [
+    "butohes"
+   ],
+   "artist": "butohes",
+   "plays": 29,
    "japanese": true,
    "tier": "top",
    "seenLive": 0,
