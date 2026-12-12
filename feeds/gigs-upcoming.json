@@ -1,59 +1,7 @@
 {
- "generated": "2026-12-11",
- "count": 581,
+ "generated": "2026-12-12",
+ "count": 577,
  "shows": [
-  {
-   "date": "2026-12-11",
-   "artist": "Fear, and Loathing in Las Vegas",
-   "title": "Fear, and Loathing in Las Vegas live",
-   "venue": "CRAZYMAMA KINGDOM",
-   "city": "Okayama",
-   "plays": 33,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.ticket.co.jp/sys/d/11071.htm",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-11",
-   "artist": "People In The Box",
-   "title": "People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour -",
-   "venue": "札幌 近松",
-   "city": "Sapporo",
-   "plays": 33,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.peopleinthebox.com/live",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-11",
-   "artist": "ANORAK!",
-   "title": "ANORAK! Presents FINGERS CROSSED Tour 2026",
-   "venue": "F.A.D YOKOHAMA",
-   "city": "Yokohama",
-   "plays": 14,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.livefans.jp/search?keyword=ANORAK!",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-11",
-   "artist": "BLUE ENCOUNT",
-   "title": "BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」",
-   "venue": "LINE CUBE SHIBUYA",
-   "city": "Tokyo",
-   "plays": 10,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-12",
    "artist": "9mm Parabellum Bullet",

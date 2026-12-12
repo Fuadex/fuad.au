@@ -1,13 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-11 · 581 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-12 · 577 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-11 (Fri) · **Fear, and Loathing in Las Vegas** — CRAZYMAMA KINGDOM, Okayama · 33 plays · not seen live · top · Fear, and Loathing in Las Vegas live · https://www.ticket.co.jp/sys/d/11071.htm
-- 2026-12-11 (Fri) · **People In The Box** — 札幌 近松, Sapporo · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-11 (Fri) · **ANORAK!** — F.A.D YOKOHAMA, Yokohama · 14 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-12-11 (Fri) · **BLUE ENCOUNT** — LINE CUBE SHIBUYA, Tokyo · 10 plays · not seen live · top · BLUE ENCOUNT アルバム完全再現ツアー 2015-2018「still B.E. coming」 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
 - 2026-12-12 (Sat) · **9mm Parabellum Bullet** — 富山 SOUL POWER, Toyama · 424 plays · not seen live · top · THE BAWDIES対バンツアー「THE MELTING POT SESSIONS」 · https://9mm.jp/live.php
 - 2026-12-12 (Sat) · **MASS OF THE FERMENTING DREGS** — 広島CLUB QUATTRO, Hiroshima · 328 plays · seen live 1× · seen · HIROSHIMA CLUB QUATTRO 25th ANNIVERSARY "QUATTRO CROSSING" · https://www.toe.st/
 - 2026-12-12 (Sat) · **Lisa** — 砺波市文化会館, Toyama · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
