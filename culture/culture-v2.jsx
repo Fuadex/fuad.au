@@ -3003,6 +3003,10 @@ function ScreensRow({ r }) {
       <div className="scr-body">
       <div className="scr-head">
         <span className={`scr-glyph${r.tier === 'wishlist' ? ' wl' : ''}`}>{r.tier === 'wishlist' ? '✦ wishlist' : 'match'}</span>
+        {/* language verdict lives in the head row as a glyph; the full langNote is its
+            tooltip — a dedicated badge+sentence row made every card read like a table
+            (Fuad 2026-12-13) */}
+        <span className={`scr-glyph lang${r.playable ? '' : ' no'}`} title={r.langNote || ''}>{r.playable ? 'EN' : '⚠ JP'}</span>
         {isNew && <span className="scr-glyph new">new</span>}
         <span className="scr-year">{r.year}</span>
       </div>
@@ -3018,11 +3022,7 @@ function ScreensRow({ r }) {
       {r.theatres && r.theatres.length > 0 && (
         <div className="scr-meta">{r.theatres.map((t, i) => <React.Fragment key={i}>{i > 0 && <span className="sep"/>}<span>{t}</span></React.Fragment>)}</div>
       )}
-      <div className="scr-langrow">
-        <span className={`scr-lang-badge${r.playable ? '' : ' no'}`}>{r.playable ? 'EN ✓' : '⚠ JP only'}</span>
-        {r.langNote && <span className="scr-langnote">{r.langNote}</span>}
-      </div>
-      {r.why && <div className="scr-why">{r.why}</div>}
+      {r.why && <div className="scr-why" title={r.why}>{r.why}</div>}
       </div>
     </div>
   );
