@@ -3392,7 +3392,7 @@ function App() {
 
   // When a search/chip filter becomes active, collapse to Spines so the layout can't
   // hide matches (sort changes don't count). Fires only on the off→on edge, so a
-  // manual mode switch while a filter is active is left alone. (Mix stays available.)
+  // manual mode switch while a filter is active is left alone.
   const anyFilter = !!(search.trim() || selectedRatings.size || selectedDirectors.size ||
     selectedStudios.size || selectedWeeks.size || selectedCountries.size || selectedGenres.size ||
     selectedActors.size || selectedWriters.size || selectedCinematographers.size ||
@@ -3425,20 +3425,12 @@ function App() {
           <div className="btn-row">
             <div className="br-group br-view">
             <div className="mode-toggle">
-              <button data-active={mode === 'covers'} onClick={() => setModeAndAnimate('covers')}>Covers</button>
-              <button data-active={mode === 'spines'} onClick={() => setModeAndAnimate('spines')}>Spines</button>
-              <button
-                data-active={mode === 'mix'}
-                className={spinning ? 'spinning' : ''}
-                onClick={() => setModeAndAnimate('mix')}
-                title={mode === 'mix' ? 'Re-roll the mix' : 'Mix covers & spines'}
-              >
-                Mix
-                <svg className="reroll" width="11" height="11" viewBox="0 0 16 16" fill="none">
-                  <path d="M2 8a6 6 0 0 1 10.5-4M14 8a6 6 0 0 1-10.5 4" stroke="currentColor" strokeLinecap="round"/>
-                  <path d="M11 2v3h3M5 14v-3H2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
+              {/* Mode keys stay 'covers'/'spines' internally; only the labels changed
+                  (Covers→Showcase, Spines→Library, 2026-12-13). Mix is phased out for
+                  now — the mix machinery (mixSeed, showCoversFor, spinning) is dormant,
+                  not removed, so it can come back as a button without a rebuild. */}
+              <button data-active={mode === 'covers'} onClick={() => setModeAndAnimate('covers')}>Showcase</button>
+              <button data-active={mode === 'spines'} onClick={() => setModeAndAnimate('spines')}>Library</button>
             </div>
             <select className="sort-select" value={sort} onChange={(e) => setSort(e.target.value)} title="Sort titles">
               {library === 'wishlist' && <option value="pred">For you (predicted)</option>}
