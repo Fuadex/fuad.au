@@ -1,21 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-12 · 579 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-13 · 567 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-12 (Sat) · **9mm Parabellum Bullet** — 富山 SOUL POWER, Toyama · 424 plays · not seen live · top · THE BAWDIES対バンツアー「THE MELTING POT SESSIONS」 · https://9mm.jp/live.php
-- 2026-12-12 (Sat) · **MASS OF THE FERMENTING DREGS** — 広島CLUB QUATTRO, Hiroshima · 328 plays · seen live 1× · seen · HIROSHIMA CLUB QUATTRO 25th ANNIVERSARY "QUATTRO CROSSING" · https://www.toe.st/
-- 2026-12-12 (Sat) · **Lisa** — 砺波市文化会館, Toyama · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
-- 2026-12-12 (Sat) · **toe** — 広島CLUB QUATTRO, Hiroshima · 53 plays · not seen live · top · HIROSHIMA CLUB QUATTRO 25th ANNIVERSARY "QUATTRO CROSSING" · https://www.toe.st/
-- 2026-12-12 (Sat) · **HANABIE.** — Zepp Shinjuku, Tokyo area · 50 plays · not seen live · top · Hanabie. at Zepp Shinjuku · https://eplus.jp/sf/live/creativeman/p2
-- 2026-12-12 (Sat) · **Wrench** — F.A.D YOKOHAMA, Tokyo area · 27 plays · not seen live · top · AA= night at F.A.D Yokohama, Wrench likely on the bill · https://eplus.jp/sf/detail/0261360001-P0030105P021001
-- 2026-12-12 (Sat) · **AA=** — F.A.D YOKOHAMA, Yokohama · 22 plays · not seen live · top · AA= X-FADER CIRCUIT · https://eplus.jp/sf/word/0000033480
-- 2026-12-12 (Sat) · **Fennel** — Shimokitazawa BASEMENTBAR/THREE, Tokyo · 22 plays · not seen live · top · Dead By Inches / Fennel / mele · https://toos.co.jp/calabash.b1f/event/%f0%9d%90%a7%f0%9d%90%9e%f0%9d%90%af%f0%9d%90%9e%f0%9d%90%ab-%f0%9d%90%ac%f0%9d%90%a6%f0%9d%90%a2%f0%9d%90%a5%f0%9d%90%9e-%f0%9d%90%9a%f0%9d%90%a0%f0%9d%90%9a%f0%9d%90%a2%f0%9d%90%a7-%e7%ac%91/
-- 2026-12-12 (Sat) · **ORANGE RANGE** — 岩沼市民会館 大ホール, Iwanuma · 16 plays · not seen live · top · ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜 · https://orangerange.com/feature/25th
-- 2026-12-12 (Sat) · **eastern youth** — PENNY LANE 24, Sapporo · 13 plays · not seen live · top · eastern youth 全国巡業公演 ~ファイトバック現代 2026~ · https://www.livefans.jp/artists/2117
-- 2026-12-12 (Sat) · **BUMP OF CHICKEN** — マリンメッセ福岡A館, Fukuoka · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
-- 2026-12-12 (Sat) · **ART-SCHOOL** — 名古屋CLUB QUATTRO, Nagoya · 7 plays · not seen live · also · ART-SCHOOL TOUR 2026「The Fragile Songs」 · https://eplus.jp/artschool/
 - 2026-12-13 (Sun) · **9mm Parabellum Bullet** — 長野 CLUB JUNK BOX, Nagano · 424 plays · not seen live · top · THE BAWDIES対バンツアー「THE MELTING POT SESSIONS」 · https://9mm.jp/live.php
 - 2026-12-13 (Sun) · **Tyrkouaz** — WWW Shibuya, Tokyo area · 304 plays · not seen live · top · Tyrkouaz at WWW Shibuya · https://eplus.jp/sf/word/0000163772
 - 2026-12-13 (Sun) · **Nothing’s Carved In Stone** — Yokohama Bay Hall, Tokyo area · 202 plays · not seen live · top · Nothing's Carved In Stone: DECEMBER RIOT at Yokohama Bay Hall · https://eplus.jp/sf/detail/0277210001-P0030349P021001?P1=0175
