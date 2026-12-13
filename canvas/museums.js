@@ -114,13 +114,15 @@ window.CANVAS_MUSEUMS = [
   {id: "gilbert-george-centre",name: "Gilbert & George Centre",searchAs: "Gilbert & George Center",city: "London",country: "gb",qid: "Q122799895",kind: "art",visits: ["2024-06-13"],lat: 51.519046,lng: -0.07118,note: "Spitalfields."},
   {id: "the-approach",name: "The Approach",searchAs: "The Approach Gallery",city: "London",country: "gb",qid: "Q7714092",kind: "art",visits: ["2024-06-16"],lat: 51.5313,lng: -0.0516,note: "Bethnal Green, above the pub."},
   {id: "wetterling",name: "Wetterling Gallery",city: "Stockholm",country: "se",qid: "Q10719785",kind: "art",visits: ["2026-04-16"],lat: 59.331734,lng: 18.072424},
-  {id: "fourviere-religious-art",name: "Musée d'art religieux de Fourvière",searchAs: "Religious art museum of Fourvière",city: "Lyon",country: "fr",qid: "Q36076778",kind: "art",visits: ["2026-06-29"],lat: 45.76231887229571,lng: 4.822479757005444}
+  {id: "fourviere-religious-art",name: "Musée d'art religieux de Fourvière",searchAs: "Religious art museum of Fourvière",city: "Lyon",country: "fr",qid: "Q36076778",kind: "art",visits: ["2026-06-29"],lat: 45.76231887229571,lng: 4.822479757005444},
+  {id: "nact",name: "The National Art Center, Tokyo",city: "Tokyo",country: "jp",qid: "Q1362638",kind: "art",visits: ["2026-12-13"],lat: 35.66527,lng: 139.72667,note: "Roppongi, Kurokawa Kishō's glass wave (2007). No collection of its own — exhibitions only."}
 ];
 
 // Temporary exhibitions Fuad went to. `name` must equal the `exhibition` string on the canon rows
 // (artworks.js); `venue` is a museum id above; `visits` are the days he saw the show (a two-period or
 // two-term show seen twice carries both). Feeds the map's exhibitions list + the wall's "show" token.
 window.CANVAS_EXHIBITIONS = [
+  {id: "louvre-renaissance-nact-2026", name: "Masterpieces of the Renaissance from the Musée du Louvre", venue: "nact", visits: ["2026-12-13"]},
   {id: "turner-nmwa-2026", name: "Turner: Painting the Sublime, in Dialogue with Contemporary Art", venue: "nmwa", visits: ["2026-11-21"]},
   {id: "cincinnati-ueno-2026", name: "Cincinnati Art Museum Exhibition", venue: "ueno-royal", visits: ["2026-11-21"]},
   {id: "hiroshige-tnm-2026", name: "Utagawa Hiroshige: New Perspective on Edo", venue: "tnm", visits: ["2026-11-16"]},
