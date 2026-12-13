@@ -181,6 +181,18 @@ NOT drift, verified 2026-09-21: `culture.css` sits on its own `?v=165` epoch, se
    `cast_data.js`.
 5. Push to `main` is fine; safe to test in production.
 
+## Tokyo screens lane (2026-12-13)
+
+`scripts/cinema_agent.py` + `.github/workflows/tokyo-cinema.yml` (06:47 JST Wed/Sat) — the
+film sibling of Rotation's concert agent. Claude (web_search/web_fetch) collects what's on
+or opening in Tokyo cinemas, triages against the wishlist (authoritative, matched in Python
+over `culture.json` incl. `enTitle`) and a taste digest, and digs each candidate's
+**English playability** (Fuad needs EN audio or 英語字幕 screenings; unplayable wishlist
+hits are kept, flagged ⚠). Rows merge into `screens-tokyo.json` (existing rows/marks never
+touched; workshop-only) and render to `screens-upcoming.md`/`.json` (deployed + copied to
+`feeds/`). Re-render without an API call: `python3 scripts/cinema_agent.py --culture culture --render`.
+New releases only for now (Fuad 2026-12-13); the revival-circuit tier is a known later phase.
+
 ## Map of docs
 - `docs/DATA_PIPELINE.md` — overlay table, **update runbook** (run order), mutator warnings.
 - `docs/SCRIPTS.md` — every Python script: purpose, I/O, status.

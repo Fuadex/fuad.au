@@ -223,6 +223,8 @@
         "script_mood.js",
         "interpretations.js",
         "seen.md",
+        "screens-upcoming.md",
+        "screens-upcoming.json",
         "wishlist.md",
         "culture.json"
       ],

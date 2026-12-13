@@ -105,7 +105,7 @@ jobs:
       - name: Collect feeds
         run: |
           mkdir -p feeds
-          cp rotation/gigs-upcoming.md rotation/gigs-upcoming.json culture/seen.md culture/wishlist.md culture/culture.json feeds/
+          cp rotation/gigs-upcoming.md rotation/gigs-upcoming.json culture/seen.md culture/wishlist.md culture/culture.json culture/screens-upcoming.md culture/screens-upcoming.json feeds/
       - uses: actions/upload-artifact@v4
         with:
           name: feeds
