@@ -176,6 +176,41 @@ def grab(tag, text, default):
         return default
 
 
+def tmdb_posters(rows):
+    """Fill row['poster'] from TMDB search, director-checked. No-op without TMDB_API_KEY."""
+    key = os.environ.get("TMDB_API_KEY", "")
+    if not key:
+        return
+    import urllib.request, urllib.parse
+    def get(path, **params):
+        params["api_key"] = key
+        url = f"https://api.themoviedb.org/3{path}?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent": "fuad.au-culture/0.1 (https://fuad.au)"})
+        return json.load(urllib.request.urlopen(req, timeout=20))
+    for r in rows:
+        if r.get("poster"):
+            continue
+        try:
+            hits, year = [], r.get("year") or 0
+            for y in (year, year - 1, year + 1):
+                hits = get("/search/movie", query=r.get("title") or "", year=y).get("results", [])
+                if hits:
+                    break
+            pick, dname = None, (r.get("director") or "").split()[-1].lower()
+            for h in hits[:5]:
+                crew = get(f"/movie/{h['id']}/credits").get("crew", [])
+                if any(dname and dname in c.get("name", "").lower()
+                       for c in crew if c.get("job") == "Director"):
+                    pick = h
+                    break
+            if not pick and hits:
+                pick = hits[0]
+            if pick and pick.get("poster_path"):
+                r["poster"] = "https://image.tmdb.org/t/p/w342" + pick["poster_path"]
+        except Exception as e:  # a missing poster never fails the sweep
+            print(f"  poster skip: {r.get('title')}: {e}")
+
+
 def render(coll, cul_dir, today):
     """screens-upcoming.json + .md from the collection: rows still running or yet to open."""
     rows = [r for r in coll["films"]
@@ -248,6 +283,7 @@ def main():
             row = dict(f, id=f"{today}-{re.sub(r'[^a-z0-9]+', '-', (f.get('title') or '').lower()).strip('-')}",
                        added=str(today), status="new")
             coll["films"].append(row); have |= keys; added.append(row)
+        tmdb_posters(added)
         coll.update(generated=str(today), count=len(coll["films"]))
         json.dump(coll, open(cp, "w", encoding="utf-8", newline="\n"),
                   ensure_ascii=False, indent=1)

@@ -2980,7 +2980,8 @@ function TonightView({ items: wishlistPool, seenItems: seenPool, onOpenItem, onE
 // Fetched fresh on every open (cache: no-cache) because the agent commits new
 // data WITHOUT bumping the page's manual ?v= epoch — the shared-epoch rule
 // covers script overlays, not this plain-JSON fetch.
-// A film renders as a Tonight-style card: serif title, mono dot-separated meta,
+// A film renders as a Tonight-style card: TMDB poster on top (proxied, one-hop direct
+// fallback — the pairing every poster site keeps), serif title, mono dot-separated meta,
 // --bg-2 ground, accent-inset border for wishlist rows (the "conviction" treatment).
 function ScreensRow({ r }) {
   const isNew = r.added && (Date.now() - new Date(r.added + 'T00:00:00') < 7 * 864e5);
@@ -2990,8 +2991,16 @@ function ScreensRow({ r }) {
     r.nowShowing ? `since ${r.opens}` : `opens ${r.opens}`,
     r.ends && `until ${r.ends}`,
   ].filter(Boolean);
+  const open = () => { if (r.url) window.open(r.url, '_blank', 'noopener'); };
   return (
     <div className={`scr-card${r.tier === 'wishlist' ? ' wishlist' : ''}`}>
+      <div className="scr-poster" onClick={open} role={r.url ? 'link' : undefined}>
+        {r.poster
+          ? <img loading="lazy" src={proxied(r.poster)} alt={r.title}
+              onError={(e) => { if (e.target.src !== r.poster) e.target.src = r.poster; }} />
+          : <span className="scr-poster-fallback">{(r.title || '?').slice(0, 1)}</span>}
+      </div>
+      <div className="scr-body">
       <div className="scr-head">
         <span className={`scr-glyph${r.tier === 'wishlist' ? ' wl' : ''}`}>{r.tier === 'wishlist' ? '✦ wishlist' : 'match'}</span>
         {isNew && <span className="scr-glyph new">new</span>}
@@ -3014,6 +3023,7 @@ function ScreensRow({ r }) {
         {r.langNote && <span className="scr-langnote">{r.langNote}</span>}
       </div>
       {r.why && <div className="scr-why">{r.why}</div>}
+      </div>
     </div>
   );
 }
@@ -3032,15 +3042,19 @@ function ScreensView() {
   const now = films.filter(f => f.nowShowing);
   const soon = films.filter(f => !f.nowShowing);
   return (
-    <div className="screens-view">
-      <h1 className="tonight-h1">On Screens<span className="dot">.</span></h1>
+    // .tonight supplies the panel's inner framing (max-width 1100, 40/56/80 padding,
+    // 28/22/64 under 900px) so Screens sits in the panel exactly like Tonight does.
+    <div className="tonight screens-view">
+      <div className="tonight-topbar">
+        <h1 className="tonight-h1">On Screens<span className="dot">.</span></h1>
+        {feed && !feed.error && (
+          <div className="tonight-sub">
+            Tokyo cinemas, matched against the library · updated {feed.generated} · {films.length} films
+          </div>
+        )}
+      </div>
       {feed === null && <div className="scr-empty">Checking Tokyo screens…</div>}
       {feed && feed.error && <div className="scr-empty">Couldn't load the feed — try again in a moment.</div>}
-      {feed && !feed.error && (
-        <div className="scr-sub">
-          Tokyo cinemas · matched against the library · updated {feed.generated} · {films.length} films
-        </div>
-      )}
       {feed && !feed.error && films.length === 0 && (
         <div className="scr-empty">Nothing matched yet — the agent sweeps Tokyo listings
           every Friday morning.</div>

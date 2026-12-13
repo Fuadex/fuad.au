@@ -929,8 +929,12 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
 /* scores sit below the cast row now (2026-12-13); linked chips keep the chip look */
 .reader-scores-cast { margin: 2px 0 12px; }
 .reader-scores a.score, .reader-scores a.reader-awards { text-decoration: none; cursor: pointer; }
-.reader-scores a.score:hover { border-color: var(--accent); color: var(--ink); }
-.reader-scores a.reader-awards:hover .award-chip { border-color: rgba(224,161,18,.5); color: var(--ink); }
+/* the Reader is the PAPER (light) panel: hover must darken toward --paper-ink, never
+   lighten toward --ink, or the text vanishes into the ground (Fuad 2026-12-13) */
+.reader-scores .score, .reader-awards .award-chip { transition: color .18s, border-color .18s, background .18s; }
+.reader-scores a.score:hover { border-color: var(--accent); color: var(--paper-ink, #181410); }
+.reader-scores a.score:hover b { color: var(--paper-ink, #181410); transition: color .18s; }
+.reader-scores a.reader-awards:hover .award-chip { border-color: rgba(224,161,18,.55); color: var(--paper-ink, #181410); }
 /* dialogue mood — NRC sentiment over the transcript (what the words say, not the film's tone) */
 .reader-mood {
   display: flex; align-items: center; gap: 10px; cursor: help;
@@ -1969,7 +1973,7 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
 }
 
 /* ---- Screens (Tokyo cinema feed) --- follows the Tonight card language ---- */
-.screens-view { padding: 4px 2px 16px; }
+/* .screens-view wraps in .tonight, which owns max-width + padding */
 .screens-view .scr-sub {
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--ink-soft); margin: 0 0 18px;
@@ -1978,11 +1982,18 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--ink-faint); margin: 22px 0 10px;
 }
-.scr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.scr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .scr-card {
   border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-2);
-  padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 7px;
+  overflow: hidden; display: flex; flex-direction: column;
 }
+.scr-poster { position: relative; aspect-ratio: 2/3; background: var(--rule); cursor: pointer; }
+.scr-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scr-poster-fallback {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-style: italic; font-size: 2.4rem; color: rgba(255,255,255,.55);
+}
+.scr-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 7px; }
 .scr-card.wishlist { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .scr-head { display: flex; align-items: baseline; gap: 7px; }
 .scr-glyph {
@@ -2011,4 +2022,9 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
 .scr-langnote { font-family: var(--serif); font-size: .84rem; line-height: 1.45; color: var(--ink-soft); }
 .scr-why { font-family: var(--serif); font-size: .86rem; line-height: 1.45; color: var(--ink-soft); }
 .scr-empty { font-family: var(--serif); color: var(--ink-soft); padding: 26px 0; font-size: .95rem; }
-@media (max-width: 700px) { .scr-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .scr-grid { grid-template-columns: 1fr; gap: 14px; }
+  .scr-card { flex-direction: row; }
+  .scr-poster { flex: 0 0 116px; aspect-ratio: auto; min-height: 100%; }
+  .scr-body { flex: 1 1 auto; min-width: 0; }
+}
