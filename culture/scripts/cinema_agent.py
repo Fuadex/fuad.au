@@ -116,6 +116,11 @@ Step 2 — triage to at most 18 candidates, in this priority:
   b. MATCH — new releases by his loved directors, or squarely in his taste (digest below).
      Quality arthouse/genre imports count; generic blockbusters, local TV spin-offs and
      anime franchise episodes he has no history with do not.
+  Identity check (first sweep's lessons, 2026-12-13): a Japanese release title can differ
+  completely from the international one (Komasa's "Good Boy" runs as 「HEEL/ヒール」) —
+  resolve identity via the film's eiga.com page before tiering. Never list a film he has
+  already seen (list below), and never list one whose run already ended: a long-run hit
+  (国宝 was the trap) must be on a CURRENT schedule to count as now showing.
 
 Step 3 — for EACH candidate, dig the practical facts:
   - open date in Japan (and closing date if announced), and whether it is already showing;
@@ -131,6 +136,8 @@ Step 3 — for EACH candidate, dig the practical facts:
     a full sentence, never marketing copy.
 
 His wishlist (films): {wishlist}
+
+He has ALREADY SEEN these recent films — never list them: {recent}
 
 His taste: {taste}
 
@@ -219,8 +226,10 @@ def main():
     if not args.render:
         seen, wishlist = load_culture(cul)
         widx = wishlist_index(wishlist)
+        recent = "; ".join(f"{s['title']} ({s.get('year')})" for s in seen
+                           if s.get("medium") in FILM_MEDIA and (s.get("year") or 0) >= today.year - 2)
         text = run_claude(PROMPT.format(
-            today=today, y=today.year, m=today.month,
+            today=today, y=today.year, m=today.month, recent=recent,
             wishlist=wishlist_prompt_list(wishlist), taste=taste_digest(seen)))
         films = grab("films", text, [])
         have = {norm(r.get("title")) for r in coll["films"]} | \

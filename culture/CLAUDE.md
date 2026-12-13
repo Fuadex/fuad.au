@@ -183,7 +183,8 @@ NOT drift, verified 2026-09-21: `culture.css` sits on its own `?v=165` epoch, se
 
 ## Tokyo screens lane (2026-12-13)
 
-`scripts/cinema_agent.py` + `.github/workflows/tokyo-cinema.yml` (06:47 JST Wed/Sat) — the
+`scripts/cinema_agent.py` + `.github/workflows/tokyo-cinema.yml` (06:47 JST Friday; the
+Sonnet lane runs from 2026-12-18 — during assembly Fable swept in-session, Fuad 2026-12-13) — the
 film sibling of Rotation's concert agent. Claude (web_search/web_fetch) collects what's on
 or opening in Tokyo cinemas, triages against the wishlist (authoritative, matched in Python
 over `culture.json` incl. `enTitle`) and a taste digest, and digs each candidate's

@@ -4,7 +4,9 @@
 name: Tokyo cinema
 on:
   schedule:
-    - cron: "47 21 * * 2,5"   # 06:47 JST Wed + Sat (cron is UTC: Tue/Fri 21:47)
+    # 06:47 JST Friday — the program-changeover day (cron is UTC: Thu 21:47). The Sonnet
+    # lane starts 2026-12-18 per Fuad; assembly-phase sweeps were run by Fable in-session.
+    - cron: "47 21 * * 4"
   workflow_dispatch: {}         # "Run workflow" button for a manual run
 permissions:
   contents: write
