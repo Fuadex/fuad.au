@@ -3484,7 +3484,9 @@ function App() {
           </div>
           <div className="search-row">
             <div className="library-toggle">
-              <button data-active={library === 'library'}  onClick={() => switchLibrary('library')}>Library</button>
+              {/* Collection toggle says Seen/Wishlist (2026-12-13) so the Library VIEW-mode
+                  button above keeps the word; internal key stays 'library'. */}
+              <button data-active={library === 'library'}  onClick={() => switchLibrary('library')}>Seen</button>
               <button data-active={library === 'wishlist'} onClick={() => switchLibrary('wishlist')}>Wishlist</button>
             </div>
             {/* the word drops below 768px and the star carries it alone, the same .btn-txt idiom
