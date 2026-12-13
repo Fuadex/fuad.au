@@ -51,10 +51,10 @@ Missing deploy-list files **always fail** the stage (not just in CI).
     `culture/` data or code change.**
 
 ## Workspace caveat (this mount)
-The whole worktree shows as "modified" vs git purely from **CRLF↔LF line-ending flips** — not
-real edits. Before committing, normalize deliberately (e.g. add a `.gitattributes` with
-`* text=auto eol=lf` and renormalize) rather than folding a repo-wide EOL churn into a feature
-commit. The bash mount can also return **corrupted reads (stray NUL bytes)** for a file whose
+The whole worktree can show as "modified" vs git purely from **CRLF↔LF line-ending flips** — not
+real edits. The repo carries a `.gitattributes` (`* text=auto eol=lf`) that settles this; if
+phantom modifications still appear, renormalize deliberately rather than folding a repo-wide
+EOL churn into a feature commit. The bash mount can also return **corrupted reads (stray NUL bytes)** for a file whose
 basename collides with another recently-written file (seen with the two `index.html`s); the
 **Read tool** and **git HEAD** reflect true on-disk content — trust those when a bash read
 looks wrong.

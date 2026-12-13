@@ -1143,6 +1143,9 @@ window.ROTATION_absorbAlbum = (key) =>
   const blobWaiters = [];
   function loadBlob(cb) {
     if (window.ROTATION_LLM_ABOUT) { synthFromBlob(); cb && cb(); return; }
+    // already failed once (prod: llm-about.js is deliberately not deployed, only about/ shards are) —
+    // answer immediately instead of queueing into blobWaiters, which nothing would ever flush again
+    if (state.blob === 3) { cb && cb(); return; }
     if (cb) blobWaiters.push(cb);
     if (state.blob) return;   // already in flight
     state.blob = 1;

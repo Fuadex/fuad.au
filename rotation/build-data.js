@@ -1854,9 +1854,26 @@ const clockGrid = Array.from({ length: 7 }, () => new Array(24).fill(0));
 const scrobbles = [];                    // [artist, album, track, ms] newest-first (CSV order)
 const undatedArtists = [];
 
+// ─────────── exact-dupe fold (2026-12-13 audit) ───────────
+// Identical (artist, track, timestamp) repeats are upstream last.fm double-scrobbles (two
+// clients submitting the same play — measured 2,923 keys / 6,462 extra rows, worst offenders
+// duped on 30+ separate days). Fold them at ingest, first copy wins; the CSV stays raw.
+// 1970 rows are EXEMPT: that is the lost-timestamp legacy bucket, where identical rows are
+// distinct real plays that all lost their dates (3,057 rows, incl. 34 keys at exactly ×60 from
+// an old import) — folding those would delete real play counts. Duration check (2026-12-13):
+// of the non-1970 dupes only 10 pairs are sub-60s tracks that could physically replay within
+// one displayed minute (19 rows) — accepted as the fold's margin of error.
+const _dupSeen = new Set();
+let _dupFolded = 0;
+
 for (const line of lines) {
   const [rawArtist, rawAlbum, rawTrack, ts] = parseLine(line);
   if (!rawArtist) continue;
+  if (ts && !ts.includes("1970")) {
+    const dk = rawArtist + "\x00" + rawTrack + "\x00" + ts;
+    if (_dupSeen.has(dk)) { _dupFolded++; continue; }
+    _dupSeen.add(dk);
+  }
   if (NON_ARTISTS.has(rawArtist)) continue;   // scrobble noise, dropped at ingest (see the set)
   if (isExcluded(rawArtist)) continue;        // folds.json _exclude: curated noise names, dropped whole
   let artist = canon(rawArtist);   // merge scrobble-name variants (album hygiene done in the CSV)
@@ -1913,6 +1930,7 @@ for (const line of lines) {
   if (!firstSeen.has(artist) || ms < firstSeen.get(artist)) firstSeen.set(artist, ms);
 }
 
+console.log(`ingest: ${_dupFolded} exact-dupe scrobbles folded (same artist+track+minute; 1970 legacy rows exempt)`);
 scrobbles.sort((a, b) => b[3] - a[3]);
 const newestMs = scrobbles[0][3];
 const oldestMs = scrobbles[scrobbles.length - 1][3];
