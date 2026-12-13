@@ -1145,11 +1145,11 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   .btn-row::-webkit-scrollbar { display: none; }
   .br-group { display: contents; }
   .mode-toggle button { padding: 8px 11px; }
-  .btn-stats .btn-txt, .btn-pick .btn-txt, .btn-tonight .btn-txt { display: none; }
+  .btn-stats .btn-txt, .btn-pick .btn-txt, .btn-tonight .btn-txt, .btn-screens .btn-txt { display: none; }
   .btn-stats, .btn-pick { padding: 8px 10px; }
   /* Tonight reduces to its star here. The row is nowrap, so every fixed item is width taken off the
      search field — the toggle and Tonight together were leaving it too narrow to type in. */
-  .btn-tonight { padding: 6px 10px; flex: none; }
+  .btn-tonight, .btn-screens { padding: 6px 10px; flex: none; }
   .search-row { width: 100%; flex-wrap: nowrap; }
   .search-wrap { flex: 1 1 0; min-width: 0; }
   /* the toggle may give ground before the search field does; without this it is rigid and the
@@ -1792,6 +1792,12 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   color: var(--accent); padding: 5px 12px; cursor: pointer; transition: background .15s, color .15s;
 }
 .btn-tonight:hover { background: var(--accent); color: #fff; }
+.btn-screens {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  background: transparent; border: 1px solid var(--ink-faint); border-radius: 999px;
+  color: var(--ink-soft); padding: 5px 12px; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.btn-screens:hover { background: var(--ink-soft); border-color: var(--ink-soft); color: var(--bg); }
 
 .tonight-pinbanner {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -1956,3 +1962,22 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   .tonight-row-label { padding-top: 0; }
   .tonight-strict { margin-left: 0; }
 }
+
+/* ---- Screens (Tokyo cinema feed) ---- */
+.screens-view { padding: 4px 2px 16px; }
+.screens-view .scr-sub { color: var(--ink-soft); font-size: 12.5px; margin: 4px 0 14px; line-height: 1.5; }
+.scr-sect { margin: 20px 0 4px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+.scr-row { padding: 13px 0; border-top: 1px solid var(--bg-2); }
+.scr-top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.scr-tier { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ink-faint); color: var(--ink-soft); }
+.scr-tier.wishlist { border-color: var(--accent); color: var(--accent); }
+.scr-warn { font-size: 11px; color: #d9a13b; }
+.scr-new { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 3px; padding: 2px 5px; }
+.scr-title { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.scr-title a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink-faint); }
+.scr-title a:hover { border-color: var(--accent); }
+.scr-ja { font-weight: 400; color: var(--ink-soft); font-size: 12.5px; margin-left: 6px; }
+.scr-meta { color: var(--ink-soft); font-size: 12.5px; margin-top: 2px; line-height: 1.5; }
+.scr-lang { font-size: 12.5px; margin-top: 7px; line-height: 1.5; }
+.scr-why { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; font-style: italic; line-height: 1.5; }
+.scr-empty { color: var(--ink-soft); padding: 26px 0; font-size: 13px; }

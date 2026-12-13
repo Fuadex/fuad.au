@@ -2966,6 +2966,125 @@ function TonightView({ items: wishlistPool, seenItems: seenPool, onOpenItem, onE
 }
 
 // ─────────── App ───────────
+// ─────────── Screens (Tokyo cinema feed) ───────────
+// Renders screens-upcoming.json, the twice-weekly cinema agent's feed
+// (scripts/cinema_agent.py; tiers wishlist/match, English-playability flags).
+// Fetched fresh on every open (cache: no-cache) because the agent commits new
+// data WITHOUT bumping the page's manual ?v= epoch — the shared-epoch rule
+// covers script overlays, not this plain-JSON fetch.
+function ScreensRow({ r }) {
+  const isNew = r.added && (Date.now() - new Date(r.added + 'T00:00:00') < 7 * 864e5);
+  return (
+    <div className="scr-row">
+      <div className="scr-top">
+        <span className={`scr-tier ${r.tier === 'wishlist' ? 'wishlist' : ''}`}>
+          {r.tier === 'wishlist' ? '✦ wishlist' : 'match'}</span>
+        {!r.playable && <span className="scr-warn" title="No English way to watch it (yet)">⚠ no EN</span>}
+        {isNew && <span className="scr-new">new</span>}
+      </div>
+      <div className="scr-title">
+        {r.url
+          ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
+          : r.title}
+        {r.titleJa && <span className="scr-ja">「{r.titleJa}」</span>}
+      </div>
+      <div className="scr-meta">
+        {[r.director, r.year, r.country && String(r.country).toUpperCase()].filter(Boolean).join(' · ')}
+      </div>
+      <div className="scr-meta">
+        {(r.nowShowing ? `In cinemas since ${r.opens}` : `Opens ${r.opens}`)
+          + (r.ends ? ` · until ${r.ends}` : '')
+          + (r.theatres && r.theatres.length ? ` · ${r.theatres.join(', ')}` : '')}
+      </div>
+      {r.langNote && <div className="scr-lang">{r.langNote}</div>}
+      {r.why && <div className="scr-why">{r.why}</div>}
+    </div>
+  );
+}
+
+function ScreensView() {
+  const [feed, setFeed] = React.useState(null);  // null = loading
+  React.useEffect(() => {
+    let dead = false;
+    fetch('screens-upcoming.json', { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(d => { if (!dead) setFeed(d); })
+      .catch(() => { if (!dead) setFeed({ error: true }); });
+    return () => { dead = true; };
+  }, []);
+  const films = (feed && feed.films) || [];
+  const now = films.filter(f => f.nowShowing);
+  const soon = films.filter(f => !f.nowShowing);
+  return (
+    <div className="screens-view">
+      <h1 className="tonight-h1">On Screens<span className="dot">.</span></h1>
+      {feed === null && <div className="scr-empty">Checking Tokyo screens…</div>}
+      {feed && feed.error && <div className="scr-empty">Couldn't load the feed — try again in a moment.</div>}
+      {feed && !feed.error && (
+        <div className="scr-sub">
+          Tokyo cinemas matched against the library · updated {feed.generated} ·
+          {' '}<b>{films.length}</b> films · ✦ = on the wishlist · ⚠ = no English way in
+        </div>
+      )}
+      {feed && !feed.error && films.length === 0 && (
+        <div className="scr-empty">Nothing matched yet — the agent sweeps Tokyo listings
+          Wednesday and Saturday mornings.</div>
+      )}
+      {now.length > 0 && <div className="scr-sect">Now showing</div>}
+      {now.map(r => <ScreensRow key={r.id || r.title} r={r} />)}
+      {soon.length > 0 && <div className="scr-sect">Opening soon</div>}
+      {soon.map(r => <ScreensRow key={r.id || r.title} r={r} />)}
+    </div>
+  );
+}
+
+// Same backdrop/panel/lifecycle pattern as TonightOverlay (mount → rAF → .on;
+// close → off → 240ms → unmount), reusing the tonight-* chrome classes.
+function ScreensOverlay({ open, onClose }) {
+  const [alive, setAlive] = React.useState(open);
+  const [on, setOn] = React.useState(false);
+  const closing = React.useRef(false);
+
+  const handleClose = React.useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    setOn(false);
+    setTimeout(() => { setAlive(false); onClose(); }, 240);
+  }, [onClose]);
+
+  React.useEffect(() => {
+    if (open) {
+      closing.current = false;
+      setAlive(true);
+      requestAnimationFrame(() => setOn(true));
+    } else if (!open && alive) {
+      handleClose();
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    if (!alive) return;
+    const onKey = (e) => { if (e.key === 'Escape') handleClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [alive, handleClose]);
+
+  if (!alive) return null;
+
+  return (
+    <div className={`tonight-backdrop${on ? ' on' : ''}`} onClick={handleClose}>
+      <div className="tonight-panel" onClick={(e) => e.stopPropagation()}>
+        <button className="reader-close" onClick={handleClose} title="Close (Esc)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeLinecap="round"/>
+          </svg>
+        </button>
+        <ScreensView />
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const { MEDIA, PICKABLE_IDS } = window.CULTURE;
   // Bumps whenever a lazy data set lands — the item memos below re-enrich on it.
@@ -3000,8 +3119,12 @@ function App() {
   }, [dataTick]);
   // Which collection is on screen. 'library' = seen, 'wishlist' = to-consume.
   const [library, setLibrary] = React.useState('library');
-  // Top-level route. 'main' = the shelves page; 'tonight' = the #tonight deal view.
-  const routeFor = (h) => (String(h || '').replace(/^#\/?/, '').split('?')[0] === 'tonight' ? 'tonight' : 'main');
+  // Top-level route. 'main' = the shelves page; 'tonight' = the #tonight deal view;
+  // 'screens' = the #screens Tokyo-cinema feed.
+  const routeFor = (h) => {
+    const p = String(h || '').replace(/^#\/?/, '').split('?')[0];
+    return p === 'tonight' ? 'tonight' : p === 'screens' ? 'screens' : 'main';
+  };
   const [route, setRoute] = React.useState(() => routeFor(window.location.hash));
   React.useEffect(() => {
     const onHash = () => setRoute(routeFor(window.location.hash));
@@ -3010,6 +3133,8 @@ function App() {
   }, []);
   const goTonight = () => { window.location.hash = '#tonight'; setRoute('tonight'); };
   const exitTonight = () => { window.location.hash = '#/library'; setRoute('main'); };
+  const goScreens = () => { window.location.hash = '#screens'; setRoute('screens'); };
+  const exitScreens = () => { window.location.hash = '#/library'; setRoute('main'); };
   // demand triggers for the lazy sets (idle preload usually beats these; they cover fast clicks)
   React.useEffect(() => { if (library === 'wishlist' || route === 'tonight') { loadLazySet('wishlist'); loadLazySet('reader'); } }, [library, route]);
   const ITEMS = library === 'wishlist' ? wishlistItems : seenItems;
@@ -3064,7 +3189,7 @@ function App() {
 
   // Scroll lock for the Reader modal and Tonight overlay. (Popup lock is owned by Popup itself.)
   React.useEffect(() => {
-    if (!openItem && route !== 'tonight') return;
+    if (!openItem && route !== 'tonight' && route !== 'screens') return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
@@ -3104,7 +3229,7 @@ function App() {
   const firstUrlWrite = React.useRef(true);
   React.useEffect(() => {
     if (firstUrlWrite.current) { firstUrlWrite.current = false; return; }  // don't clobber the restored hash
-    if (route === 'tonight') return;   // the #tonight route owns the hash while it's active
+    if (route === 'tonight' || route === 'screens') return;   // these routes own the hash while active
     const params = new URLSearchParams();
     if (search.trim()) params.set('q', search.trim());
     if (library === 'wishlist' && provFilter !== 'all') params.set('src', provFilter);
@@ -3495,6 +3620,9 @@ function App() {
             <button className="btn-tonight" onClick={goTonight} title="Tonight's Pick — deal three from your wishlist">
               ✦<span className="btn-txt"> Tonight</span>
             </button>
+            <button className="btn-screens" onClick={goScreens} title="On Screens — what's in Tokyo cinemas for you">
+              ◉<span className="btn-txt"> Screens</span>
+            </button>
             <div className="search-wrap">
               <svg className="search-icon" width="12" height="12" viewBox="0 0 16 16" fill="none">
                 <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" strokeWidth="1.4"/>
@@ -3735,6 +3863,8 @@ function App() {
         onOpenItem={(it) => { setOpenItem(it); exitTonight(); }}
         onClose={exitTonight}
       />
+
+      <ScreensOverlay open={route === 'screens'} onClose={exitScreens} />
     </div>
   );
 }
