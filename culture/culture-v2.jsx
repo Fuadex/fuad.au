@@ -2980,15 +2980,22 @@ function TonightView({ items: wishlistPool, seenItems: seenPool, onOpenItem, onE
 // Fetched fresh on every open (cache: no-cache) because the agent commits new
 // data WITHOUT bumping the page's manual ?v= epoch — the shared-epoch rule
 // covers script overlays, not this plain-JSON fetch.
+// A film renders as a Tonight-style card: serif title, mono dot-separated meta,
+// --bg-2 ground, accent-inset border for wishlist rows (the "conviction" treatment).
 function ScreensRow({ r }) {
   const isNew = r.added && (Date.now() - new Date(r.added + 'T00:00:00') < 7 * 864e5);
+  const metaBits = [
+    r.director,
+    r.country && String(r.country).toUpperCase(),
+    r.nowShowing ? `since ${r.opens}` : `opens ${r.opens}`,
+    r.ends && `until ${r.ends}`,
+  ].filter(Boolean);
   return (
-    <div className="scr-row">
-      <div className="scr-top">
-        <span className={`scr-tier ${r.tier === 'wishlist' ? 'wishlist' : ''}`}>
-          {r.tier === 'wishlist' ? '✦ wishlist' : 'match'}</span>
-        {!r.playable && <span className="scr-warn" title="No English way to watch it (yet)">⚠ no EN</span>}
-        {isNew && <span className="scr-new">new</span>}
+    <div className={`scr-card${r.tier === 'wishlist' ? ' wishlist' : ''}`}>
+      <div className="scr-head">
+        <span className={`scr-glyph${r.tier === 'wishlist' ? ' wl' : ''}`}>{r.tier === 'wishlist' ? '✦ wishlist' : 'match'}</span>
+        {isNew && <span className="scr-glyph new">new</span>}
+        <span className="scr-year">{r.year}</span>
       </div>
       <div className="scr-title">
         {r.url
@@ -2997,14 +3004,15 @@ function ScreensRow({ r }) {
         {r.titleJa && <span className="scr-ja">「{r.titleJa}」</span>}
       </div>
       <div className="scr-meta">
-        {[r.director, r.year, r.country && String(r.country).toUpperCase()].filter(Boolean).join(' · ')}
+        {metaBits.map((b, i) => <React.Fragment key={i}>{i > 0 && <span className="sep"/>}<span>{b}</span></React.Fragment>)}
       </div>
-      <div className="scr-meta">
-        {(r.nowShowing ? `In cinemas since ${r.opens}` : `Opens ${r.opens}`)
-          + (r.ends ? ` · until ${r.ends}` : '')
-          + (r.theatres && r.theatres.length ? ` · ${r.theatres.join(', ')}` : '')}
+      {r.theatres && r.theatres.length > 0 && (
+        <div className="scr-meta">{r.theatres.map((t, i) => <React.Fragment key={i}>{i > 0 && <span className="sep"/>}<span>{t}</span></React.Fragment>)}</div>
+      )}
+      <div className="scr-langrow">
+        <span className={`scr-lang-badge${r.playable ? '' : ' no'}`}>{r.playable ? 'EN ✓' : '⚠ JP only'}</span>
+        {r.langNote && <span className="scr-langnote">{r.langNote}</span>}
       </div>
-      {r.langNote && <div className="scr-lang">{r.langNote}</div>}
       {r.why && <div className="scr-why">{r.why}</div>}
     </div>
   );
@@ -3030,18 +3038,17 @@ function ScreensView() {
       {feed && feed.error && <div className="scr-empty">Couldn't load the feed — try again in a moment.</div>}
       {feed && !feed.error && (
         <div className="scr-sub">
-          Tokyo cinemas matched against the library · updated {feed.generated} ·
-          {' '}<b>{films.length}</b> films · ✦ = on the wishlist · ⚠ = no English way in
+          Tokyo cinemas · matched against the library · updated {feed.generated} · {films.length} films
         </div>
       )}
       {feed && !feed.error && films.length === 0 && (
         <div className="scr-empty">Nothing matched yet — the agent sweeps Tokyo listings
-          Wednesday and Saturday mornings.</div>
+          every Friday morning.</div>
       )}
       {now.length > 0 && <div className="scr-sect">Now showing</div>}
-      {now.map(r => <ScreensRow key={r.id || r.title} r={r} />)}
+      {now.length > 0 && <div className="scr-grid">{now.map(r => <ScreensRow key={r.id || r.title} r={r} />)}</div>}
       {soon.length > 0 && <div className="scr-sect">Opening soon</div>}
-      {soon.map(r => <ScreensRow key={r.id || r.title} r={r} />)}
+      {soon.length > 0 && <div className="scr-grid">{soon.map(r => <ScreensRow key={r.id || r.title} r={r} />)}</div>}
     </div>
   );
 }
