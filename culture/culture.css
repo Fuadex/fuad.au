@@ -1982,7 +1982,8 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--ink-faint); margin: 22px 0 10px;
 }
-.scr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+/* six to a row (Fuad 2026-12-13); the ~150px card width drives the tighter type below */
+.scr-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
 .scr-card {
   border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-2);
   overflow: hidden; display: flex; flex-direction: column;
@@ -1993,7 +1994,7 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   font-family: var(--serif); font-style: italic; font-size: 2.4rem; color: rgba(255,255,255,.55);
 }
-.scr-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 7px; }
+.scr-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 6px; }
 .scr-card.wishlist { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .scr-head { display: flex; align-items: baseline; gap: 7px; }
 .scr-glyph {
@@ -2003,7 +2004,7 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
 .scr-glyph.wl { color: var(--accent); border-color: var(--accent); }
 .scr-glyph.new { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .scr-year { color: var(--ink-faint); font-family: var(--mono); font-size: 11px; margin-left: auto; }
-.scr-title { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); line-height: 1.2; }
+.scr-title { font-family: var(--serif); font-size: .95rem; color: var(--ink); line-height: 1.22; }
 .scr-title a { color: inherit; text-decoration: none; }
 .scr-title a:hover { text-decoration: underline; }
 .scr-ja { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); margin-left: 7px; }
@@ -2019,9 +2020,10 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   border-radius: 999px; padding: 2px 8px;
 }
 .scr-lang-badge.no { color: #d9a13b; border-color: rgba(217,161,59,.4); background: rgba(217,161,59,.07); }
-.scr-langnote { font-family: var(--serif); font-size: .84rem; line-height: 1.45; color: var(--ink-soft); }
-.scr-why { font-family: var(--serif); font-size: .86rem; line-height: 1.45; color: var(--ink-soft); }
+.scr-langnote { font-family: var(--serif); font-size: .78rem; line-height: 1.42; color: var(--ink-soft); }
+.scr-why { font-family: var(--serif); font-size: .8rem; line-height: 1.42; color: var(--ink-soft); }
 .scr-empty { font-family: var(--serif); color: var(--ink-soft); padding: 26px 0; font-size: .95rem; }
+@media (max-width: 1000px) and (min-width: 901px) { .scr-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 900px) {
   .scr-grid { grid-template-columns: 1fr; gap: 14px; }
   .scr-card { flex-direction: row; }
