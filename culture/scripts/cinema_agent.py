@@ -51,8 +51,14 @@ def norm(s):
 
 
 def load_culture(cul_dir):
-    d = json.load(open(os.path.join(cul_dir, "culture.json"), encoding="utf-8"))
-    return d["seen"], d["wishlist"]
+    # culture/culture.json is a build product (build-lists.js, untracked); in a fresh
+    # checkout fall back to feeds/culture.json, the copy committed on every deploy.
+    for p in (os.path.join(cul_dir, "culture.json"),
+              os.path.join(cul_dir, "..", "feeds", "culture.json")):
+        if os.path.exists(p):
+            d = json.load(open(p, encoding="utf-8"))
+            return d["seen"], d["wishlist"]
+    raise FileNotFoundError("culture.json not found in culture/ or feeds/")
 
 
 def wishlist_index(wishlist):
