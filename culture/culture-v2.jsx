@@ -2284,23 +2284,6 @@ function Reader({ item, onClose, onJump, allItems, otherItems, library, onFilter
           })()}
           <ReaderQuote key={'quote-' + item.id} item={item} />
           <ReaderSummary key={'summary-' + item.id} item={item} />
-          {(() => {
-            const imdb = item.omdb && item.omdb.imdbRating && item.omdb.imdbRating !== 'N/A' ? item.omdb.imdbRating : null;
-            const rt = omdbRating(item.omdb, 'Rotten Tomatoes');
-            const mc = omdbRating(item.omdb, 'Metacritic');
-            const fw = item.fwAvg || null;
-            const a = item.omdb && parseAwards(item.omdb.Awards);
-            if (!imdb && !rt && !mc && !fw && !a) return null;
-            return (
-              <div className="reader-scores">
-                {imdb && <span className="score" title={item.omdb.imdbVotes && item.omdb.imdbVotes !== 'N/A' ? `${item.omdb.imdbVotes} IMDb votes` : 'IMDb rating'}><b>IMDb</b> ⭐ {imdb}</span>}
-                {rt && <span className="score" title="Rotten Tomatoes"><b>RT</b> 🍅 {rt}</span>}
-                {mc && <span className="score" title="Metacritic"><b>Metacritic</b> {mc}</span>}
-                {fw && <span className="score" title="Filmweb community average"><b>Filmweb</b> ⌀ {fw}</span>}
-                {a && <span className="reader-awards" title={a.original}>{a.chips.map((c, i) => <span className="award-chip" key={i}>{c}</span>)}</span>}
-              </div>
-            );
-          })()}
           {SHOW_DIALOGUE_READS && item.scriptMood && (() => {
             const m = item.scriptMood;
             const col = m.v >= 62 ? 'oklch(0.7 0.15 145)' : m.v <= 42 ? 'oklch(0.64 0.17 25)' : 'oklch(0.72 0.12 85)';
@@ -2337,6 +2320,31 @@ function Reader({ item, onClose, onJump, allItems, otherItems, library, onFilter
               <span>{item.cast.map((a, i) => <React.Fragment key={a}>{i > 0 && ' · '}<span className="meta-link" onClick={() => onFilter && onFilter(`actor:${a}`)}>{a}</span></React.Fragment>)}</span>
             </div>
           )}
+          {(() => {
+            // Scores sit below the cast row (Fuad 2026-12-13; they used to follow the
+            // summary) and link out where the source page is known: IMDb title page,
+            // the item's own Filmweb page, IMDb /awards/ for the trophy chips. RT and
+            // Metacritic store no id, so those chips stay plain.
+            const imdb = item.omdb && item.omdb.imdbRating && item.omdb.imdbRating !== 'N/A' ? item.omdb.imdbRating : null;
+            const rt = omdbRating(item.omdb, 'Rotten Tomatoes');
+            const mc = omdbRating(item.omdb, 'Metacritic');
+            const fw = item.fwAvg || null;
+            const a = item.omdb && parseAwards(item.omdb.Awards);
+            if (!imdb && !rt && !mc && !fw && !a) return null;
+            const fwUrl = item.link && /filmweb\.pl\//.test(item.link) ? item.link : null;
+            const Sc = ({ href, title, cls = 'score', children }) => href
+              ? <a className={cls} href={href} target="_blank" rel="noopener noreferrer" title={title}>{children}</a>
+              : <span className={cls} title={title}>{children}</span>;
+            return (
+              <div className="reader-scores reader-scores-cast">
+                {imdb && <Sc href={item.imdbUrl} title={item.omdb.imdbVotes && item.omdb.imdbVotes !== 'N/A' ? `${item.omdb.imdbVotes} IMDb votes` : 'IMDb rating'}><b>IMDb</b> ⭐ {imdb}</Sc>}
+                {rt && <Sc title="Rotten Tomatoes"><b>RT</b> 🍅 {rt}</Sc>}
+                {mc && <Sc title="Metacritic"><b>Metacritic</b> {mc}</Sc>}
+                {fw && <Sc href={fwUrl} title="Filmweb community average"><b>Filmweb</b> ⌀ {fw}</Sc>}
+                {a && <Sc cls="reader-awards" href={item.imdbUrl ? item.imdbUrl + 'awards/' : null} title={a.original}>{a.chips.map((c, i) => <span className="award-chip" key={i}>{c}</span>)}</Sc>}
+              </div>
+            );
+          })()}
           {item.tags && item.tags.length > 0 && (
             <div className="reader-tags">
               {item.tags.map(t => <span key={t} className="reader-tag meta-link" onClick={() => onFilter && onFilter(`tag:${t}`)}>{t}</span>)}

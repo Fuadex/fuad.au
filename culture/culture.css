@@ -926,6 +926,11 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   color: var(--ink-soft); background: rgba(255,255,255,.02);
 }
 .reader-scores .score b { font-weight: 600; color: var(--ink-faint); letter-spacing: .04em; }
+/* scores sit below the cast row now (2026-12-13); linked chips keep the chip look */
+.reader-scores-cast { margin: 2px 0 12px; }
+.reader-scores a.score, .reader-scores a.reader-awards { text-decoration: none; cursor: pointer; }
+.reader-scores a.score:hover { border-color: var(--accent); color: var(--ink); }
+.reader-scores a.reader-awards:hover .award-chip { border-color: rgba(224,161,18,.5); color: var(--ink); }
 /* dialogue mood — NRC sentiment over the transcript (what the words say, not the film's tone) */
 .reader-mood {
   display: flex; align-items: center; gap: 10px; cursor: help;
