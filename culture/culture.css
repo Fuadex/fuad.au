@@ -1988,8 +1988,17 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
   border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-2);
   overflow: hidden; display: flex; flex-direction: column;
 }
-.scr-poster { position: relative; aspect-ratio: 2/3; background: var(--rule); cursor: pointer; }
-.scr-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scr-poster { position: relative; aspect-ratio: 2/3; background: var(--rule); }
+.scr-poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .25s ease; }
+/* One hover story per card, only where a click does something (.click = has a URL):
+   the card lifts, the poster brightens, the title warms — all transitioned together. */
+.scr-card { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.scr-card.click { cursor: pointer; }
+.scr-card.click:hover { transform: translateY(-2px); border-color: var(--ink-faint); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.scr-card.wishlist.click:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 6px 18px rgba(0,0,0,.3); }
+.scr-card.click:hover .scr-poster img { filter: brightness(1.1); }
+.scr-card.click:hover .scr-title { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .scr-card, .scr-poster img { transition: none; } }
 .scr-poster-fallback {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   font-family: var(--serif); font-style: italic; font-size: 2.4rem; color: rgba(255,255,255,.55);
@@ -2004,9 +2013,8 @@ body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased;
 .scr-glyph.wl { color: var(--accent); border-color: var(--accent); }
 .scr-glyph.new { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .scr-year { color: var(--ink-faint); font-family: var(--mono); font-size: 11px; margin-left: auto; }
-.scr-title { font-family: var(--serif); font-size: .95rem; color: var(--ink); line-height: 1.22; }
+.scr-title { font-family: var(--serif); font-size: .95rem; color: var(--ink); line-height: 1.22; transition: color .18s ease; }
 .scr-title a { color: inherit; text-decoration: none; }
-.scr-title a:hover { text-decoration: underline; }
 .scr-ja { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); margin-left: 7px; }
 .scr-meta {
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-soft);

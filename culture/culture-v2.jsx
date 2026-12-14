@@ -2991,10 +2991,13 @@ function ScreensRow({ r }) {
     r.nowShowing ? `since ${r.opens}` : `opens ${r.opens}`,
     r.ends && `until ${r.ends}`,
   ].filter(Boolean);
-  const open = () => { if (r.url) window.open(r.url, '_blank', 'noopener'); };
+  // The whole card is the click target; the title keeps its real <a> for middle-click
+  // and copy-link, so the card-level open must skip clicks an anchor already handles.
+  const open = (e) => { if (r.url && !e.target.closest('a')) window.open(r.url, '_blank', 'noopener'); };
   return (
-    <div className={`scr-card${r.tier === 'wishlist' ? ' wishlist' : ''}`}>
-      <div className="scr-poster" onClick={open} role={r.url ? 'link' : undefined}>
+    <div className={`scr-card${r.tier === 'wishlist' ? ' wishlist' : ''}${r.url ? ' click' : ''}`}
+        onClick={open} role={r.url ? 'link' : undefined}>
+      <div className="scr-poster">
         {r.poster
           ? <img loading="lazy" src={proxied(r.poster)} alt={r.title}
               onError={(e) => { if (e.target.src !== r.poster) e.target.src = r.poster; }} />
