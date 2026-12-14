@@ -90,6 +90,7 @@ library — hash routing (`#view/id`) in `rotation-app.jsx` with `pushState` +
 | `geo-detail.js` | `ROTATION_GEO` | ~480 KB | first country/city selection on Map |
 | `calendar.js` | `ROTATION_CAL` | ~128 KB | Calendar view |
 | `calendar-detail.js` | `ROTATION_CAL_DETAIL` | ~2.1 MB | first day/week/month click |
+| `calendar-lens.js` | `ROTATION_CAL_LENS` | ~310 KB | first time a Time lens other than Plays is picked |
 
 Every routed view is wrapped in a `<Boundary>` (rotation-core) — a crash inside one page renders
 a fallback card instead of blanking the site. Unknown hashes render a not-found card. The
@@ -968,6 +969,45 @@ period summary (calendar-detail.js). Beside it (sticky right rail) the **Rhythm 
 **vertical hour-of-day histogram** (all-time or per-year, moved here from Explore 2026-07-05).
 Selecting hours on the clock **re-weights the heatmap** to just those hours (from the per-day
 `Y.hours` histograms in calendar.js) — the clock↔heatmap tandem is live.
+
+**Lenses (2026-12-16, chunk 1: genre).** A bar above the readout line chooses what a day's colour
+means. Fuad's brief: "options to change the highlight to genres or maybe even subgenres and see
+how my life changes literally", with the default kept exactly as it was.
+
+- **Plays** — the default, and the lens the page opens on. Same colours, same cost, no extra file.
+- **Genre** — each day takes the hue of its leading genre family (`R.FAMILIES` hues, the same ones
+  Explore and Gigs use); brightness is the day's volume. A row of family pills follows, heaviest
+  first. Picking a family isolates it — only days that carry it stay lit, strength by that
+  family's plays — and unfolds its subgenres; picking a subgenre narrows again. A thin column at
+  the end of each year row is that year's family mix, clickable.
+- **The readout and the popup follow.** The hover line adds the day's leading family and its share.
+  The period popup gains a family-mix strip, and while a family or subgenre is isolated its three
+  lists keep only the artists that belong to it (the plays figure stays the period's true total;
+  the strip says "lists filtered to …"). The bottom scrubber does not change with the lens.
+
+How it is built, for whoever adds the next lens:
+
+- **Data**: `calendar-lens.js`, written by the calendar block of `build-data.js`.
+  `window.ROTATION_CAL_LENS = { genre: { byYear: { <year>: { f, s } } } }`; `f[d]` and `s[d]` line
+  up with `calendar.js` `counts[d]` and are flat `index, plays` pairs, heaviest first — `f` over
+  `R.FAMILIES` (every family heard that day), `s` over `R.SUBS` (**the day's six heaviest only**,
+  so a subgenre that was seventh on a day does not light it). An artist counts toward their primary
+  family and subgenre (EXPLORE `fm[0]` / `s[0]`). A new lens is a new top-level key beside `genre`.
+  Untracked build output; it is in the `apps.json` deploy list.
+- **Fetched lazily**, the first time the reader leaves Plays (`ensureShard`). The default view
+  never requests it.
+- **Performance**: the grid is ~6,000 rects and re-renders on every hover. Nothing lens-related is
+  computed per hover: the summary tables (`G`) and one fill string per cell (`lensFills`) are
+  memoised on the lens and the selection, so a hover costs an array read. Keep it that way — a
+  new lens adds a branch to `lensFills`, never work inside the cell loop of the render.
+- **Scale**: strength is measured against the 95th percentile of the days a category appears on,
+  not the record day, and runs on a square-root curve — on the default's linear ramp an ordinary
+  day would carry too little chroma to tell one hue from another.
+- **Hooks**: every lens hook sits above the `if (!cal)` early return, like the rest of the file.
+- **CSS**: `.tl-*` in the calendar's own style block. The pills copy the Gigs genre-filter idiom
+  (swatch, name, count; a pick unfolds the row beneath) but squared, and cannot reuse `gv-*`
+  because the Gigs styles are only present while Gigs is mounted.
+- **Check it by rendering**: `tools/render-audit/lens.js` walks the bar at any width.
 
 ### Map (Geography — lives INSIDE Overview since 2026-07-05; defaults to cities)
 World map (countries ⇄ city dots) sized by plays; colour by dominant genre / top artist's

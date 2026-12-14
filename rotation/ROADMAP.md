@@ -26,13 +26,25 @@
 - **The reads as data** — Themes through the years, What travels together (stackable), How the
   songs are built; On this day carries the date's song and its reading. The feed is 45 sections.
 
+**In progress — Time page lenses (started 2026-12-16; detail: ARCHITECTURE "Calendar").** A bar
+above the heatmap chooses what a day's colour means; the default (plays) is unchanged. Built in
+chunks, each one shown to Fuad before the next:
+
+| chunk | state |
+|---|---|
+| 1 · Genre / subgenre | **shipped** — family hue per day, isolate a family, unfold subgenres, year-mix column, popup strip + filtered lists |
+| 2 · Themes | next. Fuad: use the reads' hand-argued themes. Coverage is the open question — only songs with a read carry themes, so a day is coloured by the read share of its plays |
+| 3 · Gigs and Culture overlays | toggleable marks on top of any lens (a gig night, a film watched), not lenses themselves |
+| later | mood / audio DNA, new-versus-familiar, origin, age of the music, one artist/album/song lookup, a year play button |
+| undecided | whether the bottom scrubber follows the lens (Fuad: "maaaybe... or not") — untouched so far |
+
 **On hold by Fuad's word (2026-12-16) — do not start without it:**
 
 | item | state |
 |---|---|
 | Phone length | ~36,900px at 344px. Row lists now fold to four on phones too (the expand option, 2026-12-16), so what is left is the charts and the prose. Whether that is a problem is a matter of taste |
 | Expanding past what the build ships | every list now opens to all the rows the payload carries (15 first contacts, 12 blind spots…). Going further — the 50th first contact — means raising the caps in `build-data.js` and weighing the payload |
-| Rendered audit of the other views | Overview, Explore, Calendar, Gigs, Shelves, the artist page; then Culture and Canvas. Stories is the only surface that has had it |
+| Rendered audit of the other views | Overview, Explore, Gigs, Shelves, the artist page; then Culture and Canvas. Stories has had the full audit; the Time page has a lens walk-through (`lens.js`) but not the general checks |
 | Port the interaction harness | the toggle test is in (`toggles.js`). The hover-every-label / click-to-stack test that verified the theme web still lives in a session scratchpad and belongs beside it |
 | The Reading's digests | written 2026-09 from the reads of the time; each era now prints today's read share beside its margin, but the prose has not been re-read against the larger read half |
 | Offset double-scrobbles | kept out of the record books only. Folding them corpus-wide (~3,100 plays by the strict test) would lower real play counts and needs a ruling |

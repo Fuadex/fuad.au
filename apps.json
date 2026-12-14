@@ -94,6 +94,7 @@
         "artist-detail.js",
         "calendar.js",
         "calendar-detail.js",
+        "calendar-lens.js",
         "geo-detail.js",
         "world-map.js",
         "spotify-insights.js",

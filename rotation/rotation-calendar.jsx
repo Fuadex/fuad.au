@@ -722,6 +722,78 @@ function CalendarView({ go, seed }) {
   // period / range / hour filter) so a fresh list starts at the top with only panelN covers loaded.
   React.useEffect(() => { setRowCap(panelN); }, [pane, sel, gran, rangeCommit, selHours, panelN]);
 
+  // ════ LENSES (2026-12-16, Fuad: "options to change the highlight to genres or maybe even
+  // subgenres and see how my life changes literally") ═══════════════════════════════════════
+  // The heatmap's default colours a day by how MUCH was played; a lens colours it by WHAT.
+  //   lens "plays" — the default, untouched: same colours, same cost, no extra file.
+  //   lens "genre" — each day takes the hue of its dominant genre family, strength by the day's
+  //                  volume. Picking a family isolates it (only that family's plays light up) and
+  //                  unfolds its subgenres; picking a subgenre narrows to that.
+  // The per-day breakdown lives in calendar-lens.js and is fetched the first time the reader leaves
+  // the default, so a visitor who never touches the bar pays nothing for it.
+  // PERFORMANCE: the grid is ~6,000 rects and re-renders on every hover. Nothing below is computed
+  // per hover — the summary tables and the fill string for every cell are memoised on the lens and
+  // the selection, so a hover in a lens costs the same array read the default view's colour() does.
+  // Every hook sits here, above the early return (React #310 — see the notes further down).
+  const [lens, setLens] = React.useState("plays");
+  const [gFam, setGFam] = React.useState(null);     // isolated family (index into R.FAMILIES by .i)
+  const [gSub, setGSub] = React.useState(null);     // isolated subgenre (index into R.SUBS), within gFam
+  const [lensData, setLensData] = React.useState(window.ROTATION_CAL_LENS || null);
+  React.useEffect(() => {
+    if (lens === "plays" || lensData) return;
+    return window.ensureShard("calendar-lens.js", "ROTATION_CAL_LENS", () => setLensData(window.ROTATION_CAL_LENS || null));
+  }, [lens]);
+  const pickLens = (k) => { setLens(k); if (k === "plays") { setGFam(null); setGSub(null); } };
+  const famBy = React.useMemo(() => new Map((R.FAMILIES || []).map(f => [f.i, f])), []);
+  const G = React.useMemo(() => {
+    const LD = lensData && lensData.genre;
+    if (!cal || !LD) return null;
+    const famTot = new Map(), subTot = new Map(), famVals = new Map(), subVals = new Map(), yearFam = {}, dayVals = [];
+    const push = (m, k, p) => { const a = m.get(k); if (a) a.push(p); else m.set(k, [p]); };
+    for (const y of cal.years) {
+      const Y = LD.byYear[y]; if (!Y) continue;
+      const yf = new Map();
+      for (let d = 0; d < Y.f.length; d++) {
+        const f = Y.f[d];
+        if (f) for (let i = 0; i < f.length; i += 2) { const k = f[i], p = f[i + 1]; famTot.set(k, (famTot.get(k) || 0) + p); yf.set(k, (yf.get(k) || 0) + p); push(famVals, k, p); }
+        const sb = Y.s[d];
+        if (sb) for (let i = 0; i < sb.length; i += 2) { const k = sb[i], p = sb[i + 1]; subTot.set(k, (subTot.get(k) || 0) + p); push(subVals, k, p); }
+      }
+      yearFam[y] = [...yf.entries()].sort((a, b) => b[1] - a[1]);
+      for (const c of cal.byYear[y].counts) if (c) dayVals.push(c);
+    }
+    // THE SCALE IS A PERCENTILE, NOT THE RECORD. One 497-play day would otherwise set full strength
+    // and leave every ordinary day in the bottom third of the ramp; the 95th percentile of the days
+    // a category actually appears on puts a strong day at full strength and clips the few above it.
+    const p95 = (a) => { if (!a || !a.length) return 1; a.sort((x, y) => x - y); return Math.max(1, a[Math.min(a.length - 1, Math.floor(a.length * 0.95))]); };
+    const famMax = new Map([...famVals].map(([k, a]) => [k, p95(a)])), subMax = new Map([...subVals].map(([k, a]) => [k, p95(a)])), volRef = p95(dayVals);
+    const fams = [...famTot.entries()].sort((a, b) => b[1] - a[1]).map(([i, n]) => { const F = famBy.get(i) || {}; return { i, n, name: F.family || "?", hue: F.hue != null ? F.hue : 265, grey: !!F.grey }; });
+    const subsOf = (fi) => [...subTot.entries()].filter(([si]) => R.SUBS[si] && R.SUBS[si].fam === fi).sort((a, b) => b[1] - a[1]).slice(0, 14)
+      .map(([i, n]) => ({ i, n, name: R.SUBS[i].name, hue: R.SUBS[i].hue }));
+    return { LD, fams, subsOf, famMax, subMax, yearFam, volRef };
+  }, [cal, lensData]);
+  // one fill string per cell for the active lens + selection; null in the default lens
+  const lensFills = React.useMemo(() => {
+    if (lens !== "genre" || !G || !cal) return null;
+    const out = {};
+    // sqrt, not linear: on the default's linear ramp an ordinary 50-play day sits at a tenth of the
+    // record day and would carry almost no chroma — fine for one hue, useless for telling hues apart
+    const tone = (hue, k, grey) => { const q = Math.sqrt(Math.max(0, Math.min(1, k))); return "oklch(" + (0.30 + q * 0.48).toFixed(3) + " " + (grey ? 0.015 : 0.045 + q * 0.14).toFixed(3) + " " + hue + ")"; };
+    const pairVal = (arr, key) => { if (arr) for (let i = 0; i < arr.length; i += 2) if (arr[i] === key) return arr[i + 1]; return 0; };
+    for (const y of cal.years) {
+      const Y = G.LD.byYear[y], C = cal.byYear[y].counts, arr = new Array(C.length);
+      for (let d = 0; d < C.length; d++) {
+        const f = Y && Y.f[d];
+        if (gSub != null) { const v = pairVal(Y && Y.s[d], gSub); arr[d] = v ? tone(R.SUBS[gSub].hue, v / (G.subMax.get(gSub) || 1)) : null; }
+        else if (gFam != null) { const v = pairVal(f, gFam), F = famBy.get(gFam) || {}; arr[d] = v ? tone(F.hue, v / (G.famMax.get(gFam) || 1), F.grey) : null; }
+        else if (f) { const F = famBy.get(f[0]) || {}; arr[d] = tone(F.hue != null ? F.hue : 265, C[d] / G.volRef, F.grey); }
+        else arr[d] = null;
+      }
+      out[y] = arr;
+    }
+    return out;
+  }, [lens, G, cal, gFam, gSub]);
+
   // audit B2 2026-09-22 (4.4): calendar.js was injected with no onerror, so a 404 left this view
   // on "loading the calendar…" forever. ensureShard settles either way and calGone turns the
   // spinner into an honest empty state.
@@ -830,7 +902,8 @@ function CalendarView({ go, seed }) {
   const max = cal.max || 1;
   const color = (c) => c <= 0 ? "var(--bg-3)" : `oklch(${(0.3 + (c / max) * 0.5).toFixed(3)} ${(0.04 + (c / max) * 0.13).toFixed(3)} var(--acc-h))`;
   const years = cal.years;
-  const W = leftPad + 53 * step + 6;
+  const mixW = lens !== "plays" && G ? 16 : 0;   // the per-year mix column a lens adds at the row's end
+  const W = leftPad + 53 * step + 6 + mixW;
   const H = topPad + years.length * (rowH + yearGap);
 
   // clicking a calendar cell EXITS any scrolling-timeline range (customRange/rangeCommit) and selects
@@ -839,6 +912,38 @@ function CalendarView({ go, seed }) {
   const pick = (y, d) => { setCustomRange(null); setRangeCommit(null); const k = keyFor(gran, dateOf(y, d)); setSel(k); ensureDetail(); };
 
   const hov = hover ? { date: fmtDate(dateOf(hover.y, hover.d)), count: hover.count, top: hover.top } : null;
+  // ── lens helpers ──
+  const kfmt = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
+  const lensOn = lens === "genre" && !!G;
+  // what the active lens has to say about one day — appended to the hover readout
+  const lensNote = (y, d) => {
+    if (!lensOn) return null;
+    const Y = G.LD.byYear[y]; const f = Y && Y.f[d]; if (!f) return null;
+    let tot = 0; for (let i = 1; i < f.length; i += 2) tot += f[i];
+    if (gSub != null) { const sb = Y.s[d]; let v = 0; if (sb) for (let i = 0; i < sb.length; i += 2) if (sb[i] === gSub) v = sb[i + 1]; return { hue: R.SUBS[gSub].hue, txt: v ? v + " " + R.SUBS[gSub].name : "no " + R.SUBS[gSub].name }; }
+    if (gFam != null) { let v = 0; for (let i = 0; i < f.length; i += 2) if (f[i] === gFam) v = f[i + 1]; const F = famBy.get(gFam) || {}; return { hue: F.hue, txt: v ? v + " " + F.family + " (" + Math.round(v / tot * 100) + "%)" : "no " + F.family }; }
+    const F = famBy.get(f[0]) || {}; const sb = Y.s[d];
+    return { hue: F.hue, txt: Math.round(f[1] / tot * 100) + "% " + F.family + (sb && R.SUBS[sb[0]] ? " · " + R.SUBS[sb[0]].name : "") };
+  };
+  // the family mix of any [startMs, endMs] window, heaviest first — the popup's strip
+  const mixOf = (startMs, endMs) => {
+    if (!lensOn) return null;
+    const m = new Map(); let tot = 0;
+    for (let ms = startMs; ms <= endMs; ms += 86400e3) {
+      const dt = new Date(ms), y = dt.getUTCFullYear(), Y = G.LD.byYear[y]; if (!Y) continue;
+      const f = Y.f[Math.round((ms - Date.UTC(y, 0, 1)) / 86400e3)]; if (!f) continue;
+      for (let i = 0; i < f.length; i += 2) { m.set(f[i], (m.get(f[i]) || 0) + f[i + 1]); tot += f[i + 1]; }
+    }
+    return tot ? { tot, rows: [...m.entries()].sort((a, b) => b[1] - a[1]).map(([i, n]) => ({ ...(famBy.get(i) || {}), i, n })) } : null;
+  };
+  // does this artist belong to the isolated family / subgenre? (always true with nothing isolated)
+  const lensKeep = (name) => {
+    if (!lensOn || (gFam == null && gSub == null)) return true;
+    const id = R.slug(name), rec = (R.expById && R.expById[id]) || R.byId[id]; if (!rec) return !R.expById;   // before the deferred payload lands nothing can be judged, so nothing is hidden
+    if (gSub != null) return !!(rec.s && rec.s[0] === gSub);
+    return (rec.fm && rec.fm.length ? rec.fm[0] : rec.fam) === gFam;
+  };
+  const lensFilterLabel = lensOn && (gFam != null || gSub != null) ? (gSub != null ? R.SUBS[gSub].name : (famBy.get(gFam) || {}).family) : null;
   const NM = detail && detail.names;
   const selArr = selHours.size ? [...selHours].sort((a, b) => a - b) : null;
   const period = (detail && sel) ? (detail[gran] || {})[sel] : null;
@@ -874,9 +979,49 @@ function CalendarView({ go, seed }) {
         </div>
       </div>
 
+      {/* LENS BAR (2026-12-16) — pills in the Gigs genre-filter idiom, squared: a small hue swatch,
+          a name, a count. First row picks the lens; in Genre the second row is the families
+          (heaviest first) and picking one unfolds its subgenres underneath, the way a genre pick
+          unfolds on Gigs. The default lens is first and is what the page opens on. */}
+      <div className="tl-lens">
+        <div className="tl-pills">
+          <span className="tl-cap">colour the days by</span>
+          {[["plays", "Plays"], ["genre", "Genre"]].map(([k, l]) => (
+            <button key={k} className="tl-pill" data-on={lens === k} onClick={() => pickLens(k)} style={{ "--th": k === "plays" ? "var(--acc-h)" : 285 }}>
+              <span className="tl-sq" />{l}
+            </button>
+          ))}
+          {lens !== "plays" && !lensData ? <span className="tl-cap">loading…</span> : null}
+          {lensOn && (gFam != null || gSub != null) ? <button className="tl-clear" onClick={() => { setGFam(null); setGSub(null); }}>show all genres</button> : null}
+        </div>
+        {lensOn && (
+          <>
+            <div className="tl-pills tl-cats">
+              {G.fams.map(f => (
+                <button key={f.i} className="tl-pill" data-on={gFam === f.i} data-dim={gFam != null && gFam !== f.i} data-grey={f.grey || undefined}
+                  onClick={() => { setGSub(null); setGFam(gFam === f.i ? null : f.i); }} style={{ "--th": f.hue }}
+                  title={fmt(f.n) + " plays across the calendar"}>
+                  <span className="tl-sq" />{f.name}<span className="tl-n">{kfmt(f.n)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="tl-subwrap" data-open={gFam != null || undefined} aria-hidden={gFam == null}>
+              <div className="tl-pills tl-subs">
+                {(gFam != null ? G.subsOf(gFam) : []).map(sb => (
+                  <button key={sb.i} className="tl-pill" data-sm="true" data-on={gSub === sb.i} data-dim={gSub != null && gSub !== sb.i}
+                    onClick={() => setGSub(gSub === sb.i ? null : sb.i)} style={{ "--th": sb.hue }} title={fmt(sb.n) + " plays"}>
+                    <span className="tl-sq" />{sb.name}<span className="tl-n">{kfmt(sb.n)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
       <div className="cal-detail">
         {hov
-          ? <><b style={{ color: "var(--ink)" }}>{hov.date}</b>{hov.count ? <> · {fmt(hov.count)} plays{hov.top ? <> — mostly <span className="cal-art" onClick={() => go("artist", R.slug(hov.top[0]))}>{hov.top[0]}</span> ({hov.top[1]})</> : null}</> : <span style={{ color: "var(--ink-faint)" }}> · quiet</span>}</>
+          ? <><b style={{ color: "var(--ink)" }}>{hov.date}</b>{hov.count ? <> · {fmt(hov.count)} plays{hov.top ? <> — mostly <span className="cal-art" onClick={() => go("artist", R.slug(hov.top[0]))}>{hov.top[0]}</span> ({hov.top[1]})</> : null}{(() => { const n = hover ? lensNote(hover.y, hover.d) : null; return n ? <span style={{ color: "oklch(0.80 0.12 " + (n.hue != null ? n.hue : 265) + ")" }}> · {n.txt}</span> : null; })()}</> : <span style={{ color: "var(--ink-faint)" }}> · quiet</span>}</>
           : <span style={{ color: "var(--ink-faint)" }}>
               {/* the gesture this reader actually has (audit B6, 2026-09-22) — on a phone there is
                   no hover, and tapping a day now fills this same line in. */}
@@ -904,7 +1049,7 @@ function CalendarView({ go, seed }) {
                   const cms = jan1 + d * 86400e3, onSel = selRange && cms >= selRange[0] && cms <= selRange[1];
                   const onHov = hover && hover.y === y && hover.d === d;
                   return <rect key={d} x={leftPad + col * step} y={gy + row * step} width={cell} height={cell} rx={1.5}
-                    fill={color(cv)} stroke={onSel ? "var(--accent)" : onHov ? "var(--ink)" : "none"} strokeWidth={onSel ? 1.4 : onHov ? 1 : 0}
+                    fill={lensFills ? (lensFills[y][d] || "var(--bg-3)") : color(cv)} stroke={onSel ? "var(--accent)" : onHov ? "var(--ink)" : "none"} strokeWidth={onSel ? 1.4 : onHov ? 1 : 0}
                     style={{ cursor: "pointer" }}
                     /* onMouseEnter -> onPointerEnter (audit B6, 2026-09-22). Identical for a mouse
                        (React synthesises both from the same over/out pair), but a FINGER also
@@ -916,6 +1061,21 @@ function CalendarView({ go, seed }) {
                     onPointerEnter={() => setHover({ y, d, count: cv, top: selArr ? null : (Y.tops[d] || null) })}
                     onClick={() => pick(y, d)} />;
                 })}
+                {/* the year's family mix as one column at the row's end (lens only): the change from
+                    year to year is readable down this column without hovering a single day */}
+                {mixW && G.yearFam[y] ? (() => {
+                  const rows = G.yearFam[y], tot = rows.reduce((a, r) => a + r[1], 0) || 1;
+                  let acc = 0; const x0 = leftPad + 53 * step + 6;
+                  return rows.map(([fi, n]) => {
+                    const F = famBy.get(fi) || {}, h = n / tot * rowH, y0 = gy + acc; acc += h;
+                    const dim = gFam != null && gFam !== fi;
+                    return <rect key={fi} x={x0} y={y0} width={9} height={Math.max(0.5, h - 0.6)} rx={1}
+                      fill={F.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (F.hue != null ? F.hue : 265) + ")"} opacity={dim ? 0.18 : 0.9}
+                      style={{ cursor: "pointer" }} onClick={() => { setGSub(null); setGFam(gFam === fi ? null : fi); }}>
+                      <title>{y + " · " + (F.family || "?") + " — " + Math.round(n / tot * 100) + "% of tagged plays"}</title>
+                    </rect>;
+                  });
+                })() : null}
               </g>
             );
           })}
@@ -923,7 +1083,9 @@ function CalendarView({ go, seed }) {
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 12, fontFamily: "var(--mono)", fontSize: 10, color: "var(--ink-faint)" }}>
-        less{[0, 0.18, 0.4, 0.68, 1].map((f, i) => <span key={i} style={{ width: 11, height: 11, borderRadius: 2, background: f === 0 ? "var(--bg-3)" : color(f * max) }} />)}more
+        {lensOn
+          ? <span>hue = {lensFilterLabel ? lensFilterLabel + " only" : "the day's leading genre"} · brighter = more plays{mixW ? " · the column at each row's end is that year's mix" : ""}</span>
+          : <>less{[0, 0.18, 0.4, 0.68, 1].map((f, i) => <span key={i} style={{ width: 11, height: 11, borderRadius: 2, background: f === 0 ? "var(--bg-3)" : color(f * max) }} />)}more</>}
         <span style={{ marginLeft: "auto" }}><span className="r-fine">click</span><span className="r-coarse">tap</span> the grid to open a {gran} ↓</span>
       </div>
       </div>
@@ -951,6 +1113,33 @@ function CalendarView({ go, seed }) {
                     {(rangeOpen || gran !== "day") && <div><div className="r-stat-n" style={{ fontSize: 26 }}>{panelP.n}</div><div className="r-mono" style={{ fontSize: 8.5, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--ink-faint)" }}>active days</div></div>}
                   </div>
                 </div>
+
+                {/* LENS IN THE POPUP (2026-12-16). In the genre lens the period shows its own family mix as a
+                    strip — the same hues as the grid, clickable to isolate — and while a family or
+                    subgenre is isolated the three lists below keep only the artists that belong to
+                    it. The plays figure above stays the period's true total; the note says so. */}
+                {(() => {
+                  const pr = rangeCommit || periodRange, mix = pr ? mixOf(pr[0], pr[1]) : null;
+                  if (!mix) return null;
+                  return (
+                    <div className="tl-mix">
+                      <div className="tl-mix-bar">
+                        {mix.rows.map(r => (
+                          <i key={r.i} title={(r.family || "?") + " — " + Math.round(r.n / mix.tot * 100) + "%"}
+                            onClick={() => { setGSub(null); setGFam(gFam === r.i ? null : r.i); }}
+                            style={{ width: (r.n / mix.tot * 100) + "%", background: r.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (r.hue != null ? r.hue : 265) + ")",
+                              opacity: gFam != null && gFam !== r.i ? 0.2 : 0.9 }} />
+                        ))}
+                      </div>
+                      <div className="tl-mix-key">
+                        {mix.rows.slice(0, 4).map(r => (
+                          <span key={r.i}><i style={{ background: r.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (r.hue != null ? r.hue : 265) + ")" }} />{r.family} {Math.round(r.n / mix.tot * 100)}%</span>
+                        ))}
+                        {lensFilterLabel ? <b>lists filtered to {lensFilterLabel}</b> : null}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Tab row: pane selector + list/grid toggle (albums, songs, artists).
                     cal-pseg = the panel's control size — the flowmap's genres/bands segment
@@ -982,7 +1171,7 @@ function CalendarView({ go, seed }) {
                   : <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", marginBottom: 12 }}>hour filter shows on the heatmap · switch to <b>month</b> to filter this list</div>)}
 
                 {pane === "artists" && (() => {
-                  const rows = panelP.a.map(aRow);
+                  const rows = panelP.a.map(aRow).filter(r => lensKeep(r.name));
                   const shown = rows.slice(0, rowCap);
                   const remaining = rows.length - rowCap;
                   if (panelView === "grid") return (
@@ -1036,7 +1225,7 @@ function CalendarView({ go, seed }) {
                 })()}
                 {(pane === "albums" || pane === "songs") && (() => {
                   const isSongs = pane === "songs";
-                  const rows = (isSongs ? panelP.s : panelP.al).map(iRow);
+                  const rows = (isSongs ? panelP.s : panelP.al).map(iRow).filter(r => lensKeep(r.artist));
                   const shown = rows.slice(0, rowCap);
                   const remaining = rows.length - rowCap;
                   if (panelView === "grid") return (
@@ -1152,6 +1341,41 @@ function CalendarView({ go, seed }) {
            class specificity otherwise, and core's sheet lands later — sticky silently lost) */
         .cal-heatwrap > .cal-clock { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto; }
         @media (max-width: 900px) { .cal-heatwrap { grid-template-columns: 1fr; } .cal-heatwrap > .cal-clock { position: static; max-height: none; overflow-y: visible; } }
+        /* lens bar (2026-12-16) — the Gigs genre pill, squared: swatch, name, count */
+        .tl-lens { margin-bottom: 12px; }
+        .tl-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .tl-cats { margin-top: 8px; }
+        .tl-cap { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin-right: 2px; }
+        .tl-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: none; border: 1px solid var(--rule);
+          border-radius: 5px; color: var(--ink-soft); font-family: var(--mono); font-size: 10px; letter-spacing: .04em; cursor: pointer;
+          white-space: nowrap; transition: color .15s, border-color .15s, background .15s, opacity .15s; }
+        .tl-pill:hover { color: var(--ink); border-color: var(--rule-2); }
+        .tl-pill[data-on="true"] { color: oklch(0.90 0.08 var(--th)); border-color: oklch(0.70 0.14 var(--th)); background: oklch(0.70 0.14 var(--th) / .15); }
+        .tl-pill[data-dim="true"] { opacity: .42; }
+        .tl-pill[data-sm="true"] { padding: 3px 8px; font-size: 9.5px; }
+        .tl-sq { width: 9px; height: 9px; border-radius: 2px; background: oklch(0.70 0.14 var(--th)); flex: none; }
+        .tl-pill[data-grey] .tl-sq { background: var(--ink-faint); }
+        .tl-n { color: var(--ink-faint); font-size: 9px; }
+        .tl-clear { background: none; border: 0; padding: 2px 4px; cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+          text-transform: uppercase; color: var(--ink-faint); text-decoration: underline; text-underline-offset: 3px; }
+        .tl-clear:hover { color: var(--accent); }
+        .tl-subwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .34s cubic-bezier(.22,.61,.36,1); }
+        .tl-subwrap[data-open] { grid-template-rows: 1fr; }
+        .tl-subwrap > .tl-subs { overflow: hidden; min-height: 0; }
+        .tl-subwrap[data-open] > .tl-subs { margin-top: 7px; }
+        .tl-subwrap[aria-hidden="true"] { pointer-events: none; }
+        .tl-mix { margin: 12px 0 2px; }
+        .tl-mix-bar { display: flex; height: 9px; gap: 1px; border-radius: 2px; overflow: hidden; }
+        .tl-mix-bar i { display: block; min-width: 2px; cursor: pointer; transition: opacity .15s; }
+        .tl-mix-key { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 6px; font-family: var(--mono); font-size: 9.5px; color: var(--ink-soft); }
+        .tl-mix-key i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; }
+        .tl-mix-key b { font-weight: 400; color: var(--accent); }
+        @media (max-width: 700px) {
+          .tl-cats, .tl-subs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+          .tl-cats::-webkit-scrollbar, .tl-subs::-webkit-scrollbar { display: none; }
+          .tl-pill { flex: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { .tl-subwrap, .tl-pill, .tl-mix-bar i { transition: none; } }
         .cal-detail { font-family: var(--serif); font-size: 15px; color: var(--ink-soft); margin-bottom: 12px; min-height: 22px; }
         /* THE ROW MUST NOT RESIZE WHEN IT SWAPS (audit B6, 2026-09-22). On a phone the help copy
            wraps to two lines and a day readout is usually one, so filling this line in shrank it by

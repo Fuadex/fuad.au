@@ -5,6 +5,7 @@
 
 > **Also in this directory, and not part of those pipelines:**
 > - **`render-audit/`** — loads the real site in headless Chrome and checks what a reader gets
+>   (Stories: `checks`/`shots`/`interact`/`toggles`; Time page lenses: `lens`)
 >   (errors, malformed charts, overflow, clipped rows, layout shift, hover response), plus a PNG per
 >   Stories section at any width. No dependencies. Its own README has the run steps. Run it before
 >   shipping any chart or tile change (ARCHITECTURE §10 item 16).

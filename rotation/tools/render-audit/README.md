@@ -27,6 +27,7 @@ node shots.js    1440 900 shots/desktop    # one PNG per section
 node shots.js     344 780 shots/phone  who-rose-who-fell,origins   # optional: only these
 node interact.js 1440 900                  # layout shift on the pair navs, hover response
 node toggles.js  1440 900                  # every "show all" toggle opens, then closes
+node lens.js     1440 900 shots/lens       # the Time page lens bar, step by step, a PNG per step
 ```
 
 Stop the two background processes by the PID listening on each port — never by image name,
@@ -39,6 +40,7 @@ which would take the owner's own browser with it.
 | `checks.js` | console errors and exceptions · failed and 4xx/5xx requests · broken images · `NaN`/`undefined` in any SVG attribute, zero-size charts · elements past the viewport or their section · rows clipped by ellipsis · text nodes reading `undefined`/`NaN` · section and chapter counts, per-section heights, the rail's box |
 | `shots.js` | captures every `.st-feed section` to `<dir>/<slug>.png` with animations frozen at their end state — in place, one section-sized viewport at a time (see the fourth trap) |
 | `interact.js` | clicks the year/pair navs nine times and reports whether the section height or chart position moved; hovers the first link row of each section and reports the ones that do not visibly respond |
+| `lens.js` | the Time page (`#calendar`): the default view fetches no lens data; picking Genre fetches it once and recolours the grid; a family pick unfolds subgenres and dims the rest; the popup carries the genre strip and filtered lists; back on Plays the grid is colour-for-colour what it was; a hover still fits in a frame. Exits non-zero on a failure or a page error |
 | `toggles.js` | presses every `.st-more` once and again; reports any list that does not grow, or does not return to its resting length. Exits non-zero on a failure or a page error |
 
 ## Four traps the tools already handle
