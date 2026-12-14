@@ -31777,7 +31777,7 @@ window.CANVAS_INSPECT = {
     "y": 0.41,
     "w": 0.23,
     "h": 0.21,
-    "body": "The flesh here is a cool grey-green film laid thin enough that the warm priming reads through it on the crown of every thread. The effect is a hue and not a value: taken as red over green, the warmest eighth of the pixels inside this patch sits about three times as far off neutral as the coolest, while the grey level between them shifts by a few per cent. The film is also cooler than the room it sits in, the gold behind her standing about two and a half times as far off neutral by the same measure. So the warmth of the body was never mixed. He put down a cool veil and let what was already on the canvas supply the blood, which is how this passage can carry almost no incident and still look alive."
+    "body": "The flesh here is a cool grey-green film laid thin enough that the warm priming reads through it on the crown of every thread. The effect is a hue and not a value: where the priming burns through, the patch barely lightens or darkens — it only turns from green toward red, skin warming without being lit. And the film is cooler than the room it sits in: the gold wall behind her leans harder into its colour than the body ever does. So the warmth of the body was never mixed. He put down a cool veil and let what was already on the canvas supply the blood, which is how this passage can carry almost no incident and still look alive."
    },
    {
     "t": "Where the arm releases",
