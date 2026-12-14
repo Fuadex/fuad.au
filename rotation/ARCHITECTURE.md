@@ -772,6 +772,42 @@ the date Culture says you watched or played it.
 **Narrow rail squeeze.** At ≤480px the 34px lane the feed opens for the chapter rail shows in full
 for ~1.8s on mount and on a rail tap, then `data-squeeze` on the view root halves it.
 
+#### The rendered audit (2026-12-15) — `tools/render-audit/`
+
+The accuracy pass read the code; this one **looked at the page**. `tools/render-audit/` drives a
+headless Chrome over the DevTools protocol (no dependencies): `checks.js` for objective faults,
+`shots.js` for one PNG per section, `interact.js` for layout shift and hover response. Its README
+has the run steps and the three traps the client handles. Re-run it after any change to the feed's
+charts or tiles — none of what it found is visible in the JSX.
+
+What it found and what the feed now guarantees:
+
+- **Drift charts fit their data.** `Spark` gained `fit` (`rotation-core.jsx`): the default y-axis
+  floors at 0 and ceils at 1, right for a share that runs 2%→73% and a ruled line for anything
+  moving six points around 40. Sound drift, both *How it moved* arcs, the Sounds/Reads arc and the
+  lag-over-time line pass `fit`; When the taste turned keeps the absolute scale, taller.
+- **An axis rides its chart's column.** The turn family and the arc family both drew their year
+  axis as a full-width row with a left pad, so the last year sat under the value column. Turn
+  charts carry the axis as a row of the same grid (`.st-turn-axisrow`); arc charts pad both sides.
+  Lines stretch to the column (`svg { width: 100% }` with `minmax(0, 1fr)`).
+- **Tiles wrap, they do not cut.** A tile's sub-line was nowrap + ellipsis and the end of the line
+  is where the fact lives; 85 rows were clipping on desktop. `.st-ug-cut` and `.st-obs` lines clamp
+  at two; on phones every `.st-row-sub` does. Clipped rows: 85 → 1 desktop, 166 → the few that
+  carry inline nowrap.
+- **Who rose, who fell has two canvases** chosen from the viewport width (held in state so a fold
+  or rotation re-lays it): 760 wide with 30-character names, or 300 wide drawn at the phone's own
+  scale. One 520 viewBox had served both — cut names beside empty margins on desktop, 5px type
+  and clipped right-hand names on a phone.
+- **After midnight draws flat when it says flat**: below a 5-point swing the hour bars use the
+  real 0–100 scale instead of stretching min–max into a skyline.
+- **Origins' arc starts at the first dated year**, like Sound drift (the undated remap had it
+  claiming "2006 was 100% American"); the gateway grid no longer forces a 300px track on a 344px
+  phone.
+- Data faults caught by eye: a composer's posthumous first release is not a debut (Music age);
+  an instrumental cannot enter the lyric-contrast lists; a cover-story slug never prints as a
+  name, and a remix filed as its own work is not a second shared song.
+- **Expandable lists**: The songs you own twice opens to all of them; segues show their count.
+
 ### Explore (the converged digger; reflowed 2026-07-05)
 One filter set — **time** (year chips + "play the decade"), **genre** (families → subgenres),
 **mood quadrant** (valence×energy zones) — over one universe (~6,000 artists). Left surface

@@ -912,10 +912,19 @@ function GenCover({ hue, name, size, radius, style, image, thumb }) {
 // ─────────── sparkline ───────────
 // labels/fmtV (optional): hover readout — nearest point gets a marker and a '2018 · 16%' tag.
 // Off unless labels is passed, so the dozens of existing call sites render byte-identical.
-function Spark({ data, w, h, run, stroke, fill, labels, fmtV }) {
+// fit (optional, 2026-12-15): scale the y-axis to the data's own range instead of 0..max(1). The
+// default floors at 0 and ceils at 1, which is right for a share that genuinely runs 2%→73% and
+// flattens anything that moves six points around 40 into a ruled line — Stories' drift charts
+// said "climbed 6 pts" over a line that visibly did not. With fit the range gets 18% headroom
+// either side (never below zero for non-negative data) and a constant series sits mid-height.
+function Spark({ data, w, h, run, stroke, fill, labels, fmtV, fit }) {
   const [hi, setHi] = React.useState(null);
   const W = w || 120, H = h || 32;
-  const max = Math.max(...data, 1), min = Math.min(...data, 0);
+  let max = Math.max(...data, 1), min = Math.min(...data, 0);
+  if (fit) {
+    const lo = Math.min(...data), up = Math.max(...data), pad = (up - lo) * 0.18 || Math.abs(up) * 0.5 || 1;
+    min = lo >= 0 ? Math.max(0, lo - pad) : lo - pad; max = up + pad;
+  }
   const pts = data.map((d, i) => [
     (i / (data.length - 1)) * W,
     H - ((d - min) / (max - min || 1)) * (H - 4) - 2,

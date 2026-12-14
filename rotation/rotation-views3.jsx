@@ -68,7 +68,7 @@ const ST_DIET_HUE = (th) => (ST_DIET_HUES[th] != null ? ST_DIET_HUES[th] : hashI
 // it on every toggle. StHold measures its child after each render and keeps the tallest height it
 // has seen as a min-height, so the block can grow once and then holds still. The ratchet resets
 // when the window width changes, because a height earned at one width is wrong at another.
-function StHold({ children }) {
+function StHold({ children, className }) {
   const ref = React.useRef(null);
   const max = React.useRef({ h: 0, w: 0 });
   React.useLayoutEffect(() => {
@@ -80,7 +80,7 @@ function StHold({ children }) {
     if (h > max.current.h) max.current.h = h;
     el.style.minHeight = max.current.h + "px";
   });
-  return <div ref={ref}>{children}</div>;
+  return <div ref={ref} className={className}>{children}</div>;
 }
 
 // ── Who rose, who fell: the artist rows of the slope chart ───────────────────────────────────
@@ -100,7 +100,7 @@ function StHold({ children }) {
 // plain attributes, not the CSS geometry properties cx/cy/r/x/y — they cannot be transitioned.
 // Fourteen rows re-rendering for about twenty-five frames is cheap. prefers-reduced-motion skips
 // the loop and snaps.
-function SlopeRows({ rows, X_L, X_R, goIf, isClickable }) {
+function SlopeRows({ rows, X_L, X_R, goIf, isClickable, maxChars }) {
   const [, bump] = React.useReducer((n) => n + 1, 0);
   const [hot, setHot] = React.useState(null);   // hovered artist — their line lifts, others dim
   const posRef = React.useRef(new Map());
@@ -139,7 +139,8 @@ function SlopeRows({ rows, X_L, X_R, goIf, isClickable }) {
     return () => cancelAnimationFrame(rafRef.current);
   }, [sig]);
 
-  const trunc = (n) => (n.length > 18 ? n.slice(0, 17) + "\u2026" : n);
+  const cap = maxChars || 18;
+  const trunc = (n) => (n.length > cap ? n.slice(0, cap - 1) + "\u2026" : n);
   return (
     <>
       {rows.map((r) => {
@@ -243,10 +244,11 @@ function usePairNav(ref, prev, next) {
 // "The songs you own twice" — the cross-library covers graph (mb-covers-story.js, lazy).
 // Each entry: {t: title, w: [writers], p: [[artistSlug, artistName, trackSlug|null]]}
 function CoversStory({ go }) {
+  const [open, setOpen] = React.useState(false);   // 12 at rest; the whole list on demand (2026-12-15)
   const [d, setD] = React.useState(window.ROTATION_COVSTORY || null);
   React.useEffect(() => window.ensureShard("mb-covers-story.js", "ROTATION_COVSTORY", () => setD(window.ROTATION_COVSTORY || null)), []);   // audit B2 2026-09-22
   if (!d || !d.length) return null;
-  const top = d.slice(0, 12);
+  const top = open ? d : d.slice(0, 12);
   return (
     <section className="st-card st-hero">
       <div className="st-label">The songs you own twice</div>
@@ -264,7 +266,11 @@ function CoversStory({ go }) {
           </div>
         ))}
       </div>
-      {d.length > top.length && <div className="st-sub" style={{ marginTop: 10 }}>…and {d.length - top.length} more shared songs across the library.</div>}
+      {d.length > 12 && (
+        <button className="st-more" onClick={() => setOpen(v => !v)} aria-expanded={open}>
+          {open ? "show the top 12" : `show all ${d.length} shared songs`}
+        </button>
+      )}
     </section>
   );
 }
@@ -287,6 +293,15 @@ function StoriesView({ t, go, seed }) {
   // halves (feed 17px, rail at 2px). CSS-gated to ≤480px, so nothing moves on wider screens.
   // Hooks here with the rest, ABOVE every early return (React #310, same note as The Reading).
   const [scOpen, setScOpen] = React.useState(false);     // The scores you lived in — full list open?
+  // viewport width as state (2026-12-15): Who rose, who fell picks its canvas from it, and a Fold
+  // opening or a rotation has to re-lay the chart. rAF-throttled; one listener for the whole feed.
+  const [vw, setVw] = React.useState(typeof window !== "undefined" ? window.innerWidth : 1200);
+  React.useEffect(() => {
+    let raf = 0;
+    const on = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; setVw(window.innerWidth); }); };
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const [squeeze, setSqueeze] = React.useState(false);
   const sqT = React.useRef(null);
   const armSqueeze = React.useCallback(() => {
@@ -773,13 +788,13 @@ function StoriesView({ t, go, seed }) {
               <div className="st-turn">
                 <div className="st-turn-row">
                   <div className="st-turn-label">under 50k listeners</div>
-                  <Spark data={series50} w={520} h={36} run={true} labels={D.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
+                  <Spark data={series50} w={520} h={56} run={true} labels={D.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
                     stroke="var(--accent)" fill="var(--accent-bg)" />
                   <div className="st-turn-n">{Math.round(last.under50k / last.withStats * 100)}%</div>
                 </div>
                 <div className="st-turn-row">
                   <div className="st-turn-label">under 10k listeners</div>
-                  <Spark data={series10} w={520} h={36} run={true} labels={D.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
+                  <Spark data={series10} w={520} h={56} run={true} labels={D.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
                     stroke="oklch(0.75 0.16 320)" fill="oklch(0.75 0.16 320 / .15)" />
                   <div className="st-turn-n">{Math.round(last.under10k / last.withStats * 100)}%</div>
                 </div>
@@ -850,7 +865,7 @@ function StoriesView({ t, go, seed }) {
                       In {first.year} the artists you found were a median <b style={{ color: "var(--ink)" }}>{first.median} years</b> past
                       their debut — {last2.year} runs at <b style={{ color: "var(--ink)" }}>{last2.median}</b>.
                     </div>
-                    <Spark data={LA.map(x => x.median)} w={520} h={30} run={true}
+                    <Spark data={LA.map(x => x.median)} w={520} h={40} run={true} fit={true}
                       labels={LA.map(x => x.year)} fmtV={(v) => v + " yrs"}
                       stroke="var(--accent)" fill="var(--accent-bg)" />
                   </div>
@@ -1108,7 +1123,13 @@ function StoriesView({ t, go, seed }) {
 
           // SVG layout
           const N = displayed.length;
-          const W = 520, PAD_L = 140, PAD_R = 140, PAD_T = 38, PAD_B = 16;
+          // TWO CANVASES (rendered audit 2026-12-15). One 520-wide viewBox served every width: on a
+          // desktop card it sat in the middle third with names cut at 18 characters beside empty margins,
+          // and on a phone it scaled to half size (5px type) while a 320px min-width pushed the right-hand
+          // names out of the card. The wide canvas now gives names room; the narrow one is drawn at the
+          // phone's own scale, so 9.5px type is 9.5px, with names capped to what its margins hold.
+          const narrowSg = vw < 700;
+          const W = narrowSg ? 300 : 760, PAD_L = narrowSg ? 112 : 230, PAD_R = PAD_L, PAD_T = 38, PAD_B = 16;
           // Canvas height is FIXED across pairs (Fuad 2026-09-14). It used to grow and shrink with
           // the row count, so the whole viewBox jumped underneath the dots the moment they started
           // travelling. Rows spread across whatever height they are given, so a sparse pair simply
@@ -1147,9 +1168,9 @@ function StoriesView({ t, go, seed }) {
                   <button onClick={() => setPairIdx(Math.min(pairs.length - 1, pairIdx + 1))} disabled={pairIdx === pairs.length - 1} aria-label="later pair">›</button>
                 </div>
               </div>
-              <StHold>
+              <StHold className="st-sg-hold">
               <div className="st-swap" key={pairLabel}>
-              <div className="st-big st-sg-big">
+              <div className="st-big">
                 {(() => {
                   // find biggest riser: in curRanked but higher than in prevRanked (lower rank number = better)
                   const risers = displayed.filter(r => r.prevP > 0 && r.curP > 0 && (prevRankMap.get(r.name) ?? 999) > (curRankMap.get(r.name) ?? 999));
@@ -1180,7 +1201,7 @@ function StoriesView({ t, go, seed }) {
                   {/* center axis */}
                   <line x1={X_L + 2} x2={X_R - 2} y1={PAD_T - 6} y2={PAD_T - 6} stroke="var(--rule)" strokeWidth="1" />
                   {/* artist rows — own component so each artist keeps its node across a pair change */}
-                  <SlopeRows rows={rowData} X_L={X_L} X_R={X_R} goIf={goIf}
+                  <SlopeRows rows={rowData} X_L={X_L} X_R={X_R} goIf={goIf} maxChars={narrowSg ? 11 : 30}
                     isClickable={(n) => clickable(resolveId(n))} />
                 </svg>
               </div>
@@ -1264,7 +1285,7 @@ function StoriesView({ t, go, seed }) {
                   {Array.from({ length: 24 }, (_, h) => {
                     const x = I.HOUR_SOUND.hours[h];
                     const v = x ? x[pick.k] : null;
-                    const norm = v === null ? 0 : (v - min) / Math.max(max - min, 1);
+                    const norm = v === null ? 0 : pick.swing >= 5 ? (v - min) / Math.max(max - min, 1) : v / 100;
                     return (
                       <div key={h} title={v === null ? "" : hh(h) + " · " + pick.name.toLowerCase() + " " + v}
                         style={{ flex: 1, height: v === null ? 2 : (8 + norm * 34),
@@ -1272,7 +1293,7 @@ function StoriesView({ t, go, seed }) {
                     );
                   })}
                 </div>
-                <div className="st-arc-axis"><span>0:00</span><span>12:00</span><span>23:00</span></div>
+                <div className="st-arc-axis" style={{ paddingLeft: 0, paddingRight: 0 }}><span>0:00</span><span>12:00</span><span>23:00</span></div>
               </div>
             );
           })()}
@@ -1330,7 +1351,7 @@ function StoriesView({ t, go, seed }) {
           const fast = N.slice().reverse().slice(0, 5);
           const maxDays = slow[0].incubDays;
           const fmtIncub = (d) => d < 30 ? `${d || 0} day${d === 1 ? "" : "s"}` :
-            d < 365 ? `${Math.round(d / 30)} months` : `${(d / 365).toFixed(1)} years`;
+            d < 365 ? `${Math.round(d / 30)} month${Math.round(d / 30) === 1 ? "" : "s"}` : `${(d / 365).toFixed(1)} years`;
           return (
             <section className="st-card st-hero">
               <div className="st-label">The incubation</div>
@@ -1661,7 +1682,7 @@ function StoriesView({ t, go, seed }) {
               <div className="st-label">What follows what</div>
               <div className="st-big">
                 Put on <em style={{ color: `oklch(0.78 0.14 ${top.hue})`, cursor: "pointer" }} onClick={() => go("track", top.fromId)}>{top.fromTrack}</em> and,
-                {" "}<em>{top.pct}%</em> of the time, <span data-link={true} onClick={() => go("track", top.toId)}>{top.toTrack}</span> comes next.
+                {" "}<em>{top.pct}%</em> of the time{top.n ? <> ({top.n} plays)</> : null}, <span data-link={true} onClick={() => go("track", top.toId)}>{top.toTrack}</span> comes next.
               </div>
               <div className="st-sub">
                 One play, then almost always the same next one — your strongest segues, mostly crossing artists entirely.
@@ -1673,7 +1694,8 @@ function StoriesView({ t, go, seed }) {
                       <div className="st-row-name" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.fromTrack}</div>
                       <div className="st-row-sub" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.fromArtist}</div>
                     </div>
-                    <div className="r-mono" style={{ fontSize: 10, color: `oklch(0.74 0.14 ${s.hue})`, whiteSpace: "nowrap" }}>{s.pct}% →</div>
+                    <div className="r-mono" style={{ fontSize: 10, color: `oklch(0.74 0.14 ${s.hue})`, whiteSpace: "nowrap", textAlign: "center" }}
+                      title={s.n + " times this followed"}>{s.pct}% →{s.n ? <span style={{ display: "block", fontSize: 8.5, color: "var(--ink-faint)" }}>{s.n}×</span> : null}</div>
                     <div style={{ minWidth: 0 }} data-link={true} onClick={() => go("track", s.toId)}>
                       <div className="st-row-name" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.toTrack}</div>
                       <div className="st-row-sub" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.toArtist}</div>
@@ -1973,7 +1995,7 @@ function StoriesView({ t, go, seed }) {
                     <GenCover hue={b.hue} name={b.artist} size={36} radius={4} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="st-row-name" style={{ fontSize: 13.5 }}>{b.artist}</div>
-                      <div className="st-row-sub">{b.city} · {b.date}</div>
+                      <div className="st-row-sub">{b.city} · {fmtDate(b.date)}</div>
                     </div>
                     <div className="st-row-right"><span className="st-num">{b.before} → {b.after}<small> plays</small></span></div>
                   </div>
@@ -2050,7 +2072,11 @@ function StoriesView({ t, go, seed }) {
         {I.GEOGRAPHY && I.GEOGRAPHY.coverage > 0.3 && (() => {
           const G = I.GEOGRAPHY;
           const top = G.countries[0];
-          const A = G.arc;
+          // the arc starts at the first DATED year (rendered audit 2026-12-15): the undated rows are remapped
+          // onto 2006–2009 as one flat block, which drew four identical years and let the caption claim
+          // "2006 was 100% American" — Sound drift has always skipped those years; this now does too
+          const _fdY = +String((R.TOTALS && R.TOTALS.fdAnchor) || "").slice(0, 4) || 0;
+          const A = G.arc && G.arc.years ? { ...G.arc, years: G.arc.years.filter(y => y.year >= _fdY) } : G.arc;
           const huesByCC = { US: 30, GB: 240, AU: 50, CA: 0, DE: 110, JP: 340 };
           const GW = (G.gateways || []).slice(0, 10);
           const fmtMonth = (iso) => { const d = new Date(iso); return window.MON[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
@@ -2111,7 +2137,7 @@ function StoriesView({ t, go, seed }) {
                             <span className="st-arc-name">{c.name}</span>
                             <span className="st-arc-now" style={{ color: `oklch(0.7 0.16 ${hue})` }}>{Math.round(now * 100)}%</span>
                           </div>
-                          <Spark data={series} w={420} h={24} run={true} labels={A.years.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
+                          <Spark data={series} w={420} h={30} run={true} fit={true} labels={A.years.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
                             stroke={`oklch(0.7 0.16 ${hue})`} fill={`oklch(0.7 0.16 ${hue} / .12)`} />
                         </div>
                       );
@@ -2252,7 +2278,7 @@ function StoriesView({ t, go, seed }) {
                   return (
                     <div key={ax} className="st-turn-row">
                       <div className="st-turn-label">{labels[ax]}</div>
-                      <Spark data={series} w={520} h={32} run={true} labels={Y.map(y => y.year)} fmtV={(v) => Math.round(v * 100)}
+                      <Spark data={series} w={520} h={44} run={true} fit={true} labels={Y.map(y => y.year)} fmtV={(v) => Math.round(v * 100)}
                         stroke={`oklch(0.7 0.16 ${hue[ax]})`} fill={`oklch(0.7 0.16 ${hue[ax]} / .12)`} />
                       <div className="st-turn-n">{Math.round(Y[Y.length - 1][ax] * 100)}</div>
                     </div>
@@ -2452,7 +2478,7 @@ function StoriesView({ t, go, seed }) {
                             <span className="st-arc-name">{l.name}</span>
                             <span className="st-arc-now" style={{ color: `oklch(0.7 0.16 ${hue})` }}>{Math.round(now * 100)}%</span>
                           </div>
-                          <Spark data={series} w={420} h={32} run={true} labels={A.years.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
+                          <Spark data={series} w={420} h={32} run={true} fit={true} labels={A.years.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
                             stroke={`oklch(0.7 0.16 ${hue})`} fill={`oklch(0.7 0.16 ${hue} / .12)`} />
                           <div className="st-arc-peak">peak {Math.round(peak * 100)}% in '{String(peakYr).slice(2)}</div>
                         </div>
@@ -2589,13 +2615,13 @@ function StoriesView({ t, go, seed }) {
                       <div className="st-arc-row">
                         <div className="st-arc-head"><span className="st-arc-name">Sounds</span>
                           <span className="st-arc-now" style={{ color: "oklch(0.72 0.15 145)" }}>{last.aud}</span></div>
-                        <Spark data={A.map(y => y.aud)} w={420} h={24} run={true} labels={A.map(y => y.year)}
+                        <Spark data={A.map(y => y.aud)} w={420} h={30} run={true} fit={true} labels={A.map(y => y.year)}
                           stroke="oklch(0.72 0.15 145)" fill="oklch(0.72 0.15 145 / .12)" />
                       </div>
                       <div className="st-arc-row">
                         <div className="st-arc-head"><span className="st-arc-name">Reads</span>
                           <span className="st-arc-now" style={{ color: "oklch(0.68 0.16 25)" }}>{last.lyr}</span></div>
-                        <Spark data={A.map(y => y.lyr)} w={420} h={24} run={true} labels={A.map(y => y.year)}
+                        <Spark data={A.map(y => y.lyr)} w={420} h={30} run={true} fit={true} labels={A.map(y => y.year)}
                           stroke="oklch(0.68 0.16 25)" fill="oklch(0.68 0.16 25 / .12)" />
                       </div>
                     </div>
@@ -3060,6 +3086,9 @@ function StoriesView({ t, go, seed }) {
         .st-obs-txt { min-width: 0; flex: 1 1 auto; }
         .st-obs-share { flex: none; font-family: var(--serif); font-size: 17px; line-height: 1; }
         .st-obs .st-row-name { margin-top: 0; }
+        .st-obs .st-row-name, .st-obs .st-row-sub { white-space: normal; overflow: hidden; text-overflow: clip;
+          display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+        .st-obs-top { align-items: flex-start; }
         .st-row-name-alb { font-style: italic; }
         .st-obs-bar { margin-top: 9px; }
         /* BAND CHIPS (Fuad: "do not have a hover effect. Let's keep it subtle"). They were inline
@@ -3085,13 +3114,29 @@ function StoriesView({ t, go, seed }) {
            else, which is nearly invisible against a dark ground. The name warms on hover too. */
         .st-ug-cut .st-row-name { transition: color .15s ease; }
         .st-ug-cut[data-link="true"]:hover .st-row-name { color: var(--accent); }
+        /* TILES WRAP, THEY DO NOT CUT (rendered audit 2026-12-15). A tile is a third of the feed
+           wide and its sub-line was nowrap+ellipsis, so the END of every line was lost — and the
+           end is where the fact lives: "480 plays · week of 10 …", "2 seasons · 1…", "stopped
+           2017 · back · 5,456 pl…". Twenty sections were clipping. Inside a tile both lines may
+           now run to two before they clamp; the grid row takes the tallest tile's height, so a
+           wrapped tile never breaks the row. Full-width rows (.st-row) keep the single line. */
+        .st-ug-cut { align-items: flex-start; }
+        .st-ug-cut .st-row-name, .st-ug-cut .st-row-sub { white-space: normal; overflow: hidden; text-overflow: clip;
+          display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+        .st-ug-cut .st-row-sub { line-height: 1.34; }
         .st-yir-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
         .st-yir-nav { display: flex; align-items: center; gap: 6px; }
         .st-yir-nav button { width: 28px; height: 28px; border: 1px solid var(--line); background: transparent; color: var(--ink-soft);
           border-radius: 5px; font-size: 16px; line-height: 1; cursor: pointer; transition: .15s; }
         .st-yir-nav button:hover:not(:disabled) { border-color: var(--accent-dim); color: var(--ink); }
         .st-yir-nav button:disabled { opacity: .3; cursor: default; }
-        .st-yir-y { font-family: var(--serif); font-style: italic; font-size: 18px; min-width: 64px; text-align: center; }
+        .st-yir-y { font-family: var(--serif); font-style: italic; font-size: 18px; min-width: 64px; text-align: center; white-space: nowrap; }
+        /* on a phone a full-width row is as narrow as a desktop tile, so the same wrap law applies
+           (rendered audit 2026-12-15: 92 row lines were still losing their ends at 344px) */
+        @media (max-width: 700px) {
+          .st-feed .st-row-sub { white-space: normal; overflow: hidden; text-overflow: clip;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; line-height: 1.34; }
+        }
         .st-yir-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px;
           padding: 11px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
         .st-yir-n { font-family: var(--serif); font-size: clamp(17px, 1.7vw, 21px); line-height: 1; }
@@ -3149,8 +3194,8 @@ function StoriesView({ t, go, seed }) {
            a fixed height, but the sentence above it runs one line for some pairs and two or three
            for others, so the chart rode up and down under the cursor. The sentence now reserves
            its tallest ordinary case; StHold ratchets anything taller so it can only ever grow once. */
-        .st-sg-big { min-height: 2.32em; }
-        @media (max-width: 700px) { .st-sg-big { min-height: 4.35em; } }
+        .st-sg-hold { min-height: 96px; }
+        @media (max-width: 700px) { .st-sg-hold { min-height: 150px; } }
         .st-life { display: grid; gap: 2px; }
         .st-life-row { display: grid; grid-template-columns: 24px 36px 1fr 110px; gap: 12px; align-items: center;
           padding: 7px 8px; margin: 0 -8px; border-radius: 5px; }
@@ -3166,7 +3211,7 @@ function StoriesView({ t, go, seed }) {
           .st-row-name { font-size: 13.5px; }
           .st-row-sub { font-size: 11.5px; }
         }
-        .st-gates { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px 18px; margin-top: 10px; }
+        .st-gates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 2px 18px; margin-top: 10px; }
         .st-gate { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; min-width: 0;
           padding: 10px 12px; margin: 0 -12px; border-radius: 5px; }
         .st-gate[data-link="true"] { cursor: pointer; }
@@ -3192,18 +3237,19 @@ function StoriesView({ t, go, seed }) {
           white-space: nowrap; flex: none; }
         @media (max-width: 700px) { .st-incub { grid-template-columns: 1fr; gap: 18px; } }
         .st-arc { display: grid; gap: 14px; margin-top: 22px; }
-        .st-arc-row { display: grid; grid-template-columns: 200px 1fr 110px; gap: 18px; align-items: center; }
+        .st-arc-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 110px; gap: 18px; align-items: center; }
+        .st-arc-row svg { width: 100%; height: auto; }
         .st-arc-head { display: flex; gap: 9px; align-items: baseline; min-width: 0; }
         .st-arc-flag { font-size: 18px; line-height: 1; flex: none; }
         .st-arc-name { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .st-arc-now { font-family: var(--serif); font-style: italic; font-size: 17px; margin-left: auto; }
         .st-arc-peak { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); text-align: right; }
-        .st-arc-axis { display: flex; justify-content: space-between; margin: 8px 0 0; padding-left: 218px;
+        .st-arc-axis { display: flex; justify-content: space-between; margin: 8px 0 0; padding-left: 218px; padding-right: 128px;
           font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: .1em; }
         @media (max-width: 760px) {
-          .st-arc-row { grid-template-columns: 1fr; gap: 4px; }
+          .st-arc-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
           .st-arc-peak { text-align: left; }
-          .st-arc-axis { padding-left: 0; }
+          .st-arc-axis { padding-left: 0; padding-right: 0; }
         }
         .st-atlas { display: grid; gap: 4px; }
         .st-atlas-row { display: grid; grid-template-columns: minmax(140px, 1fr) 2fr auto; gap: 16px;
@@ -3422,7 +3468,7 @@ function StoriesView({ t, go, seed }) {
         .st-sg-wrap { margin-top: 18px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         @media (max-width: 700px) {
           /* on narrow screens allow horizontal scroll so nothing overflows */
-          .st-sg-wrap svg { min-width: 320px; }
+          .st-sg-wrap svg { min-width: 0; }
         }
 
         /* ── THREE LAB MODULES, RESTYLED (2026-09-21) ────────────────────────────────────────
@@ -3561,7 +3607,7 @@ function StoriesView({ t, go, seed }) {
         .st-gen-kids { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .st-gen-kidn { font-family: var(--mono); font-style: normal; font-size: 9px; color: var(--ink-faint); margin-left: 6px; }
         @media (prefers-reduced-motion: reduce) { .st-gen-node[data-link="true"] { transition: none; } }
-          .st-sg-wrap svg { min-width: 320px; }
+          .st-sg-wrap svg { min-width: 0; }
         }
       `}</style>
     </div>
