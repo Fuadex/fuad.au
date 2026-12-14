@@ -260,6 +260,19 @@ function StoriesView({ t, go, seed }) {
   const feedRef = React.useRef(null);
   const [toc, setToc] = React.useState([]);
   const [active, setActive] = React.useState("");
+  // NARROW SQUEEZE (Fuad 2026-12-15, Fold 5 cover screen): below 480px the 34px rail lane is too
+  // much of a ~344px viewport. The full tabulation still shows when the rail fires — on mount, and
+  // again on a rail tap — but only briefly; then data-squeeze lands on the view root and the lane
+  // halves (feed 17px, rail at 2px). CSS-gated to ≤480px, so nothing moves on wider screens.
+  // Hooks here with the rest, ABOVE every early return (React #310, same note as The Reading).
+  const [squeeze, setSqueeze] = React.useState(false);
+  const sqT = React.useRef(null);
+  const armSqueeze = React.useCallback(() => {
+    setSqueeze(false);
+    if (sqT.current) clearTimeout(sqT.current);
+    sqT.current = setTimeout(() => setSqueeze(true), 1800);
+  }, []);
+  React.useEffect(() => { armSqueeze(); return () => { if (sqT.current) clearTimeout(sqT.current); }; }, [armSqueeze]);
   // REAL ALBUM ART FOR "ALBUM WEEKS" (Fuad 2026-09-14: it showed "only placeholders currently").
   // GenCover draws a generated sleeve when it has no image, which is right for an ARTIST — there is
   // no canonical picture of one — but an album has an actual cover, and 19,948 of the media index's
@@ -566,6 +579,7 @@ function StoriesView({ t, go, seed }) {
     const el = document.getElementById(id); if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     window.history.replaceState(null, "", "#stories/" + id.replace(/^st-/, ""));
+    armSqueeze(); // a rail tap re-fires the full lane briefly, then it settles squeezed again
   };
   // freshness — stories whose underlying data changed recently get a pulse dot in the TOC
   const fresh = React.useMemo(() => {
@@ -613,7 +627,7 @@ function StoriesView({ t, go, seed }) {
   );
 
   return (
-    <div className="r-view">
+    <div className="r-view" data-squeeze={squeeze ? "1" : undefined}>
       <div className="r-viewhead st-head r-headbare">
         <div>
           <div className="r-kicker">Stories · mined from {fmt(R.TOTALS.scrobbles)} scrobbles</div>
@@ -3187,6 +3201,19 @@ function StoriesView({ t, go, seed }) {
           .st-toc-min .st-fresh { width: 4px; height: 4px; margin: 0 0 0 2px; }
           .st-toc button[data-reached="true"] .st-toc-min { color: var(--accent-dim); }
           .st-toc button[data-on="true"] .st-toc-min { color: var(--accent); }
+        }
+        /* the narrow squeeze (Fuad 2026-12-15, Fold 5 cover screen ~344px): the 34px lane shows in
+           full while the rail fires — on mount and on a rail tap, ~1.8s — then the view root gets
+           data-squeeze and the lane halves. Only the lane widths ease; nothing else moves, and the
+           block is gated to ≤480px so regular phones in the 481-899px face keep the full lane. */
+        @media (max-width: 480px) {
+          .st-feed { transition: padding-left .3s ease; }
+          .st-toc { transition: left .3s ease; }
+          .r-view[data-squeeze="1"] .st-feed { padding-left: 17px; }
+          .r-view[data-squeeze="1"] .st-toc { left: 2px; }
+          @media (prefers-reduced-motion: reduce) {
+            .st-feed, .st-toc { transition: none; }
+          }
         }
 
         /* ── mobile pass ── */
