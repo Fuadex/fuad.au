@@ -4,6 +4,10 @@
  * what you see, about, sing and moment so that these bits actually adhere to what they're supposed to do").
  * Read-only heuristics over art_inspect.js + art-about.js. A flag is a CANDIDATE for a human/agent read,
  * never a verdict. Writes depth-census.json (all tours) and prints the summary + top candidates.
+ * ⚠ Calibration (2026-12-14 audit): "depth" measures anchor-density (dates, quotes, told events),
+ * not quality — close-read depth-0 candidates (Fuseli Thor, Axentowicz Kołomyjka) were excellent
+ * tours that simply lack biographical anchors. Use the list to pick works that could gain a story
+ * or a voice, never as a defect list.
  *
  * Signals per tour:
  *   voice      context/Info/Interp carries the artist's or a contemporary's own words or report

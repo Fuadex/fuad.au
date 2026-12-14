@@ -19,9 +19,15 @@ const C = __dirname + '/';
 const load = f => { const w = {}; new Function('window', fs.readFileSync(C + f, 'utf8'))(w); return Object.values(w)[0]; };
 const I = load('art_inspect.js');
 const AB = load('art-about.js');
-const LAB = /\b(pixels?|sampled|a lightness scale|median colou?r|evenly spaced|threshold of|rgb|hex value)\b/i;
+// LAB tightened 2026-12-14 (audit): "evenly spaced" and "threshold of" are ordinary art prose
+// (windows, corpses, visibility) — 22 of the 23 hits were false positives. Only plate-forensics
+// vocabulary counts; the quarantined flags[] field is never scanned (reader text only, below).
+const LAB = /\b(pixels?|rgb|hex value|standard deviation|lightness scale|median colou?r|sampled (at|across|down|right)|native pixels)\b/i;
 const VOICE = /(wrote|letter|diary|said|told|recalled|「)/;
-const LABEL = /\b(accession|inventory number|raisonn|its catalogue|the catalogue (entry|notes)|the museum('s)? (file|record|label) (calls|says|notes))\b/i;
+// LABEL tightened 2026-12-14 (audit): catalogue-raisonné and accession references are legitimate
+// scholarly sourcing (all 7 prior hits read fine); the 08-15 voice fault is the READ speaking in
+// the record's voice — "the museum's label says" phrasings — so only those count now.
+const LABEL = /\b(the (museum|gallery|holder)('s)? (file|record|label|wall text|website) (calls|says|notes|gives|describes)|according to the (label|wall text)|as the label (has|puts) it)\b/i;
 const eras = {};
 for (const [id, t] of Object.entries(I)) {
   const mv = String(t.mv || '?');
