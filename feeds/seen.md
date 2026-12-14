@@ -3247,7 +3247,7 @@ Generated 2026-12-14 · 3276 titles · per medium, favourites first, then by Fua
 - **Cała prawda o planecie Ksi / Drugie spojrzenie na planetę Ksi** — 1983 · PL · seen 2020-06-11
 - **Calineczka** — 1835 · DK · seen 2005-01-01
 - **Chłopi** — 1909 · PL · seen 2013-01-01
-- **Choinka** — DK · seen 2003-01-01
+- **Choinka** — 1844 · DK · seen 2003-01-01
 - **Cierpienia młodego Wertera** — 1774 · DE · seen 2013-01-01
 - **Coś się kończy, coś się zaczyna** — 1988 · PL · seen 2012-05-13
 - **Czerwony Kapturek** — 1968 · DE · seen 2007-01-01
