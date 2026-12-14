@@ -52254,19 +52254,6 @@ window.CULTURE_OMDB = {
   ],
   "PlotShort": "A day in the life of a group of teens as they travel around New York City skating, drinking, smoking and deflowering virgins."
  },
- "wl-f-34448": {
-  "imdbID": "tt0100339",
-  "imdbRating": "7.0",
-  "imdbVotes": "5,805",
-  "Poster": "https://m.media-amazon.com/images/M/MV5BNTYyYjYxMjgtZWJkYy00OGExLWJhM2EtNTQ5MjQ1YjhiN2JlXkEyXkFqcGc@._V1_SX300.jpg",
-  "Ratings": [
-   {
-    "Source": "Internet Movie Database",
-    "Value": "7.0/10"
-   }
-  ],
-  "PlotShort": "The screwball cops of Special Vehicles Section 2 Division 2 must investigate and stop a spree of rampaging construction robots."
- },
  "wl-f-34449": {
   "imdbID": "tt0124770",
   "imdbRating": "7.5",

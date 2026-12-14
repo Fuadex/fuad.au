@@ -251,7 +251,6 @@ window.CULTURE_NOTES = {
  "film/851185": "Klimatyczny, ale trochę nic ponad to w nim nie ma",
  "film/760167": "W sumie nic szczególnego.",
  "film/695409": "Kwadratowy Affleck i dziurawy scenariusz. Jedynie Fincher ratuje poziom filmu...",
- "film/715674": "Kosmiczne vfx, świetnie napisane postaci animowane, ale nie daje rady aż tak mocno przez spłaszczony disneyowski pryzmat",
  "film/95938": "Świetna atmosfera z momentami, które w sumie zbyt się zestarzały.",
  "film/806077": "Próbują zrobić wszystko naraz i dużo im nie do końca wychodzi ale kiedy wychodzi, to jest to poezja.",
  "film/449935": "Znając historię, wiedziałem czego oczekiwać. Mimo wszystko, porządnie zrealizowany film, nie wiem jak oni kręcili samego psa, w pewnym sensie niezłe osiągnięcie",
