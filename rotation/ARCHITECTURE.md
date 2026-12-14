@@ -622,9 +622,10 @@ per-provider.
 The 2026-07 flat feed (and the four-chapter re-cut after it) is history: chapter IV had
 swallowed 29 of 43 sections and 60% of the feed under a title about geography. The feed now
 rides a **story** — what the library is made of, when it happened, what burned, what lasted,
-the habits, the people, the sound, the words, the verdict. **41 sections** (`rotation-views3.jsx`,
-`StoriesView` from line 257; the nine dividers are inline `.st-chapter` literals, not a list —
-lines 606 / 786 / 1151 / 1364 / 1452 / 1584 / 1950 / 2164 / 2418, each with a dated comment).
+the habits, the people, the sound, the words, the verdict. **42 sections** (`rotation-views3.jsx`,
+`StoriesView`; the nine dividers are inline `.st-chapter` literals, not a list — find them by
+`st-chapter`, each with a dated comment; line numbers drift with every edit and are no longer
+quoted here).
 
 | | chapter | sections |
 |---|---|---|
@@ -634,7 +635,7 @@ lines 606 / 786 / 1151 / 1364 / 1452 / 1584 / 1950 / 2164 / 2418, each with a da
 | III | **The burn** | Right now · The incubation · Their era · Obsessions · Album weeks · Flameouts · One-day wonders |
 | IV | **What lasted** | Gathering dust · Comebacks · The constants · The streak |
 | V | **Habits & landmarks** | How you listen · The unfinished records · What follows what · Heaviest days *(record book: year peaks + Milestones as its second facet)* |
-| VI | **People & places** | First contact · Who brought you here · Connected by blood · Lineups · The ones that ended · The concert effect · Origins |
+| VI | **People & places** | First contact · Who brought you here · Connected by blood · Lineups · The ones that ended · The concert effect · **The scores you lived in** *(2026-12-15)* · Origins |
 | VII | **Sound & style** | Style atlas · Sound drift · The comfort zone |
 | VIII | **Words & moods** | Languages *(Language drift folded in)* · Mother tongues · Sounds happy, reads dark |
 | IX | **The verdict** | Lyrical diet · **The Reading** |
@@ -685,6 +686,91 @@ opening eases (~.34s) instead of popping — `height:auto` cannot transition and
 has nothing to ease. Vertical space rides the text's own margins, never padding on the clipped
 div (padding pokes out of a 0fr track as a sliver); `aria-hidden` keeps closed text out of the
 accessibility tree.
+
+#### The 2026-12-15 accuracy pass — a section may only claim what its data shows
+
+An audit read every section against the live payload and found six whose sentence outran their
+numbers. The rule that came out of it, for any future module: **the headline is a claim, so the
+builder has to test the claim, not just rank the rows.** What changed, all in `build-data.js`
+unless noted:
+
+- **Music for a season** — a window must *recur*: ≥2 season-instances, each holding ≥15% of the
+  window's plays and ≥10 plays (an instance is one pass of the window, so Dec–Feb spans the year
+  boundary). The old "plays in ≥2 distinct years" guard was satisfied by a single stray play, and
+  shipped one-off binges as seasons. Rows carry `seasons`.
+- **After midnight** — night plays must be spread over ≥8 separate nights (`nights` ships).
+- **Right now** — `burningNow` is ranked by plays in the last 120 days, so it mixes new fires
+  with old habits; the copy now says so, and the headline counts the four months (it used to print
+  that count against the first-heard month).
+- **The ones that ended** — a row carries `react` (the reactivated pin, or an attended show dated
+  after the end year), `reactYear`, and `saw`; the card says *stopped … came back … seen live*.
+  MB keeps the old end date on a band that reformed, so "disbanded" was wrong for exactly the
+  bands most likely to be in the feed.
+- **Lineups** — MB stand-ins leave the judged lineup: a member who is no longer current AND
+  either carries the `additional` role or began and ended inside one calendar year.
+- **The record books** — see *Offset doubles* below.
+- **The streak** is deliberately unchanged: its "current run" counts back from the newest scrobble
+  and is only stale while the sync is.
+
+**Offset doubles.** Two clients scrobbling one stream land the same track twice, a minute or
+three apart; the exact-dupe fold at ingest only sees identical minutes. The block above `TOTALS`
+marks a repeat as an offset double when it arrives sooner than the track's own length minus the
+60s that minute-granular timestamps can hide. **Nothing is removed from any play count.** A day is
+set aside from the records when ≥25% of it is doubles or it logs more than 22 hours of audio; a
+sitting when ≥25% is doubles or it logs half again more audio than the clock it ran on. `topDay`,
+`YEAR_PEAKS` (which carries `aside`) and `SESSIONS.longest` read the filtered set.
+
+#### Cross-references (2026-12-15) — one block, optional fields
+
+`build-data.js` ends with a **CROSS-REFERENCES** block (just above `const CORE`). It runs last,
+when every store is loaded, and hangs small *optional* fields on rows that already ship. A reader
+renders the extra line when the field is present and nothing when it is not, so a missing input
+(no reads file, no gig list, no Culture checkout) degrades to exactly the old page.
+
+| field | on | source | renders as |
+|---|---|---|---|
+| `means` | The constants · First contact · Flameouts · Milestones · Sounds happy, reads dark | `llm-about.js` (`means`, only where a `fable` read exists) | serif italic line under the song (`.st-means`) |
+| `saw` | Right now rows | published gig list, a show inside the last year | `seen live · date` |
+| `gig` | Comebacks rows | first show after the artist went quiet | `you saw them live first` / `then you saw them live` |
+| `next` | Gathering dust · Blind spots | tour data, home market first (`[date, city, home]`) | `plays Osaka · 22 Feb 2027`; never a date already past (tested at render) |
+| `INSIGHTS.READ_COVERAGE` | The Reading | plays under artists with any read, per era span in `reading.js` | printed beside the baked margin when they differ by ≥3 points |
+| `INSIGHTS.SCORES` | **The scores you lived in** | `SCREEN` below, rated works with plays | the section |
+| `R.SCREEN` | artist pages — **On screen** | see below; rides the deferred payload | `ArtistScreenCard` (`rotation-artist.jsx`), last card after the concerts |
+
+Gig notes print dates only and read the *published* gig list, so they can never show more than
+that list already does.
+
+**SCREEN — films, series and games per artist.** `{ works: [{t, k, y, c, r, f, w, d}],
+by: { artistSlug: [[workIndex, role, plays, track?]] } }` — `k` kind (film/series/game, blank when
+unknown), `c` Culture id, `r` your rating, `f` favourite, `w` wishlist, `d` watched date; role
+`"s"` score, `"g"` song. Three sources, in this order:
+
+1. **Soundtrack albums in the library.** `parseAlbum` reads the work out of the album title
+   (`… (Original Motion Picture Soundtrack)`, `The Music of X, Vol. 1: Original Music`,
+   `Song (From "Film")`, and the closed shape `Record Name (Official <Work> Soundtrack)`), then
+   joins it to Culture **by whole title only** — a title cut at its colon or dash matched
+   *TRON: Ares* to the 1982 *TRON*. An undecorated album joins only when its title *is* a Culture
+   title and the artist is credited as that work's composer or has ≥3 unmistakable soundtrack
+   albums; every such join is printed in the build log. A work Culture has never heard of is
+   still listed when the wording is unmistakable and the album has ≥3 plays.
+2. **Culture's composer credits** (`culture/cast_data.js`, `wishlist_cast.js`) for any library
+   artist with ≥5 plays — which is what fills a composer's page with films you have rated even
+   when you never played the score.
+3. **`screen-links.json`** — the hand ledger, for what neither can show: `aliases` (composer
+   credit name → library artist, e.g. Tom Holkenborg → Junkie XL) and `links` (a song placed in
+   a game or film). A link whose title matches a Culture item picks up its rating by itself.
+
+`SCORES` adds the *play-through effect*: plays of a work's albums in the 30 days before and after
+the date Culture says you watched or played it.
+
+**Two idioms from the same pass** (reusable anywhere in the feed):
+- `StHold` — a wrapper that keeps the tallest height its child has had as a min-height, so a
+  sentence that swaps between one line and three stops moving what is under it (first use: Who
+  rose, who fell). The ratchet resets when the width changes.
+- `st-more` — the expand toggle; a card shows its strongest rows at rest and the rest on demand.
+
+**Narrow rail squeeze.** At ≤480px the 34px lane the feed opens for the chapter rail shows in full
+for ~1.8s on mount and on a rail tap, then `data-squeeze` on the view root halves it.
 
 ### Explore (the converged digger; reflowed 2026-07-05)
 One filter set — **time** (year chips + "play the decade"), **genre** (families → subgenres),

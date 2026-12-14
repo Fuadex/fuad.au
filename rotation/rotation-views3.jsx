@@ -62,6 +62,27 @@ const ST_DIET_HUES = {
 const ST_DIET_HUE = (th) => (ST_DIET_HUES[th] != null ? ST_DIET_HUES[th] : hashInt(String(th), 7) % 360);
 
 
+// ── StHold: a block that never gets shorter ──────────────────────────────────────────────────
+// (2026-12-15, Fuad: "Who rose, who fell gets jumpy when toggling".) Content that swaps in place
+// — a sentence that is one line for this year-pair and three for the next — moves everything under
+// it on every toggle. StHold measures its child after each render and keeps the tallest height it
+// has seen as a min-height, so the block can grow once and then holds still. The ratchet resets
+// when the window width changes, because a height earned at one width is wrong at another.
+function StHold({ children }) {
+  const ref = React.useRef(null);
+  const max = React.useRef({ h: 0, w: 0 });
+  React.useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const w = el.offsetWidth;
+    if (w !== max.current.w) max.current = { h: 0, w };
+    el.style.minHeight = "";
+    const h = el.offsetHeight;
+    if (h > max.current.h) max.current.h = h;
+    el.style.minHeight = max.current.h + "px";
+  });
+  return <div ref={ref}>{children}</div>;
+}
+
 // ── Who rose, who fell: the artist rows of the slope chart ───────────────────────────────────
 // Fuad 2026-09-14: "I only wanted to transition the artist movements, so their texts and bars
 // moving, the rest of the new on charts, probably just appearing." The module used to remount
@@ -265,6 +286,7 @@ function StoriesView({ t, go, seed }) {
   // again on a rail tap — but only briefly; then data-squeeze lands on the view root and the lane
   // halves (feed 17px, rail at 2px). CSS-gated to ≤480px, so nothing moves on wider screens.
   // Hooks here with the rest, ABOVE every early return (React #310, same note as The Reading).
+  const [scOpen, setScOpen] = React.useState(false);     // The scores you lived in — full list open?
   const [squeeze, setSqueeze] = React.useState(false);
   const sqT = React.useRef(null);
   const armSqueeze = React.useCallback(() => {
@@ -615,12 +637,21 @@ function StoriesView({ t, go, seed }) {
   const otd = I.ON_THIS_DAY[todayKey];
   const todayLabel = today.getDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][today.getMonth()];
 
-  const ArtistRow = ({ name, hue, children, right }) => (
+  // CROSS-REFERENCE LINES (2026-12-15). The build hangs optional fields on rows the feed already
+  // draws; each renders as one extra line under the row, and as nothing when the field is absent.
+  //   Means — a song row's one-line reading from the reads corpus (the serif italic line)
+  //   nextShow — the next tour date on an artist row, never one that has already passed
+  const Means = ({ t }) => (t && t.means ? <div className="st-means">{t.means}</div> : null);
+  const _todayIso = new Date().toISOString().slice(0, 10);
+  const nextShow = (r) => (r && r.next && r.next[0] >= _todayIso
+    ? <div className="st-note">{r.next[2] ? "plays " : "on tour — next "}{r.next[1]} · {fmtDate(r.next[0])}</div> : null);
+  const ArtistRow = ({ name, hue, children, right, note }) => (
     <div className="st-row" data-link={clickable(name)} onClick={() => goIf(name)}>
       <GenCover hue={hue} name={name} size={44} radius={4} />
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="st-row-name">{name}</div>
         <div className="st-row-sub">{children}</div>
+        {note || null}
       </div>
       {right && <div className="st-row-right">{right}</div>}
     </div>
@@ -752,10 +783,19 @@ function StoriesView({ t, go, seed }) {
                     stroke="oklch(0.75 0.16 320)" fill="oklch(0.75 0.16 320 / .15)" />
                   <div className="st-turn-n">{Math.round(last.under10k / last.withStats * 100)}%</div>
                 </div>
-                <div className="st-turn-axis">
-                  <span>{D[0].year}</span>
-                  <span>{D[Math.floor(D.length / 2)].year}</span>
-                  <span>{last.year}</span>
+                {/* 2026-12-15 (Fuad: "the graph is a bit broken"): the year axis was a full-width
+                    row with a left pad, so its last year sat under the PERCENT column instead of
+                    under the line's end, and the 520px sparks stopped short of a wider column.
+                    The axis is now a row of the same three-column grid, in the chart's own
+                    column, and the sparks stretch to that column (st-turn-row svg, below). */}
+                <div className="st-turn-row st-turn-axisrow">
+                  <div />
+                  <div className="st-turn-axis">
+                    <span>{D[0].year}</span>
+                    <span>{D[Math.floor(D.length / 2)].year}</span>
+                    <span>{last.year}</span>
+                  </div>
+                  <div />
                 </div>
               </div>
             </section>
@@ -857,6 +897,7 @@ function StoriesView({ t, go, seed }) {
                             onClick={(e) => { if (clickable(v.name)) { e.stopPropagation(); goIf(v.name); } }}>{v.name}</b>
                         </React.Fragment>
                       ))}{r.listeners ? ` · ${fmtL(r.listeners)}` : ""}</div>
+                      {nextShow(r)}
                     </div>
                   </div>
                 ))}
@@ -1106,8 +1147,9 @@ function StoriesView({ t, go, seed }) {
                   <button onClick={() => setPairIdx(Math.min(pairs.length - 1, pairIdx + 1))} disabled={pairIdx === pairs.length - 1} aria-label="later pair">›</button>
                 </div>
               </div>
+              <StHold>
               <div className="st-swap" key={pairLabel}>
-              <div className="st-big">
+              <div className="st-big st-sg-big">
                 {(() => {
                   // find biggest riser: in curRanked but higher than in prevRanked (lower rank number = better)
                   const risers = displayed.filter(r => r.prevP > 0 && r.curP > 0 && (prevRankMap.get(r.name) ?? 999) > (curRankMap.get(r.name) ?? 999));
@@ -1127,6 +1169,7 @@ function StoriesView({ t, go, seed }) {
                 Each line connects an artist's rank in {prevYear} to their rank in {curYear} — the steeper the cross, the bigger the shift.
               </div>
               </div>{/* /st-swap — the sentence and the caption swap; the chart below travels */}
+              </StHold>
               <div className="st-sg-wrap">
                 <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", maxWidth: W, margin: "0 auto", overflow: "visible" }}>
                   {/* column year headers */}
@@ -1267,6 +1310,7 @@ function StoriesView({ t, go, seed }) {
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{a.name}</div>
                       <div className="st-row-sub">{fmt(a.recentPlays)} in 4 months · {a.flarePct}% of all-time · first heard {moL(a.since)}</div>
+                      {a.saw ? <div className="st-note">seen live · {fmtDate(a.saw)}</div> : null}
                     </div>
                   </div>
                 ))}
@@ -1431,6 +1475,7 @@ function StoriesView({ t, go, seed }) {
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="st-row-name" style={{ fontStyle: "italic" }}>{t.title}</div>
                     <div className="st-row-sub">{t.artist} · {t.peakPlays} of {t.plays} plays in the week of {fmtDate(t.peakWeek)}</div>
+                    <Means t={t} />
                   </div>
                   <div className="st-flame-pct" style={{ color: `oklch(0.78 0.14 ${t.hue})` }}>{Math.round(t.peakShare * 100)}%</div>
                 </div>
@@ -1477,6 +1522,7 @@ function StoriesView({ t, go, seed }) {
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{a.name}</div>
                       <div className="st-row-sub">{fmt(a.plays)} plays · peak {monthName(a.peakMonth)} · {ago(a.monthsSince)} ago</div>
+                      {nextShow(a)}
                     </div>
                   </div>
                 ))}
@@ -1492,6 +1538,7 @@ function StoriesView({ t, go, seed }) {
           <div className="st-list">
             {I.COMEBACKS.slice(0, 6).map(c => (
               <ArtistRow key={c.artist} name={c.artist} hue={c.hue}
+                note={c.gig ? <div className="st-note">{c.gig < c.back ? "you saw them live first" : "then you saw them live"} · {fmtDate(c.gig)}</div> : null}
                 right={<span className="st-num">{yearsOf(c.gapDays)}<small> yr away</small></span>}>
                 silent after {fmtDate(c.left)} — back {fmtDate(c.back)}, {fmt(c.playsAfter)} plays since
               </ArtistRow>
@@ -1520,6 +1567,7 @@ function StoriesView({ t, go, seed }) {
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="st-row-name" style={{ fontStyle: "italic" }}>{t.title}</div>
                       <div className="st-row-sub">{t.artist} · {t.plays} plays across {t.yearSpan} years</div>
+                      <Means t={t} />
                     </div>
                     <div className="st-life-span">
                       <span className="r-mono" style={{ fontSize: 10.5, color: "var(--ink-soft)" }}>'{String(t.firstYr).slice(2)}</span>
@@ -1561,7 +1609,10 @@ function StoriesView({ t, go, seed }) {
               <div className="st-ug-cuts">
                 {S.sittings.top.slice(0, 9).map(a => (
                   <div key={a.aid} className="st-ug-cut" data-link={true} onClick={() => go("album", a.aid)}>
-                    <GenCover hue={a.hue} name={a.album} size={40} radius={4} />
+                    {/* real sleeves (Fuad 2026-12-15: "album pictures are not present") — the same
+                        lazy album index Album weeks upgrades from; the generated cover is the fallback */}
+                    <GenCover hue={a.hue} name={a.album} size={40} radius={4}
+                      image={albumCover[a.album + "\x00" + a.artist] || ""} thumb={albumCover[a.album + "\x00" + a.artist] || ""} />
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{a.album}</div>
                       <div className="st-row-sub">{a.artist} · {a.count}× front-to-back</div>
@@ -1589,7 +1640,8 @@ function StoriesView({ t, go, seed }) {
               <div className="st-ug-cuts">
                 {AD.albums.map(a => (
                   <div key={a.artistId + a.album} className="st-ug-cut" data-link={clickable(a.artist)} onClick={() => goIf(a.artist)}>
-                    <GenCover hue={a.hue} name={a.artist} size={40} radius={4} />
+                    <GenCover hue={a.hue} name={a.album} size={40} radius={4}
+                      image={albumCover[a.album + "\x00" + a.artist] || ""} thumb={albumCover[a.album + "\x00" + a.artist] || ""} />
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{a.album}</div>
                       <div className="st-row-sub">{a.artist} · {a.frontShare}% front-loaded · {fmt(a.plays)} plays</div>
@@ -1677,6 +1729,7 @@ function StoriesView({ t, go, seed }) {
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{m.track}</div>
                       <div className="st-row-sub">{m.artist} · {fmtDate(m.date)}</div>
+                      <Means t={m} />
                     </div>
                   </div>
                 ))}
@@ -1694,7 +1747,7 @@ function StoriesView({ t, go, seed }) {
           <div className="st-title-sm">The track that started each obsession.</div>
           <div className="st-list">
             {I.DISCOVERIES.slice(0, 6).map(d => (
-              <ArtistRow key={d.artist} name={d.artist} hue={d.hue}
+              <ArtistRow key={d.artist} name={d.artist} hue={d.hue} note={<Means t={d} />}
                 right={<span className="st-num">{fmt(d.plays)}<small> since</small></span>}>
                 “{d.track}” · {fmtDate(d.date)}
               </ArtistRow>
@@ -1939,6 +1992,58 @@ function StoriesView({ t, go, seed }) {
           );
         })()}
 
+        {/* THE SCORES YOU LIVED IN (2026-12-15) — the feed's first cross-platform module: soundtrack
+            albums in this library joined to what Culture says you watched and played (build-data.js,
+            CROSS-REFERENCES block → INSIGHTS.SCORES). It sits beside The concert effect because it
+            asks the same question of a screen instead of a stage: what did the thing do to the
+            plays. Nine rows at rest, the rest behind the toggle; each row opens the artist and
+            carries its own door into Culture. Absent (no Culture checkout at build) = no section. */}
+        {I.SCORES && I.SCORES.top && I.SCORES.top.length >= 4 && (() => {
+          const SC = I.SCORES, top = SC.top[0], sp = SC.spike;
+          const verb = (k) => (k === "game" ? "played" : "watched");
+          const cultureHref = (id) => "/culture/#/library?open=" + encodeURIComponent(id);
+          const shown = scOpen ? SC.top : SC.top.slice(0, 9);
+          return (
+            <section className="st-card st-hero">
+              <div className="st-label">The scores you lived in</div>
+              <div className="st-big" data-link={hasPage(top.artistId)} onClick={() => hasPage(top.artistId) && go("artist", top.artistId)}>
+                {top.r
+                  ? <>You gave <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.t}</em> a {top.r} — and played its score <em>{fmt(top.plays)}</em> times.</>
+                  : <>The score of <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.t}</em> has <em>{fmt(top.plays)}</em> plays here.</>}
+              </div>
+              <div className="st-sub">
+                <b style={{ color: "var(--ink)" }}>{SC.works}</b> films, series and games you've rated have their music in this
+                library — {fmt(SC.plays)} plays between them.
+                {sp && sp.after > sp.before && sp.after >= 10
+                  ? <> The sharpest case: <b style={{ color: "var(--ink)" }}>{sp.t}</b> went {sp.before} → {sp.after} plays in the month after you {verb(sp.k)} it.</> : null}
+              </div>
+              <div style={{ display: "grid", gap: 7, marginTop: 14, maxWidth: 640 }}>
+                {shown.map(w => (
+                  <div key={w.c} className="st-row" data-link={hasPage(w.artistId)} onClick={() => hasPage(w.artistId) && go("artist", w.artistId)}>
+                    <GenCover hue={w.hue} name={w.artist} size={36} radius={4}
+                      image={albumCover[w.album + "\x00" + w.artist] || ""} thumb={albumCover[w.album + "\x00" + w.artist] || ""} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="st-row-name" style={{ fontSize: 13.5 }}>{w.t}</div>
+                      <div className="st-row-sub">{w.k}{w.y ? " · " + w.y : ""} · {w.artist}{w.r ? " · you rated it " + w.r : ""}{w.f ? " ★" : ""}</div>
+                      {w.before !== undefined && (w.before + w.after) >= 5
+                        ? <div className="st-note">{w.before} → {w.after} plays in the month after you {verb(w.k)} it</div> : null}
+                    </div>
+                    <div className="st-row-right" style={{ textAlign: "right" }}>
+                      <span className="st-num">{fmt(w.plays)}<small> plays</small></span>
+                      <a className="st-xlink" href={cultureHref(w.c)} onClick={(e) => e.stopPropagation()} title="open this in Culture">Culture ↗</a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {SC.top.length > 9 && (
+                <button className="st-more" onClick={() => setScOpen(v => !v)} aria-expanded={scOpen}>
+                  {scOpen ? "show fewer" : `show all ${SC.top.length}`}
+                </button>
+              )}
+            </section>
+          );
+        })()}
+
         {/* taste geography — Origins with Map drift and Gateways folded in (wave C 2026-09-17:
             three adjacent modules cycled the same six countries, each with its own label, headline
             and sub; one label now carries three compact facets — totals, movement, first doors). */}
@@ -2153,10 +2258,15 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   );
                 })}
-                <div className="st-turn-axis">
-                  <span>{Y[0].year}</span>
-                  <span>{Y[Math.floor(Y.length / 2)].year}</span>
-                  <span>{Y[Y.length - 1].year}</span>
+                {/* same axis-in-the-chart-column fix as When the taste turned (2026-12-15) */}
+                <div className="st-turn-row st-turn-axisrow">
+                  <div />
+                  <div className="st-turn-axis">
+                    <span>{Y[0].year}</span>
+                    <span>{Y[Math.floor(Y.length / 2)].year}</span>
+                    <span>{Y[Y.length - 1].year}</span>
+                  </div>
+                  <div />
                 </div>
               </div>
               <div className="st-sub" style={{ marginTop: 10 }}>
@@ -2422,6 +2532,7 @@ function StoriesView({ t, go, seed }) {
               <div style={{ minWidth: 0 }}>
                 <div className="st-row-name">{t.title}</div>
                 <div className="st-row-sub">{t.artist} · <span style={{ color: "oklch(0.72 0.15 145)" }}>sounds {t.aud}</span> · <span style={{ color: "oklch(0.68 0.16 25)" }}>reads {t.lyr}</span></div>
+                <Means t={t} />
               </div>
             </div>
           );
@@ -2774,7 +2885,14 @@ function StoriesView({ t, go, seed }) {
                     <div className="st-rd-body" data-open={on ? "1" : "0"} aria-hidden={!on}>
                       <div>
                         <p>{e.text}</p>
-                        <div className="st-mi" style={{ marginTop: 11, marginBottom: 14 }}>read from {e.coverage}% of this era's plays</div>
+                        {/* 2026-12-15: the baked margin says what the digest was WRITTEN from; the
+                            build's READ_COVERAGE says how much of the era is read today. When the
+                            two have drifted three points apart both print, so a digest that the
+                            reads have outgrown is visible as exactly that. */}
+                        <div className="st-mi" style={{ marginTop: 11, marginBottom: 14 }}>read from {e.coverage}% of this era's plays{(() => {
+                          const now = I.READ_COVERAGE && I.READ_COVERAGE[e.span];
+                          return now != null && Math.abs(now - e.coverage) >= 3 ? <> when written · {now}% read today</> : null;
+                        })()}</div>
                       </div>
                     </div>
                   </div>
@@ -3000,13 +3118,39 @@ function StoriesView({ t, go, seed }) {
         .st-turn-row { display: grid; grid-template-columns: 160px 1fr 60px; gap: 18px; align-items: center; }
         .st-turn-label { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); letter-spacing: .1em; text-transform: uppercase; }
         .st-turn-n { font-family: var(--serif); font-style: italic; font-size: 15px; text-align: right; }
-        .st-turn-axis { display: flex; justify-content: space-between; padding-left: 178px;
-          font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: .1em; margin-top: 4px; }
+        /* the axis rides the chart's own grid column (2026-12-15) — it used to be a full-width row
+           with a 178px left pad, which put the last year under the percent column. The sparks
+           stretch to that column too, so line and axis always share one width; minmax(0,1fr)
+           lets the column shrink below the svg's 520 intrinsic width instead of overflowing. */
+        .st-turn-row { grid-template-columns: 160px minmax(0, 1fr) 60px; }
+        .st-turn-row svg { width: 100%; height: auto; }
+        .st-turn-axis { display: flex; justify-content: space-between;
+          font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: .1em; margin-top: 2px; }
         @media (max-width: 700px) {
-          .st-turn-row { grid-template-columns: 1fr; gap: 2px; }
+          .st-turn-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
           .st-turn-n { text-align: left; }
-          .st-turn-axis { padding-left: 0; }
+          .st-turn-axisrow > div:empty { display: none; }
         }
+        /* cross-reference lines (2026-12-15) — one optional line under a row. A reads line is the
+           feed's serif italic and may wrap; a note is a mono fact in the accent's dim register. */
+        .st-means { font-family: var(--serif); font-style: italic; font-size: 12.5px; line-height: 1.36;
+          color: var(--ink-soft); margin-top: 3px; }
+        .st-note { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase;
+          color: var(--accent-dim); margin-top: 4px; }
+        .st-xlink { display: block; margin-top: 3px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em;
+          text-transform: uppercase; color: var(--ink-faint); text-decoration: none; transition: color .15s; }
+        .st-xlink:hover { color: var(--accent); }
+        .st-more { margin-top: 14px; padding: 6px 12px; background: none; border: 1px solid var(--rule); border-radius: 999px;
+          color: var(--ink-soft); font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+          cursor: pointer; transition: color .15s, border-color .15s; }
+        .st-more:hover { color: var(--accent); border-color: var(--accent-dim); }
+        .st-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        /* Who rose, who fell (2026-12-15, Fuad: "gets jumpy when toggling"): the canvas was already
+           a fixed height, but the sentence above it runs one line for some pairs and two or three
+           for others, so the chart rode up and down under the cursor. The sentence now reserves
+           its tallest ordinary case; StHold ratchets anything taller so it can only ever grow once. */
+        .st-sg-big { min-height: 2.32em; }
+        @media (max-width: 700px) { .st-sg-big { min-height: 4.35em; } }
         .st-life { display: grid; gap: 2px; }
         .st-life-row { display: grid; grid-template-columns: 24px 36px 1fr 110px; gap: 12px; align-items: center;
           padding: 7px 8px; margin: 0 -8px; border-radius: 5px; }

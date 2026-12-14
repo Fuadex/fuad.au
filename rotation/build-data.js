@@ -88,8 +88,9 @@ const TZ_ERAS = [
   ["2023-10", "AU"],
   ["2024-05", "EU"],
   ["2024-06-25", "AU"],
-  ["2026-02", "OTHER", 9],
+  ["2026-01", "OTHER", 9],
   ["2026-04", "EU"],
+  ["2026-09", "OTHER", 9],
 ];
 // era boundaries as UTC ms, resolved once
 const TZ_ERA_MS = TZ_ERAS.map(e => Date.UTC(+e[0].slice(0, 4), +e[0].slice(5, 7) - 1, +e[0].slice(8, 10) || 1));
@@ -6484,6 +6485,17 @@ if (TM_RAW && TM_RAW.events && TM_RAW.events.length) {
     const a = _byName.get(r.name); if (!a || !r.events.length) continue;
     a.onTour = [r.events.length, r.events[0].d, r.events[0].city];
   }
+  // next-date lookups for the CROSS-REFERENCES block further down (2026-12-15): the tour rows are
+  // scoped to this block, so the two small maps ride globalThis. slug → [date, city]; HOME is the
+  // market the tour map opens on (Tokyo, which also carries the Japan concert lane).
+  globalThis.__TOUR_NEXT = new Map(); globalThis.__TOUR_HOME_NEXT = new Map();
+  for (const r of _tourArtists) {
+    if (!r.events.length) continue;
+    const s = slug(r.name);
+    globalThis.__TOUR_NEXT.set(s, [r.events[0].d, r.events[0].city]);
+    const h = r.events.find(e => e.mkt === "tokyo");
+    if (h) globalThis.__TOUR_HOME_NEXT.set(s, [h.d, h.city]);
+  }
   // DISCOVER — taste-adjacent non-library acts from the weekly sweep's co-billing scorer
   // (scripts/discover.py → data/discoveries.json). Rides the lazy tour payload; absent file
   // just means no shelf.
@@ -7034,6 +7046,310 @@ fs.writeFileSync(path.join(__dirname, "artist-x.js"), artistXOut, "utf8");
 //    reconstitute the whole object by evaluating both files in one context (see smoke.js).
 //    Split rule: a key belongs in REST only if NOTHING on the Overview first paint reads it.
 //    EXPLORE is deferred but Overview needs its COUNT → shipped as EXPLORE_N in core. ──
+// ─────────── CROSS-REFERENCES (2026-12-15, Fuad: "crossreference and make the platforms even
+// stronger") ───────────
+// The estate knows things about a row that the row's own builder cannot see. This block runs last,
+// when every store is loaded, and hangs small OPTIONAL fields on rows that already ship — a reader
+// renders the extra line when the field is there and nothing when it is not, so a missing input
+// (no reads file, no gig list, no Culture checkout) degrades to exactly the old page.
+//   means      one-line "what it means" from the reads corpus, on the song rows of Stories
+//   saw / gig  an attended show, on Right now and Comebacks rows (dates from the published gig list)
+//   next       the next tour date, home market first, on Gathering dust and Blind spots rows
+//   READ_COVERAGE  today's read share per Reading era, printed beside the margin baked at writing
+//   SCREEN     films, series and games tied to an artist (soundtrack albums in the library, Culture's
+//              composer credits, the hand ledger screen-links.json), joined to Culture's ratings.
+//              Ships in the deferred payload: by[artistSlug] feeds the artist page's "On screen" card.
+//   SCORES     the Stories cut of SCREEN: rated works whose score you actually played.
+let SCREEN = null;
+{
+  const _vm = require("vm");
+  const _win = (file) => {
+    try {
+      const c = { window: {} }; c.window.window = c.window; _vm.createContext(c);
+      _vm.runInContext(fs.readFileSync(file, "utf8").replace(/^﻿/, ""), c, { filename: path.basename(file) });
+      return c.window;
+    } catch (e) { return {}; }
+  };
+  const _slugMemo = new Map();
+  const sl = (a) => { let s = _slugMemo.get(a); if (s === undefined) { s = slug(a); _slugMemo.set(a, s); } return s; };
+
+  // ── reads on song rows ──
+  const LA = _win(path.join(__dirname, "llm-about.js")).ROTATION_LLM_ABOUT || {};
+  let _woven = 0;
+  const weave = (rows, af, tf) => {
+    for (const r of rows || []) {
+      const e = (typeof r.id === "string" && r.id.includes("~") && LA[r.id]) || LA[sl(r[af]) + "~" + slug(r[tf] || "")];
+      if (e && e.fable && e.means) { r.means = e.means; _woven++; }
+    }
+  };
+  weave(LIFETIME_TRACKS, "artist", "title"); weave(FLAMEOUTS, "artist", "title");
+  weave(DISCOVERIES, "artist", "track"); weave(MILESTONES, "artist", "track");
+  if (MOOD) { weave(MOOD.happyDark, "artist", "title"); weave(MOOD.darkHappy, "artist", "title"); }
+
+  // ── today's read coverage per Reading era (artist-level: plays under an artist with any read) ──
+  let _cov = 0;
+  {
+    const RD = _win(path.join(__dirname, "reading.js")).ROTATION_READING;
+    if (RD && Array.isArray(RD.eras)) {
+      const readArtists = new Set();
+      for (const k in LA) if (LA[k] && LA[k].fable) readArtists.add(k.slice(0, k.indexOf("~")));
+      const spans = RD.eras.map(e => { const m = String(e.span).match(/(\d{4})\D+(\d{4})/); return m ? [e.span, +m[1], +m[2]] : null; }).filter(Boolean);
+      const tot = spans.map(() => 0), rd = spans.map(() => 0);
+      for (const [artist, , , ms] of scrobbles) {
+        const y = new Date(ms).getUTCFullYear();
+        for (let i = 0; i < spans.length; i++) {
+          // a span's end year belongs to the next span (2006–2012 then 2012–2015), except the last
+          if (y >= spans[i][1] && (i === spans.length - 1 ? y <= spans[i][2] : y < spans[i][2])) {
+            tot[i]++; if (readArtists.has(sl(artist))) rd[i]++; break;
+          }
+        }
+      }
+      const out = {};
+      spans.forEach((s, i) => { if (tot[i]) { out[s[0]] = Math.round(rd[i] / tot[i] * 100); _cov++; } });
+      if (_cov) INSIGHTS.READ_COVERAGE = out;
+    }
+  }
+
+  // ── attended shows on Right now / Comebacks rows ──
+  let _gigged = 0;
+  const gigDates = new Map();   // artist slug → ascending attended dates
+  for (const g of ((GIGS && GIGS.gigs) || [])) {
+    if (!g.artist || !g.date) continue;
+    const s = g.artistId || sl(g.artist);
+    if (!gigDates.has(s)) gigDates.set(s, []);
+    gigDates.get(s).push(g.date);
+  }
+  for (const l of gigDates.values()) l.sort();
+  const DAY = 86400e3;
+  if (LIFECYCLE) for (const b of LIFECYCLE.burningNow || []) {
+    const l = gigDates.get(b.id); if (!l) continue;
+    const last = l[l.length - 1];
+    if (newestMs - new Date(last).getTime() <= 365 * DAY) { b.saw = last; _gigged++; }   // a show inside the last year
+  }
+  for (const c of COMEBACKS || []) {
+    const l = gigDates.get(sl(c.artist)); if (!l) continue;
+    // the first show after they went quiet — the comeback may have been the ticket, or the reverse
+    const g = l.find(d => d >= c.left);
+    if (g) { c.gig = g; _gigged++; }
+  }
+
+  // ── next tour date on Gathering dust / Blind spots rows ──
+  let _toured = 0;
+  const TN = globalThis.__TOUR_NEXT || new Map(), TH = globalThis.__TOUR_HOME_NEXT || new Map();
+  const nextOf = (name) => { const s = sl(name); const h = TH.get(s); if (h) return [h[0], h[1], 1]; const n = TN.get(s); return n ? [n[0], n[1], 0] : null; };
+  for (const rows of [REVISIT && REVISIT.artists, RECOMMENDATIONS && RECOMMENDATIONS.artists]) {
+    for (const r of rows || []) { const n = nextOf(r.name); if (n) { r.next = n; _toured++; } }
+  }
+
+  // ── SCREEN ──
+  const CDIR = path.join(__dirname, "..", "culture");
+  const cw = {};
+  for (const f of ["data.js", "imports.js", "wishlist.js", "cast_data.js", "wishlist_cast.js"]) Object.assign(cw, _win(path.join(CDIR, f)));
+  const seenItems = [...((cw.CULTURE && cw.CULTURE.ITEMS) || []), ...(cw.CULTURE_IMPORTS || [])];
+  const LEDGER = _readJson("screen-links.json") || {};
+  const ALIAS = LEDGER.aliases || {};            // composer credit name → library artist name
+  if (seenItems.length) {
+    // Shorts and Books stay out: a short's title is too often a song's, and a book has no score.
+    const KIND = { "Movies": "film", "Feature Animation": "film", "TV": "series", "Animated Series": "series", "Games": "game" };
+    const nrm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
+      .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+    const cIndex = new Map();   // normalised title → Culture records
+    const cById = new Map();
+    const addC = (it, wl, castStore) => {
+      const kind = KIND[it.medium]; if (!kind || !it.title) return;
+      const k = nrm(it.title); if (k.length < 2) return;
+      const cast = (castStore && castStore[it.id]) || {};
+      const rec = { id: it.id, t: it.title, y: it.year || 0, kind, wl, r: wl ? 0 : (parseFloat(it.rating) || 0),
+        fav: !wl && !!it.favorite, d: (!wl && it.watchedDate) || "",
+        composers: cast.composer ? String(cast.composer).split(/,\s*/).map(s => s.trim()).filter(Boolean) : [] };
+      if (!cIndex.has(k)) cIndex.set(k, []);
+      cIndex.get(k).push(rec); cById.set(rec.id, rec);
+    };
+    for (const it of seenItems) addC(it, 0, cw.CULTURE_CAST);
+    for (const it of (cw.CULTURE_WISHLIST || [])) addC(it, 1, cw.CULTURE_WISHLIST_CAST);
+    // several records can share a title (a game and its film): the album's own wording breaks the
+    // tie, then something seen beats something merely wished for
+    const pickC = (titles, hint) => {
+      for (const t of titles) {
+        const list = cIndex.get(nrm(t)); if (!list) continue;
+        return list.slice().sort((a, b) => ((b.kind === hint) - (a.kind === hint)) || (a.wl - b.wl) || (b.r - a.r))[0];
+      }
+      return null;
+    };
+
+    // album title → the work it scores. `strong` = the wording is unmistakable (a bracketed credit,
+    // "…Soundtrack" as the last word, "Music from/of …"), which is what lets a work Culture has
+    // never heard of still be listed; a bare "score" somewhere in a title is not enough.
+    const BR = /[([]([^)\]]*)[)\]]/g;
+    const DECO = /soundtrack|\bost\b|\bscore\b|\bmusic from\b|original music|game audio/i;
+    const kindHint = (s) => /\bgame\b|video ?game/i.test(s) ? "game"
+      : /series|television|\btv\b|\bhbo\b|anime/i.test(s) ? "series"
+      : /motion picture|\bfilm\b|movie/i.test(s) ? "film" : "";
+    // words a soundtrack credit is made of — what is left of a bracket once these are gone is the
+    // work's own name: "(Official DmC Devil May Cry Soundtrack)" → "DmC Devil May Cry"
+    const CREDIT_WORDS = /\b(?:the|an?|and|by|of|from|for|inspired|original|official|complete|expanded|deluxe|abridged|motion|picture|soundtrack|sound|track|score|music|musical|ost|series|film|movie|game|video|videogame|television|tv|anime|netflix|hbo|amazon|edition|version|japanese|bonus|tracks?|with|extras|vol(?:ume)?\.?\s*\d*)\b/gi;
+    const tidy = (s) => String(s).replace(/^[\s\-–—:,]+/, "").replace(/^\s*tv anime\s+/i, "").replace(/["“”]/g, "").replace(/\s+,/g, ",")
+      .replace(/\s+(?:with extras|deluxe(?: edition)?|expanded(?: edition)?|abridged)\s*$/i, "")
+      .replace(/[:\-–—,]\s*(?:an?|the)?\s*$/i, "").replace(/\s+/g, " ").trim();
+    // NO PARTIAL-TITLE FALLBACK: cutting a title at its colon or dash matched "TRON: Ares" to the
+    // 1982 TRON and the Cowboy Bebop film to the series. A title joins whole or not at all.
+    const parseAlbum = (album) => {
+      const raw = String(album), br = [];
+      let t = raw.replace(BR, (_, x) => { br.push(x); return " "; });
+      const fromQ = raw.match(/\bfrom\s+["“]([^"”]+)["”]/i);   // Blue Monday (From "Atomic Blonde")
+      if (fromQ) return { deco: true, strong: true, song: tidy(t), titles: [tidy(fromQ[1])], hint: kindHint(raw) };
+      const tailed = /(?:soundtrack|\bost)\s*$/i.test(t.trim());
+      // every optional word below is anchored on \b — unanchored, "an?" ate the last letter of
+      // "Black Mesa Soundtrack" and the library's most-played score stopped matching
+      t = tidy(t.replace(/^\s*the music of\s+/i, "")
+        .replace(/[:,]?\s*\bvol(?:ume)?\.?\s*\d+\b.*$/i, "")
+        .replace(/\s*[:\-–—]\s*(?:original\s+)?music from (?:the )?(?:original )?(?:motion picture|film|movie|series|game)(?: soundtrack)?\s*$/i, "")
+        .replace(/\s*[-–—:]?\s*(?:\b(?:the|an?)\s+)?(?:\b(?:official|original|complete)\s+)?(?:\b(?:motion picture|video ?game|game|television|tv|anime|series)\s+)?\b(?:soundtrack|sound track|score|ost)\s*$/i, ""));
+      const strongBr = br.filter(x => DECO.test(x));
+      // a bracketed credit of the shape "(Official <Name> Soundtrack)" names the WORK itself, and
+      // the album title is then the record's own name (Combichrist's "No Redemption" is the DmC
+      // soundtrack). Only that closed shape counts — a credit that trails a subtitle does not.
+      const named = strongBr.map(x => {
+        const m = x.match(/^(?:the\s+)?(?:official\s+|original\s+)?(.+?)\s+(?:official\s+|original\s+)?(?:motion picture\s+|video ?game\s+|game\s+)?(?:soundtrack|score|ost)$/i);
+        if (!m || m[1].replace(CREDIT_WORDS, " ").replace(/[^a-z0-9]/gi, "").length < 3) return "";
+        if (/\b(?:games|records|studios?|entertainment|interactive)\b/i.test(m[1])) return "";   // a publisher, not a work
+        return tidy(m[1].replace(/^from\s+/i, ""));
+      }).filter(Boolean)[0];
+      const titles = [named, t].filter(Boolean);
+      const strong = strongBr.length > 0 || tailed || /original music\b/i.test(raw) ||
+        /\bmusic from (?:and inspired by )?(?:the )?(?:[\w']+ ){0,3}(?:motion picture|film|movie|series|game|show)\b/i.test(raw);
+      return { deco: DECO.test(raw), strong, song: "", titles, hint: kindHint(raw) };
+    };
+
+    const works = new Map();      // work key → { t, k, y, c, r, f, w, d }
+    const credits = new Map();    // work key \x00 artist slug → credit
+    const workOf = (c, title, hint) => {
+      const key = c ? "c:" + c.id : "u:" + nrm(title) + "|" + hint;
+      if (!works.has(key)) works.set(key, c
+        ? { t: c.t, k: c.kind, y: c.y, c: c.id, ...(c.r ? { r: c.r } : {}), ...(c.fav ? { f: 1 } : {}), ...(c.wl ? { w: 1 } : {}), ...(c.d ? { d: c.d } : {}) }
+        : { t: title, k: hint });
+      return key;
+    };
+    const credit = (wk, artist, role, plays, album, track) => {
+      const k = wk + "\x00" + sl(artist);
+      let cr = credits.get(k);
+      if (!cr) { cr = { wk, a: sl(artist), n: artist, role, p: 0, al: [] }; credits.set(k, cr); }
+      cr.p += plays;
+      if (album && !cr.al.some(x => x[0] === album)) cr.al.push([album, plays]);
+      if (track && !cr.tr) cr.tr = track;
+      if (role === "s") cr.role = "s";   // a score credit outranks a single-song one for the same work
+    };
+
+    // pass 1 — every album, parsed once; count each artist's unmistakable soundtrack albums
+    const cands = [], strongN = new Map();
+    for (const [key, plays] of albumPlays) {
+      const ix = key.indexOf("\x00"); const artist = key.slice(0, ix), album = key.slice(ix + 1);
+      if (!album) continue;
+      const p = parseAlbum(album); if (!p.titles.length) continue;
+      cands.push({ artist, album, plays, p });
+      if (p.strong) strongN.set(artist, (strongN.get(artist) || 0) + 1);
+    }
+    const composerHit = (c, artist) => {
+      const an = nrm(artist);
+      return c.composers.some(n => { const al = ALIAS[n]; return (al && nrm(al) === an) || (" " + an + " ").includes(" " + nrm(n) + " "); });
+    };
+    // pass 2 — join
+    const albumWork = new Map();  // artist\x00album → work key (the play-through effect reads it)
+    const _bare = [];             // undecorated joins, printed so a wrong one is seen in the build log
+    for (const { artist, album, plays, p } of cands) {
+      let c = null, wk = null;
+      if (p.deco) {
+        c = pickC(p.titles, p.hint);
+        if (c) wk = workOf(c);
+        // a work Culture has never heard of is listed only on unmistakable wording and real plays
+        else if (p.strong && plays >= 3 && p.titles[0].length >= 3) wk = workOf(null, p.titles[0], p.hint);
+      } else {
+        // an undecorated album only counts when the title IS a Culture title and the artist is
+        // either credited as its composer or plainly a score artist (3+ unmistakable soundtracks)
+        const list = cIndex.get(nrm(p.titles[0]));
+        if (list) {
+          const hit = list.find(x => composerHit(x, artist)) || ((strongN.get(artist) || 0) >= 3 ? list.slice().sort((a, b) => (a.wl - b.wl) || (b.r - a.r))[0] : null);
+          if (hit) { c = hit; wk = workOf(c); _bare.push(`${artist} — ${album} → ${c.t} (${c.kind}${c.y ? " " + c.y : ""})`); }
+        }
+      }
+      if (!wk) continue;
+      credit(wk, artist, p.song ? "g" : "s", plays, album, p.song);
+      albumWork.set(artist + "\x00" + album, wk);
+    }
+    // pass 3 — Culture's composer credits for artists in the library, even with no album played
+    const libName = new Map();    // slug → canonical library name (≥5 plays)
+    for (const [name, plays] of artistPlays) if (plays >= 5) libName.set(sl(name), name);
+    for (const c of cById.values()) {
+      for (const n of c.composers) {
+        const name = libName.get(slug(canon(ALIAS[n] || n))); if (!name) continue;
+        const wk = workOf(c);
+        if (!credits.has(wk + "\x00" + sl(name))) credit(wk, name, "s", 0, null, null);
+      }
+    }
+    // pass 4 — the hand ledger: placements no album title or composer credit can show
+    //   { artist, work, kind, year?, role: "score"|"song", track?, culture?: "<culture id>" }
+    for (const L of (LEDGER.links || [])) {
+      if (!L || !L.artist || !L.work) continue;
+      const name = libName.get(slug(canon(L.artist))); if (!name) continue;
+      const c = (L.culture && cById.get(L.culture)) || pickC([L.work], L.kind || "");
+      const wk = workOf(c, L.work, L.kind || "");
+      if (!c && L.year && !works.get(wk).y) works.get(wk).y = L.year;
+      const k = wk + "\x00" + sl(name);
+      if (!credits.has(k)) credit(wk, name, L.role === "song" ? "g" : "s", 0, null, L.track || null);
+      else if (L.track && !credits.get(k).tr) credits.get(k).tr = L.track;
+    }
+
+    // assemble: works get an index, each artist a list sorted by plays, then rating, then year
+    const wKeys = [...works.keys()], wIdx = new Map(wKeys.map((k, i) => [k, i]));
+    const wPlays = new Map();
+    for (const cr of credits.values()) wPlays.set(cr.wk, (wPlays.get(cr.wk) || 0) + cr.p);
+    const by = {};
+    for (const cr of credits.values()) {
+      const row = [wIdx.get(cr.wk), cr.role, cr.p];
+      if (cr.tr) row.push(cr.tr);
+      (by[cr.a] = by[cr.a] || []).push(row);
+    }
+    const W = wKeys.map(k => works.get(k));
+    for (const a in by) by[a].sort((x, y) => (y[2] - x[2]) || ((W[y[0]].r || 0) - (W[x[0]].r || 0)) || ((W[y[0]].y || 0) - (W[x[0]].y || 0)));
+    SCREEN = { works: W, by };
+
+    // SCORES — rated works whose music you actually played, and what watching did to the plays
+    const seenW = wKeys.filter(k => { const w = works.get(k); return w.c && !w.w && (wPlays.get(k) || 0) > 0; });
+    const win = new Map();   // work key → [before, after] around the watch date
+    const wDate = new Map();
+    for (const k of seenW) { const w = works.get(k); if (w.d) { const t = new Date(w.d).getTime(); if (t) { wDate.set(k, t); win.set(k, [0, 0]); } } }
+    for (const [artist, album, , ms] of scrobbles) {
+      if (!album) continue;
+      const k = albumWork.get(artist + "\x00" + album); if (!k) continue;
+      const t = wDate.get(k); if (t === undefined) continue;
+      const dd = ms - t;
+      if (dd >= -30 * DAY && dd < 0) win.get(k)[0]++;
+      else if (dd >= 0 && dd <= 30 * DAY) win.get(k)[1]++;
+    }
+    const rows = seenW.map(k => {
+      const w = works.get(k);
+      const top = [...credits.values()].filter(cr => cr.wk === k && cr.p > 0).sort((a, b) => b.p - a.p)[0];
+      const be = win.get(k);
+      return { t: w.t, k: w.k, y: w.y, c: w.c, ...(w.r ? { r: w.r } : {}), ...(w.f ? { f: 1 } : {}), ...(w.d ? { d: w.d } : {}),
+        plays: wPlays.get(k), artist: top.n, artistId: top.a, hue: hueFor(top.n),
+        album: (top.al.slice().sort((a, b) => b[1] - a[1])[0] || [""])[0],
+        ...(be ? { before: be[0], after: be[1] } : {}) };
+    }).sort((a, b) => b.plays - a.plays);
+    const measurable = rows.filter(r => r.before !== undefined && (r.before + r.after) >= 5);
+    if (rows.length >= 4) INSIGHTS.SCORES = {
+      works: rows.length, plays: rows.reduce((s, r) => s + r.plays, 0),
+      top: rows.slice(0, 24),   // nine show at rest, the rest sit behind the card's toggle
+      lifted: measurable.filter(r => r.after > r.before).length, measurable: measurable.length,
+      // the sharpest single case of "watched it, then lived in the score"
+      spike: measurable.slice().sort((a, b) => (b.after - b.before) - (a.after - a.before))[0] || null,
+    };
+    console.log(`screen: ${_bare.length} undecorated albums joined on title + composer/score-artist evidence: ${_bare.join(" · ")}`);
+    const _byN = Object.keys(by).length, _unseen = W.filter(w => !w.c).length;
+    console.log(`screen: ${W.length} works (${W.length - _unseen} in Culture · ${_unseen} parsed from album titles) · ${credits.size} credits across ${_byN} artists · SCORES ${rows.length} rated works / ${rows.reduce((s, r) => s + r.plays, 0)} plays`);
+  } else console.log("screen: Culture stores unread — SCREEN and SCORES skipped");
+  console.log(`cross-references: ${_woven} reads lines · ${_cov} reading eras · ${_gigged} gig notes · ${_toured} tour dates`);
+}
+
 const CORE = {
   ARTISTS: ARTISTS_CORE, TRACKS, GENRES, CLOCK, ERAS, YEARS, CONCERTS,
   CITIES, TOTALS, NOW, RECENT, ERA_START, TREND, INSIGHTS, PLAYED, ALIAS_TO_ID, CANON_MK,
@@ -7055,6 +7371,7 @@ if (GEOGRAPHY) {
 const REST = {
   EXPLORE, ALBUMS, AUDIO: AUDIO_OUT, ARTIST_CLOCK, SUB_ARTISTS, CLOCK_BY_YEAR,
   THUMBS_HI,  // id → full-res Discogs image; grid cards upgrade to it once rest loads (see GenCover)
+  SCREEN,     // {works, by[artistSlug]} — films/series/games per artist (CROSS-REFERENCES block); null without Culture
   // SIMIMG moved to its own lazy file (sim-img.js → window.ROTATION_SIMIMG); GenCover fetches
   // it on-demand the first time it would draw a sim-only placeholder (audit 2026-08-17).
 };
@@ -7117,7 +7434,7 @@ window.ROTATION = (function () {
   const D = ${JSON.stringify(DATA)};
   // deferred keys (arrive via music-rest.js) — stubbed empty so any first-paint read never
   // throws; the rest file Object.assigns the real data, rebuilds expById, flips _restLoaded.
-  D.EXPLORE = []; D.ALBUMS = []; D.AUDIO = {}; D.ARTIST_CLOCK = {}; D.SUB_ARTISTS = {}; D.CLOCK_BY_YEAR = {}; D.THUMBS_HI = {};
+  D.EXPLORE = []; D.ALBUMS = []; D.AUDIO = {}; D.ARTIST_CLOCK = {}; D.SUB_ARTISTS = {}; D.CLOCK_BY_YEAR = {}; D.THUMBS_HI = {}; D.SCREEN = null;
   // (SIMIMG is no longer a ROTATION key — it lives in the lazy sim-img.js as window.ROTATION_SIMIMG,
   //  fetched on-demand by GenCover; nothing on ROTATION reads R.SIMIMG anymore.)
   D.expById = {}; D._restLoaded = false;

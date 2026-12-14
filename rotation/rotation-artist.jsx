@@ -163,6 +163,80 @@ function MiniArtistDetail({ id, name, go }) {
         <div className="r-card-h" style={{ padding: 0, marginBottom: 12 }}><span className="lbl"><b>Members</b></span><span className="meta">musicbrainz · discogs</span></div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{rec.mem.map(m => <span key={m} className="r-chip" style={{ fontSize: 11 }}>{m}</span>)}</div>
       </div>}
+      <ArtistScreenCard id={id} name={name} />
+    </div>
+  );
+}
+
+// ── ON SCREEN (2026-12-15, Fuad: "have a section on what movies, shows, games etc. the artist is
+// related to") ───────────────────────────────────────────────────────────────────────────────
+// The films, series and games an artist scored or has a song in, read from R.SCREEN — the
+// build's CROSS-REFERENCES join of three sources: soundtrack albums actually in the library,
+// Culture's composer credits, and the hand ledger screen-links.json. R.SCREEN rides the deferred
+// payload, so the card is simply absent until it lands, and absent for good on an artist with no
+// row. A row is [workIndex, role ("s" score | "g" song), plays, track?]; the work carries its
+// Culture id when Culture knows it, which is what turns the right-hand cell into a door: your
+// rating for something seen, "on your watchlist" for something not yet. Eight rows at rest.
+function ArtistScreenCard({ id, name }) {
+  const [open, setOpen] = React.useState(false);
+  const R = window.ROTATION, S = R && R.SCREEN;
+  const rows = S && S.by && S.by[id];
+  if (!rows || !rows.length) return null;
+  const total = rows.reduce((s, r) => s + (r[2] || 0), 0);
+  const shown = open ? rows : rows.slice(0, 8);
+  const door = (w) => {
+    if (!w.c) return null;
+    const href = "/culture/#/" + (w.w ? "wishlist" : "library") + "?open=" + encodeURIComponent(w.c);
+    const txt = w.w ? "on your watchlist" : w.r ? "you rated it " + w.r + (w.f ? " ★" : "") : "in Culture";
+    return <a className="av-screen-door" href={href} title="open this in Culture">{txt} ↗</a>;
+  };
+  return (
+    <div className="r-card av-screen" style={{ padding: 18 }}>
+      <div className="r-card-h" style={{ padding: 0, marginBottom: 12 }}>
+        <span className="lbl">On <b>screen</b></span>
+        <span className="meta">{rows.length} {rows.length === 1 ? "title" : "titles"}</span></div>
+      <div style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 10 }}>
+        Films, series and games with {name}'s music in them{total > 0
+          ? <> — <b style={{ color: "var(--ink)" }}>{fmt(total)}</b> {total === 1 ? "play" : "plays"} of that music here</> : null}.
+      </div>
+      <div>
+        {shown.map((r) => {
+          const w = S.works[r[0]];
+          const bits = [w.k || null, r[1] === "g" ? "song" : "score", r[3] ? "“" + r[3] + "”" : null, r[2] ? fmt(r[2]) + (r[2] === 1 ? " play" : " plays") : null].filter(Boolean);
+          return (
+            <div key={r[0]} className="av-screen-row">
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="av-screen-t">{w.t}{w.y ? <span className="av-screen-y"> {w.y}</span> : null}</div>
+                <div className="av-screen-sub">{bits.join(" · ")}</div>
+              </div>
+              {door(w)}
+            </div>
+          );
+        })}
+      </div>
+      {rows.length > 8 && (
+        <button className="av-screen-more" onClick={() => setOpen(v => !v)} aria-expanded={open}>
+          {open ? "fewer" : "all " + rows.length}
+        </button>
+      )}
+      {/* the card carries its own rules: it renders under both the full artist page and the mini
+          dossier, and only the first of those ships the av-* stylesheet. No backticks in here. */}
+      <style>{`
+        .av-screen-row { display: flex; align-items: center; gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--rule); }
+        .av-screen-row:last-child { border-bottom: 0; }
+        .av-screen-t { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .av-screen-y { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
+        .av-screen-sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase;
+          color: var(--ink-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .av-screen-door { flex: none; font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase;
+          color: var(--ink-soft); text-decoration: none; white-space: nowrap; transition: color .15s; }
+        .av-screen-door:hover { color: var(--accent); }
+        .av-screen-more { margin-top: 12px; background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 3px 9px;
+          color: var(--ink-faint); cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+          transition: color .15s, border-color .15s; }
+        .av-screen-more:hover { color: var(--accent); border-color: var(--accent-dim); }
+        .av-screen-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      `}</style>
     </div>
   );
 }
@@ -2296,6 +2370,10 @@ function ArtistView({ t, id, go, setPop, city, setCity }) {
               )}
             </div>
           )}
+
+          {/* on screen — films, series and games with this artist's music (R.SCREEN); last in the
+              row, after the concerts (Fuad 2026-12-15) */}
+          <ArtistScreenCard id={a.id} name={a.name} />
       </div>
       <style>{`
         .r-alert { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;

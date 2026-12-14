@@ -1,0 +1,10 @@
+{
+  "_about": "Hand ledger for the SCREEN cross-reference (build-data.js, CROSS-REFERENCES block). The build already finds soundtrack albums in the library and Culture's composer credits by itself; this file is only for what neither can show. `aliases` maps a composer credit name to the library artist it belongs under. `links` adds a placement: { artist, work, kind: film|series|game, year?, role: score|song, track?, culture?: <culture item id> }. A link whose work title matches a Culture item picks up its rating automatically.",
+  "aliases": {
+    "Tom Holkenborg": "Junkie XL"
+  },
+  "links": [
+    { "artist": "HEALTH", "work": "Max Payne 3", "kind": "game", "year": 2012, "role": "song", "track": "TEARS" },
+    { "artist": "HEALTH", "work": "Grand Theft Auto V", "kind": "game", "year": 2013, "role": "song", "track": "High Pressure Dave" }
+  ]
+}
