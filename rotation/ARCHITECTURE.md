@@ -622,14 +622,14 @@ per-provider.
 The 2026-07 flat feed (and the four-chapter re-cut after it) is history: chapter IV had
 swallowed 29 of 43 sections and 60% of the feed under a title about geography. The feed now
 rides a **story** — what the library is made of, when it happened, what burned, what lasted,
-the habits, the people, the sound, the words, the verdict. **43 sections** (`rotation-views3.jsx`,
+the habits, the people, the sound, the words, the verdict. **45 sections** (`rotation-views3.jsx`,
 `StoriesView`; the nine dividers are inline `.st-chapter` literals, not a list — find them by
 `st-chapter`, each with a dated comment; line numbers drift with every edit and are no longer
 quoted here).
 
 | | chapter | sections |
 |---|---|---|
-| — | *(hero)* | On this day |
+| — | *(hero)* | On this day *(the date's artist, and since 2026-12-15 its most-played song with the line its read gives it)* |
 | I | **Depth & discovery** | How deep it goes · When the taste turned · Music age · The songs you own twice · Blind spots |
 | II | **Years & seasons** | Chapters · A year in review · Who rose, who fell · Music for a season · After midnight |
 | III | **The burn** | Right now · The incubation · Their era · Obsessions · Album weeks · Flameouts · One-day wonders |
@@ -638,7 +638,7 @@ quoted here).
 | VI | **People & places** | First contact · Who brought you here · Connected by blood · Lineups · The ones that ended · The concert effect · **The scores you lived in** *(2026-12-15)* · Origins |
 | VII | **Sound & style** | Style atlas · Sound drift · The comfort zone |
 | VIII | **Words & moods** | Languages *(Language drift folded in)* · Mother tongues · Sounds happy, reads dark |
-| IX | **The verdict** | Lyrical diet · **What travels together** *(2026-12-15)* · **The Reading** |
+| IX | **The verdict** | Lyrical diet · **Themes through the years** · **What travels together** · **How the songs are built** *(the three reads modules, 2026-12-15)* · **The Reading** |
 
 The order is the argument: everything above chapter IX is the evidence — sound, years, words,
 places — and **The Reading is the verdict, so it reads last.**
@@ -859,6 +859,41 @@ songs ÷ (songs with each): how many times more often than chance the two meet. 
 every pair with 12+ shared songs; `apart` is the three lowest-lift pairs among themes with 300+
 songs each. Themes the diet has no bucket for take a seat on the same wheel through
 `ST_READ_HUES`, so a theme is one colour wherever it appears (`ST_THEME_HUE`).
+
+**Third round — the reads become three modules** (the feed is now **45 sections**). Chapter IX
+reads: the classifier's diet, then the reads' own evidence three ways, then The Reading that was
+written from them.
+
+| module | what it draws | data |
+|---|---|---|
+| **Themes through the years** (`ThemeYears`) | a grid — a theme per row, a year per column, each cell shaded against that theme's own best year, the peak outlined. Rows are ordered by *when* the theme weighed most (centre of mass), so the colour drifts top-left to bottom-right. A strip above the columns shows how much of each year has a read at all | `INSIGHTS.THEME_YEARS` = `{ years, cov, themes: [{t, v (per-mille per year), d, pk, song}] }` |
+| **What travels together** (`ThemeWeb`) — now **stackable** | click themes onto a stack of up to four. The first leads (arcs, companion bars); with two or more, the right column lists the songs that carry **all** of them | `INSIGHTS.THEME_WEB` + the lazy `theme-songs.js` |
+| **How the songs are built** (`DeviceCensus`) | ranked bars for fourteen recurring devices; pick one for the artists who lean on it (by lift) and its most-played songs with their note | `INSIGHTS.DEVICES` = `{ songs, named, devices: [{k, d, n, artists, songs}] }` |
+| **On this day** | the hero gains the date's most-played song across all years, with its one-line reading where it has been read (290 of 366 dates) | `ON_THIS_DAY[mm-dd].song` |
+
+**`theme-songs.js`** — every read song's theme set, for stacking: `window.ROTATION_THEME_SONGS =
+{ artists: [...], songs: [[artistIdx, title, plays, mask, means]] }`, `mask` one bit per core theme
+in `THEME_WEB.themes` order, songs pre-sorted by plays so a filtered list is already ranked. ~680 KB,
+fetched with `ensureShard` the first time a second theme goes on the stack. A build output like
+`genealogy.js`: untracked, in the rotation deploy list in `apps.json`.
+
+**`DEVICES` is a census of phrasing, and says so.** Every read carries a one-line `built` note. The
+build sorts those notes by the words they use — fourteen families, each a plain regular expression
+(`FAM` in the CROSS-REFERENCES block): the title, repetition, the ending, the mask, breaking off,
+grammar, borrowed language, a swap, the pronoun, the sound, a question, a second voice, a list, a
+second language. A note may sit under several; a note that names none (about four in ten) is not
+counted, and the section prints that share. Artist *lift* = the artist's share of read songs using
+the device over the library's, for artists with 15+ read songs and 4+ uses. Do not read a device's
+count as "songs that use it" — it is "songs whose note names it".
+
+**Two rules this round added to the chart list:**
+- **A hit area follows what the eye points at.** The arc diagram gave each theme an upright column
+  under its dot while its label ran off at 52°, so pointing at a label lit a neighbour. The target
+  is now a disc on the dot plus a strip rotated with the text. Tested by hovering the middle of all
+  28 labels and reading back the selected theme (`interact`-style, 28/28).
+- **A row list runs the full card.** Several lists carried a `maxWidth`, which left their right-hand
+  figures floating mid-card while every other list sat on the card's edge; an arc chart with no
+  third column (`.st-arc-2`) gives that column back to its lines.
 
 ### Explore (the converged digger; reflowed 2026-07-05)
 One filter set — **time** (year chips + "play the decade"), **genre** (families → subgenres),

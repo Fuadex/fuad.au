@@ -2838,12 +2838,13 @@ const YEAR_PEAKS = years.filter(y => y >= new Date(oldestMs).getUTCFullYear()).m
 // on this day: all-time top artist for each calendar day, plus a per-year breakdown (this date
 // "through the years") for the Overview's dynamic on-this-day card.
 const otd = new Map();
-for (const [artist, , , ms] of scrobbles) {
+for (const [artist, , track, ms] of scrobbles) {
   const d = new Date(ms);
   const k = String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
   const y = d.getUTCFullYear();
-  if (!otd.has(k)) otd.set(k, { total: 0, art: new Map(), years: new Map() });
+  if (!otd.has(k)) otd.set(k, { total: 0, art: new Map(), years: new Map(), trk: new Map() });
   const O = otd.get(k); O.total++; O.art.set(artist, (O.art.get(artist) || 0) + 1);
+  if (track) { const tk = artist + "\x00" + track; O.trk.set(tk, (O.trk.get(tk) || 0) + 1); }
   if (!O.years.has(y)) O.years.set(y, { total: 0, art: new Map() });
   const Y = O.years.get(y); Y.total++; Y.art.set(artist, (Y.art.get(artist) || 0) + 1);
 }
@@ -2856,7 +2857,12 @@ for (const [k, O] of otd) {
     const [ta] = _top1(Y.art);
     return { y, plays: Y.total, artist: ta, artistId: slug(ta), hue: hueFor(ta) };
   }).sort((a, b) => b.plays - a.plays).slice(0, 5).sort((a, b) => b.y - a.y);
-  ON_THIS_DAY[k] = { artist, plays, total: O.total, hue: hueFor(artist), artistId: slug(artist), byYear };
+  // song: the single most-played track on this calendar date across every year (2026-12-15) — the
+  // CROSS-REFERENCES block hangs its one-line reading on it where a read exists
+  const _ts = O.trk.size ? _top1(O.trk) : null;
+  const song = _ts && _ts[1] >= 3 ? (() => { const ix = _ts[0].indexOf("\x00"); const a = _ts[0].slice(0, ix);
+    return { artist: a, title: _ts[0].slice(ix + 1), plays: _ts[1], hue: hueFor(a), artistId: slug(a) }; })() : null;
+  ON_THIS_DAY[k] = { artist, plays, total: O.total, hue: hueFor(artist), artistId: slug(artist), byYear, ...(song ? { song } : {}) };
 }
 
 // rolling 12 months: the top artist and the top TRACK of the last 365 days, for the Overview card
@@ -7151,14 +7157,24 @@ let SCREEN = null;
   // many times more often than chance the two meet (songs with both × all songs ÷ songs with
   // each). Each theme ships its most-played songs with their one-line reading, so the module can
   // show what a theme actually sounds like in this library.
+  // read key → plays / [artist, title], and artist slug → name: shared by the three reads modules
+  const playsBy = new Map(), nameBy = new Map(), artName = new Map();
+  for (const [key, plays] of trackPlays) {
+    const ix = key.indexOf("\x00"); const a = key.slice(0, ix), t = key.slice(ix + 1);
+    const k = sl(a) + "~" + slug(t);
+    playsBy.set(k, (playsBy.get(k) || 0) + plays);
+    if (!nameBy.has(k)) nameBy.set(k, [a, t]);
+    if (!artName.has(sl(a))) artName.set(sl(a), a);
+  }
+  // on this day: give the date's song its key and, where it has been read, its one line
+  let _otdRead = 0;
+  for (const dk in ON_THIS_DAY) {
+    const sg = ON_THIS_DAY[dk].song; if (!sg) continue;
+    sg.id = sl(sg.artist) + "~" + slug(sg.title);
+    const e = LA[sg.id]; if (e && e.fable && e.means) { sg.means = e.means; _otdRead++; }
+  }
+  console.log("on this day: " + Object.keys(ON_THIS_DAY).length + " dates · " + _otdRead + " carry a read line for their song");
   {
-    const playsBy = new Map(), nameBy = new Map();
-    for (const [key, plays] of trackPlays) {
-      const ix = key.indexOf("\x00"); const a = key.slice(0, ix), t = key.slice(ix + 1);
-      const k = sl(a) + "~" + slug(t);
-      playsBy.set(k, (playsBy.get(k) || 0) + plays);
-      if (!nameBy.has(k)) nameBy.set(k, [a, t]);
-    }
     const rows = [];
     for (const k in LA) { const e = LA[k]; if (e && e.fable && Array.isArray(e.themes) && e.themes.length && playsBy.has(k)) rows.push([k, e]); }
     const count = new Map();
@@ -7196,8 +7212,124 @@ let SCREEN = null;
         }),
       }));
       INSIGHTS.THEME_WEB = { songs: N, themes, pairs, apart: apart.slice(0, 3) };
+
+      // theme-songs.js — every read song's theme set, for STACKING themes on the page (Fuad
+      // 2026-12-15: "choose multiple themes and see which songs combine them"). Too large for the
+      // core payload, and only needed once a second theme is picked, so it is a lazy shard:
+      //   window.ROTATION_THEME_SONGS = { artists: [name…], songs: [[artistIdx, title, plays, mask, means]…] }
+      // mask is a bit per core theme, in THEME_WEB.themes order (28 themes fit an int); songs are
+      // sorted by plays, so a filtered list is already ranked. A build output like genealogy.js —
+      // untracked, shipped through the rotation deploy list in apps.json.
+      {
+        const artIx = new Map(), artList = [];
+        const tsongs = [];
+        for (const [k, e] of rows) {
+          const nm = nameBy.get(k); if (!nm) continue;
+          let mask = 0;
+          for (const t of new Set(e.themes)) { const i = idx.get(t); if (i !== undefined) mask |= (1 << i); }
+          if (!mask) continue;
+          let ai = artIx.get(nm[0]); if (ai === undefined) { ai = artList.length; artIx.set(nm[0], ai); artList.push(nm[0]); }
+          tsongs.push([ai, nm[1], playsBy.get(k), mask, e.means || ""]);
+        }
+        tsongs.sort((a, b) => b[2] - a[2]);
+        const tsOut = "// GENERATED by build-data.js (CROSS-REFERENCES) — read songs and their theme sets, for theme stacking on Stories.\n" +
+          "window.ROTATION_THEME_SONGS = " + JSON.stringify({ artists: artList, songs: tsongs }) + ";\n";
+        fs.writeFileSync(path.join(__dirname, "theme-songs.js"), tsOut, "utf8");
+        console.log("theme-songs.js written — " + tsongs.length + " songs · " + artList.length + " artists (" + (tsOut.length / 1024).toFixed(0) + " KB)");
+      }
+
+      // THEME_YEARS — the same themes through time. For each year, the share of that year's READ
+      // plays that fell on a song carrying the theme (a song carries up to four, so a year's shares
+      // sum past 100%). Per-mille ints. cov is the honesty row: how much of each year's listening
+      // has a read at all — the early years are read far more thoroughly than the late ones, and
+      // the chart says so above its columns. Each theme also ships its peak year and the song that
+      // carried it most that year.
+      const yearBy = new Map();
+      for (const [key, ym] of trackYear) {
+        const ix = key.indexOf("\x00"); const k = sl(key.slice(0, ix)) + "~" + slug(key.slice(ix + 1));
+        let m = yearBy.get(k); if (!m) yearBy.set(k, m = new Map());
+        for (const [y, c] of ym) m.set(y, (m.get(y) || 0) + c);
+      }
+      const readY = new Map(), themeY = names.map(() => new Map());
+      for (const [k, e] of rows) {
+        const ym = yearBy.get(k); if (!ym) continue;
+        const ts = [...new Set(e.themes)].map(t => idx.get(t)).filter(i => i !== undefined);
+        for (const [y, c] of ym) { readY.set(y, (readY.get(y) || 0) + c); for (const i of ts) themeY[i].set(y, (themeY[i].get(y) || 0) + c); }
+      }
+      const yrs = [...readY.keys()].filter(y => readY.get(y) >= 400).sort((a, b) => a - b);
+      if (yrs.length >= 8) {
+        const w3 = Math.min(3, yrs.length), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+        const th = names.map((t, i) => {
+          const v = yrs.map(y => Math.round((themeY[i].get(y) || 0) / readY.get(y) * 1000));
+          let pk = 0; for (let j = 1; j < v.length; j++) if (v[j] > v[pk]) pk = j;
+          let best = null;
+          for (const [k, e] of rows) {
+            if (!e.themes.includes(t)) continue;
+            const c = (yearBy.get(k) || new Map()).get(yrs[pk]) || 0;
+            if (c > 0 && (!best || c > best[1])) best = [k, c];
+          }
+          const nm = best ? (nameBy.get(best[0]) || ["", ""]) : null;
+          return { t, v, d: Math.round(mean(v.slice(-w3)) - mean(v.slice(0, w3))), pk,
+            ...(best ? { song: { id: best[0], artist: nm[0], title: nm[1], plays: best[1] } } : {}) };
+        });
+        INSIGHTS.THEME_YEARS = { years: yrs, cov: yrs.map(y => Math.round(readY.get(y) / (yearTotals.get(y) || 1) * 100)), themes: th };
+        const up = th.slice().sort((a, b) => b.d - a.d)[0], dn = th.slice().sort((a, b) => a.d - b.d)[0];
+        console.log("theme years: " + yrs[0] + "–" + yrs[yrs.length - 1] + " · riser " + up.t + " +" + (up.d / 10) + "pts · faller " + dn.t + " " + (dn.d / 10) + "pts");
+      }
       console.log("theme web: " + N + " read songs · " + T + " core themes · " + pairs.length + " pairs with 12+ shared songs · closest " +
         names[pairs[0][0]] + " × " + names[pairs[0][1]] + " (" + pairs[0][3] + "×) · furthest " + names[apart[0][0]] + " × " + names[apart[0][1]] + " (" + apart[0][3] + "×)");
+    }
+  }
+
+  // ── DEVICES — how the songs are built ──
+  // Every read carries a one-line "built" note: the single device that makes the song work. Read
+  // across thousands of them, the notes keep reaching for the same handful of moves, and they name
+  // them in a steady vocabulary — the title, the closing, a swap, the pronoun. So the census is a
+  // sort BY THAT VOCABULARY, nothing cleverer: a note is counted under a device when it uses the
+  // device's words, a note may sit under several, and a device the note does not name in these
+  // words is not counted (about four in ten notes name none). That limit is printed on the page.
+  // Per device: how many songs, its most-played songs with their note, and the artists who lean
+  // on it — LIFT is the artist's share of read songs using it over the library's share, for
+  // artists with 15+ read songs and 4+ uses.
+  {
+    const FAM = [
+      ["title", "The title does the work", /\btitle(?:'s|’s)?\b/i],
+      ["repeat", "Repeated until it changes", /\b(?:repeat\w*|repetition|chant\w*|loop\w*|mantra|hammer\w*|verbatim|incant\w*)\b/i],
+      ["ending", "The ending turns it", /\b(?:closing|final (?:line|verse|chorus|word|refrain|pass|couplet)|last (?:line|verse|word|chorus|refrain)|outro|ending|coda|the close)\b/i],
+      ["mask", "The mask slips", /\b(?:mask\w*|persona|narrator|confess\w*|boast\w*|alibi|costume|disguis\w*)\b/i],
+      ["breaks", "It breaks off", /\b(?:collaps\w*|breaks? off|dissolv\w*|cuts? off|unfinished|fragment\w*|mid-(?:line|sentence|phrase|word|thought)|trails? off)\b/i],
+      ["grammar", "Grammar is the event", /\b(?:tense|grammar|syntax|verb|verbs|sentence|clause|conditional|imperative|passive voice)\b/i],
+      ["borrowed", "Borrowed language", /\b(?:borrow\w*|quot\w*|lifted|slogan\w*|proverb\w*|nursery|hymn\w*|liturg\w*|scriptur\w*|prayer|psalm|clich\w*|jingle|advert\w*|sampled?|samples)\b/i],
+      ["swap", "One element swapped", /\b(?:swap\w*|mutat\w*|altered|changed word|one letter|single (?:letter|vowel|consonant|syllable))\b/i],
+      ["pronoun", "The pronoun moves", /\b(?:pronouns?|first[- ]person|second[- ]person|third[- ]person)\b/i],
+      ["sound", "The sound argues back", /\b(?:arrangement|riff\w*|tempo|melody|instrumental|delivery|deadpan|scream\w*|whisper\w*|production|drums?|guitars?|breakdown|major[- ]key|falsetto)\b/i],
+      ["question", "A question left open", /\b(?:questions?|unanswered|asks)\b/i],
+      ["voices", "A second voice", /\b(?:second voice|two voices|voices|duet|call-and-response|backing vocals?|guest verse|choir|crowd|gang vocals?)\b/i],
+      ["list", "A list that builds", /\b(?:lists?|listing|catalogu\w*|inventor\w*|litany|roll call|enumerat\w*|tally|countdown)\b/i],
+      ["tongue", "Two languages", /\b(?:english|japanese|polish|german|spanish|french|russian|korean|code-switch\w*|bilingual|translat\w*)\b/i],
+    ];
+    const B = [];
+    for (const k in LA) { const e = LA[k]; if (e && e.fable && e.built && playsBy.has(k)) B.push([k, String(e.built)]); }
+    if (B.length >= 500) {
+      const artN = new Map();
+      for (const [k] of B) { const a = k.slice(0, k.indexOf("~")); artN.set(a, (artN.get(a) || 0) + 1); }
+      let named = 0; const hits = FAM.map(() => []);
+      for (const [k, l] of B) { let h = false; FAM.forEach((f, i) => { if (f[2].test(l)) { hits[i].push(k); h = true; } }); if (h) named++; }
+      const devices = FAM.map((f, i) => {
+        const ks = hits[i], share = ks.length / B.length;
+        const byArt = new Map();
+        for (const k of ks) { const a = k.slice(0, k.indexOf("~")); byArt.set(a, (byArt.get(a) || 0) + 1); }
+        const artists = [...byArt.entries()].filter(([a, n]) => n >= 4 && artN.get(a) >= 15)
+          .map(([a, n]) => { const nm = artName.get(a) || a; return { name: nm, artistId: a, hue: hueFor(nm), n, of: artN.get(a), lift: Math.round(n / artN.get(a) / share * 10) / 10 }; })
+          .sort((x, y) => (y.lift - x.lift) || (y.n - x.n)).slice(0, 5);
+        const songs = ks.map(k => [k, playsBy.get(k)]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, pl]) => {
+          const nm = nameBy.get(k) || ["", ""];
+          return { id: k, artist: nm[0], title: nm[1], plays: pl, hue: hueFor(nm[0]), built: LA[k].built };
+        });
+        return { k: f[0], d: f[1], n: ks.length, artists, songs };
+      }).sort((a, b) => b.n - a.n);
+      INSIGHTS.DEVICES = { songs: B.length, named, devices };
+      console.log("devices: " + B.length + " built notes · " + named + " name a device · " + devices.map(d => d.k + " " + d.n).join(" · "));
     }
   }
 

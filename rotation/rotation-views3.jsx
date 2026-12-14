@@ -361,9 +361,31 @@ function YearMonths({ yr, prev, goIf, clickable }) {
 function ThemeWeb({ W, narrow, go }) {
   const names = W.themes.map(t => t.t);
   const start = W.pairs.length ? W.pairs[0][0] : 0;
-  const [sel, setSel] = React.useState(start);
+  // THE STACK (Fuad 2026-12-15: "choose multiple themes and see which songs combine them"). The
+  // selection is a list, up to four. Its FIRST theme is the lead: it throws the arcs and owns the
+  // companion bars. Clicking a theme adds it to the stack or takes it back out; with two or more
+  // stacked, the right-hand column stops showing the lead's own songs and lists the songs that
+  // carry ALL of them. That list needs every read song's theme set, which lives in the lazy
+  // theme-songs.js and is fetched the first time a second theme goes on.
+  const [stack, setStack] = React.useState([start]);
+  const sel = stack[0];
+  const setSel = (i) => setStack(st => (st.indexOf(i) >= 0 ? (st.length > 1 ? st.filter(x => x !== i) : st) : st.length >= 4 ? [...st.slice(0, 3), i] : [...st, i]));
   const [hot, setHot] = React.useState(null);
   const act = hot !== null ? hot : sel;
+  const [TS, setTS] = React.useState(window.ROTATION_THEME_SONGS || null);
+  const many = stack.length > 1;
+  React.useEffect(() => {
+    if (!many || TS) return;
+    return window.ensureShard("theme-songs.js", "ROTATION_THEME_SONGS", () => setTS(window.ROTATION_THEME_SONGS || null));
+  }, [many]);
+  const [comboAll, setComboAll] = React.useState(false);
+  const combo = React.useMemo(() => {
+    if (!many || !TS) return null;
+    let mask = 0; for (const i of stack) mask |= (1 << i);
+    return TS.songs.filter(sg => (sg[3] & mask) === mask);
+  }, [many, TS, stack.join(",")]);
+  const R0 = window.ROTATION;
+  const artistHue = (name) => { const r = R0.byId[R0.slug(name)] || (R0.expById && R0.expById[R0.slug(name)]); return r && r.hue != null ? r.hue : hashInt(String(name), 0) % 360; };
   const hue = (i) => ST_THEME_HUE(names[i]);
   const order = React.useMemo(() => names.map((_, i) => i).sort((a, b) => hue(a) - hue(b)), [W]);
   const comps = (a) => W.pairs.filter(p => p[0] === a || p[1] === a)
@@ -388,8 +410,8 @@ function ThemeWeb({ W, narrow, go }) {
       {narrow ? (
         <div className="st-tw-chips" ref={chipsRef}>
           {names.map((_, i) => (
-            <button key={i} className="st-tw-chip" data-on={sel === i ? "true" : undefined} onClick={() => setSel(i)}
-              style={sel === i ? { borderColor: col(i), color: col(i, 0.86, 0.11) } : undefined}>
+            <button key={i} className="st-tw-chip" data-on={stack.indexOf(i) >= 0 ? "true" : undefined} onClick={() => setSel(i)}
+              style={stack.indexOf(i) >= 0 ? { borderColor: col(i), color: col(i, 0.86, 0.11) } : undefined}>
               <i style={{ background: col(i) }} />{names[i]}
             </button>
           ))}
@@ -404,12 +426,19 @@ function ThemeWeb({ W, narrow, go }) {
               strokeLinecap="round" opacity={Math.min(1, 0.28 + (c.lift - 1) * 0.5).toFixed(2)} />;
           })}
           {order.map(i => {
-            const on = i === act, linked = C.some(c => c.j === i && c.lift >= 1);
+            const on = i === act || stack.indexOf(i) >= 0, linked = C.some(c => c.j === i && c.lift >= 1);
             const r = 2.6 + Math.sqrt(W.themes[i].plays / maxPlays) * 4.2;
             return (
               <g key={i} style={{ cursor: "pointer" }} onMouseEnter={() => setHot(i)} onClick={() => setSel(i)}
                 opacity={on || linked ? 1 : 0.42}>
-                <rect x={xOf(i) - 13} y={BASE - 16} width="26" height="128" fill="transparent" />
+                {/* HIT AREAS FOLLOW THE LABEL. Each theme used to own an upright 26px column under its dot,
+                    but the labels run down and to the right at 52 degrees — so a label lay under the
+                    columns of the next four themes, and pointing at it lit one of those instead. The
+                    target is now a disc on the dot plus a strip rotated with the text; neighbouring
+                    strips sit 18px apart across their length, so they cannot overlap. */}
+                <circle cx={xOf(i)} cy={BASE} r="10" fill="transparent" />
+                <rect x={xOf(i) - 4} y={BASE + 3} width={names[i].length * 6 + 14} height="15" fill="transparent"
+                  transform={"rotate(52 " + xOf(i) + " " + (BASE + 13) + ")"} />
                 <circle cx={xOf(i)} cy={BASE} r={on ? r + 1.6 : r} fill={on ? col(i) : "var(--bg)"} stroke={col(i)} strokeWidth="1.6" />
                 <text x={xOf(i)} y={BASE + 13} transform={"rotate(52 " + xOf(i) + " " + (BASE + 13) + ")"} textAnchor="start" fontSize="9.5"
                   fontFamily="var(--mono)" letterSpacing=".04em" fill={on ? col(i, 0.86, 0.11) : "var(--ink-soft)"}>{names[i]}</text>
@@ -418,11 +447,21 @@ function ThemeWeb({ W, narrow, go }) {
           })}
         </svg>
       )}
+      <div className="st-tw-stack">
+        <span className="st-tw-stack-l">{many ? "stacked" : "selected"}</span>
+        {stack.map((i, k) => (
+          <button key={i} className="st-tw-chip" data-on="true" onClick={() => setSel(i)} disabled={stack.length === 1}
+            style={{ borderColor: col(i), color: col(i, 0.86, 0.11) }} title={stack.length > 1 ? "take " + names[i] + " off the stack" : names[i]}>
+            <i style={{ background: col(i) }} />{names[i]}{stack.length > 1 ? <b>×</b> : null}
+          </button>
+        ))}
+        <span className="st-tw-stack-h">{stack.length >= 4 ? "four is the limit — a new pick replaces the last" : "pick another theme to stack it"}</span>
+      </div>
       <div className="st-tw-detail">
         <div>
           <div className="st-yir-h"><span style={{ color: col(act, 0.84, 0.12) }}>{T.t}</span> · {fmt(T.n)} songs · keeps company with</div>
           {near.length ? near.map(c => (
-            <div key={c.j} className="st-tw-comp" onMouseEnter={() => setHot(null)} onClick={() => setSel(c.j)} title={"select " + names[c.j]}>
+            <div key={c.j} className="st-tw-comp" onMouseEnter={() => setHot(null)} onClick={() => setSel(c.j)} title={(stack.indexOf(c.j) >= 0 ? "take off the stack: " : "stack with: ") + names[c.j]}>
               <span className="st-tw-cn"><i style={{ background: col(c.j) }} />{names[c.j]}</span>
               <div className="st-tw-track"><div style={{ width: (c.lift / maxLift * 100) + "%", borderColor: col(c.j), background: "oklch(0.70 0.14 " + hue(c.j) + " / 0.16)" }} /></div>
               <span className="st-tw-num"><b>{c.lift.toFixed(1)}×</b> {c.n} songs · {Math.round(c.n / T.n * 100)}%</span>
@@ -430,6 +469,31 @@ function ThemeWeb({ W, narrow, go }) {
           )) : <div className="st-sub" style={{ marginTop: 4 }}>Nothing meets it more often than chance — it mostly travels alone.</div>}
           <div className="st-tw-key">bar = how many times more often than chance the two share a song · % = share of this theme's songs</div>
         </div>
+        {many ? (
+          <div>
+            <div className="st-yir-h">Songs that carry all {stack.length}{combo ? " · " + fmt(combo.length) : ""}</div>
+            {!combo ? <div className="st-sub" style={{ marginTop: 4 }}>Reading the theme sets…</div>
+              : !combo.length ? <div className="st-sub" style={{ marginTop: 4 }}>No read song carries all of these. Take one off the stack.</div>
+              : (comboAll ? combo.slice(0, 40) : combo.slice(0, 6)).map((sg, k) => {
+                const an = TS.artists[sg[0]];
+                return (
+                  <div key={k} className="st-row" data-link={true} onClick={() => go("track", R0.slug(an) + "~" + R0.slug(sg[1]))}>
+                    <GenCover hue={artistHue(an)} name={an} size={34} radius={4} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="st-row-name" style={{ fontStyle: "italic" }}>{sg[1]}</div>
+                      <div className="st-row-sub">{an} · {fmt(sg[2])} plays</div>
+                      {sg[4] ? <div className="st-means">{sg[4]}</div> : null}
+                    </div>
+                  </div>
+                );
+              })}
+            {combo && combo.length > 6 ? (
+              <button className="st-more" onClick={() => setComboAll(v => !v)} aria-expanded={comboAll}>
+                {comboAll ? "show fewer" : "show " + Math.min(40, combo.length) + (combo.length > 40 ? " of " + fmt(combo.length) : "")}
+              </button>
+            ) : null}
+          </div>
+        ) : (
         <div>
           <div className="st-yir-h">What it sounds like here</div>
           {T.songs.map(sg => (
@@ -439,6 +503,134 @@ function ThemeWeb({ W, narrow, go }) {
                 <div className="st-row-name" style={{ fontStyle: "italic" }}>{sg.title}</div>
                 <div className="st-row-sub">{sg.artist} · {fmt(sg.plays)} plays</div>
                 {sg.means ? <div className="st-means">{sg.means}</div> : null}
+              </div>
+            </div>
+          ))}
+        </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── ThemeYears: the reads' themes through time ───────────────────────────────────────────────
+// (2026-12-15.) Lyrical diet stacks a classifier's eighteen buckets by year. This is the same
+// question asked of the READS: for each year, how much of that year's read listening fell on a
+// song carrying each theme. Drawn as a grid — a theme per row, a year per column, the cell's
+// depth the theme's share that year measured against the theme's own best year — and the rows
+// are ordered by WHEN each theme weighed most, so the colour drifts from the top-left to the
+// bottom-right and the eye gets the whole migration at once. The strip above the columns is the
+// honesty row: how much of each year has a read at all. The outlined cell is the theme's peak.
+function ThemeYears({ TY, narrow, go }) {
+  const [hi, setHi] = React.useState(null);     // [theme index, year index]
+  const [all, setAll] = React.useState(false);
+  const Y = TY.years, n = Y.length;
+  const rows = React.useMemo(() => TY.themes.map((t, i) => {
+    const tot = t.v.reduce((a, b) => a + b, 0) || 1;
+    return { ...t, i, com: t.v.reduce((a, b, j) => a + b * j, 0) / tot, max: Math.max(1, ...t.v) };
+  }).sort((a, b) => a.com - b.com), [TY]);
+  const shown = narrow && !all ? rows.slice(0, 10) : rows;
+  const cols = { gridTemplateColumns: "repeat(" + n + ", minmax(0, 1fr))" };
+  const R = hi ? rows.find(r => r.i === hi[0]) : null;
+  return (
+    <div className="st-ty" onMouseLeave={() => setHi(null)}>
+      <div className="st-ty-row st-ty-head">
+        <span className="st-ty-name">how much of the year is read</span>
+        <div className="st-ty-cells" style={cols}>
+          {Y.map((y, j) => <i key={y} className="st-ty-cov" title={y + " — " + TY.cov[j] + "% of plays have a read"}><b style={{ height: Math.max(2, TY.cov[j] / 100 * 16) }} /></i>)}
+        </div>
+        <span className="st-ty-now">{TY.cov[0]}% → {TY.cov[n - 1]}%</span>
+      </div>
+      {shown.map(r => {
+        const h = ST_THEME_HUE(r.t);
+        return (
+          <div key={r.t} className="st-ty-row" data-on={hi && hi[0] === r.i ? "true" : undefined}>
+            <span className="st-ty-name"><i style={{ background: "oklch(0.70 0.15 " + h + ")" }} />{r.t}</span>
+            <div className="st-ty-cells" style={cols}>
+              {r.v.map((v, j) => (
+                <i key={j} onMouseEnter={() => setHi([r.i, j])} onClick={() => setHi([r.i, j])}
+                  style={{ background: "oklch(0.70 0.15 " + h + " / " + (0.05 + 0.85 * v / r.max).toFixed(2) + ")",
+                    boxShadow: j === r.pk ? "inset 0 0 0 1px oklch(0.88 0.09 " + h + ")" : hi && hi[0] === r.i && hi[1] === j ? "inset 0 0 0 1px var(--ink)" : undefined }} />
+              ))}
+            </div>
+            <span className="st-ty-now">{Math.round(r.v[n - 1] / 10)}%
+              <small style={{ color: r.d > 0 ? "oklch(0.78 0.13 150)" : r.d < 0 ? "oklch(0.72 0.14 25)" : undefined }}>{r.d > 0 ? "+" : ""}{(r.d / 10).toFixed(1)}</small></span>
+          </div>
+        );
+      })}
+      <div className="st-ty-row st-ty-axis">
+        <span className="st-ty-name" />
+        <div className="st-ty-cells" style={cols}>{Y.map((y, j) => <span key={y}>{(n - 1 - j) % 2 === 0 ? "’" + String(y).slice(2) : ""}</span>)}</div>
+        <span className="st-ty-now">now<small>since</small></span>
+      </div>
+      {narrow && rows.length > 10 && (
+        <button className="st-more" onClick={() => setAll(v => !v)} aria-expanded={all}>{all ? "show fewer" : "show all " + rows.length}</button>
+      )}
+      <div className="st-ty-read">
+        {R ? (
+          <>
+            <b>{Y[hi[1]]}</b> · <span style={{ color: "oklch(0.84 0.12 " + ST_THEME_HUE(R.t) + ")" }}>{R.t}</span> — on {(R.v[hi[1]] / 10).toFixed(1)}% of that year's read
+            plays{hi[1] === R.pk ? ", its peak" : ""}.
+            {R.song ? <> In {Y[R.pk]}, its biggest year, the song that carried it most was{" "}
+              <b className="st-inline-link" data-link={true} onClick={() => go("track", R.song.id)}>{R.song.title}</b> by {R.song.artist}.</> : null}
+          </>
+        ) : <i>Each cell is a theme's share of one year, shaded against its own best year; the outlined cell is that peak. {narrow ? "Tap" : "Hover"} any cell.</i>}
+      </div>
+    </div>
+  );
+}
+
+// ── DeviceCensus: how the songs are built ────────────────────────────────────────────────────
+// (2026-12-15.) Every read carries a one-line note on the single device that makes the song work.
+// INSIGHTS.DEVICES sorts those notes by the words they themselves use (the build comment has the
+// rule and its limit: a note that names none of these moves is not counted, and the page says how
+// many that is). Ranked bars for the moves; pick one and the two columns under it answer who leans
+// on it — artists by LIFT, their share of read songs using it over the library's — and what it
+// looks like, in the note's own words, on the most-played songs that use it.
+const ST_DEVICE_HUE = { repeat: 300, title: 45, ending: 20, mask: 335, breaks: 5, grammar: 200, borrowed: 100, swap: 170,
+  pronoun: 240, sound: 140, question: 270, voices: 62, list: 82, tongue: 220 };
+function DeviceCensus({ DV, narrow, go, hasPage }) {
+  const [sel, setSel] = React.useState(0);
+  const max = Math.max(...DV.devices.map(d => d.n));
+  const D = DV.devices[sel] || DV.devices[0];
+  const hue = (d) => (ST_DEVICE_HUE[d.k] != null ? ST_DEVICE_HUE[d.k] : hashInt(String(d.k), 5) % 360);
+  const maxLift = Math.max(1.5, ...D.artists.map(a => a.lift));
+  return (
+    <div className="st-dv">
+      <div className="st-dv-bars">
+        {DV.devices.map((d, i) => (
+          <div key={d.k} className="st-dv-row" data-on={i === sel ? "true" : undefined} onClick={() => setSel(i)}
+            title={d.n + " of " + DV.songs + " read songs"}>
+            <span className="st-dv-name" style={i === sel ? { color: "oklch(0.86 0.11 " + hue(d) + ")" } : undefined}>{d.d}</span>
+            <div className="st-dv-track">
+              <div style={{ width: (d.n / max * 100) + "%", borderColor: "oklch(0.70 0.14 " + hue(d) + " / " + (i === sel ? 1 : 0.6) + ")",
+                background: "oklch(0.70 0.14 " + hue(d) + " / " + (i === sel ? 0.36 : 0.12) + ")" }} />
+            </div>
+            <span className="st-dv-num"><b>{fmt(d.n)}</b> {(d.n / DV.songs * 100).toFixed(1)}%</span>
+          </div>
+        ))}
+      </div>
+      <div className="st-tw-detail">
+        <div>
+          <div className="st-yir-h"><span style={{ color: "oklch(0.84 0.12 " + hue(D) + ")" }}>{D.d}</span> · who leans on it</div>
+          {D.artists.length ? D.artists.map(a => (
+            <div key={a.artistId} className="st-tw-comp" data-link={hasPage(a.artistId)} onClick={() => hasPage(a.artistId) && go("artist", a.artistId)}>
+              <span className="st-tw-cn">{a.name}</span>
+              <div className="st-tw-track"><div style={{ width: (a.lift / maxLift * 100) + "%", borderColor: "oklch(0.70 0.14 " + a.hue + ")", background: "oklch(0.70 0.14 " + a.hue + " / 0.16)" }} /></div>
+              <span className="st-tw-num"><b>{a.lift.toFixed(1)}×</b> {a.n} of {a.of}</span>
+            </div>
+          )) : <div className="st-sub" style={{ marginTop: 4 }}>No artist with enough read songs leans on it more than the library does.</div>}
+          <div className="st-tw-key">bar = the artist's share of read songs using it, against the library's · n of m = their read songs</div>
+        </div>
+        <div>
+          <div className="st-yir-h">For instance</div>
+          {D.songs.map(sg => (
+            <div key={sg.id} className="st-row" data-link={true} onClick={() => go("track", sg.id)}>
+              <GenCover hue={sg.hue} name={sg.artist} size={34} radius={4} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="st-row-name" style={{ fontStyle: "italic" }}>{sg.title}</div>
+                <div className="st-row-sub">{sg.artist} · {fmt(sg.plays)} plays</div>
+                <div className="st-means">{sg.built}</div>
               </div>
             </div>
           ))}
@@ -1094,6 +1286,18 @@ function StoriesView({ t, go, seed }) {
             </div>
             <div className="st-sub">{otd.plays} of the {fmt(otd.total)} plays you've ever logged on this date —
               more than any other artist.</div>
+            {/* the date's single most-played song, with its one-line reading where it has been read
+                (2026-12-15) — the hero opens on a name; this gives it something to say */}
+            {otd.song ? (
+              <div className="st-row st-otd-song" data-link={true} onClick={() => go("track", otd.song.id)}>
+                <GenCover hue={otd.song.hue} name={otd.song.artist} size={40} radius={4} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="st-row-name" style={{ fontStyle: "italic" }}>{otd.song.title}</div>
+                  <div className="st-row-sub">the song of the date · {otd.song.artist} · {otd.song.plays} plays on a {todayLabel}</div>
+                  <Means t={otd.song} />
+                </div>
+              </div>
+            ) : null}
           </section>
         )}
 
@@ -2329,7 +2533,7 @@ function StoriesView({ t, go, seed }) {
                 Each attended show, plays in the 30 days before vs after — <b style={{ color: "var(--ink)" }}>{CE.boostShare}%</b> of
                 {" "}{CE.gigs} measurable gigs lifted the month that followed.
               </div>
-              <div style={{ display: "grid", gap: 7, marginTop: 14, maxWidth: 560 }}>
+              <div style={{ display: "grid", gap: 7, marginTop: 14 }}>
                 {CE.boosted.map(b => (
                   <div key={b.artist + b.date} className="st-row" data-link={clickable(b.artist)} onClick={() => goIf(b.artist)}>
                     <GenCover hue={b.hue} name={b.artist} size={36} radius={4} />
@@ -2379,7 +2583,7 @@ function StoriesView({ t, go, seed }) {
                 {sp && sp.after > sp.before && sp.after >= 10
                   ? <> The sharpest case: <b style={{ color: "var(--ink)" }}>{sp.t}</b> went {sp.before} → {sp.after} plays in the month after you {verb(sp.k)} it.</> : null}
               </div>
-              <div style={{ display: "grid", gap: 7, marginTop: 14, maxWidth: 640 }}>
+              <div style={{ display: "grid", gap: 7, marginTop: 14 }}>
                 {shown.map(w => (
                   <div key={w.c} className="st-row" data-link={hasPage(w.artistId)} onClick={() => hasPage(w.artistId) && go("artist", w.artistId)}>
                     <GenCover hue={w.hue} name={w.artist} size={36} radius={4}
@@ -2454,7 +2658,7 @@ function StoriesView({ t, go, seed }) {
                     {" "}{drift.moverYear ? drift.moverYear.year : "—"} — now {Math.round(drift.mover.after * 100)}% of what
                     we can place; {A.years[0].year} was {Math.round(A.years[0].US * 100)}% American.
                   </div>
-                  <div className="st-arc">
+                  <div className="st-arc st-arc-2">
                     {A.countries.map(c => {
                       const series = A.years.map(y => y[c.code] || 0);
                       const now = series[series.length - 1];
@@ -2775,7 +2979,7 @@ function StoriesView({ t, go, seed }) {
               <div className="st-sub">
                 Across {fmt(L.covered)} songs with detectable lyrics, {L.shares[1] ? <>the biggest non-English voice is <b style={{ color: "var(--ink)" }}>{L.shares[1].name}</b>{L.shares[2] ? <>, then {L.shares[2].name}</> : null}</> : null}{topNon ? <> — most-played: <b className="st-inline-link" data-link={clickable(topNon.artist)} onClick={() => go("track", topNon.id)}>{topNon.title}</b> ({topNon.langName}, {fmt(topNon.plays)} plays)</> : null}.
               </div>
-              <div style={{ display: "grid", gap: 7, marginTop: 18, maxWidth: 520 }}>
+              <div style={{ display: "grid", gap: 7, marginTop: 18 }}>
                 {top.map(s => (
                   <div key={s.lang} style={{ display: "grid", gridTemplateColumns: "84px 1fr 54px", gap: 10, alignItems: "center" }}>
                     <span style={{ fontSize: 12.5, color: s.lang === "en" ? "var(--ink-soft)" : "var(--ink)" }}>{s.name}</span>
@@ -2940,7 +3144,7 @@ function StoriesView({ t, go, seed }) {
                       Year by year it reads <b style={{ color: "var(--ink)" }}>{modal}</b> — the darkest-sounding
                       year was {darkest.year} ({darkest.aud}){last.aud > darkest.aud + 3 ? <>, brightened to {last.aud} since</> : null}.
                     </div>
-                    <div className="st-arc">
+                    <div className="st-arc st-arc-2">
                       <div className="st-arc-row">
                         <div className="st-arc-head"><span className="st-arc-name">Sounds</span>
                           <span className="st-arc-now" style={{ color: "oklch(0.72 0.15 145)" }}>{last.aud}</span></div>
@@ -3218,6 +3422,31 @@ function StoriesView({ t, go, seed }) {
           );
         })()}
 
+        {/* THEMES THROUGH THE YEARS (2026-12-15) — first of the three modules built on the reads. The
+            diet above is a classifier's volume by year; this is the reads' themes by year, including
+            the ones the classifier has no bucket for. See ThemeYears for the reading of the grid. */}
+        {I.THEME_YEARS && I.THEME_YEARS.themes && I.THEME_YEARS.themes.length >= 8 && (() => {
+          const TY = I.THEME_YEARS;
+          const up = TY.themes.slice().sort((a, b) => b.d - a.d)[0], dn = TY.themes.slice().sort((a, b) => a.d - b.d)[0];
+          const n = TY.years.length;
+          return (
+            <section className="st-card st-hero">
+              <div className="st-label">Themes through the years</div>
+              <div className="st-big">
+                <em style={{ color: "oklch(0.80 0.13 " + ST_THEME_HUE(up.t) + ")" }}>{up.t}</em> is up <em>{(up.d / 10).toFixed(1)}</em> points
+                since your first years; <em style={{ color: "oklch(0.80 0.13 " + ST_THEME_HUE(dn.t) + ")" }}>{dn.t}</em> is down <em>{Math.abs(dn.d / 10).toFixed(1)}</em>.
+              </div>
+              <div className="st-sub">
+                The reads again, by year: how much of each year's read listening fell on a song carrying the theme. Rows run from
+                the themes that weighed most early down to the ones that weigh most now, so the colour drifts down and to the right.
+                The strip on top is the caveat — <b style={{ color: "var(--ink)" }}>{TY.cov[0]}%</b> of {TY.years[0]} has a read,{" "}
+                <b style={{ color: "var(--ink)" }}>{TY.cov[n - 1]}%</b> of {TY.years[n - 1]}.
+              </div>
+              <ThemeYears TY={TY} narrow={narrowFeed} go={go} />
+            </section>
+          );
+        })()}
+
         {/* WHAT TRAVELS TOGETHER (2026-12-15) — the reads' own module. Lyrical diet above measures
             how much of each theme is played, from a classifier; this is read from the songs that
             carry a full read, each naming up to four themes, and asks which of them keep turning up
@@ -3242,6 +3471,33 @@ function StoriesView({ t, go, seed }) {
                 Pick a theme to see its company and what it sounds like here.
               </div>
               <ThemeWeb W={TW} narrow={narrowFeed} go={go} />
+            </section>
+          );
+        })()}
+
+        {/* HOW THE SONGS ARE BUILT (2026-12-15) — the third reads module, and the last evidence
+            before The Reading: the devices the songs keep using, sorted from each read's own
+            "how it's built" note. See DeviceCensus, and the DEVICES comment in build-data.js for
+            the rule and its limit. */}
+        {I.DEVICES && I.DEVICES.devices && I.DEVICES.devices.length >= 6 && (() => {
+          const DV = I.DEVICES, top = DV.devices[0];
+          // the single sharpest lean: the artist furthest above the library on any move, with real support
+          let lean = null;
+          for (const d of DV.devices) for (const a of d.artists) if (a.n >= 6 && (!lean || a.lift > lean.a.lift)) lean = { d, a };
+          return (
+            <section className="st-card st-hero">
+              <div className="st-label">How the songs are built</div>
+              <div className="st-big">
+                The commonest move in the songs you've had read: <em>{top.d.toLowerCase()}</em> — <em>{fmt(top.n)}</em> of them.
+              </div>
+              <div className="st-sub">
+                Sorted from the one-line “how it's built” note every read carries, by the words the notes themselves use. A song can
+                sit under several moves; <b style={{ color: "var(--ink)" }}>{Math.round((1 - DV.named / DV.songs) * 100)}%</b> of the {fmt(DV.songs)} notes
+                name none of these and aren't counted.
+                {lean ? <> The sharpest lean: <b style={{ color: "var(--ink)" }}>{lean.a.name}</b> on <b style={{ color: "var(--ink)" }}>{lean.d.d.toLowerCase()}</b> —{" "}
+                  {lean.a.n} of {lean.a.of} read songs, {lean.a.lift.toFixed(1)}× the library's rate.</> : null}
+              </div>
+              <DeviceCensus DV={DV} narrow={narrowFeed} go={go} hasPage={hasPage} />
             </section>
           );
         })()}
@@ -3656,6 +3912,11 @@ function StoriesView({ t, go, seed }) {
         .st-tw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: none; border: 1px solid var(--rule);
           border-radius: 999px; color: var(--ink-soft); font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; cursor: pointer; }
         .st-tw-chip i { width: 7px; height: 7px; border-radius: 50%; }
+        .st-tw-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+        .st-tw-stack-l, .st-tw-stack-h { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+        .st-tw-stack-h { margin-left: 4px; text-transform: none; letter-spacing: .04em; }
+        .st-tw-stack .st-tw-chip b { font-weight: 400; margin-left: 2px; opacity: .7; }
+        .st-tw-stack .st-tw-chip:disabled { cursor: default; }
         .st-tw-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 16px; }
         .st-tw-comp { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 6px;
           margin: 0 -6px; border-radius: 5px; cursor: pointer; transition: background .15s ease; }
@@ -3676,6 +3937,51 @@ function StoriesView({ t, go, seed }) {
         @media (prefers-reduced-motion: reduce) {
           .st-os-seg, .st-os-rest, .st-ym-bar, .st-ym-ghost, .st-thp-mix i, .st-tw-track div { transition: none; }
         }
+        /* ── right-edge alignment (2026-12-15) ── every row list runs the full card, so its right-hand
+           figures sit on the card's right edge like the rest of the feed; an arc chart with no
+           third column gives that column back to its lines */
+        .st-arc-2 .st-arc-row { grid-template-columns: 200px minmax(0, 1fr); }
+        .st-arc-2 + .st-arc-axis { padding-right: 0; }
+        @media (max-width: 760px) { .st-arc-2 .st-arc-row { grid-template-columns: minmax(0, 1fr); } }
+        .st-otd-song { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); border-radius: 0; }
+        /* ── themes through the years · device census (2026-12-15) ── */
+        .st-ty { margin-top: 16px; }
+        .st-ty-row { display: grid; grid-template-columns: 196px minmax(0, 1fr) 76px; gap: 12px; align-items: center; padding: 1.5px 0; }
+        .st-ty-name { font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+        .st-ty-name i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 7px; }
+        .st-ty-row[data-on="true"] .st-ty-name { color: var(--ink); }
+        .st-ty-cells { display: grid; gap: 2px; }
+        .st-ty-cells > i { display: block; height: 15px; border-radius: 2px; cursor: crosshair; }
+        .st-ty-now { font-family: var(--serif); font-style: italic; font-size: 13.5px; text-align: right; white-space: nowrap; }
+        .st-ty-now small { font-family: var(--mono); font-style: normal; font-size: 9px; margin-left: 6px; color: var(--ink-faint); }
+        .st-ty-head .st-ty-name, .st-ty-axis .st-ty-now { font-family: var(--mono); font-style: normal; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+        .st-ty-head .st-ty-now { font-family: var(--mono); font-style: normal; font-size: 9.5px; color: var(--ink-faint); }
+        .st-ty-head { margin-bottom: 5px; }
+        .st-ty-cells > .st-ty-cov { height: 16px; display: flex; align-items: flex-end; cursor: default; background: none; }
+        .st-ty-cov b { display: block; width: 100%; border-radius: 1.5px 1.5px 0 0; background: var(--rule-2); }
+        .st-ty-axis { margin-top: 3px; }
+        .st-ty-axis .st-ty-cells span { text-align: center; font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
+        .st-ty-read { margin-top: 10px; min-height: 2.9em; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+        .st-ty-read b { color: var(--ink); }
+        .st-ty-read i { font-style: normal; color: var(--ink-faint); }
+        .st-dv { margin-top: 14px; }
+        .st-dv-bars { display: grid; gap: 1px; }
+        .st-dv-row { display: grid; grid-template-columns: 210px minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 4px 6px; margin: 0 -6px;
+          border-radius: 5px; cursor: pointer; transition: background .15s ease; }
+        .st-dv-row:hover, .st-dv-row[data-on="true"] { background: var(--bg-3); }
+        .st-dv-name { font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+        .st-dv-track { height: 12px; }
+        .st-dv-track div { box-sizing: border-box; height: 100%; min-width: 4px; border: 1px solid; border-radius: 2px; transition: background .15s ease, border-color .15s ease; }
+        .st-dv-num { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); text-align: right; white-space: nowrap; }
+        .st-dv-num b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 14px; color: var(--ink); margin-right: 6px; }
+        @media (max-width: 700px) {
+          .st-ty-row { grid-template-columns: minmax(0, 1fr) 70px; row-gap: 3px; padding: 4px 0; }
+          .st-ty-name { grid-column: 1 / -1; }
+          .st-ty-cells > i { height: 13px; }
+          .st-dv-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+          .st-dv-track { grid-column: 1 / -1; grid-row: 2; }
+        }
+        @media (prefers-reduced-motion: reduce) { .st-dv-track div, .st-dv-row, .st-ty-name { transition: none; } }
         .st-sg-hold { min-height: 96px; }
         @media (max-width: 700px) { .st-sg-hold { min-height: 150px; } }
         .st-life { display: grid; gap: 2px; }
