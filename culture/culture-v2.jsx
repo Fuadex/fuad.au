@@ -138,7 +138,7 @@ if (!window.CULTURE) window.CULTURE = { ITEMS: [], REGION_COLORS: {}, DECADE_COL
 // preload a few seconds after boot so they're usually resident before the first click.
 // Injected URLs reuse the page's shared manual ?v= epoch (see index.html note).
 const LAZY_SETS = {
-  reader:   ['cast_data.js', 'omdb_data.js', 'books_data.js', 'game_imdb.js', 'filmweb_notes.js', 'notes_en.js', 'tmdb_data.js', 'script_mood.js', 'interpretations.js'],
+  reader:   ['cast_data.js', 'omdb_data.js', 'books_data.js', 'game_imdb.js', 'filmweb_notes.js', 'notes_en.js', 'tmdb_data.js', 'script_mood.js', 'interpretations.js', 'rotation_links.js'],
   wishlist: ['wishlist.js', 'wishlist_cast.js', 'wishlist_pred.js', 'wishlist_blurbs.js'],
 };
 const _lazyState = {};   // set name → 'loading' | 'done'
@@ -2314,6 +2314,20 @@ function Reader({ item, onClose, onJump, allItems, otherItems, library, onFilter
               {item.composer && <span><span className="crew-role">Score</span> {item.composer}</span>}
             </div>
           )}
+          {/* IN ROTATION (2026-12-15) — the way back from the Rotation cross-reference. rotation_links.js
+              is written by rotation/build-data.js: one row per item whose music has been played
+              there, [artist, artist slug, plays]. Absent row or absent file = no line. */}
+          {(() => {
+            const rl = window.CULTURE_ROTATION && window.CULTURE_ROTATION[item.id];
+            if (!rl) return null;
+            return (
+              <div className="reader-crew reader-rotation">
+                <span><span className="crew-role">In Rotation</span>{' '}
+                  <a className="meta-link" href={'/rotation/#artist/' + rl[1]} style={{ color: 'inherit', textDecoration: 'none' }}
+                    title="open the artist in Rotation">{rl[0]} — {rl[2].toLocaleString('en-US')} {rl[2] === 1 ? 'play' : 'plays'} of its music ↗</a></span>
+              </div>
+            );
+          })()}
           {item.cast && item.cast.length > 0 && (
             <div className="reader-cast">
               <span className="reader-cast-label">Cast</span>

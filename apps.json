@@ -222,6 +222,7 @@
         "badges.js",
         "script_mood.js",
         "interpretations.js",
+        "rotation_links.js",
         "seen.md",
         "screens-upcoming.md",
         "screens-upcoming.json",

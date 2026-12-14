@@ -83,6 +83,165 @@ function StHold({ children, className }) {
   return <div ref={ref} className={className}>{children}</div>;
 }
 
+// ── StCuts: a list that folds on a phone ─────────────────────────────────────────────────────
+// (2026-12-15.) At 344px the feed was ~37,000px tall, most of it tile grids that sit three-across
+// on a desktop and one-per-row on a phone. StCuts renders its children into the same container
+// it replaces; on a narrow viewport it shows the first few and puts the rest behind the feed's
+// own st-more toggle. On a wide viewport it is exactly the div it replaced.
+function StCuts({ children, className, style, narrow, rest }) {
+  const [open, setOpen] = React.useState(false);
+  const kids = React.Children.toArray(children);
+  const cap = narrow ? (rest || 4) : kids.length;
+  return (
+    <>
+      <div className={className} style={style}>{open ? kids : kids.slice(0, cap)}</div>
+      {kids.length > cap && (
+        <button className="st-more" onClick={() => setOpen(v => !v)} aria-expanded={open}>
+          {open ? "show fewer" : "show all " + kids.length}
+        </button>
+      )}
+    </>
+  );
+}
+
+// ── TurnChart: When the taste turned, as one chart ───────────────────────────────────────────
+// (2026-12-15, Fuad: "more insightful and better info vis".) The module used to be two thin
+// sparklines with a number beside each. The claim it makes is about a CROSSING — the year more
+// than half of what you found sat under 50k listeners — so the chart now draws the line being
+// crossed: both shares on one 0–100% frame, a dashed rule at half, the turn year marked where
+// the upper line goes through it, and the year you found the most sub-10k artists ringed.
+// Hover or drag across it and the readout names the year in counts, not only percentages.
+// Two canvases by viewport (see Who rose, who fell): text is drawn at its real size on a phone.
+function TurnChart({ D, turn, narrow }) {
+  const [hi, setHi] = React.useState(null);
+  const W = narrow ? 320 : 720, H = narrow ? 176 : 196;
+  const L = narrow ? 30 : 40, R = 12, T = 24, B = 24;
+  const n = D.length;
+  const x = (i) => L + (n > 1 ? i / (n - 1) : 0) * (W - L - R);
+  const y = (v) => T + (1 - v) * (H - T - B);
+  const s50 = D.map(d => d.under50k / d.withStats), s10 = D.map(d => d.under10k / d.withStats);
+  const line = (sr) => sr.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+  const area = (sr) => line(sr) + " L" + x(n - 1).toFixed(1) + " " + y(0).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(0).toFixed(1) + " Z";
+  const C50 = "var(--accent)", C10 = "oklch(0.78 0.12 200)";
+  const ti = turn ? D.findIndex(d => d.year === turn.year) : -1;
+  let pk = 0; for (let i = 1; i < n; i++) if (D[i].under10k > D[pk].under10k) pk = i;
+  const pick = (clientX, el) => {
+    const r = el.getBoundingClientRect();
+    const px = (clientX - r.left) / Math.max(r.width, 1) * W;
+    setHi(Math.max(0, Math.min(n - 1, Math.round((px - L) / Math.max(W - L - R, 1) * (n - 1)))));
+  };
+  const step = narrow ? 4 : 2;
+  const d = hi !== null ? D[hi] : D[n - 1];
+  const pct = (a, b) => Math.round(a / b * 100);
+  const anchor = (i) => (i > n * 0.75 ? "end" : i < n * 0.2 ? "start" : "middle");
+  return (
+    <div className="st-tc">
+      <div className="st-tc-legend">
+        <span><i style={{ background: C50 }} />under 50k listeners <b>{pct(D[n - 1].under50k, D[n - 1].withStats)}%</b></span>
+        <span><i style={{ background: C10 }} />under 10k <b>{pct(D[n - 1].under10k, D[n - 1].withStats)}%</b></span>
+      </div>
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ display: "block", overflow: "visible", touchAction: "pan-y" }}
+        onMouseMove={(e) => pick(e.clientX, e.currentTarget)} onMouseLeave={() => setHi(null)}
+        onTouchStart={(e) => pick(e.touches[0].clientX, e.currentTarget)} onTouchMove={(e) => pick(e.touches[0].clientX, e.currentTarget)}>
+        {[0, 0.5, 1].map(v => (
+          <g key={v}>
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--rule)" strokeWidth="1" strokeDasharray={v === 0.5 ? "3 4" : undefined} />
+            <text x={L - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fontFamily="var(--mono)" fill="var(--ink-faint)">{v === 0.5 ? "half" : (v * 100) + "%"}</text>
+          </g>
+        ))}
+        {D.map((dd, i) => (i % step === 0 || i === n - 1) && (i === n - 1 || n - 1 - i >= step * 0.6) ? (
+          <text key={dd.year} x={x(i)} y={H - 7} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"} fontSize="9"
+            fontFamily="var(--mono)" fill="var(--ink-faint)" letterSpacing=".06em">{dd.year}</text>
+        ) : null)}
+        <path d={area(s50)} fill={C50} opacity="0.10" />
+        <path d={area(s10)} fill={C10} opacity="0.12" />
+        <path d={line(s50)} fill="none" stroke={C50} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line(s10)} fill="none" stroke={C10} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+        {ti >= 0 && (
+          <g>
+            <line x1={x(ti)} x2={x(ti)} y1={T - 4} y2={y(0)} stroke="var(--ink-soft)" strokeWidth="1" strokeDasharray="2 3" />
+            <circle cx={x(ti)} cy={y(s50[ti])} r="3.4" fill="var(--bg)" stroke={C50} strokeWidth="1.8" />
+            <text x={x(ti)} y={T - 9} textAnchor={anchor(ti)} fontSize="9.5" fontFamily="var(--mono)" fill="var(--ink)" letterSpacing=".06em">
+              {D[ti].year} · past half
+            </text>
+          </g>
+        )}
+        <g>
+          <circle cx={x(pk)} cy={y(s10[pk])} r="3.4" fill="var(--bg)" stroke={C10} strokeWidth="1.8" />
+          <text x={x(pk)} y={y(s10[pk]) - 9} textAnchor={anchor(pk)} fontSize="9.5" fontFamily="var(--mono)" fill={C10} letterSpacing=".04em">
+            {D[pk].under10k} found
+          </text>
+        </g>
+        {hi !== null && (
+          <g style={{ pointerEvents: "none" }}>
+            <line x1={x(hi)} x2={x(hi)} y1={T} y2={y(0)} stroke="var(--ink)" strokeWidth="1" opacity="0.5" />
+            <circle cx={x(hi)} cy={y(s50[hi])} r="3" fill={C50} />
+            <circle cx={x(hi)} cy={y(s10[hi])} r="3" fill={C10} />
+          </g>
+        )}
+        <circle cx={x(n - 1)} cy={y(s50[n - 1])} r="2.6" fill={C50} />
+        <circle cx={x(n - 1)} cy={y(s10[n - 1])} r="2.6" fill={C10} />
+      </svg>
+      <div className="st-tc-read">
+        <b>{d.year}</b> — of {d.withStats} new artists, <span style={{ color: C50 }}>{d.under50k} under 50k ({pct(d.under50k, d.withStats)}%)</span>
+        {" "}· <span style={{ color: C10 }}>{d.under10k} under 10k ({pct(d.under10k, d.withStats)}%)</span>
+        {hi === null ? <i> · {narrow ? "drag" : "hover"} the chart for any year</i> : null}
+      </div>
+    </div>
+  );
+}
+
+// ── ChaptersChart: the era bars, labelled and linked ─────────────────────────────────────────
+// (2026-12-15.) The eras were three unlabelled strokes over a line of names: which bar was which
+// family took counting, and nothing answered a pointer. Each segment now carries its share when it
+// is wide enough to hold one, the remainder of the bar is drawn as the everything-else it is, and
+// pointing at a family — a segment or its name — lifts that family in EVERY era and dims the rest,
+// so a genre's rise and retreat across the four chapters can be read straight down the column.
+function ChaptersChart({ eras, yr }) {
+  const [hot, setHot] = React.useState(null);
+  const R = window.ROTATION;
+  const k = (n) => (n >= 1000 ? Math.round(n / 1000) + "k" : n);
+  return (
+    <div className="st-chap" onMouseLeave={() => setHot(null)}>
+      {eras.map((e, i) => (
+        <div key={i} className="st-chap-row">
+          <div className="st-chap-yr">
+            <span className="r-mono">{yr(e.start)}–{yr(e.end)}</span>
+            {e.plays ? <small>{k(e.plays)} plays</small> : null}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="st-chap-bar">
+              {e.topFams.map((f, j) => (
+                <div key={j} className="st-chap-seg" title={f.fam + " — " + f.share + "% of " + yr(e.start) + "–" + yr(e.end)}
+                  onMouseEnter={() => setHot(f.fam)} onClick={() => setHot(hot === f.fam ? null : f.fam)}
+                  style={{ width: f.share + "%", borderColor: "oklch(0.70 0.14 " + f.hue + " / " + (hot === f.fam ? 1 : 0.65) + ")",
+                    background: "oklch(0.70 0.14 " + f.hue + " / " + (hot === f.fam ? 0.36 : 0.12) + ")",
+                    opacity: hot && hot !== f.fam ? 0.28 : 1 }}>
+                  {f.share >= 11 ? <span style={{ color: "oklch(0.86 0.10 " + f.hue + ")" }}>{f.share}%</span> : null}
+                </div>
+              ))}
+              <div className="st-chap-rest" title="every other family" style={{ opacity: hot ? 0.3 : 1 }} />
+            </div>
+            <div className="st-chap-names">
+              {e.topFams.map((f, j) => (
+                <span key={j} onMouseEnter={() => setHot(f.fam)} onClick={() => setHot(hot === f.fam ? null : f.fam)}
+                  style={{ opacity: hot && hot !== f.fam ? 0.4 : 1, color: hot === f.fam ? "oklch(0.86 0.12 " + f.hue + ")" : undefined }}>
+                  <i style={{ background: "oklch(0.70 0.14 " + f.hue + ")" }} />{f.fam}
+                </span>
+              ))}
+              {e.shift && e.shift.up && (
+                <span className="st-chap-up" onMouseEnter={() => setHot(e.shift.up.fam)} style={{ color: "oklch(0.8 0.13 " + e.shift.up.hue + ")" }}>
+                  ↑ {e.shift.up.fam}{e.shift.up.d ? " +" + e.shift.up.d : ""}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ── Who rose, who fell: the artist rows of the slope chart ───────────────────────────────────
 // Fuad 2026-09-14: "I only wanted to transition the artist movements, so their texts and bars
 // moving, the rest of the new on charts, probably just appearing." The module used to remount
@@ -302,6 +461,7 @@ function StoriesView({ t, go, seed }) {
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, []);
+  const narrowFeed = vw < 700;   // one phone/desktop switch for the feed's charts and folding lists
   const [squeeze, setSqueeze] = React.useState(false);
   const sqT = React.useRef(null);
   const armSqueeze = React.useCallback(() => {
@@ -749,7 +909,7 @@ function StoriesView({ t, go, seed }) {
                 That's volume, not taste — of the {fmt(U.artistsCovered)} artists you actually
                 play, <b style={{ color: "var(--ink)" }}>{Math.round(U.artistShare50k * 100)}% sit under 50k listeners</b> and {Math.round(U.artistShare10k * 100)}% under 10k.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {U.deepCuts.map(c => (
                   <div key={c.artist} className="st-ug-cut" data-link={clickable(c.artist)} onClick={() => goIf(c.artist)}>
                     <GenCover hue={c.hue} name={c.artist} size={40} radius={4} />
@@ -759,7 +919,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -785,34 +945,7 @@ function StoriesView({ t, go, seed }) {
                 <em>{turn ? turn.year : "—"}</em> was the first year more than half your new artists were under 50k
                 listeners — {last.year} sits at <em>{Math.round(last.under50k / last.withStats * 100)}%</em>.
               </div>
-              <div className="st-turn">
-                <div className="st-turn-row">
-                  <div className="st-turn-label">under 50k listeners</div>
-                  <Spark data={series50} w={520} h={56} run={true} labels={D.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
-                    stroke="var(--accent)" fill="var(--accent-bg)" />
-                  <div className="st-turn-n">{Math.round(last.under50k / last.withStats * 100)}%</div>
-                </div>
-                <div className="st-turn-row">
-                  <div className="st-turn-label">under 10k listeners</div>
-                  <Spark data={series10} w={520} h={56} run={true} labels={D.map(y => y.year)} fmtV={(v) => Math.round(v * 100) + "%"}
-                    stroke="oklch(0.75 0.16 320)" fill="oklch(0.75 0.16 320 / .15)" />
-                  <div className="st-turn-n">{Math.round(last.under10k / last.withStats * 100)}%</div>
-                </div>
-                {/* 2026-12-15 (Fuad: "the graph is a bit broken"): the year axis was a full-width
-                    row with a left pad, so its last year sat under the PERCENT column instead of
-                    under the line's end, and the 520px sparks stopped short of a wider column.
-                    The axis is now a row of the same three-column grid, in the chart's own
-                    column, and the sparks stretch to that column (st-turn-row svg, below). */}
-                <div className="st-turn-row st-turn-axisrow">
-                  <div />
-                  <div className="st-turn-axis">
-                    <span>{D[0].year}</span>
-                    <span>{D[Math.floor(D.length / 2)].year}</span>
-                    <span>{last.year}</span>
-                  </div>
-                  <div />
-                </div>
-              </div>
+              <TurnChart D={D} turn={turn} narrow={narrowFeed} />
             </section>
           );
         })()}
@@ -842,7 +975,7 @@ function StoriesView({ t, go, seed }) {
                   </div>
                 ))}
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {A.digs.slice(0, 6).map(c => (
                   <div key={c.name} className="st-ug-cut" data-link={clickable(c.name)} onClick={() => goIf(c.name)}>
                     <GenCover hue={c.hue} name={c.name} size={40} radius={4} />
@@ -852,7 +985,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
               {/* discovery lag over time (wave F insight 1) — median years back to an artist’s
                   debut, per FOUND-year. Ships once CI rebuilds; hidden until then. */}
               {A.lagArc && A.lagArc.length >= 8 && (() => {
@@ -892,7 +1025,7 @@ function StoriesView({ t, go, seed }) {
               <div className="st-sub">
                 Artists your most-played acts keep getting compared to — and you've barely touched.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {/* LINKED WHERE A LINK EXISTS (Fuad 2026-09-14: "Blind spots completely are not
                     hyperlinked"). The whole row was cursor:default, which was over-cautious rather
                     than wrong: these are artists you have NOT explored, so most have no page —
@@ -916,7 +1049,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -938,31 +1071,10 @@ function StoriesView({ t, go, seed }) {
                   : <>Your taste falls into <em>{eras.length} distinct chapters</em>.</>}
               </div>
               <div className="st-sub">
-                Found by watching the genre mix month by month and marking where it genuinely shifted.
+                Found by watching the genre mix month by month and marking where it genuinely shifted. Each bar is one
+                chapter's three biggest families — point at one to follow it through all of them.
               </div>
-              <div style={{ display: "grid", gap: 13, marginTop: 6 }}>
-                {eras.map((e, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "88px 1fr", gap: 14, alignItems: "start" }}>
-                    <div className="r-mono" style={{ fontSize: 11, color: "var(--ink-soft)", paddingTop: 2, whiteSpace: "nowrap" }}>{yr(e.start)}–{yr(e.end)}</div>
-                    <div style={{ minWidth: 0 }}>
-                      {/* HOLLOW, NOT FILLED (Fuad 2026-09-21: "hollow fills and strokes on
-                          chapters to fit the style of the rest of Rotation") — the era share
-                          bars drop their solid blocks for the stroke-first skin the Lyrical
-                          diet and Overview's bars draw in: 1px hue stroke over a 12% wash,
-                          segments separated by a 2px seam instead of a clipped fill. */}
-                      <div style={{ display: "flex", height: 11, gap: 2, marginBottom: 6 }}>
-                        {e.topFams.map((f, j) => <div key={j} title={`${f.fam} ${f.share}%`} style={{ width: f.share + "%",
-                          boxSizing: "border-box", borderRadius: 2, border: `1px solid oklch(0.70 0.14 ${f.hue} / 0.65)`,
-                          background: `oklch(0.70 0.14 ${f.hue} / 0.12)` }} />)}
-                      </div>
-                      <div style={{ fontSize: 12, color: "var(--ink-soft)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {e.topFams.map(f => f.fam).join(" · ")}
-                        {e.shift && e.shift.up && <span style={{ color: `oklch(0.8 0.13 ${e.shift.up.hue})`, marginLeft: 8 }}>↑ {e.shift.up.fam}</span>}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ChaptersChart eras={eras} yr={yr} />
             </section>
           );
         })()}
@@ -1226,7 +1338,7 @@ function StoriesView({ t, go, seed }) {
                 Some artists you reach for at just one time of year. A single binge doesn't count:
                 every one of these came back to the same window in at least two separate years.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {/* 9, not 8 (Fuad 2026-09-21: full rows — at the feed's 3-column width, 8 left the
                     last row a tile short; SEASONALITY ships 12 so the 9th is free) */}
                 {S.top.slice(0, 9).map(a => (
@@ -1238,7 +1350,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -1324,7 +1436,7 @@ function StoriesView({ t, go, seed }) {
                 Ranked by plays over the last four months. The share tells the two kinds apart:
                 a high one is a new fire, a low one an old habit flaring up again.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {L.burningNow.map(a => (
                   <div key={a.id} className="st-ug-cut" data-link={true} onClick={() => go("artist", a.id)}>
                     <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
@@ -1335,7 +1447,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
               <div className="st-sub" style={{ marginTop: 14 }}>
                 {L.flameout.length >= 2 && <>Ones that already burned out: <b style={{ color: "var(--ink)" }}>{names(L.flameout)}</b> — each 55%+ of their plays in a single six-month window, long gone quiet. </>}
                 {L.perennial.length >= 2 && <>The constants that never faded: <b style={{ color: "var(--ink)" }}>{names(L.perennial)}</b>, steady across {L.perennial[0].years}+ years.</>}
@@ -1437,7 +1549,7 @@ function StoriesView({ t, go, seed }) {
         <section className="st-card">
           <div className="st-label">Obsessions</div>
           <div className="st-title-sm">Weeks one artist ate everything.</div>
-          <div className="st-grid">
+          <StCuts narrow={narrowFeed} className="st-grid">
             {I.OBSESSIONS.map(o => (
               <div key={o.artist + o.weekStart} className="st-obs" data-link={clickable(o.artist)} onClick={() => goIf(o.artist)}>
                 <div className="st-obs-top">
@@ -1451,7 +1563,7 @@ function StoriesView({ t, go, seed }) {
                 <div className="st-obs-bar"><i style={{ width: (o.share * 100) + "%", background: `oklch(0.62 0.15 ${o.hue})` }} /></div>
               </div>
             ))}
-          </div>
+          </StCuts>
         </section>
 
         {/* album obsessions — the same lens, one album-deep */}
@@ -1459,7 +1571,7 @@ function StoriesView({ t, go, seed }) {
           <section className="st-card">
             <div className="st-label">Album weeks</div>
             <div className="st-title-sm">Weeks one record ate everything.</div>
-            <div className="st-grid">
+            <StCuts narrow={narrowFeed} className="st-grid">
               {I.ALBUM_OBSESSIONS.map(o => (
                 <div key={o.artist + o.album + o.weekStart} className="st-obs"
                   data-link={artistHasPage(o.artistId)} onClick={() => artistHasPage(o.artistId) && go("artist", o.artistId)}>
@@ -1475,7 +1587,7 @@ function StoriesView({ t, go, seed }) {
                   <div className="st-obs-bar"><i style={{ width: (o.share * 100) + "%", background: `oklch(0.62 0.15 ${o.hue})` }} /></div>
                 </div>
               ))}
-            </div>
+            </StCuts>
           </section>
         )}
 
@@ -1525,6 +1637,10 @@ function StoriesView({ t, go, seed }) {
         {/* revisit — favourites gone quiet */}
         {I.REVISIT && I.REVISIT.artists.length > 0 && (() => {
           const RV = I.REVISIT;
+          // 2026-12-15: the six shown were the six by score, and the one dusty artist with a date in
+          // the home market sat seventh. Up to two such rows now take the last slots.
+          const _homeRows = RV.artists.filter(a => a.next && a.next[2] && a.next[0] >= _todayIso).slice(0, 2);
+          const dustRows = [...RV.artists.filter(a => _homeRows.indexOf(a) < 0).slice(0, 6 - _homeRows.length), ..._homeRows];
           const top = RV.artists[0];
           const MON = window.MON;
           const monthName = (ym) => { if (!ym) return ""; const [y, m] = ym.split("-"); return MON[+m - 1] + " " + y; };
@@ -1536,8 +1652,8 @@ function StoriesView({ t, go, seed }) {
                 You played <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.name}</em> {fmt(top.plays)} times — and haven't pressed play in {ago(top.monthsSince)}.
               </div>
               <div className="st-sub">Artists you once lived in, now gone quiet.</div>
-              <div className="st-ug-cuts">
-                {RV.artists.slice(0, 6).map(a => (
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
+                {dustRows.map(a => (
                   <div key={a.name} className="st-ug-cut" data-link={clickable(a.name)} onClick={() => goIf(a.name)}>
                     <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
                     <div style={{ minWidth: 0 }}>
@@ -1547,7 +1663,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -1627,7 +1743,7 @@ function StoriesView({ t, go, seed }) {
                 {fmt(S.total)} sessions, a typical one {S.median} tracks — <b style={{ color: "var(--ink)" }}>{S.bingeShare}%</b> lock onto
                 a single artist{topAlb ? <>, and you've played <b style={{ color: "var(--ink)" }}>{topAlb.album}</b> front-to-back <b style={{ color: "var(--ink)" }}>{topAlb.count} times</b></> : null}.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {S.sittings.top.slice(0, 9).map(a => (
                   <div key={a.aid} className="st-ug-cut" data-link={true} onClick={() => go("album", a.aid)}>
                     {/* real sleeves (Fuad 2026-12-15: "album pictures are not present") — the same
@@ -1640,7 +1756,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -1658,7 +1774,7 @@ function StoriesView({ t, go, seed }) {
                 Across {AD.sampled} albums with known tracklists the median album keeps {AD.median}% of its plays
                 on the front half — these never recover: <b style={{ color: "var(--ink)" }}>{top.album}</b> is {top.frontShare}% front-loaded.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {AD.albums.map(a => (
                   <div key={a.artistId + a.album} className="st-ug-cut" data-link={clickable(a.artist)} onClick={() => goIf(a.artist)}>
                     <GenCover hue={a.hue} name={a.album} size={40} radius={4}
@@ -1669,7 +1785,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -1718,16 +1834,33 @@ function StoriesView({ t, go, seed }) {
         <section className="st-card">
           <div className="st-label">Heaviest days</div>
           <div className="st-title-sm">Annual single-day records — and what the counter landed on.</div>
-          <div className="st-peaks">
-            {I.YEAR_PEAKS.map(p => (
-              <div key={p.year} className="st-peak" data-link={clickable(p.artist)} onClick={() => goIf(p.artist)}>
-                <span className="st-peak-y">{p.year}</span>
-                <span className="st-peak-n">{p.count}</span>
-                <span className="st-peak-a" style={{ color: `oklch(0.74 0.12 ${p.hue})` }}>{p.artist}</span>
-                <span className="st-peak-d">{fmtDate(p.date).slice(0, -5)}</span>
+          <div className="st-sub" style={{ marginBottom: 12 }}>The bar is the day; the denser part is the artist who led it.</div>
+          {/* BARS (2026-12-15, Fuad: "more insightful and better info vis"). This was seventeen rows of
+              numbers. Each year's heaviest day is now a bar on one shared scale, so the big days
+              stand out by length; the denser part of the bar is how much of that day was the one
+              artist named on it (hover for the count). The all-time record carries its tag. */}
+          {(() => {
+            const peaks = I.YEAR_PEAKS, max = Math.max(...peaks.map(p => p.count));
+            return (
+              <div className="st-peaks st-peakbars">
+                {peaks.map(p => (
+                  <div key={p.year} className="st-peak" data-link={clickable(p.artist)} onClick={() => goIf(p.artist)}
+                    title={p.artistPlays + " of the " + p.count + " plays that day were " + p.artist}>
+                    <span className="st-peak-y">{p.year}</span>
+                    <div className="st-peak-track">
+                      <div className="st-peak-bar" style={{ width: (p.count / max * 100) + "%",
+                        borderColor: "oklch(0.70 0.14 " + p.hue + " / " + (p.count === max ? 1 : 0.6) + ")", background: "oklch(0.70 0.14 " + p.hue + " / 0.10)" }}>
+                        <i style={{ width: Math.min(100, p.artistPlays / p.count * 100) + "%", background: "oklch(0.70 0.14 " + p.hue + " / 0.30)" }} />
+                        <b style={{ color: "oklch(0.86 0.10 " + p.hue + ")" }}>{p.artist}</b>
+                      </div>
+                    </div>
+                    <span className="st-peak-n">{p.count}{p.count === max ? <small>record</small> : null}</span>
+                    <span className="st-peak-d">{fmtDate(p.date).slice(0, -5)}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            );
+          })()}
           {/* 2026-12-15: a record has to be a day someone could have heard. The build sets aside
               days where the log holds the same tracks twice (two apps scrobbling one stream) or
               more audio than a day has room for, and each peak carries how many it outranked. */}
@@ -1915,7 +2048,7 @@ function StoriesView({ t, go, seed }) {
                 at least one woman in the band proper{L.allWomen.length > 0 ? <> — {L.allWomen.length} all-women</> : null}. Touring
                 stand-ins and one-year hires aren't counted.
               </div>
-              <div className="st-ug-cuts" style={{ marginTop: 18 }}>
+              <StCuts narrow={narrowFeed} className="st-ug-cuts" style={{ marginTop: 18 }}>
                 {L.featured.slice(0, 6).map(b => (
                   <div key={b.artistId} className="st-ug-cut" data-link={hasPage(b.artistId)}
                     onClick={() => hasPage(b.artistId) && go("artist", b.artistId)}>
@@ -1926,7 +2059,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -1950,7 +2083,7 @@ function StoriesView({ t, go, seed }) {
                 Of the {fmt(L.known)} artists with a documented life-span, <b style={{ color: "var(--ink)" }}>{L.endedCount} have ended</b> ({Math.round(L.endedShare * 100)}%) —
                 and these ended <i>while you were listening</i>{L.cameBack ? <>. {L.cameBack === 1 ? "One has" : L.cameBack + " have"} since come back</> : null}.
               </div>
-              <div className="st-ug-cuts">
+              <StCuts narrow={narrowFeed} className="st-ug-cuts">
                 {L.whileListening.map(w => (
                   <div key={w.name} className="st-ug-cut" data-link={clickable(w.name)} onClick={() => goIf(w.name)}>
                     <GenCover hue={w.hue} name={w.name} size={40} radius={4} />
@@ -1960,7 +2093,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
               {L.graves.length > 0 && (
                 <div className="st-sub" style={{ marginTop: 18 }}>
                   And the graves you dug up: {L.graves.map((g, i) => (
@@ -2105,7 +2238,7 @@ function StoriesView({ t, go, seed }) {
                   <React.Fragment key={c.code}>{i > 0 ? ", " : ""}{c.flag} <b style={{ color: "var(--ink)" }}>{c.name}</b> ({Math.round(c.share * 100)}%)</React.Fragment>
                 ))}.
               </div>
-              <div className="st-geo-grid">
+              <StCuts narrow={narrowFeed} className="st-geo-grid">
                 {G.countries.slice(0, 12).map(c => (
                   <div key={c.code} className="st-geo-c">
                     <div className="st-geo-flag">{c.flag || c.code}</div>
@@ -2116,7 +2249,7 @@ function StoriesView({ t, go, seed }) {
                     <div className="st-geo-pct">{Math.round(c.share * 100)}%</div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
               {drift && (
                 <div style={{ marginTop: 20 }}>
                   <div className="st-yir-h">How it moved</div>
@@ -2153,7 +2286,7 @@ function StoriesView({ t, go, seed }) {
               {GW.length >= 5 && (
                 <div style={{ marginTop: 20 }}>
                   <div className="st-yir-h">Gateways — the first door into each lane</div>
-                  <div className="st-gates">
+                  <StCuts narrow={narrowFeed} className="st-gates">
                     {GW.map(g => (
                       <div key={g.code} className="st-gate" data-link={g.kept} onClick={() => g.kept && go("artist", g.artistId)}>
                         <div className="st-gate-stamp">
@@ -2167,7 +2300,7 @@ function StoriesView({ t, go, seed }) {
                         <div className="st-gate-n">{fmt(g.plays)} <small style={{ color: "var(--ink-faint)" }}>plays since</small></div>
                       </div>
                     ))}
-                  </div>
+                  </StCuts>
                 </div>
               )}
               {G.cities && G.cities.length > 0 && (
@@ -2493,7 +2626,7 @@ function StoriesView({ t, go, seed }) {
                 </div>
               )}
               {L.topNonEn.length > 1 && (
-                <div className="st-ug-cuts" style={{ marginTop: 18 }}>
+                <StCuts narrow={narrowFeed} className="st-ug-cuts" style={{ marginTop: 18 }}>
                   {L.topNonEn.slice(0, 6).map(t => (
                     <div key={t.id} className="st-ug-cut" data-link={clickable(t.artist)} onClick={() => go("track", t.id)}>
                       <GenCover hue={t.hue} name={t.artist} size={40} radius={4} />
@@ -2503,7 +2636,7 @@ function StoriesView({ t, go, seed }) {
                       </div>
                     </div>
                   ))}
-                </div>
+                </StCuts>
               )}
             </section>
           );
@@ -2578,13 +2711,13 @@ function StoriesView({ t, go, seed }) {
               {M.happyDark.length >= 3 && (
                 <>
                   <div className="st-title-sm" style={{ marginTop: 20, marginBottom: 10 }}>Bright sound, bleak words</div>
-                  <div className="st-ug-cuts" style={{ marginTop: 0 }}>{M.happyDark.slice(0, 6).map(t => <Cut key={t.id} t={t} />)}</div>
+                  <StCuts narrow={narrowFeed} rest={3} className="st-ug-cuts" style={{ marginTop: 0 }}>{M.happyDark.slice(0, 6).map(t => <Cut key={t.id} t={t} />)}</StCuts>
                 </>
               )}
               {M.darkHappy.length >= 3 && (
                 <>
                   <div className="st-title-sm" style={{ marginTop: 20, marginBottom: 10 }}>Heavy sound, hopeful words</div>
-                  <div className="st-ug-cuts" style={{ marginTop: 0 }}>{M.darkHappy.slice(0, 6).map(t => <Cut key={t.id} t={t} />)}</div>
+                  <StCuts narrow={narrowFeed} rest={3} className="st-ug-cuts" style={{ marginTop: 0 }}>{M.darkHappy.slice(0, 6).map(t => <Cut key={t.id} t={t} />)}</StCuts>
                 </>
               )}
               {M.emotions.length > 0 && (
@@ -3194,6 +3327,56 @@ function StoriesView({ t, go, seed }) {
            a fixed height, but the sentence above it runs one line for some pairs and two or three
            for others, so the chart rode up and down under the cursor. The sentence now reserves
            its tallest ordinary case; StHold ratchets anything taller so it can only ever grow once. */
+        /* ── info-vis pass (2026-12-15) ── */
+        .st-tc { margin-top: 14px; }
+        .st-tc-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 8px; font-family: var(--mono);
+          font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+        .st-tc-legend i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 7px; vertical-align: 3px; }
+        .st-tc-legend b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 14px; letter-spacing: 0;
+          text-transform: none; color: var(--ink); margin-left: 5px; }
+        .st-tc svg { cursor: crosshair; }
+        .st-tc-read { margin-top: 6px; min-height: 2.9em; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+        .st-tc-read b { color: var(--ink); }
+        .st-tc-read i { font-style: normal; color: var(--ink-faint); }
+        .st-chap { display: grid; gap: 14px; margin-top: 10px; }
+        .st-chap-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: start; }
+        .st-chap-yr { display: grid; gap: 3px; padding-top: 3px; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+        .st-chap-yr small { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+        .st-chap-bar { display: flex; height: 20px; gap: 2px; margin-bottom: 7px; }
+        .st-chap-seg { box-sizing: border-box; border: 1px solid; border-radius: 2px; display: flex; align-items: center;
+          padding-left: 6px; overflow: hidden; cursor: pointer; transition: opacity .16s ease, background .16s ease, border-color .16s ease; }
+        .st-chap-seg span { font-family: var(--mono); font-size: 9px; letter-spacing: .04em; white-space: nowrap; }
+        .st-chap-rest { flex: 1 1 auto; min-width: 0; border: 1px dashed var(--rule); border-radius: 2px; transition: opacity .16s ease; }
+        .st-chap-names { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; color: var(--ink-soft); }
+        .st-chap-names span { cursor: pointer; transition: opacity .16s ease, color .16s ease; white-space: nowrap; }
+        .st-chap-names i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; }
+        .st-chap-up { font-weight: 600; }
+        .st-peakbars .st-peak { grid-template-columns: 42px minmax(0, 1fr) 58px 52px; align-items: center; padding-top: 3px; padding-bottom: 3px; }
+        .st-peak-track { min-width: 0; }
+        .st-peak-bar { position: relative; box-sizing: border-box; height: 22px; min-width: 34px; border: 1px solid; border-radius: 3px;
+          overflow: hidden; display: flex; align-items: center; transition: filter .15s ease; }
+        .st-peak-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+        .st-peak-bar b { position: relative; padding: 0 8px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-peakbars .st-peak:hover .st-peak-bar { filter: brightness(1.35); }
+        .st-peakbars .st-peak-n { text-align: right; font-size: 16px; line-height: 1; }
+        .st-peakbars .st-peak-n small { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-top: 2px; }
+        .st-peakbars .st-peak-d { text-align: right; }
+        @media (max-width: 700px) {
+          .st-peakbars .st-peak { grid-template-columns: 34px minmax(0, 1fr) 44px; }
+          .st-chap-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+          .st-chap-yr { display: flex; gap: 10px; align-items: baseline; }
+        }
+        /* a clickable headline says so (the rendered audit found 14 that answered a pointer with a
+           hairline of underline): an arrow eases in after the sentence, and any row that carries a
+           name warms it on hover whatever container it sits in */
+        .st-big[data-link="true"]::after { content: "→"; display: inline-block; margin-left: 8px; font-family: var(--mono); font-style: normal;
+          font-size: .62em; color: var(--accent); opacity: 0; transform: translateX(-5px); transition: opacity .16s ease, transform .16s ease; }
+        .st-big[data-link="true"]:hover::after { opacity: 1; transform: none; }
+        .st-feed [data-link="true"] .st-row-name { transition: color .15s ease; }
+        .st-feed [data-link="true"]:hover > .st-row-name, .st-feed [data-link="true"]:hover > div > .st-row-name { color: var(--accent); }
+        @media (prefers-reduced-motion: reduce) {
+          .st-big[data-link="true"]::after, .st-chap-seg, .st-chap-rest, .st-chap-names span, .st-peak-bar { transition: none; }
+        }
         .st-sg-hold { min-height: 96px; }
         @media (max-width: 700px) { .st-sg-hold { min-height: 150px; } }
         .st-life { display: grid; gap: 2px; }

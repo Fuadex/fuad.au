@@ -808,6 +808,38 @@ What it found and what the feed now guarantees:
   name, and a remix filed as its own work is not a second shared song.
 - **Expandable lists**: The songs you own twice opens to all of them; segues show their count.
 
+#### The info-vis pass (2026-12-15) — charts that draw the claim
+
+Fuad: *"keep a relatively coherent design system but… more insightful and better info vis tools
+(which I think are the page's highlight)."* The house skin stays — hollow bars (1px hue stroke over
+a 10–12% wash), serif italic for the claim, mono for labels, the artist's own hue for colour — and
+each rebuilt module draws **the thing its sentence asserts**, not just the series behind it.
+
+| module | was | is now |
+|---|---|---|
+| **When the taste turned** (`TurnChart`) | two thin sparklines, a number beside each | both shares on one 0–100% frame with a dashed rule at *half*, the turn year marked where the upper line crosses it, the peak sub-10k year ringed, and a readout that names any hovered or dragged year in counts |
+| **Chapters** (`ChaptersChart`) | three unlabelled strokes over a line of names | each segment carries its share, the rest of the bar is drawn as everything-else, and pointing at a family lifts it in **every** era — a genre's rise and retreat reads down the column |
+| **Heaviest days** (`.st-peakbars`) | seventeen rows of numbers | one bar per year on a shared scale; the denser part is how much of that day was the artist named on it; the all-time record is tagged |
+
+Rules the three share, for the next chart built here:
+- **Two canvases, not one scaled viewBox.** A chart with text is drawn at 720 (or 760) wide and
+  again at 300–320 wide, chosen from `narrowFeed` (`vw < 700`, viewport width held in state). A
+  single viewBox scaled to a phone turns 9.5px type into 4px.
+- **A readout line under the chart** reserves its height, so hovering never moves the page.
+- **Touch is a first-class pointer**: `onTouchStart`/`onTouchMove` drive the same pick as the mouse.
+- **Reduced motion** switches off every transition the pass added.
+
+Around them:
+- **`StCuts`** folds tile grids on a phone: the first four (three for the paired mood lists) show,
+  the rest sit behind `st-more`. On a wide viewport it is exactly the div it replaced. 17 lists use
+  it (`st-ug-cuts`, `st-grid`, `st-gates`, `st-geo-grid`); the phone page went 37,263px → 33,372px.
+- **A clickable headline says so**: an arrow eases in after the sentence on hover, and any row
+  carrying a name warms it, whatever container it sits in.
+- **Gathering dust** keeps up to two rows with a date in the home market in its last slots, so the
+  one tour date worth acting on can no longer sit seventh in a list of six.
+- **The way back**: the CROSS-REFERENCES block also writes `culture/rotation_links.js`, and
+  Culture's Reader prints an *In Rotation* line from it (see `culture/README.md`).
+
 ### Explore (the converged digger; reflowed 2026-07-05)
 One filter set — **time** (year chips + "play the decade"), **genre** (families → subgenres),
 **mood quadrant** (valence×energy zones) — over one universe (~6,000 artists). Left surface
