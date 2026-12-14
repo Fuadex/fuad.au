@@ -1,20 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-13 · 567 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-14 · 556 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-13 (Sun) · **9mm Parabellum Bullet** — 長野 CLUB JUNK BOX, Nagano · 424 plays · not seen live · top · THE BAWDIES対バンツアー「THE MELTING POT SESSIONS」 · https://9mm.jp/live.php
-- 2026-12-13 (Sun) · **Tyrkouaz** — WWW Shibuya, Tokyo area · 304 plays · not seen live · top · Tyrkouaz at WWW Shibuya · https://eplus.jp/sf/word/0000163772
-- 2026-12-13 (Sun) · **Nothing’s Carved In Stone** — Yokohama Bay Hall, Tokyo area · 202 plays · not seen live · top · Nothing's Carved In Stone: DECEMBER RIOT at Yokohama Bay Hall · https://eplus.jp/sf/detail/0277210001-P0030349P021001?P1=0175
-- 2026-12-13 (Sun) · **Lisa** — 本多の森北電ホール, Kanazawa · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
-- 2026-12-13 (Sun) · **The Cabs** — 千葉LOOK, Chiba · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
-- 2026-12-13 (Sun) · **171** — 札幌近松, Sapporo · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
-- 2026-12-13 (Sun) · **Panorama Panama Town** — Shimokitazawa BASEMENTBAR, Tokyo · 17 plays · not seen live · top · "FLOWERCHILD FES. 2026" · https://toos.co.jp/calabash.b1f/event/flowerchild-fes-2026/
-- 2026-12-13 (Sun) · **ORANGE RANGE** — 荘銀タクト鶴岡 大ホール, Tsuruoka · 16 plays · not seen live · top · ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜 · https://orangerange.com/feature/25th
-- 2026-12-13 (Sun) · **BACK DROP BOMB** — Spotify O-EAST, Tokyo · 14 plays · not seen live · top · MASTER OF MUSIC 2026 · https://shibuya-o.com/east/schedule/master-of-music-2026/
-- 2026-12-13 (Sun) · **BUMP OF CHICKEN** — マリンメッセ福岡A館, Fukuoka · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
-- 2026-12-13 (Sun) · **ART-SCHOOL** — 梅田Shangri-La, Osaka · 7 plays · not seen live · also · ART-SCHOOL TOUR 2026「The Fragile Songs」 · https://eplus.jp/artschool/
 - 2026-12-14 (Mon) · **Paledusk** — Shibuya LOVEZ, Tokyo · 252 plays · seen live 1× · seen · F-LAGSTUF-F presents NOW HERE · https://eplus.jp/sf/word/0000082521
 - 2026-12-14 (Mon) · **MUCC** — Shibuya CLUB QUATTRO, Tokyo area · 15 plays · not seen live · top · MUCC at Shibuya CLUB QUATTRO · https://www.songkick.com/metro-areas/30717-japan-tokyo?page=2
 - 2026-12-14 (Mon) · **Die Spitz** — 代官山 SPACE ODD, Tokyo · 10 plays · not seen live · top · DIE SPITZ · https://www.creativeman.co.jp/event/die-spitz26/
