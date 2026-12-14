@@ -2385,11 +2385,59 @@ const ARTIST_CLOCK = {};
   for (const [id, m] of acc) ARTIST_CLOCK[id] = [...m.entries()].sort((x, y) => x[0] - y[0]);
 }
 
+// ─────────── OFFSET DOUBLES (2026-12-15 Stories audit) ───────────
+// Two clients scrobbling one stream land the same track twice, a minute or three apart. The
+// exact-dupe fold at ingest only sees identical minutes, so these survive: on 2019-10-09 every
+// track arrives twice and the day reads 497 "plays", 33 an hour for eleven hours straight.
+// An OFFSET DOUBLE is the same artist+track scrobbled again before its previous play could have
+// finished. Timestamps are minute-granular, so a real back-to-back replay of a track can read up
+// to 60s short of its length; anything shorter than (duration − 60s) is impossible for one
+// listener. Where the duration is unknown the window is one minute. A song left on repeat is
+// therefore NOT a double — its scrobbles sit a full track-length apart.
+// A DAY is set aside from the record books on either of two grounds: a quarter or more of its
+// plays are offset doubles, or it logs more than 22 hours of audio — more music than the day has
+// room for, whatever the cause. NOTHING IS REMOVED — play counts stand everywhere. This only lets
+// the records (heaviest day, year peaks, longest sittings) refuse what nobody could have heard.
+const DOUBLED_SHARE = 0.25, DAY_AUDIO_CAP_SEC = 22 * 3600, UNKNOWN_TRACK_SEC = 216;
+const dayDoubles = new Map();            // yyyy-mm-dd → offset-double count
+const dayAudioSec = new Map();           // yyyy-mm-dd → seconds of audio logged
+const _doubleAt = new Set();             // "ms\x00artist\x00track" of each double (sessions read it)
+const _durOf = new Map();                // "artist\x00track" → seconds (0 = unknown), memoised
+const durSec = (artist, track, k) => {
+  let d = _durOf.get(k);
+  if (d === undefined) {
+    const td = aliasedBySlugAlbum(TRACKDATA, slug(artist), slug(track));
+    d = td && td[0] > 0 ? td[0] : 0;
+    _durOf.set(k, d);
+  }
+  return d;
+};
+{
+  const lastAt = new Map();
+  for (let i = scrobbles.length - 1; i >= 0; i--) {   // scrobbles is newest-first; walk oldest → newest
+    const [artist, , track, ms] = scrobbles[i];
+    const dk = isoDay(ms);
+    if (!track) { dayAudioSec.set(dk, (dayAudioSec.get(dk) || 0) + UNKNOWN_TRACK_SEC); continue; }
+    const k = artist + "\x00" + track, p = lastAt.get(k), d = durSec(artist, track, k);
+    dayAudioSec.set(dk, (dayAudioSec.get(dk) || 0) + (d || UNKNOWN_TRACK_SEC));
+    const win = d ? d * 1000 - 60000 : 60001;
+    if (p !== undefined && ms > p && ms - p < win) {
+      dayDoubles.set(dk, (dayDoubles.get(dk) || 0) + 1);
+      _doubleAt.add(ms + "\x00" + k);
+    }
+    lastAt.set(k, ms);
+  }
+}
+const dayDoubled = (k) => (dayDoubles.get(k) || 0) / dayCounts.get(k) >= DOUBLED_SHARE || (dayAudioSec.get(k) || 0) > DAY_AUDIO_CAP_SEC;
+
 // ─────────── TOTALS ───────────
 const dayKeys = [...dayCounts.keys()].sort();
-let topDayKey = dayKeys[0];
-for (const k of dayKeys) if (dayCounts.get(k) > dayCounts.get(topDayKey)) topDayKey = k;
+const cleanDayKeys = dayKeys.filter(k => !dayDoubled(k));
+const _recordDays = cleanDayKeys.length ? cleanDayKeys : dayKeys;   // never empty the record book
+let topDayKey = _recordDays[0];
+for (const k of _recordDays) if (dayCounts.get(k) > dayCounts.get(topDayKey)) topDayKey = k;
 const topDayArtist = [...dayTopArtist.get(topDayKey).entries()].sort((a, b) => b[1] - a[1])[0];
+console.log(`offset doubles: ${[...dayDoubles.values()].reduce((s, n) => s + n, 0)} replays sooner than the track could finish · ${dayKeys.length - cleanDayKeys.length} days set aside from the record books: ${dayKeys.filter(k => dayDoubled(k)).map(k => k + " (" + dayCounts.get(k) + ")").join(", ")}`);
 
 let best = 0, cur = 0, prev = null, bestEnd = null;
 const daySet = new Set(dayKeys);
@@ -2491,7 +2539,12 @@ const TOTALS = {
   perDay: Math.round(totalScrobbles / spanDays * 10) / 10,
   topDay: {
     date: topDayKey, count: dayCounts.get(topDayKey),
-    note: `Mostly ${topDayArtist[0]} — ${topDayArtist[1]} plays in one day.`,
+    // "Mostly" only when the artist really held most of the day (it used to print for a 19% share)
+    note: topDayArtist[1] * 2 > dayCounts.get(topDayKey)
+      ? `Mostly ${topDayArtist[0]} — ${topDayArtist[1]} plays in one day.`
+      : `${topDayArtist[0]} led it with ${topDayArtist[1]} plays.`,
+    // doubled days that would otherwise have outranked this one (tiny doubled days are not a story)
+    setAside: dayKeys.filter(k => dayDoubled(k) && dayCounts.get(k) > dayCounts.get(topDayKey)).length,
   },
   streak: { current, best },
   listeningHours: exactHours || Math.round(totalScrobbles * 3.6 / 60),
@@ -2727,17 +2780,22 @@ for (const [artist, [f, l]] of span) {
 }
 WONDERS.sort((a, b) => b.plays - a.plays).splice(8);
 
-// night owls: artists that live in the 12am–5am window
-const nightSet = new Set([...artistPlays.entries()].filter(([, c]) => c >= 150).map(([n]) => n));
+// night owls: artists that live in the 12am–5am window.
+// A HABIT, NOT ONE ALL-NIGHTER (2026-12-15 Stories audit): the old cut (≥150 plays, ≥30% at night)
+// shipped two rows, and a single sleepless binge could carry an artist over the line by itself.
+// The night plays now have to be spread over at least 8 separate nights; with that guard doing
+// the real work the floors relax to ≥100 plays and ≥25%, which is what fills the card. `nights`
+// ships so the row can say how many nights it took.
+const nightSet = new Set([...artistPlays.entries()].filter(([, c]) => c >= 100).map(([n]) => n));
 const night = new Map();
 for (const [artist, , , ms] of scrobbles) if (nightSet.has(artist)) {
-  if (!night.has(artist)) night.set(artist, { n: 0, t: 0 });
+  if (!night.has(artist)) night.set(artist, { n: 0, t: 0, days: new Set() });
   const N = night.get(artist); N.t++;
-  if (new Date(ms).getUTCHours() < 5) N.n++;
+  if (new Date(ms).getUTCHours() < 5) { N.n++; N.days.add(isoDay(ms)); }
 }
 const NIGHT_OWLS = [...night.entries()]
-  .map(([artist, N]) => ({ artist, plays: N.t, nightShare: Math.round(N.n / N.t * 100) / 100, hue: hueFor(artist) }))
-  .filter(x => x.nightShare >= 0.3).sort((a, b) => b.nightShare - a.nightShare).slice(0, 6);
+  .map(([artist, N]) => ({ artist, plays: N.t, nightShare: Math.round(N.n / N.t * 100) / 100, nights: N.days.size, hue: hueFor(artist) }))
+  .filter(x => x.nightShare >= 0.25 && x.nights >= 8).sort((a, b) => b.nightShare - a.nightShare).slice(0, 6);
 
 // discoveries: first-ever scrobble of the all-time top artists
 const firstScrobble = new Map();
@@ -2746,13 +2804,17 @@ const DISCOVERIES = ARTISTS.slice(0, 15)
   .map(a => { const s = firstScrobble.get(a.name); return s ? { artist: a.name, hue: a.hue, date: iso(s[3]), track: s[2], plays: a.plays } : null; })
   .filter(Boolean);
 
-// heaviest day of each year
+// heaviest day of each year — among days a person could have listened to (see OFFSET DOUBLES).
+// `aside` counts that year's doubled days that would otherwise have outranked the peak, so the
+// card can say a record was set aside rather than silently crown a smaller one.
 const YEAR_PEAKS = years.filter(y => y >= new Date(oldestMs).getUTCFullYear()).map(y => {
   let bk = null;
-  for (const k of dayKeys) if (k.startsWith(y) && (!bk || dayCounts.get(k) > dayCounts.get(bk))) bk = k;
+  for (const k of _recordDays) if (k.startsWith(y) && (!bk || dayCounts.get(k) > dayCounts.get(bk))) bk = k;
   if (!bk) return null;
   const top = [...dayTopArtist.get(bk).entries()].sort((a, b) => b[1] - a[1])[0];
-  return { year: y, date: bk, count: dayCounts.get(bk), artist: top[0], artistPlays: top[1], hue: hueFor(top[0]) };
+  let aside = 0;
+  for (const k of dayKeys) if (k.startsWith(y) && dayDoubled(k) && dayCounts.get(k) > dayCounts.get(bk)) aside++;
+  return { year: y, date: bk, count: dayCounts.get(bk), artist: top[0], artistPlays: top[1], hue: hueFor(top[0]), ...(aside ? { aside } : {}) };
 }).filter(Boolean);
 
 // on this day: all-time top artist for each calendar day, plus a per-year breakdown (this date
@@ -3171,6 +3233,19 @@ let LIFESPAN = null;
   const yearOf = (s) => { const y = parseInt(String(s || "").slice(0, 4), 10); return y >= 1900 && y <= 2100 ? y : 0; };
   let known = 0, endedCount = 0;
   const whileListening = [], graves = [], elders = [], endYears = new Map(), lives = [];
+  // THE ONES THAT CAME BACK (2026-12-15 Stories audit). MB keeps the old end date on a band that
+  // later reformed, so the card headlined "Linkin Park disbanded in 2017" while the react pin
+  // already knew they had returned and the gig log held a 2025 show. A row now carries `react`
+  // (the hand-curated reactivated pin, or any attended show dated after the end year — you cannot
+  // watch a band that no longer exists), `reactYear` where the pin documents it, and `saw`: the
+  // year of the latest show attended after the end. Year only, read from the published gig list.
+  const _sawAfter = new Map();   // artist slug → latest attended gig year
+  try {
+    for (const g of (JSON.parse(fs.readFileSync(path.join(__dirname, "gigs.json"), "utf8")).gigs || [])) {
+      const y = parseInt(String(g.date || "").slice(0, 4), 10); if (!y || !g.artist) continue;
+      const s = slug(canon(g.artist)); if (!_sawAfter.has(s) || y > _sawAfter.get(s)) _sawAfter.set(s, y);
+    }
+  } catch (e) {}
   for (const [name, plays] of artistPlays) {
     if (plays < 5) continue;
     const pn = pinOf(name);
@@ -3191,8 +3266,13 @@ let LIFESPAN = null;
         let before = 0, after = 0;
         const ym = artistYear.get(name);
         if (ym) for (const [y, c] of ym) (y <= endY ? before += c : after += c);
+        const sawY = _sawAfter.get(slug(name)) || 0;
+        const saw = !person && sawY > endY ? sawY : 0;
+        const react = !person && ((pn && pn.react) || saw) ? 1 : 0;
+        const reactYear = react && pn && /^\d{4}/.test(String(pn.react)) ? parseInt(String(pn.react).slice(0, 4), 10) : 0;
         if (before >= 8) whileListening.push({ name, artistId: slug(name), hue: hueFor(name), plays,
-          end: endY, endFull: String(o.end || "").slice(0, 10), person: person ? 1 : 0, before, after, found: firstYear });
+          end: endY, endFull: String(o.end || "").slice(0, 10), person: person ? 1 : 0, before, after, found: firstYear,
+          ...(react ? { react } : {}), ...(reactYear ? { reactYear } : {}), ...(saw ? { saw } : {}) });
       } else if (endY && firstYear && endY < firstYear && plays >= 15) {
         graves.push({ name, artistId: slug(name), hue: hueFor(name), plays, end: endY, found: firstYear, gap: firstYear - endY, person: person ? 1 : 0 });
       }
@@ -3210,6 +3290,7 @@ let LIFESPAN = null;
     known, endedCount, endedShare: Math.round(endedCount / known * 100) / 100,
     medianLife: lives.length ? lives[Math.floor(lives.length / 2)] : 0,
     worstYear, worstYearCount: worstN,
+    cameBack: whileListening.filter(w => w.react).length,   // counted over the full list, not the 8 shipped
     whileListening: whileListening.slice(0, 8),
     graves: graves.slice(0, 6),
     elders: elders.slice(0, 5),
@@ -3503,7 +3584,17 @@ let LINEUPS = null;
     const members = useMb ? mbMembers : wdMembers;
     if (members.length === 0) continue;
     if (useMb) srcMb++; else srcWd++;
-    const gendered = members.filter(m => m.gender);
+    // STAND-INS DON'T MAKE A LINEUP (2026-12-15 Stories audit). The headline share was carried by
+    // Nine Inch Nails (two backing vocalists hired for the 2013 tour, 2 of 28) and Limp Bizkit (one
+    // 2018 fill-in on bass, 1 of 14). MB marks exactly this: an `additional` credit, or a stint that
+    // began and ended inside one calendar year. A member who is no longer current AND carries either
+    // mark is a stand-in and leaves the judged lineup — women and men alike, so the share stays a
+    // share. Current members always count (MOMOMETAL is `additional` and plainly in the band), and
+    // Wikidata rows carry no roles or dates, so they are taken as given.
+    const standIn = (m) => m.current === false && (
+      (Array.isArray(m.roles) && m.roles.includes("additional")) ||
+      (m.begin && m.end && String(m.begin).slice(0, 4) === String(m.end).slice(0, 4)));
+    const gendered = members.filter(m => m.gender && !(useMb && standIn(m)));
     biggestLineups.push({ name, artistId: slug(name), hue: hueFor(name), plays, memberCount: members.length });
     if (gendered.length < 2) continue;                 // need a knowable lineup to judge
     bandsAnalyzed++;
@@ -3680,14 +3771,26 @@ let SESSIONS = null;
   if (sessions.length) {
     const summ = sessions.map(s => {
       const art = new Map();
-      for (const it of s.items) art.set(it.artist, (art.get(it.artist) || 0) + 1);
+      let dbl = 0, audioMs = 0;
+      for (const it of s.items) {
+        art.set(it.artist, (art.get(it.artist) || 0) + 1);
+        const k = it.artist + "\x00" + it.track;
+        if (it.track && _doubleAt.has(it.ms + "\x00" + k)) dbl++;
+        audioMs += ((it.track && durSec(it.artist, it.track, k)) || UNKNOWN_TRACK_SEC) * 1000;
+      }
       let topArt = null, topN = 0; for (const [a, n] of art) if (n > topN) { topN = n; topArt = a; }
-      return { startMs: s.startMs, n: s.items.length, durMs: s.endMs - s.startMs + avgTrackMs, topArt, topShare: topN / s.items.length };
+      const durMs = s.endMs - s.startMs + avgTrackMs;
+      // a sitting is refused its record when a quarter of it is offset doubles, or when it logs
+      // half again more audio than the clock it ran on (the same bound the day test uses, with
+      // room left for tracks skipped at the halfway scrobble)
+      return { startMs: s.startMs, n: s.items.length, durMs, topArt, topShare: topN / s.items.length,
+        doubled: dbl / s.items.length >= DOUBLED_SHARE || audioMs > durMs * 1.5 };
     });
     const lens = summ.map(s => s.n).sort((a, b) => a - b);
     const median = lens[Math.floor(lens.length / 2)];
-    // your longest sittings (by track count), top 8
-    const longest = summ.slice().sort((a, b) => b.n - a.n).slice(0, 8).map(s => ({
+    // your longest sittings (by track count), top 8 — sittings that are mostly offset doubles
+    // (two clients on one stream) can't hold the record; see OFFSET DOUBLES above TOTALS
+    const longest = summ.filter(s => !s.doubled).sort((a, b) => b.n - a.n).slice(0, 8).map(s => ({
       date: iso(s.startMs), tracks: s.n, hours: Math.round(s.durMs / 3.6e6 * 10) / 10,
       artist: s.topArt, artistId: slug(s.topArt), hue: hueFor(s.topArt), share: Math.round(s.topShare * 100),
     }));
@@ -3806,35 +3909,55 @@ let SESSIONS = null;
 // ─────────── SEASONALITY — month-of-year fingerprints (Phase 3) ───────────
 // Aggregate each artist's plays across the 12 months of the year (all years combined). Artists
 // whose plays cluster into a 3-month window are "seasonal" — you reach for them at the same time
-// of year. Requires ≥2 distinct years so a single binge doesn't masquerade as a season.
+// of year.
+// RECURRENCE IS THE TEST (2026-12-15 Stories audit). The old guard was "plays in ≥2 distinct
+// years", which one stray play satisfies: Introvert was 234 plays in 2020 plus three strays and
+// shipped as "a Feb–Apr artist, 99%" — an obsession, not a season. A season now has to COME BACK:
+// the window must be hit in at least two separate season-instances, each carrying a real share of
+// the window's plays (≥15% and ≥10 plays). An instance is one pass of the window, so a Dec–Feb
+// window counts December with the January and February that follow it, not as two calendar years.
 let SEASONALITY = null;
 {
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const monthly = new Array(12).fill(0);
-  const artMonth = new Map();   // artist -> { m:[12], years:Set }
+  const artMonth = new Map();   // artist -> { m:[12], ym: Map(year*12+month → plays) }
   for (const [artist, , , ms] of scrobbles) {
     const d = new Date(ms), mo = d.getUTCMonth();
     monthly[mo]++;
-    let a = artMonth.get(artist); if (!a) { a = { m: new Array(12).fill(0), years: new Set() }; artMonth.set(artist, a); }
-    a.m[mo]++; a.years.add(d.getUTCFullYear());
+    let a = artMonth.get(artist); if (!a) { a = { m: new Array(12).fill(0), ym: new Map() }; artMonth.set(artist, a); }
+    a.m[mo]++;
+    const k = d.getUTCFullYear() * 12 + mo; a.ym.set(k, (a.ym.get(k) || 0) + 1);
   }
   const seasonal = [];
-  for (const [artist, { m, years }] of artMonth) {
+  let _oneOff = 0;
+  for (const [artist, { m, ym }] of artMonth) {
     const tot = m.reduce((a, b) => a + b, 0);
-    if (tot < 150 || years.size < 2) continue;
+    if (tot < 100) continue;
     let best = 0, start = 0;
     for (let s = 0; s < 12; s++) { const w = m[s] + m[(s + 1) % 12] + m[(s + 2) % 12]; if (w > best) { best = w; start = s; } }
     const share = best / tot;
+    if (share < 0.5) continue;
+    // plays per season-instance of the winning window
+    const inst = new Map();
+    for (const [k, n] of ym) {
+      const mo = k % 12, off = (mo - start + 12) % 12;
+      if (off > 2) continue;
+      const iy = Math.floor(k / 12) - (mo < start ? 1 : 0);
+      inst.set(iy, (inst.get(iy) || 0) + n);
+    }
+    const seasons = [...inst.values()].filter(n => n >= 10 && n >= best * 0.15).length;
+    if (seasons < 2) { _oneOff++; continue; }
     let pm = 0; for (let i = 1; i < 12; i++) if (m[i] > m[pm]) pm = i;
-    seasonal.push({ name: artist, id: slug(artist), hue: hueFor(artist), plays: tot, share, start, peak: pm });
+    seasonal.push({ name: artist, id: slug(artist), hue: hueFor(artist), plays: tot, share, start, peak: pm, seasons });
   }
   seasonal.sort((a, b) => b.share - a.share);
-  const top = seasonal.filter(s => s.share >= 0.5).slice(0, 12).map(s => ({
+  const top = seasonal.slice(0, 12).map(s => ({
     name: s.name, id: s.id, hue: s.hue, plays: s.plays, share: Math.round(s.share * 100),
-    window: MON[s.start] + "–" + MON[(s.start + 2) % 12], peak: MON[s.peak],
+    window: MON[s.start] + "–" + MON[(s.start + 2) % 12], peak: MON[s.peak], seasons: s.seasons,
   }));
+  console.log(`seasonality detail: ${top.map(t => `${t.name} ${t.share}%/${t.seasons}x ${t.window}`).join(" · ")} · ${_oneOff} one-window binges refused`);
   SEASONALITY = { monthly, top };
-  console.log(`seasonality: ${seasonal.length} artists ≥150 plays/2+ yrs · ${top.length} strongly seasonal (≥50% in a 3-mo window)`);
+  console.log(`seasonality: ${seasonal.length} artists ≥100 plays with a window that recurs (≥50% in 3 months, ≥2 season-instances) · ${top.length} shipped`);
 }
 
 // ─────────── LIFECYCLE — the shape of each obsession (Phase 3) ───────────

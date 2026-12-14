@@ -1152,12 +1152,15 @@ function StoriesView({ t, go, seed }) {
             <section className="st-card st-hero">
               <div className="st-label">Music for a season</div>
               <div className="st-big" data-link={true} onClick={() => go("artist", top.id)}>
-                You play <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.name}</em> almost only in {top.window} —
+                You play <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.name}</em> {top.share >= 80 ? "almost only" : "mostly"} in {top.window} —
                 {" "}<em>{top.share}%</em> of every spin lands in those three months.
               </div>
+              {/* 2026-12-15: the build now refuses a window that never came back (one binge plus a
+                  stray play used to pass as a season), so "across the years" is finally true of
+                  every row — and each row says how many times the window returned. */}
               <div className="st-sub">
-                Some artists you reach for at just one time of year — the same window, across the years.
-                Your most seasonal:
+                Some artists you reach for at just one time of year. A single binge doesn't count:
+                every one of these came back to the same window in at least two separate years.
               </div>
               <div className="st-ug-cuts">
                 {/* 9, not 8 (Fuad 2026-09-21: full rows — at the feed's 3-column width, 8 left the
@@ -1167,7 +1170,7 @@ function StoriesView({ t, go, seed }) {
                     <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{a.name}</div>
-                      <div className="st-row-sub">{a.share}% in {a.window} · {fmt(a.plays)} plays</div>
+                      <div className="st-row-sub">{a.share}% in {a.window}{a.seasons ? ` · ${a.seasons} seasons` : ""} · {fmt(a.plays)} plays</div>
                     </div>
                   </div>
                 ))}
@@ -1184,7 +1187,9 @@ function StoriesView({ t, go, seed }) {
             {I.NIGHT_OWLS.slice(0, 6).map(n => (
               <ArtistRow key={n.artist} name={n.artist} hue={n.hue}
                 right={<span className="st-num">{Math.round(n.nightShare * 100)}%<small> 12–5am</small></span>}>
-                {fmt(n.plays)} plays, mostly while the rest of the city sleeps
+                {/* 2026-12-15: "mostly" was never true of a 30–40% share, and the build now requires
+                    the night plays to be spread over 8+ nights — so the row counts them instead */}
+                {fmt(n.plays)} plays{n.nights ? ` · ${n.nights} separate nights past midnight` : ""}
               </ArtistRow>
             ))}
           </div>
@@ -1244,11 +1249,16 @@ function StoriesView({ t, go, seed }) {
               <div className="st-label">Right now</div>
               <div className="st-big">
                 {hot
-                  ? <>Right now it's <em style={{ color: `oklch(0.78 0.14 ${hot.hue})` }} onClick={() => go("artist", hot.id)}>{hot.name}</em> — {fmt(hot.recentPlays)} plays since {moL(hot.since)}, <em>{hot.flarePct}%</em> of everything you've ever played by them.</>
+                  ? <>Right now it's <em style={{ color: `oklch(0.78 0.14 ${hot.hue})` }} onClick={() => go("artist", hot.id)}>{hot.name}</em> — {fmt(hot.recentPlays)} plays in the last four months, <em>{hot.flarePct}%</em> of everything you've ever played by them.</>
                   : <>Every obsession has an arc — some burn fast, some never leave.</>}
               </div>
+              {/* 2026-12-15: the list is ranked by plays in the last 120 days, so it mixes new fires
+                  with old habits — the headline used to print the four-month count against the
+                  FIRST-HEARD month, and the sub claimed "most of these plays landed in the last
+                  four months", true of one row in six. The share now does that telling. */}
               <div className="st-sub">
-                Most of these plays landed in the last four months — the shape a flameout makes, mid-flight.
+                Ranked by plays over the last four months. The share tells the two kinds apart:
+                a high one is a new fire, a low one an old habit flaring up again.
               </div>
               <div className="st-ug-cuts">
                 {L.burningNow.map(a => (
@@ -1256,7 +1266,7 @@ function StoriesView({ t, go, seed }) {
                     <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{a.name}</div>
-                      <div className="st-row-sub">{fmt(a.recentPlays)} in 4 months · {a.flarePct}% of all-time · since {moL(a.since)}</div>
+                      <div className="st-row-sub">{fmt(a.recentPlays)} in 4 months · {a.flarePct}% of all-time · first heard {moL(a.since)}</div>
                     </div>
                   </div>
                 ))}
@@ -1644,6 +1654,18 @@ function StoriesView({ t, go, seed }) {
               </div>
             ))}
           </div>
+          {/* 2026-12-15: a record has to be a day someone could have heard. The build sets aside
+              days where the log holds the same tracks twice (two apps scrobbling one stream) or
+              more audio than a day has room for, and each peak carries how many it outranked. */}
+          {(() => {
+            const n = I.YEAR_PEAKS.reduce((s, p) => s + (p.aside || 0), 0);
+            return n ? (
+              <div className="st-sub" style={{ marginTop: 10 }}>
+                {n === 1 ? "One heavier day is" : n + " heavier days are"} set aside: the log holds every track twice
+                there — two apps scrobbling the same stream — so the count isn't a day anyone could have heard.
+              </div>
+            ) : null;
+          })()}
           {I.MILESTONES && I.MILESTONES.length > 0 && (
             <div style={{ marginTop: 20 }}>
               <div className="st-yir-h">Milestones — every 50,000th scrobble</div>
@@ -1814,8 +1836,9 @@ function StoriesView({ t, go, seed }) {
                 <em>{Math.round(L.womenBandShare * 100)}%</em> of your band-listening has women in the lineup.
               </div>
               <div className="st-sub">
-                Of the {L.bandsAnalyzed} groups whose members Wikidata knows by name, <b style={{ color: "var(--ink)" }}>{L.bandsWithWomen}</b> have
-                at least one woman on stage{L.allWomen.length > 0 ? <> — {L.allWomen.length} all-women</> : null}.
+                Of the {L.bandsAnalyzed} groups whose lineups are known by name, <b style={{ color: "var(--ink)" }}>{L.bandsWithWomen}</b> have
+                at least one woman in the band proper{L.allWomen.length > 0 ? <> — {L.allWomen.length} all-women</> : null}. Touring
+                stand-ins and one-year hires aren't counted.
               </div>
               <div className="st-ug-cuts" style={{ marginTop: 18 }}>
                 {L.featured.slice(0, 6).map(b => (
@@ -1837,17 +1860,20 @@ function StoriesView({ t, go, seed }) {
         {I.LIFESPAN && I.LIFESPAN.whileListening.length > 0 && (() => {
           const L = I.LIFESPAN;
           const top = L.whileListening[0];
-          const verb = (w) => w.person ? "died" : "disbanded";
+          // 2026-12-15: a band that reformed did not "disband" — the record keeps its old end date,
+          // so the row says it stopped, that it came back, and (from the gig log) that you saw it.
+          const verb = (w) => w.person ? "died" : w.react ? "stopped" : "disbanded";
           return (
             <section className="st-card st-hero">
               <div className="st-label">The ones that ended</div>
               <div className="st-big" data-link={clickable(top.name)} onClick={() => goIf(top.name)}>
                 <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.name}</em> {verb(top)} in {top.end} —
                 you'd already played them <em>{fmt(top.before)}</em> times.
+                {top.react ? <> Then they came back{top.saw ? <>, and in <em>{top.saw}</em> you were in the room</> : null}.</> : null}
               </div>
               <div className="st-sub">
                 Of the {fmt(L.known)} artists with a documented life-span, <b style={{ color: "var(--ink)" }}>{L.endedCount} have ended</b> ({Math.round(L.endedShare * 100)}%) —
-                and these ended <i>while you were listening</i>.
+                and these ended <i>while you were listening</i>{L.cameBack ? <>. {L.cameBack === 1 ? "One has" : L.cameBack + " have"} since come back</> : null}.
               </div>
               <div className="st-ug-cuts">
                 {L.whileListening.map(w => (
@@ -1855,7 +1881,7 @@ function StoriesView({ t, go, seed }) {
                     <GenCover hue={w.hue} name={w.name} size={40} radius={4} />
                     <div style={{ minWidth: 0 }}>
                       <div className="st-row-name">{w.name}</div>
-                      <div className="st-row-sub">{verb(w)} {w.end} · {fmt(w.before)} plays while alive{w.after >= 20 ? ` · ${fmt(w.after)} since` : ""}</div>
+                      <div className="st-row-sub">{verb(w)} {w.end}{w.react ? ` · back${w.reactYear ? " since " + w.reactYear : ""}` : ""} · {fmt(w.before)} plays {w.react ? "before" : "while alive"}{w.after >= 20 ? ` · ${fmt(w.after)} since` : ""}{w.saw ? ` · seen live ${w.saw}` : ""}</div>
                     </div>
                   </div>
                 ))}
