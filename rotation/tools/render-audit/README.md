@@ -26,6 +26,7 @@ node checks.js    344 780 phone.json
 node shots.js    1440 900 shots/desktop    # one PNG per section
 node shots.js     344 780 shots/phone  who-rose-who-fell,origins   # optional: only these
 node interact.js 1440 900                  # layout shift on the pair navs, hover response
+node toggles.js  1440 900                  # every "show all" toggle opens, then closes
 ```
 
 Stop the two background processes by the PID listening on each port — never by image name,
@@ -36,10 +37,11 @@ which would take the owner's own browser with it.
 | script | checks |
 |---|---|
 | `checks.js` | console errors and exceptions · failed and 4xx/5xx requests · broken images · `NaN`/`undefined` in any SVG attribute, zero-size charts · elements past the viewport or their section · rows clipped by ellipsis · text nodes reading `undefined`/`NaN` · section and chapter counts, per-section heights, the rail's box |
-| `shots.js` | captures every `.st-feed section` to `<dir>/<slug>.png` with animations frozen at their end state |
+| `shots.js` | captures every `.st-feed section` to `<dir>/<slug>.png` with animations frozen at their end state — in place, one section-sized viewport at a time (see the fourth trap) |
 | `interact.js` | clicks the year/pair navs nine times and reports whether the section height or chart position moved; hovers the first link row of each section and reports the ones that do not visibly respond |
+| `toggles.js` | presses every `.st-more` once and again; reports any list that does not grow, or does not return to its resting length. Exits non-zero on a failure or a page error |
 
-## Three traps `cdp.js` already handles
+## Four traps the tools already handle
 
 - **Same-URL navigation does not reload.** Navigating to the URL the tab is on, hash included,
   is a same-document navigation — every later run would audit the first run's scripts. The
@@ -47,6 +49,13 @@ which would take the owner's own browser with it.
 - **Caches.** The HTTP cache is disabled and the service worker bypassed per connection.
 - **Lazy content.** The scripts walk the page top to bottom twice before measuring, so lazy
   shards (album index, genealogy, The Reading) and lazy images have landed.
+- **A beyond-viewport capture photographs the wrong layout.** `captureBeyondViewport` makes Chrome
+  shrink the viewport to 1×1 for an instant. The app answers a viewport change the way it should —
+  its media-query listeners remount the view for a tiny screen — so the captured frame is the phone
+  layout painted at desktop width: lists folded, the cards below shifted, the wrong card in frame.
+  Blocking `resize` does not help; the remount arrives through `matchMedia`. `shots.js` therefore
+  sets the viewport as tall as each section, scrolls the section into it, measures it there and
+  captures it in place. If you write a new capturing script, do the same.
 
 ## Writing patch scripts
 

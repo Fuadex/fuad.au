@@ -9,7 +9,38 @@
 
 ---
 
-## ⓪ Status snapshot — 2026-11-05 (the gigs program)
+## ⓪ Status snapshot — 2026-12-16 (the Stories overhaul)
+
+**Shipped over two days** (detail: ARCHITECTURE §8 Stories, §6 "Cross-reference payloads"):
+
+- **Accuracy pass** — six sections whose sentence outran their numbers now test the claim (seasons
+  must recur, night owls need eight nights, reformed bands "stopped", stand-ins leave lineups,
+  doubled days cannot hold records).
+- **Cross-references** — one block at the end of the build weaves reads, gigs, tours and Culture
+  into rows that already ship; *The scores you lived in*; the artist page's *On screen* card;
+  Culture's Reader links back with soundtrack plays.
+- **Rendered audit** — `tools/render-audit/`; chart family repaired (fitted scales, aligned axes),
+  clipped rows 85 → 1 on desktop, phone overflow gone.
+- **Info-vis pass** — When the taste turned, Chapters, Heaviest days, Origins, A year in review and
+  the Lyrical diet artist rows redrawn; tile grids fold on phones.
+- **The reads as data** — Themes through the years, What travels together (stackable), How the
+  songs are built; On this day carries the date's song and its reading. The feed is 45 sections.
+
+**On hold by Fuad's word (2026-12-16) — do not start without it:**
+
+| item | state |
+|---|---|
+| Phone length | ~36,900px at 344px. Row lists now fold to four on phones too (the expand option, 2026-12-16), so what is left is the charts and the prose. Whether that is a problem is a matter of taste |
+| Expanding past what the build ships | every list now opens to all the rows the payload carries (15 first contacts, 12 blind spots…). Going further — the 50th first contact — means raising the caps in `build-data.js` and weighing the payload |
+| Rendered audit of the other views | Overview, Explore, Calendar, Gigs, Shelves, the artist page; then Culture and Canvas. Stories is the only surface that has had it |
+| Port the interaction harness | the toggle test is in (`toggles.js`). The hover-every-label / click-to-stack test that verified the theme web still lives in a session scratchpad and belongs beside it |
+| The Reading's digests | written 2026-09 from the reads of the time; each era now prints today's read share beside its margin, but the prose has not been re-read against the larger read half |
+| Offset double-scrobbles | kept out of the record books only. Folding them corpus-wide (~3,100 plays by the strict test) would lower real play counts and needs a ruling |
+| Device census coverage | 42% of `built` notes name none of the fourteen families. More families, or a second pass over the unmatched notes, would raise it |
+| Unknown works on *On screen* | 69 of 447 titles are parsed from album names because Culture has no entry; a few read roughly. `screen-links.json` is the fix, one line each |
+| Artist signatures | parked earlier the same week (form, not evidence). The device census is the same evidence at library scale and may be the better way back in |
+
+## (superseded) Status snapshot — 2026-11-05 (the gigs program)
 
 **Shipped in one session** (system map: `scripts/CONCERTS-README.md`; audit: `AUDIT-2026-11.md`):
 `data/concerts-tokyo.json` 77→802 rows country-wide (three Claude research waves + promoter

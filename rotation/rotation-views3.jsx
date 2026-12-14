@@ -88,10 +88,14 @@ function StHold({ children, className }) {
 // on a desktop and one-per-row on a phone. StCuts renders its children into the same container
 // it replaces; on a narrow viewport it shows the first few and puts the rest behind the feed's
 // own st-more toggle. On a wide viewport it is exactly the div it replaced.
-function StCuts({ children, className, style, narrow, rest }) {
+// `max` (2026-12-16, Fuad: "sections that list a few artists [should have] an option to expand"):
+// the build ships more rows than most cards show — fifteen first contacts, twelve blind spots, ten
+// flameouts — and the card used to slice them off for good. With `max` the card still rests at
+// its old length, and the rest of what shipped is one press away. No new data is involved.
+function StCuts({ children, className, style, narrow, rest, max }) {
   const [open, setOpen] = React.useState(false);
   const kids = React.Children.toArray(children);
-  const cap = narrow ? (rest || 4) : kids.length;
+  const cap = narrow ? Math.min(rest || 4, max || Infinity) : (max || kids.length);
   return (
     <>
       <div className={className} style={style}>{open ? kids : kids.slice(0, cap)}</div>
@@ -1385,8 +1389,8 @@ function StoriesView({ t, go, seed }) {
                   </div>
                 ))}
               </div>
-              <StCuts narrow={narrowFeed} className="st-ug-cuts">
-                {A.digs.slice(0, 6).map(c => (
+              <StCuts max={6} narrow={narrowFeed} className="st-ug-cuts">
+                {A.digs.map(c => (
                   <div key={c.name} className="st-ug-cut" data-link={clickable(c.name)} onClick={() => goIf(c.name)}>
                     <GenCover hue={c.hue} name={c.name} size={40} radius={4} />
                     <div style={{ minWidth: 0 }}>
@@ -1435,14 +1439,14 @@ function StoriesView({ t, go, seed }) {
               <div className="st-sub">
                 Artists your most-played acts keep getting compared to — and you've barely touched.
               </div>
-              <StCuts narrow={narrowFeed} className="st-ug-cuts">
+              <StCuts max={6} narrow={narrowFeed} className="st-ug-cuts">
                 {/* LINKED WHERE A LINK EXISTS (Fuad 2026-09-14: "Blind spots completely are not
                     hyperlinked"). The whole row was cursor:default, which was over-cautious rather
                     than wrong: these are artists you have NOT explored, so most have no page —
                     1 of 6 here. So the row links only when it can, and the VIA names, which are
                     your most-played acts and always have pages, become links in their own right.
                     That is the useful jump anyway: it answers "who sent me here?". */}
-                {RC.artists.slice(0, 6).map(r => (
+                {RC.artists.map(r => (
                   <div key={r.name} className="st-ug-cut" data-link={clickable(r.name)}
                     onClick={() => goIf(r.name)} style={clickable(r.name) ? undefined : { cursor: "default" }}>
                     <GenCover hue={r.hue} name={r.name} size={40} radius={4} />
@@ -1749,10 +1753,10 @@ function StoriesView({ t, go, seed }) {
                 Some artists you reach for at just one time of year. A single binge doesn't count:
                 every one of these came back to the same window in at least two separate years.
               </div>
-              <StCuts narrow={narrowFeed} className="st-ug-cuts">
+              <StCuts max={9} narrow={narrowFeed} className="st-ug-cuts">
                 {/* 9, not 8 (Fuad 2026-09-21: full rows — at the feed's 3-column width, 8 left the
                     last row a tile short; SEASONALITY ships 12 so the 9th is free) */}
-                {S.top.slice(0, 9).map(a => (
+                {S.top.map(a => (
                   <div key={a.id} className="st-ug-cut" data-link={true} onClick={() => go("artist", a.id)}>
                     <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
                     <div style={{ minWidth: 0 }}>
@@ -1938,8 +1942,8 @@ function StoriesView({ t, go, seed }) {
               <div className="st-sub">
                 The single month each artist owned the highest <em>share</em> of your listening — not the most plays, the most crowding-out.
               </div>
-              <div className="st-life">
-                {E.slice(0, 6).map((e, i) => (
+              <StCuts narrow={narrowFeed} max={6} className="st-life">
+                {E.map((e, i) => (
                   <div key={e.artist + e.month} className="st-life-row"
                     data-link={artistHasPage(e.artistId)} onClick={() => artistHasPage(e.artistId) && go("artist", e.artistId)}>
                     <span className="r-mono" style={{ fontSize: 11, color: "var(--ink-faint)", width: 24 }}>{String(i + 1).padStart(2, "0")}</span>
@@ -1951,7 +1955,7 @@ function StoriesView({ t, go, seed }) {
                     <div className="st-flame-pct" style={{ color: `oklch(0.78 0.14 ${e.hue})` }}>{Math.round(e.share * 100)}%</div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -2010,8 +2014,8 @@ function StoriesView({ t, go, seed }) {
             <div className="st-sub" style={{ marginBottom: 14 }}>
               Tracks where 40%+ of every play came in a single week — a one-off obsession, then silence.
             </div>
-            <div className="st-life">
-              {I.FLAMEOUTS.slice(0, 6).map((t, i) => (
+            <StCuts narrow={narrowFeed} max={6} className="st-life">
+              {I.FLAMEOUTS.map((t, i) => (
                 <div key={t.artist + t.title} className="st-life-row"
                   data-link={t.kept} onClick={() => t.kept && go("artist", t.artistId)}>
                   <span className="r-mono" style={{ fontSize: 11, color: "var(--ink-faint)", width: 24 }}>{String(i + 1).padStart(2, "0")}</span>
@@ -2024,7 +2028,7 @@ function StoriesView({ t, go, seed }) {
                   <div className="st-flame-pct" style={{ color: `oklch(0.78 0.14 ${t.hue})` }}>{Math.round(t.peakShare * 100)}%</div>
                 </div>
               ))}
-            </div>
+            </StCuts>
           </section>
         )}
 
@@ -2032,14 +2036,14 @@ function StoriesView({ t, go, seed }) {
         <section className="st-card">
           <div className="st-label">One-day wonders</div>
           <div className="st-title-sm">Burned bright. Once.</div>
-          <div className="st-list">
-            {I.WONDERS.slice(0, 6).map(w => (
+          <StCuts narrow={narrowFeed} max={6} className="st-list">
+            {I.WONDERS.map(w => (
               <ArtistRow key={w.artist} name={w.artist} hue={w.hue}
                 right={<span className="st-num">{w.plays}<small> plays</small></span>}>
                 everything on {fmtDate(w.date)} — then never again
               </ArtistRow>
             ))}
-          </div>
+          </StCuts>
         </section>
 
         {/* CHAPTER IV (feed re-cut 2026-09-21) — the counterweight to III: the ones that faded, returned, or never left */}
@@ -2051,7 +2055,8 @@ function StoriesView({ t, go, seed }) {
           // 2026-12-15: the six shown were the six by score, and the one dusty artist with a date in
           // the home market sat seventh. Up to two such rows now take the last slots.
           const _homeRows = RV.artists.filter(a => a.next && a.next[2] && a.next[0] >= _todayIso).slice(0, 2);
-          const dustRows = [...RV.artists.filter(a => _homeRows.indexOf(a) < 0).slice(0, 6 - _homeRows.length), ..._homeRows];
+          const _dust6 = [...RV.artists.filter(a => _homeRows.indexOf(a) < 0).slice(0, 6 - _homeRows.length), ..._homeRows];
+          const dustRows = [..._dust6, ...RV.artists.filter(a => _dust6.indexOf(a) < 0)];   // the rest opens behind the toggle
           const top = RV.artists[0];
           const MON = window.MON;
           const monthName = (ym) => { if (!ym) return ""; const [y, m] = ym.split("-"); return MON[+m - 1] + " " + y; };
@@ -2063,7 +2068,7 @@ function StoriesView({ t, go, seed }) {
                 You played <em style={{ color: `oklch(0.78 0.14 ${top.hue})` }}>{top.name}</em> {fmt(top.plays)} times — and haven't pressed play in {ago(top.monthsSince)}.
               </div>
               <div className="st-sub">Artists you once lived in, now gone quiet.</div>
-              <StCuts narrow={narrowFeed} className="st-ug-cuts">
+              <StCuts max={6} narrow={narrowFeed} className="st-ug-cuts">
                 {dustRows.map(a => (
                   <div key={a.name} className="st-ug-cut" data-link={clickable(a.name)} onClick={() => goIf(a.name)}>
                     <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
@@ -2083,15 +2088,15 @@ function StoriesView({ t, go, seed }) {
         <section className="st-card">
           <div className="st-label">Comebacks</div>
           <div className="st-title-sm">Gone for years. Then suddenly not.</div>
-          <div className="st-list">
-            {I.COMEBACKS.slice(0, 6).map(c => (
+          <StCuts narrow={narrowFeed} max={6} className="st-list">
+            {I.COMEBACKS.map(c => (
               <ArtistRow key={c.artist} name={c.artist} hue={c.hue}
                 note={c.gig ? <div className="st-note">{c.gig < c.back ? "you saw them live first" : "then you saw them live"} · {fmtDate(c.gig)}</div> : null}
                 right={<span className="st-num">{yearsOf(c.gapDays)}<small> yr away</small></span>}>
                 silent after {fmtDate(c.left)} — back {fmtDate(c.back)}, {fmt(c.playsAfter)} plays since
               </ArtistRow>
             ))}
-          </div>
+          </StCuts>
         </section>
 
         {/* lifetime tracks — songs that survived every era (year-span first sort, plays tiebreak) */}
@@ -2106,8 +2111,8 @@ function StoriesView({ t, go, seed }) {
                 Played across <em>{hero.yearSpan} different years</em> and still in rotation — "<i>{hero.title}</i>"
                 leads, {hero.plays} plays from {hero.firstYr} to {hero.lastYr}.
               </div>
-              <div className="st-life">
-                {L.slice(0, 6).map((t, i) => (
+              <StCuts narrow={narrowFeed} max={6} className="st-life">
+                {L.map((t, i) => (
                   <div key={t.artist + t.title} className="st-life-row"
                     data-link={t.kept} onClick={() => t.kept && go("artist", t.artistId)}>
                     <span className="r-mono" style={{ fontSize: 11, color: "var(--ink-faint)", width: 24 }}>{String(i + 1).padStart(2, "0")}</span>
@@ -2124,7 +2129,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -2154,8 +2159,8 @@ function StoriesView({ t, go, seed }) {
                 {fmt(S.total)} sessions, a typical one {S.median} tracks — <b style={{ color: "var(--ink)" }}>{S.bingeShare}%</b> lock onto
                 a single artist{topAlb ? <>, and you've played <b style={{ color: "var(--ink)" }}>{topAlb.album}</b> front-to-back <b style={{ color: "var(--ink)" }}>{topAlb.count} times</b></> : null}.
               </div>
-              <StCuts narrow={narrowFeed} className="st-ug-cuts">
-                {S.sittings.top.slice(0, 9).map(a => (
+              <StCuts max={9} narrow={narrowFeed} className="st-ug-cuts">
+                {S.sittings.top.map(a => (
                   <div key={a.aid} className="st-ug-cut" data-link={true} onClick={() => go("album", a.aid)}>
                     {/* real sleeves (Fuad 2026-12-15: "album pictures are not present") — the same
                         lazy album index Album weeks upgrades from; the generated cover is the fallback */}
@@ -2214,8 +2219,8 @@ function StoriesView({ t, go, seed }) {
               <div className="st-sub">
                 One play, then almost always the same next one — your strongest segues, mostly crossing artists entirely.
               </div>
-              <div style={{ display: "grid", gap: 9, marginTop: 4 }}>
-                {segs.slice(0, 10).map((s, i) => (
+              <StCuts narrow={narrowFeed} max={10} style={{ display: "grid", gap: 9, marginTop: 4 }}>
+                {segs.map((s, i) => (
                   <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 12, alignItems: "center" }}>
                     <div style={{ textAlign: "right", minWidth: 0 }} data-link={true} onClick={() => go("track", s.fromId)}>
                       <div className="st-row-name" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.fromTrack}</div>
@@ -2229,7 +2234,7 @@ function StoriesView({ t, go, seed }) {
                     </div>
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -2311,14 +2316,14 @@ function StoriesView({ t, go, seed }) {
         <section className="st-card">
           <div className="st-label">First contact</div>
           <div className="st-title-sm">The track that started each obsession.</div>
-          <div className="st-list">
-            {I.DISCOVERIES.slice(0, 6).map(d => (
+          <StCuts narrow={narrowFeed} max={6} className="st-list">
+            {I.DISCOVERIES.map(d => (
               <ArtistRow key={d.artist} name={d.artist} hue={d.hue} note={<Means t={d} />}
                 right={<span className="st-num">{fmt(d.plays)}<small> since</small></span>}>
                 “{d.track}” · {fmtDate(d.date)}
               </ArtistRow>
             ))}
-          </div>
+          </StCuts>
         </section>
 
         {/* WHO BROUGHT YOU HERE (2026-09-21) — the #lab GenealogyLab, graduated and sat beside
@@ -2366,14 +2371,14 @@ function StoriesView({ t, go, seed }) {
               )}
               <div style={{ marginTop: 20 }}>
                 <div className="st-yir-h">Your biggest gateways</div>
-                <div className="st-list">
-                  {gen.gateways.slice(0, 3).map(g => (
+                <StCuts narrow={narrowFeed} max={3} className="st-list">
+                  {gen.gateways.slice(0, 12).map(g => (
                     <ArtistRow key={g.id} name={g.name} hue={g.hue}
                       right={<span className="st-num">{fmt(g.introduced)}<small> plays in</small></span>}>
                       {g.n} artist{g.n === 1 ? "" : "s"} · heaviest: {gen.nameOf(g.kids[0])} ({fmt(gen.playsOf(g.kids[0]))})
                     </ArtistRow>
                   ))}
-                </div>
+                </StCuts>
               </div>
               <div style={{ marginTop: 18 }}>
                 <input className="st-in" list="st-gen-artists" value={genPick} onChange={e => setGenPick(e.target.value)}
@@ -2428,8 +2433,8 @@ function StoriesView({ t, go, seed }) {
                 {fmt(C.totalLinks)} hidden threads run through the library — shared members, side-projects,
                 the same hands on different records.
               </div>
-              <div style={{ display: "grid", gap: 12, marginTop: 6 }}>
-                {C.links.slice(0, 6).map(l => (
+              <StCuts narrow={narrowFeed} max={6} style={{ display: "grid", gap: 12, marginTop: 6 }}>
+                {C.links.map(l => (
                   <div key={l.person} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                     <span className="st-person">{l.person}</span>
                     {l.artists.map(a => (
@@ -2440,7 +2445,7 @@ function StoriesView({ t, go, seed }) {
                     ))}
                   </div>
                 ))}
-              </div>
+              </StCuts>
             </section>
           );
         })()}
@@ -2459,8 +2464,8 @@ function StoriesView({ t, go, seed }) {
                 at least one woman in the band proper{L.allWomen.length > 0 ? <> — {L.allWomen.length} all-women</> : null}. Touring
                 stand-ins and one-year hires aren't counted.
               </div>
-              <StCuts narrow={narrowFeed} className="st-ug-cuts" style={{ marginTop: 18 }}>
-                {L.featured.slice(0, 6).map(b => (
+              <StCuts max={6} narrow={narrowFeed} className="st-ug-cuts" style={{ marginTop: 18 }}>
+                {L.featured.map(b => (
                   <div key={b.artistId} className="st-ug-cut" data-link={hasPage(b.artistId)}
                     onClick={() => hasPage(b.artistId) && go("artist", b.artistId)}>
                     <GenCover hue={b.hue} name={b.name} size={40} radius={4} />
@@ -3026,8 +3031,8 @@ function StoriesView({ t, go, seed }) {
                 </div>
               )}
               {L.topNonEn.length > 1 && (
-                <StCuts narrow={narrowFeed} className="st-ug-cuts" style={{ marginTop: 18 }}>
-                  {L.topNonEn.slice(0, 6).map(t => (
+                <StCuts max={6} narrow={narrowFeed} className="st-ug-cuts" style={{ marginTop: 18 }}>
+                  {L.topNonEn.map(t => (
                     <div key={t.id} className="st-ug-cut" data-link={clickable(t.artist)} onClick={() => go("track", t.id)}>
                       <GenCover hue={t.hue} name={t.artist} size={40} radius={4} />
                       <div style={{ minWidth: 0 }}>
@@ -3111,13 +3116,13 @@ function StoriesView({ t, go, seed }) {
               {M.happyDark.length >= 3 && (
                 <>
                   <div className="st-title-sm" style={{ marginTop: 20, marginBottom: 10 }}>Bright sound, bleak words</div>
-                  <StCuts narrow={narrowFeed} rest={3} className="st-ug-cuts" style={{ marginTop: 0 }}>{M.happyDark.slice(0, 6).map(t => <Cut key={t.id} t={t} />)}</StCuts>
+                  <StCuts max={6} narrow={narrowFeed} rest={3} className="st-ug-cuts" style={{ marginTop: 0 }}>{M.happyDark.map(t => <Cut key={t.id} t={t} />)}</StCuts>
                 </>
               )}
               {M.darkHappy.length >= 3 && (
                 <>
                   <div className="st-title-sm" style={{ marginTop: 20, marginBottom: 10 }}>Heavy sound, hopeful words</div>
-                  <StCuts narrow={narrowFeed} rest={3} className="st-ug-cuts" style={{ marginTop: 0 }}>{M.darkHappy.slice(0, 6).map(t => <Cut key={t.id} t={t} />)}</StCuts>
+                  <StCuts max={6} narrow={narrowFeed} rest={3} className="st-ug-cuts" style={{ marginTop: 0 }}>{M.darkHappy.map(t => <Cut key={t.id} t={t} />)}</StCuts>
                 </>
               )}
               {M.emotions.length > 0 && (

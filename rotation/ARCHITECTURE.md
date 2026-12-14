@@ -15,6 +15,12 @@
 > songs-anchor identity law + mb-lineups as primary source (§5), THEMES matrix/exemplarsAll +
 > `mc` + the lineup shard (§6), the nine-chapter Stories re-cut + the Overview stat strip + PWA
 > offline v1 (§8), and three new conventions (§10 items 12-14).
+> **Documentation sweep 2026-12-16** — the Stories overhaul of 2026-12-15/16: the accuracy pass,
+> offset doubles, the CROSS-REFERENCES block and its payloads (§6 "Cross-reference payloads"), the
+> rendered audit and `tools/render-audit/`, the info-vis pass and its chart rules, the three reads
+> modules and theme stacking (§8 Stories), the artist page's On screen card (§8 Artist page), and
+> four new conventions (§10 items 15-18). Stale line-number references in the Stories section were
+> replaced with symbol names — the file moved several thousand lines in two days.
 
 ---
 
@@ -500,6 +506,36 @@ resolves hits through it so folded titles land on the canonical, deduped. Built 
 from `VARIANT_TRACK_TO`, chain-followed with a loop guard; sweep tool: `tools/fold-search-sweep.js`
 (re-run after fold-ledger changes).
 
+### Cross-reference payloads (2026-12-15/16)
+
+Everything below is produced by the **CROSS-REFERENCES block** at the end of `build-data.js`
+(just above `const CORE`), except the first three rows, which their own builders now emit. All of
+it is optional to a reader: a missing input at build means the field is absent, and the page
+renders what it rendered before.
+
+| shape | where | notes |
+|---|---|---|
+| `YEARS[].months` = `[plays, topArtist, topArtistPlays, hue]` × 12 | core | `[0]` for a silent month. `YEARS[].peakDay` is re-derived after the offset-double block, so it never crowns a doubled day |
+| `THEMES.artists[].mix` | core | per-mille share per theme, aligned to `THEMES.names` |
+| `ON_THIS_DAY[mm-dd].song` = `{artist, title, plays, hue, artistId, id, means?}` | core | the date's most-played track across all years (≥3 plays); `id` and `means` are attached in CROSS-REFERENCES |
+| `TOTALS.topDay.setAside`, `YEAR_PEAKS[].aside` | core | how many doubled days outranked the record shown |
+| row fields `means` · `saw` · `gig` · `next` · `react`/`reactYear`/`saw` · `seasons` · `nights` | core, on existing INSIGHTS rows | see the cross-reference table in §8 Stories |
+| `INSIGHTS.READ_COVERAGE` = `{ "<era span>": pct }` | core | keyed by the span strings in `reading.js` |
+| `INSIGHTS.SCORES` = `{works, plays, top[≤24], lifted, measurable, spike}` | core | rows `{t, k, y, c, r?, f?, d?, plays, artist, artistId, hue, album, before?, after?}` |
+| `INSIGHTS.THEME_WEB` = `{songs, themes[{t, n, plays, songs[4]}], pairs[[i, j, shared, lift]], apart[3]}` | core | 28 core themes (30+ read songs), ~25 KB |
+| `INSIGHTS.THEME_YEARS` = `{years, cov, themes[{t, v[], d, pk, song?}]}` | core | `v` per-mille of that year's read plays; `d` per-mille points, last three years minus first three; `pk` index into `years` |
+| `INSIGHTS.DEVICES` = `{songs, named, devices[{k, d, n, artists[≤5], songs[4]}]}` | core | a census of the reads' `built` notes by their own wording — see §8 |
+| `ROTATION.SCREEN` = `{works[{t, k, y, c?, r?, f?, w?, d?}], by{artistSlug: [[workIdx, role, plays, track?]]}}` | **deferred** (`music-rest.js`; stubbed `null` in core) | role `"s"` score / `"g"` song |
+| `window.ROTATION_THEME_SONGS` = `{artists[], songs[[artistIdx, title, plays, mask, means]]}` | **lazy** `theme-songs.js` (~680 KB) | `mask` = one bit per `THEME_WEB.themes` index; pre-sorted by plays; untracked build output in the rotation deploy list |
+| `window.CULTURE_ROTATION` = `{cultureId: [artist, artistSlug, plays]}` | **written into `../culture/rotation_links.js`** | Culture's Reader reads it; untracked build output in the *culture* deploy list |
+
+**Build inputs the block reads:** `llm-about.js` (reads: `means`, `built`, `themes`), `reading.js`,
+the assembled `GIGS`, the tour next-date maps the tour block leaves on `globalThis`, `../culture/`
+`data.js` · `imports.js` · `wishlist.js` · `cast_data.js` · `wishlist_cast.js`, and the hand ledger
+**`screen-links.json`** (`aliases`: composer credit → library artist; `links`: placements no album
+title or composer credit can show). The build prints one line per product (`screen:`, `theme web:`,
+`theme years:`, `devices:`, `on this day:`, `cross-references:`) — read them after any change here.
+
 **`window.ROTATION_LIVE`** (live-data.js): `total`, `now`, `recent[20]`, `week`
 (plays7/weekAvg/topArtists/topTracks/newArtistsThisWeek), `month` (newArtists/deepest), `mood`
 (energy/valence vs base), `clock72` (72 hourly bins), `updated`.
@@ -643,7 +679,8 @@ quoted here).
 The order is the argument: everything above chapter IX is the evidence — sound, years, words,
 places — and **The Reading is the verdict, so it reads last.**
 
-**The TOC rail is DOM-derived, not declared** (`rotation-views3.jsx:482-507`): it walks
+**The TOC rail is DOM-derived, not declared** (the registration effect in `StoriesView`, search
+`PASS 1`): it walks
 `feed.querySelectorAll("section")`, takes each `.st-label`'s text, cuts at `·` and slugifies to
 `st-<slug>`. So the crumb list is *whatever actually rendered* — nearly every section sits
 behind a data guard, and the rail only mounts at all above three crumbs. Two consequences that
@@ -652,34 +689,35 @@ the crumb goes), and **a lazily-mounted section must be an effect dependency** o
 registers — which is why `reading` is one.
 
 **Merged / retired 2026-09-21** (each carries a tombstone comment at its old site):
-- **Milestones → a facet of Heaviest days** (`:1543`) — one record book. Not interleaved,
+- **Milestones → a facet of Heaviest days** — one record book. Not interleaved,
   because the units don't align (one row per year vs one row per 50,000th scrobble).
-- **Language drift → folded into Languages** (`:2172`), the wave-C Origins precedent verbatim.
-- **Lyric themes → absorbed by Lyrical diet** (`:2400`, receiving tombstone `:2437-2450`).
+- **Language drift → folded into Languages**, the wave-C Origins precedent verbatim.
+- **Lyric themes → absorbed by Lyrical diet** (tombstone at the old site, receiving note in the diet).
   Everything duplicated was *deleted with verification*, not repeated: the shares bar list (the
   chips already say it), the hard-wired exemplars (`exemplarsAll` is a superset), the arc-only
   riser/faller (the matrix computes them better — an off-arc riser was invisible to the old
   code). What survived is the card's one unique asset, upgraded: all 14 artist theme-profiles.
-- **Top of each scene + Bridge artists → retired** (`:1952`) — bridges measured Discogs tag
+- **Top of each scene + Bridge artists → retired** — bridges measured Discogs tag
   co-occurrence, not connection (a big catalogue spans styles trivially), and the scene boxes
   were a directory Explore already provides.
-- **Carried alone → retired in full** (`:1964`) — the surviving set was four broad-style solo
+- **Carried alone → retired in full** — the surviving set was four broad-style solo
   carriers, which is a tagging artifact rather than a biography. `sc.solo` still ships in the
   build should a better home appear; Style atlas is the rarest rows alone again.
 
 Stale deep links (`#stories/milestones`, `/language-drift`) degrade to a silent no-scroll.
 
-**THE READING** (`rotation-views3.jsx:2641`, chapter IX) is the one **authored** module in the
+**THE READING** (chapter IX, the feed's last section; search `st-reading`) is the one **authored** module in the
 feed: a 115-word listening portrait plus four fixed editorial era digests (2006-2012, 2012-2015,
 2015-2018, 2018-2026), each expanded body closing on its own read-coverage margin. Its content
 lives in **`reading.js`** — a tracked, hand-edited content file (`window.ROTATION_READING =
 {portrait, eras[]}`), **not** a build artifact: edit it and the change ships with no rebuild.
-It is lazy-loaded on Stories mount via the house `loadScript` idiom
-(`rotation-views3.jsx:293`, `loadScript` at `rotation-core.jsx:568`), so `index.html` carries
+It is lazy-loaded on Stories mount via the house `ensureShard` idiom (`rotation-core.jsx`; the
+call sits with the other hooks at the top of `StoriesView`), so `index.html` carries
 nothing. It is deliberately its own section rather than rows grafted onto `TASTE_ERAS` — those
 re-cut on every rebuild; these four cuts are fixed. **`reading.js` is in `apps.json`'s rotation
-`deploy` list (`apps.json:76`)** — committed is not shipped without it — and in the SW prime
-list (`index.html:122`).
+`deploy` list** — committed is not shipped without it — and in the SW prime list in `index.html`.
+Since 2026-12-15 each era also prints today's read share beside the margin it was written from
+(`INSIGHTS.READ_COVERAGE`), when the two differ by three points or more.
 
 **Digest collapse idiom:** bodies are **always mounted** inside a `0fr → 1fr` grid track so
 opening eases (~.34s) instead of popping — `height:auto` cannot transition and a mount/unmount
@@ -830,9 +868,19 @@ Rules the three share, for the next chart built here:
 - **Reduced motion** switches off every transition the pass added.
 
 Around them:
-- **`StCuts`** folds tile grids on a phone: the first four (three for the paired mood lists) show,
-  the rest sit behind `st-more`. On a wide viewport it is exactly the div it replaced. 17 lists use
-  it (`st-ug-cuts`, `st-grid`, `st-gates`, `st-geo-grid`); the phone page went 37,263px → 33,372px.
+- **`StCuts`** is the feed's one list wrapper. It renders its children into the container it
+  replaces and shows `max` of them at rest on a wide viewport, `min(rest, max)` on a phone (`rest`
+  defaults to four), with the remainder behind `st-more`. Two jobs, one mechanism:
+  - **folding on phones** — tile grids that sit three-across on a desktop are one-per-row at 344px;
+  - **opening on any screen (2026-12-16, Fuad: "sections that list a few artists [should have] an
+    option to expand")** — the build ships more rows than most cards showed (fifteen first
+    contacts, twelve blind spots, ten flameouts) and the cards used to slice them off for good.
+    The card now rests at its old length and the rest of what shipped is one press away. **No new
+    data**: the lists simply stopped calling `.slice()` before mapping. Twenty lists open on a
+    desktop, twenty-nine on a phone.
+  To make a new list expandable, wrap it in `StCuts` with `max` and map the whole array. A list
+  that shares its container with a heading or any other sibling must be given its own container
+  first — `StCuts` counts every child.
 - **A clickable headline says so**: an arrow eases in after the sentence on hover, and any row
   carrying a name warms it, whatever container it sits in.
 - **Gathering dust** keeps up to two rows with a date in the home market in its last slots, so the
@@ -955,6 +1003,15 @@ the genuinely current (`rotation-artist.jsx:788`, `:2073` — `m.c == null ? !m.
 is also the fallback that keeps an mb-artists-only roster rendering). The header's **milestone
 progress bar is gone** (`rotation-artist.jsx:1736-1742`), and **On this day** compressed 3 rows
 → 2 into In-season's row grammar so the pulse row reads as one family.
+
+**On screen (2026-12-15)** — `ArtistScreenCard`, the last card in the page's closing row, after
+the tour, seen-live and upcoming-shows cards; it also closes the mini dossier of a non-kept
+artist. It lists the films, series and games with the artist's music in them, read from
+`ROTATION.SCREEN.by[artistId]` (§6): the work, its kind and year, score or song (with the track
+where one is named), plays of that music here, and — where Culture knows the work — a door into
+Culture that reads *you rated it N* or *on your watchlist*. Eight rows at rest, the rest behind a
+toggle. The card carries its own stylesheet because it renders under two different views. It is
+absent until the deferred payload lands and absent for good on an artist with no row.
 
 ### Album page
 Cover (real or generative), release year/type/label (Spotify archive), stats (plays, ~hours,
@@ -1248,6 +1305,21 @@ remains dormant until a concerts cache exists (ROADMAP M2).
    **third** instance of this exact class — the peak-year aggregate got the resolution at birth,
    `debutYears` had to be retrofitted (`:601-604`). Treat a new read off `e.a` as a bug until
    you have checked it against the bare shape.
+
+15. **A section may only claim what its data shows.** A headline is a claim; the builder must
+   test the claim, not merely rank the rows. "Seasonal" has to recur, "right now" cannot be printed
+   against a first-heard date, a record has to be a day a person could have heard. When a module's
+   sentence and its numbers disagree, fix the builder or soften the sentence — never leave both.
+16. **Look at the page before shipping a chart or a tile change.** `tools/render-audit/` loads the
+   real feed in headless Chrome: `checks.js` (errors, malformed SVG, overflow, clipped rows),
+   `shots.js` (a PNG per section at any width), `interact.js` (layout shift, hover), `toggles.js`
+   (every expand toggle opens and closes). A misaligned
+   axis, a flattened line and a clipped fact are all invisible in the JSX. Check 1440 and 344.
+17. **Charts with text get two canvases, not one scaled viewBox** — chosen from `narrowFeed`. And
+   a hit area follows what the eye points at: rotate it with the label, do not column it under
+   the dot. A readout line reserves its height so hovering never moves the page.
+18. **Write patch scripts to a file.** A bash heredoc on this toolchain collapses `\\` to `\`: a
+   regex `/\s*/` written through one arrives as `/s*/` and still parses. It has bitten twice.
 
 **Semantic-search artifacts are workshop-built (2026-11-26).** `about/sem-meta.js`,
 `about/sem-vecs.bin`, `about/sem-vocab.json` are generated by `tools/embed-reads.py` (python +

@@ -3,6 +3,16 @@
 
 # rotation/tools — the lyric mood + themes pipelines
 
+> **Also in this directory, and not part of those pipelines:**
+> - **`render-audit/`** — loads the real site in headless Chrome and checks what a reader gets
+>   (errors, malformed charts, overflow, clipped rows, layout shift, hover response), plus a PNG per
+>   Stories section at any width. No dependencies. Its own README has the run steps. Run it before
+>   shipping any chart or tile change (ARCHITECTURE §10 item 16).
+> - `fold-search-sweep.js`, `fold-candidate-scan.js`, `caption-triage.js` — the fold-ledger tools.
+> - `embed-reads.py`, `sem-token-check.js` — the semantic-search artifacts (ARCHITECTURE §10).
+> - `check-subagent-models.py` — per-wave model-pin audit; run it with `--session` or `--since`
+>   right after a drafting wave. Run bare it counts every helper agent ever and means nothing.
+
 The two local-model pipelines that produce `rotation/genius-mood.json` and
 `rotation/genius-themes.json`, rebuilt as **tracked, durable tools**.
 
