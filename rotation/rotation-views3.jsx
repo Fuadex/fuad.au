@@ -242,6 +242,212 @@ function ChaptersChart({ eras, yr }) {
   );
 }
 
+// ── theme hues beyond the diet's eighteen ────────────────────────────────────────────────────
+// The reads name themes the classifier has no bucket for. They take a seat on the SAME wheel as
+// ST_DIET_HUES, beside their nearest relative, so a theme is one colour wherever it appears.
+const ST_READ_HUES = {
+  "family & blood": 20,                 // beside violence — kin and its damage
+  "comedy & wordplay": 96,              // between the golds
+  "exile & diaspora": 126,              // toward the greens
+  "friendship & loyalty": 150,
+  "transcendence & consciousness": 174, // beside freedom & escape
+  "artifice & performance": 198,        // between identity and politics
+  "surveillance & control": 226,
+  "dissociation & numbness": 252,       // beside alienation
+  "shame & repression": 272,
+  "suicide": 292,                       // beside death & grief
+};
+const ST_THEME_HUE = (th) => (ST_DIET_HUES[th] != null ? ST_DIET_HUES[th] : ST_READ_HUES[th] != null ? ST_READ_HUES[th] : hashInt(String(th), 7) % 360);
+
+// ── OriginStrip: where it all comes from, as one ranked bar ──────────────────────────────────
+// (2026-12-15, Fuad: "Origins as a ranked bar strip".) Twelve tiles said the numbers one country
+// at a time. One strip says the SHAPE: the United States is nearly half of it, and the eleven
+// next countries together are barely more. Segments are ranked, sized by share and drawn in the
+// hues the "How it moved" lines below already use; the dashed tail is every other country.
+// Pointing at a segment or its row lights both.
+function OriginStrip({ countries, total, narrow }) {
+  const [hot, setHot] = React.useState(null);
+  const top = countries.slice(0, 12);
+  const KNOWN = { US: 30, GB: 240, AU: 50, CA: 0, DE: 110, JP: 340, PL: 320, SE: 200, FR: 270, IT: 140, IE: 160, FI: 185 };
+  const hueOf = (c) => (KNOWN[c.code] != null ? KNOWN[c.code] : hashInt(String(c.code), 3) % 360);
+  const rest = Math.max(0, 1 - top.reduce((sum, c) => sum + c.share, 0));
+  const pct = (v) => (v >= 0.095 ? Math.round(v * 100) : Math.round(v * 1000) / 10);
+  return (
+    <div className="st-os" onMouseLeave={() => setHot(null)}>
+      <div className="st-os-strip">
+        {top.map(c => (
+          <div key={c.code} className="st-os-seg" title={c.name + " — " + pct(c.share) + "% · " + fmt(c.plays) + " plays"}
+            onMouseEnter={() => setHot(c.code)} onClick={() => setHot(hot === c.code ? null : c.code)}
+            style={{ width: (c.share * 100) + "%", borderColor: "oklch(0.70 0.14 " + hueOf(c) + " / " + (hot === c.code ? 1 : 0.65) + ")",
+              background: "oklch(0.70 0.14 " + hueOf(c) + " / " + (hot === c.code ? 0.38 : 0.13) + ")", opacity: hot && hot !== c.code ? 0.35 : 1 }}>
+            {c.share >= (narrow ? 0.12 : 0.062) ? <span style={{ color: "oklch(0.87 0.09 " + hueOf(c) + ")" }}>{c.code} {pct(c.share)}%</span> : null}
+          </div>
+        ))}
+        {rest > 0.002 ? <div className="st-os-rest" title={"every other country — " + pct(rest) + "%"} style={{ opacity: hot ? 0.35 : 1 }} /> : null}
+      </div>
+      <StCuts narrow={narrow} rest={5} className="st-os-rows">
+        {top.map((c, i) => (
+          <div key={c.code} className="st-os-row" data-on={hot === c.code ? "true" : undefined} onMouseEnter={() => setHot(c.code)}>
+            <span className="st-os-rank">{String(i + 1).padStart(2, "0")}</span>
+            <i style={{ background: "oklch(0.70 0.14 " + hueOf(c) + ")" }} />
+            <span className="st-os-name">{c.flag ? c.flag + " " : ""}{c.name}</span>
+            <b>{pct(c.share)}%</b>
+            <small>{fmt(c.plays)} plays · {fmt(c.artists)} artists</small>
+          </div>
+        ))}
+      </StCuts>
+      {total > top.length ? <div className="st-os-tail">…and {total - top.length} more countries share the last {pct(rest)}%.</div> : null}
+    </div>
+  );
+}
+
+// ── YearMonths: a year in review, month by month ─────────────────────────────────────────────
+// (2026-12-15, Fuad: "a year in review but with years that change".) Twelve bars for the year on
+// the nav. Each bar takes the hue of the artist who led that month, so a year reads as a run of
+// colours — one long obsession or a new name every few weeks — and the dashed mark on each
+// column is the same month the year before. The component sits OUTSIDE the card's keyed swap on
+// purpose: the bars are the same twelve nodes for every year, so stepping the nav makes them
+// travel to their new heights instead of blinking out and back.
+function YearMonths({ yr, prev, goIf, clickable }) {
+  const [hi, setHi] = React.useState(null);
+  const M = yr.months || [];
+  if (M.length !== 12 || !M.some(m => m[0] > 0)) return null;
+  const P = prev && prev.months && prev.months.length === 12 ? prev.months : null;
+  const max = Math.max(1, ...M.map(m => m[0]), ...(P ? P.map(m => m[0]) : []));
+  const H = 92, MON = window.MON, FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  let best = 0; for (let i = 1; i < 12; i++) if (M[i][0] > M[best][0]) best = i;
+  const i = hi !== null ? hi : best, m = M[i];
+  const delta = P && P[i][0] > 0 && m[0] > 0 ? Math.round((m[0] - P[i][0]) / P[i][0] * 100) : null;
+  return (
+    <div className="st-ym" onMouseLeave={() => setHi(null)}>
+      <div className="st-ym-bars" style={{ height: H }}>
+        {M.map((mm, k) => (
+          <div key={k} className="st-ym-col" onMouseEnter={() => setHi(k)} onClick={() => setHi(k)}>
+            {P && P[k][0] > 0 ? <i className="st-ym-ghost" style={{ bottom: Math.max(1, P[k][0] / max * (H - 6)) }} /> : null}
+            <div className="st-ym-bar" style={{ height: mm[0] ? Math.max(3, mm[0] / max * (H - 6)) : 2,
+              borderColor: mm[1] ? "oklch(0.70 0.14 " + mm[3] + " / " + (i === k ? 1 : 0.65) + ")" : "var(--rule)",
+              background: mm[1] ? "oklch(0.70 0.14 " + mm[3] + " / " + (i === k ? 0.42 : 0.14) + ")" : "transparent" }} />
+          </div>
+        ))}
+      </div>
+      <div className="st-ym-axis">{MON.map((l, k) => <span key={k} data-on={i === k ? "true" : undefined}>{l[0]}</span>)}</div>
+      <div className="st-ym-read">
+        {m[0] > 0 ? (
+          <>
+            <b>{FULL[i]} {yr.year}</b> — {fmt(m[0])} plays{hi === null ? ", the year's busiest month" : ""}, led by{" "}
+            <b className="st-inline-link" data-link={clickable(m[1])} style={{ color: "oklch(0.82 0.13 " + m[3] + ")" }}
+              onClick={() => goIf(m[1])}>{m[1]}</b> ({fmt(m[2])})
+            {delta !== null ? <span> · {delta >= 0 ? "+" : ""}{delta}% on {MON[i]} {prev.year}</span> : null}
+          </>
+        ) : <><b>{FULL[i]} {yr.year}</b> — nothing logged.</>}
+        <i> · each bar wears the colour of the artist who led the month{P ? "; the dashed mark is " + prev.year : ""}</i>
+      </div>
+    </div>
+  );
+}
+
+// ── ThemeWeb: which themes keep the same company ─────────────────────────────────────────────
+// (2026-12-15, Fuad: "we should also consider doing something with the themes, fable reads".)
+// The reads name up to four themes a song, by argument. Lyrical diet counts how MUCH of each
+// theme is played; this asks what the diet cannot — which themes turn up in the same song, and
+// which never do. INSIGHTS.THEME_WEB carries the core themes, every pair with a dozen shared
+// songs and its LIFT (how many times more often than chance the two meet), and each theme's
+// most-played songs with their one-line reading.
+//   Wide: an arc diagram. Themes sit on the colour wheel's own order; the selected theme throws an
+// arc to every theme it meets more often than chance, heavier for more shared songs.
+//   Narrow: the same selection through chips — arcs with rotated labels do not survive 300px.
+// Below either: who it keeps company with, as bars on one lift scale, and what the theme sounds
+// like here — its four most-played songs, each with the line the read gives it.
+function ThemeWeb({ W, narrow, go }) {
+  const names = W.themes.map(t => t.t);
+  const start = W.pairs.length ? W.pairs[0][0] : 0;
+  const [sel, setSel] = React.useState(start);
+  const [hot, setHot] = React.useState(null);
+  const act = hot !== null ? hot : sel;
+  const hue = (i) => ST_THEME_HUE(names[i]);
+  const order = React.useMemo(() => names.map((_, i) => i).sort((a, b) => hue(a) - hue(b)), [W]);
+  const comps = (a) => W.pairs.filter(p => p[0] === a || p[1] === a)
+    .map(p => ({ j: p[0] === a ? p[1] : p[0], n: p[2], lift: p[3] })).sort((x, y) => y.lift - x.lift);
+  const C = comps(act), near = C.filter(c => c.lift >= 1).slice(0, 6);
+  const maxLift = Math.max(1.5, ...near.map(c => c.lift));
+  const T = W.themes[act];
+  const col = (i, l, c) => "oklch(" + (l || 0.72) + " " + (c || 0.14) + " " + hue(i) + ")";
+  // arc diagram geometry
+  const VW = 760, BASE = 138, L = 26, R = 108, n = order.length;   // R leaves room for the last labels, which run down-right
+  const xOf = (i) => L + (order.indexOf(i) / (n - 1)) * (VW - L - R);
+  const maxPlays = Math.max(...W.themes.map(t => t.plays));
+  // phone: 28 wrapped chips were a screen and a half of buttons. One swipeable line instead, most-read
+  // themes first (W.themes is already in that order), with the selected chip brought into view on mount.
+  const chipsRef = React.useRef(null);
+  React.useEffect(() => {
+    const el = chipsRef.current; if (!el) return;
+    const on = el.querySelector('[data-on="true"]'); if (on) el.scrollLeft = Math.max(0, on.offsetLeft - 16);
+  }, [narrow]);
+  return (
+    <div className="st-tw">
+      {narrow ? (
+        <div className="st-tw-chips" ref={chipsRef}>
+          {names.map((_, i) => (
+            <button key={i} className="st-tw-chip" data-on={sel === i ? "true" : undefined} onClick={() => setSel(i)}
+              style={sel === i ? { borderColor: col(i), color: col(i, 0.86, 0.11) } : undefined}>
+              <i style={{ background: col(i) }} />{names[i]}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <svg viewBox={"0 0 " + VW + " 284"} width="100%" style={{ display: "block", overflow: "visible" }} onMouseLeave={() => setHot(null)}>
+          <line x1={L} x2={VW - R} y1={BASE} y2={BASE} stroke="var(--rule)" strokeWidth="1" />
+          {C.filter(c => c.lift >= 1).map(c => {
+            const x1 = Math.min(xOf(act), xOf(c.j)), x2 = Math.max(xOf(act), xOf(c.j)), rx = (x2 - x1) / 2, ry = Math.min(rx, 112);
+            return <path key={c.j} d={"M" + x1.toFixed(1) + " " + BASE + " A" + rx.toFixed(1) + " " + ry.toFixed(1) + " 0 0 1 " + x2.toFixed(1) + " " + BASE}
+              fill="none" stroke={col(c.j)} strokeWidth={Math.max(1, Math.min(6, Math.sqrt(c.n) / 2.6)).toFixed(1)}
+              strokeLinecap="round" opacity={Math.min(1, 0.28 + (c.lift - 1) * 0.5).toFixed(2)} />;
+          })}
+          {order.map(i => {
+            const on = i === act, linked = C.some(c => c.j === i && c.lift >= 1);
+            const r = 2.6 + Math.sqrt(W.themes[i].plays / maxPlays) * 4.2;
+            return (
+              <g key={i} style={{ cursor: "pointer" }} onMouseEnter={() => setHot(i)} onClick={() => setSel(i)}
+                opacity={on || linked ? 1 : 0.42}>
+                <rect x={xOf(i) - 13} y={BASE - 16} width="26" height="128" fill="transparent" />
+                <circle cx={xOf(i)} cy={BASE} r={on ? r + 1.6 : r} fill={on ? col(i) : "var(--bg)"} stroke={col(i)} strokeWidth="1.6" />
+                <text x={xOf(i)} y={BASE + 13} transform={"rotate(52 " + xOf(i) + " " + (BASE + 13) + ")"} textAnchor="start" fontSize="9.5"
+                  fontFamily="var(--mono)" letterSpacing=".04em" fill={on ? col(i, 0.86, 0.11) : "var(--ink-soft)"}>{names[i]}</text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
+      <div className="st-tw-detail">
+        <div>
+          <div className="st-yir-h"><span style={{ color: col(act, 0.84, 0.12) }}>{T.t}</span> · {fmt(T.n)} songs · keeps company with</div>
+          {near.length ? near.map(c => (
+            <div key={c.j} className="st-tw-comp" onMouseEnter={() => setHot(null)} onClick={() => setSel(c.j)} title={"select " + names[c.j]}>
+              <span className="st-tw-cn"><i style={{ background: col(c.j) }} />{names[c.j]}</span>
+              <div className="st-tw-track"><div style={{ width: (c.lift / maxLift * 100) + "%", borderColor: col(c.j), background: "oklch(0.70 0.14 " + hue(c.j) + " / 0.16)" }} /></div>
+              <span className="st-tw-num"><b>{c.lift.toFixed(1)}×</b> {c.n} songs · {Math.round(c.n / T.n * 100)}%</span>
+            </div>
+          )) : <div className="st-sub" style={{ marginTop: 4 }}>Nothing meets it more often than chance — it mostly travels alone.</div>}
+          <div className="st-tw-key">bar = how many times more often than chance the two share a song · % = share of this theme's songs</div>
+        </div>
+        <div>
+          <div className="st-yir-h">What it sounds like here</div>
+          {T.songs.map(sg => (
+            <div key={sg.id} className="st-row" data-link={true} onClick={() => go("track", sg.id)}>
+              <GenCover hue={sg.hue} name={sg.artist} size={34} radius={4} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="st-row-name" style={{ fontStyle: "italic" }}>{sg.title}</div>
+                <div className="st-row-sub">{sg.artist} · {fmt(sg.plays)} plays</div>
+                {sg.means ? <div className="st-means">{sg.means}</div> : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Who rose, who fell: the artist rows of the slope chart ───────────────────────────────────
 // Fuad 2026-09-14: "I only wanted to transition the artist movements, so their texts and bars
 // moving, the rest of the new on charts, probably just appearing." The module used to remount
@@ -1114,6 +1320,7 @@ function StoriesView({ t, go, seed }) {
               <div><div className="st-yir-n"><TweenNum v={yr.distinctTracks || 0} f={fmt} /></div><div className="st-yir-l">tracks</div></div>
               {yr.peakDay && <div><div className="st-yir-n"><TweenNum v={yr.peakDay.plays} /></div><div className="st-yir-l">peak · {fmtDate(yr.peakDay.date)}</div></div>}
             </div>
+            <YearMonths yr={yr} prev={yi > 0 ? realYears[yi - 1] : null} goIf={goIf} clickable={clickable} />
             <div className="st-swap" key={yr.year}>
 
             <div className="st-yir-grid">
@@ -2238,18 +2445,7 @@ function StoriesView({ t, go, seed }) {
                   <React.Fragment key={c.code}>{i > 0 ? ", " : ""}{c.flag} <b style={{ color: "var(--ink)" }}>{c.name}</b> ({Math.round(c.share * 100)}%)</React.Fragment>
                 ))}.
               </div>
-              <StCuts narrow={narrowFeed} className="st-geo-grid">
-                {G.countries.slice(0, 12).map(c => (
-                  <div key={c.code} className="st-geo-c">
-                    <div className="st-geo-flag">{c.flag || c.code}</div>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="st-row-name">{c.name}</div>
-                      <div className="st-row-sub">{fmt(c.plays)} plays · {c.artists} artists</div>
-                    </div>
-                    <div className="st-geo-pct">{Math.round(c.share * 100)}%</div>
-                  </div>
-                ))}
-              </StCuts>
+              <OriginStrip countries={G.countries} total={G.totalCountries} narrow={narrowFeed} />
               {drift && (
                 <div style={{ marginTop: 20 }}>
                   <div className="st-yir-h">How it moved</div>
@@ -2996,6 +3192,21 @@ function StoriesView({ t, go, seed }) {
                               </span>
                             ))}
                           </div>
+                          {/* the whole mix, not just the top two (2026-12-15): one bar per artist on the
+                              diet's own colour wheel and in its stack order, so the eye can compare a
+                              whole row of artists at once; it answers the pinned or hovered theme like
+                              the stack above does */}
+                          {D.full && a.mix && a.mix.length === D.names.length ? (
+                            <div className="st-thp-mix">
+                              {D.names.map((_, j) => j).sort((x, y) => D.hue[D.names[x]] - D.hue[D.names[y]]).filter(j => a.mix[j] >= 15).map(j => (
+                                <i key={j} title={D.names[j] + " — " + Math.round(a.mix[j] / 10) + "%"}
+                                  onMouseEnter={(e) => { e.stopPropagation(); setDietHot(D.names[j]); }}
+                                  style={{ width: (a.mix[j] / 10) + "%", borderColor: "oklch(0.70 0.15 " + D.hue[D.names[j]] + " / 0.75)",
+                                    background: "oklch(0.70 0.15 " + D.hue[D.names[j]] + " / " + (act === D.names[j] ? 0.6 : 0.16) + ")",
+                                    opacity: act && act !== D.names[j] ? 0.3 : 1 }} />
+                              ))}
+                            </div>
+                          ) : null}
                         </div>
                         <div className="st-row-right"><span className="st-mi">{fmt(a.plays)}</span></div>
                       </div>
@@ -3003,6 +3214,34 @@ function StoriesView({ t, go, seed }) {
                   </div>
                 </div>
               )}
+            </section>
+          );
+        })()}
+
+        {/* WHAT TRAVELS TOGETHER (2026-12-15) — the reads' own module. Lyrical diet above measures
+            how much of each theme is played, from a classifier; this is read from the songs that
+            carry a full read, each naming up to four themes, and asks which of them keep turning up
+            in the same song. It sits last before The Reading because it is the same evidence The
+            Reading was written from, shown as data. Absent without the reads file. */}
+        {I.THEME_WEB && I.THEME_WEB.pairs && I.THEME_WEB.pairs.length >= 6 && (() => {
+          const TW = I.THEME_WEB, nm = TW.themes.map(t => t.t);
+          const p = TW.pairs[0], ap = TW.apart && TW.apart[0];
+          return (
+            <section className="st-card st-hero">
+              <div className="st-label">What travels together</div>
+              <div className="st-big">
+                <em style={{ color: "oklch(0.80 0.13 " + ST_THEME_HUE(nm[p[0]]) + ")" }}>{nm[p[0]]}</em> and{" "}
+                <em style={{ color: "oklch(0.80 0.13 " + ST_THEME_HUE(nm[p[1]]) + ")" }}>{nm[p[1]]}</em> share a song <em>{p[3].toFixed(1)}×</em> more
+                often than chance.
+              </div>
+              <div className="st-sub">
+                Read from the <b style={{ color: "var(--ink)" }}>{fmt(TW.songs)}</b> songs that carry a full read. Each read names up to four
+                themes; this counts which ones keep turning up in the same song — {fmt(p[2])} carry that pair.
+                {ap ? <> At the other end, <b style={{ color: "var(--ink)" }}>{nm[ap[0]]}</b> and <b style={{ color: "var(--ink)" }}>{nm[ap[1]]}</b> have
+                  met in just {ap[2]}. </> : " "}
+                Pick a theme to see its company and what it sounds like here.
+              </div>
+              <ThemeWeb W={TW} narrow={narrowFeed} go={go} />
             </section>
           );
         })()}
@@ -3376,6 +3615,66 @@ function StoriesView({ t, go, seed }) {
         .st-feed [data-link="true"]:hover > .st-row-name, .st-feed [data-link="true"]:hover > div > .st-row-name { color: var(--accent); }
         @media (prefers-reduced-motion: reduce) {
           .st-big[data-link="true"]::after, .st-chap-seg, .st-chap-rest, .st-chap-names span, .st-peak-bar { transition: none; }
+        }
+        /* ── Origins strip · Year months · artist mixes · theme web (2026-12-15) ── */
+        .st-os { margin-top: 14px; }
+        .st-os-strip { display: flex; height: 28px; gap: 2px; }
+        .st-os-seg { box-sizing: border-box; min-width: 3px; border: 1px solid; border-radius: 2px; display: flex; align-items: center;
+          padding-left: 7px; overflow: hidden; cursor: pointer; transition: opacity .16s ease, background .16s ease, border-color .16s ease; }
+        .st-os-seg span { font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; white-space: nowrap; }
+        .st-os-rest { flex: 1 1 auto; min-width: 0; border: 1px dashed var(--rule); border-radius: 2px; transition: opacity .16s ease; }
+        .st-os-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 2px 22px; margin-top: 12px; }
+        .st-os-row { display: grid; grid-template-columns: 20px 8px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline;
+          padding: 5px 6px; border-radius: 5px; transition: background .15s ease; }
+        .st-os-row[data-on="true"] { background: var(--bg-3); }
+        .st-os-row i { width: 8px; height: 8px; border-radius: 2px; align-self: center; }
+        .st-os-rank { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); }
+        .st-os-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-os-row b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 14.5px; }
+        .st-os-row small { grid-column: 3 / -1; font-size: 11.5px; color: var(--ink-faint); }
+        .st-os-tail { margin-top: 8px; font-size: 12px; color: var(--ink-faint); }
+        .st-ym { margin-top: 16px; }
+        .st-ym-bars { display: flex; align-items: flex-end; gap: 5px; }
+        .st-ym-col { position: relative; flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; cursor: pointer; }
+        .st-ym-bar { box-sizing: border-box; width: 100%; border: 1px solid; border-radius: 3px 3px 0 0;
+          transition: height .42s cubic-bezier(.22,.68,.36,1), background .16s ease, border-color .3s ease; }
+        .st-ym-ghost { position: absolute; left: -2px; right: -2px; height: 0; border-top: 1px dashed var(--ink-faint); opacity: .75;
+          transition: bottom .42s cubic-bezier(.22,.68,.36,1); pointer-events: none; }
+        .st-ym-axis { display: flex; gap: 5px; margin-top: 5px; }
+        .st-ym-axis span { flex: 1 1 0; text-align: center; font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); transition: color .15s; }
+        .st-ym-axis span[data-on="true"] { color: var(--ink); }
+        .st-ym-read { margin-top: 8px; min-height: 2.9em; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+        .st-ym-read b { color: var(--ink); font-weight: 600; }
+        .st-ym-read i { font-style: normal; color: var(--ink-faint); }
+        .st-thp-mix { display: flex; gap: 1px; height: 9px; margin-top: 6px; max-width: 420px; }
+        .st-thp-mix i { box-sizing: border-box; min-width: 2px; border: 1px solid; border-radius: 1.5px; transition: opacity .15s ease, background .15s ease; }
+        .st-tw { margin-top: 14px; }
+        .st-tw-chips { position: relative; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none;
+          -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(to right, #000 86%, transparent); mask-image: linear-gradient(to right, #000 86%, transparent); }
+        .st-tw-chips::-webkit-scrollbar { display: none; }
+        .st-tw-chip { flex: none; white-space: nowrap; }
+        .st-tw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: none; border: 1px solid var(--rule);
+          border-radius: 999px; color: var(--ink-soft); font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; cursor: pointer; }
+        .st-tw-chip i { width: 7px; height: 7px; border-radius: 50%; }
+        .st-tw-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 16px; }
+        .st-tw-comp { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 6px;
+          margin: 0 -6px; border-radius: 5px; cursor: pointer; transition: background .15s ease; }
+        .st-tw-comp:hover { background: var(--bg-3); }
+        .st-tw-cn { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-tw-cn i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; }
+        .st-tw-track { height: 10px; }
+        .st-tw-track div { box-sizing: border-box; height: 100%; min-width: 4px; border: 1px solid; border-radius: 2px; transition: width .35s cubic-bezier(.22,.68,.36,1); }
+        .st-tw-num { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); white-space: nowrap; }
+        .st-tw-num b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 14px; color: var(--ink); margin-right: 5px; }
+        .st-tw-key { margin-top: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: .04em; color: var(--ink-faint); line-height: 1.5; }
+        @media (max-width: 700px) {
+          .st-tw-detail { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+          .st-tw-comp { grid-template-columns: minmax(0, 1fr) auto; }
+          .st-tw-track { grid-column: 1 / -1; grid-row: 2; }
+          .st-ym-bars, .st-ym-axis { gap: 3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .st-os-seg, .st-os-rest, .st-ym-bar, .st-ym-ghost, .st-thp-mix i, .st-tw-track div { transition: none; }
         }
         .st-sg-hold { min-height: 96px; }
         @media (max-width: 700px) { .st-sg-hold { min-height: 150px; } }

@@ -2307,6 +2307,14 @@ function _topItems(map, n) {
     return { artist: a, title, plays: p, hue: hueFor(a), artistId: slug(a) };
   });
 }
+// month-by-month plays per year, each month with the artist who led it — the Year in review chart
+// (2026-12-15). Wall-clock months, like every other calendar stat here.
+const _yMonth = new Map();   // year → 12 × { n, art: Map(artist → plays) }
+for (const [artist, , , ms] of scrobbles) {
+  const d = new Date(ms), y = d.getUTCFullYear(), mo = d.getUTCMonth();
+  let a = _yMonth.get(y); if (!a) { a = Array.from({ length: 12 }, () => ({ n: 0, art: new Map() })); _yMonth.set(y, a); }
+  a[mo].n++; a[mo].art.set(artist, (a[mo].art.get(artist) || 0) + 1);
+}
 const YEARS = years.filter(y => _yTracks.has(y)).map(year => {
   const tt = _topEntry(_yTracks.get(year));
   const ta = _topEntry(_yAlbums.get(year));
@@ -2354,6 +2362,8 @@ const YEARS = years.filter(y => _yTracks.has(y)).map(year => {
     // per-year ranking lists for the Explore "Ranking" tab when a single year is selected
     albums: _topItems(_yAlbums.get(year), 18),
     tracks: _topItems(_yTracks.get(year), 18),
+    // months[m] = [plays, topArtist, topArtistPlays, hue] ([0] for a silent month)
+    months: (_yMonth.get(year) || []).map(m => { const t = _topEntry(m.art); return t ? [m.n, t[0], t[1], hueFor(t[0])] : [0]; }),
   };
 });
 
@@ -2435,6 +2445,13 @@ const dayDoubled = (k) => (dayDoubles.get(k) || 0) / dayCounts.get(k) >= DOUBLED
 const dayKeys = [...dayCounts.keys()].sort();
 const cleanDayKeys = dayKeys.filter(k => !dayDoubled(k));
 const _recordDays = cleanDayKeys.length ? cleanDayKeys : dayKeys;   // never empty the record book
+// YEARS was built above this block, from the raw day counts — bring each year's peakDay under the
+// same law, or Year in review crowns the doubled day that Heaviest days set aside
+for (const Y of YEARS) {
+  let bd = null; const p = String(Y.year);
+  for (const k of _recordDays) if (k.startsWith(p) && (!bd || dayCounts.get(k) > dayCounts.get(bd))) bd = k;
+  if (bd) Y.peakDay = { date: bd, plays: dayCounts.get(bd) };
+}
 let topDayKey = _recordDays[0];
 for (const k of _recordDays) if (dayCounts.get(k) > dayCounts.get(topDayKey)) topDayKey = k;
 const topDayArtist = [...dayTopArtist.get(topDayKey).entries()].sort((a, b) => b[1] - a[1])[0];
@@ -3546,7 +3563,9 @@ if (GENIUS_THEMES._themes) {
       .map(([name, v]) => {
         const top = v.t.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]).slice(0, 2)
           .filter(([p]) => p > 0).map(([p, i]) => ({ theme: TN[i], share: Math.round(p / v.plays * 100) / 100 }));
-        return { name, artistId: slug(name), hue: hueFor(name), plays: v.plays, themes: top };
+        // mix: every theme's per-mille share of this artist's themed plays, aligned to `names` — the
+        // artist rows draw it as one bar on the diet's own colour wheel (2026-12-15)
+        return { name, artistId: slug(name), hue: hueFor(name), plays: v.plays, themes: top, mix: v.t.map(p => Math.round(p / v.plays * 1000)) };
       })
       .sort((a, b) => b.plays - a.plays).slice(0, 14);
     THEMES = {
@@ -7121,6 +7140,64 @@ let SCREEN = null;
       const out = {};
       spans.forEach((s, i) => { if (tot[i]) { out[s[0]] = Math.round(rd[i] / tot[i] * 100); _cov++; } });
       if (_cov) INSIGHTS.READ_COVERAGE = out;
+    }
+  }
+
+  // ── THEME_WEB — which themes keep turning up in the same song ──
+  // The reads name up to four themes per song, by hand and by argument, which the classifier
+  // behind Lyrical diet cannot do: it scores one song against eighteen buckets. So the reads can
+  // answer a question the diet cannot — what travels TOGETHER. Core themes only (30+ songs; the
+  // long tail of one-off proposals stays out). For each pair: songs carrying both, and LIFT, how
+  // many times more often than chance the two meet (songs with both × all songs ÷ songs with
+  // each). Each theme ships its most-played songs with their one-line reading, so the module can
+  // show what a theme actually sounds like in this library.
+  {
+    const playsBy = new Map(), nameBy = new Map();
+    for (const [key, plays] of trackPlays) {
+      const ix = key.indexOf("\x00"); const a = key.slice(0, ix), t = key.slice(ix + 1);
+      const k = sl(a) + "~" + slug(t);
+      playsBy.set(k, (playsBy.get(k) || 0) + plays);
+      if (!nameBy.has(k)) nameBy.set(k, [a, t]);
+    }
+    const rows = [];
+    for (const k in LA) { const e = LA[k]; if (e && e.fable && Array.isArray(e.themes) && e.themes.length && playsBy.has(k)) rows.push([k, e]); }
+    const count = new Map();
+    for (const [, e] of rows) for (const t of new Set(e.themes)) count.set(t, (count.get(t) || 0) + 1);
+    const names = [...count.entries()].filter(([, n]) => n >= 30).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+    const idx = new Map(names.map((t, i) => [t, i]));
+    const T = names.length, N = rows.length;
+    if (T >= 8 && N >= 500) {
+      const n1 = new Array(T).fill(0), p1 = new Array(T).fill(0), songs = names.map(() => []);
+      const n2 = names.map(() => new Array(T).fill(0));
+      for (const [k, e] of rows) {
+        const ts = [...new Set(e.themes)].map(t => idx.get(t)).filter(i => i !== undefined);
+        const pl = playsBy.get(k);
+        for (const i of ts) { n1[i]++; p1[i] += pl; songs[i].push([k, pl]); }
+        for (let a = 0; a < ts.length; a++) for (let b = a + 1; b < ts.length; b++) { n2[ts[a]][ts[b]]++; n2[ts[b]][ts[a]]++; }
+      }
+      const pairs = [];
+      for (let i = 0; i < T; i++) for (let j = i + 1; j < T; j++) {
+        const n = n2[i][j]; if (n < 12) continue;
+        pairs.push([i, j, n, Math.round(n * N / (n1[i] * n1[j]) * 100) / 100]);
+      }
+      pairs.sort((a, b) => b[3] - a[3]);
+      // the pairs that avoid each other: both themes large, far fewer shared songs than chance
+      const apart = [];
+      for (let i = 0; i < T; i++) for (let j = i + 1; j < T; j++) {
+        if (n1[i] < 300 || n1[j] < 300) continue;
+        apart.push([i, j, n2[i][j], Math.round(n2[i][j] * N / (n1[i] * n1[j]) * 100) / 100]);
+      }
+      apart.sort((a, b) => a[3] - b[3]);
+      const themes = names.map((t, i) => ({
+        t, n: n1[i], plays: p1[i],
+        songs: songs[i].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, pl]) => {
+          const nm = nameBy.get(k) || ["", ""]; const e = LA[k];
+          return { id: k, artist: nm[0], title: nm[1], plays: pl, hue: hueFor(nm[0]), ...(e.means ? { means: e.means } : {}) };
+        }),
+      }));
+      INSIGHTS.THEME_WEB = { songs: N, themes, pairs, apart: apart.slice(0, 3) };
+      console.log("theme web: " + N + " read songs · " + T + " core themes · " + pairs.length + " pairs with 12+ shared songs · closest " +
+        names[pairs[0][0]] + " × " + names[pairs[0][1]] + " (" + pairs[0][3] + "×) · furthest " + names[apart[0][0]] + " × " + names[apart[0][1]] + " (" + apart[0][3] + "×)");
     }
   }
 

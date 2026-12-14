@@ -622,7 +622,7 @@ per-provider.
 The 2026-07 flat feed (and the four-chapter re-cut after it) is history: chapter IV had
 swallowed 29 of 43 sections and 60% of the feed under a title about geography. The feed now
 rides a **story** — what the library is made of, when it happened, what burned, what lasted,
-the habits, the people, the sound, the words, the verdict. **42 sections** (`rotation-views3.jsx`,
+the habits, the people, the sound, the words, the verdict. **43 sections** (`rotation-views3.jsx`,
 `StoriesView`; the nine dividers are inline `.st-chapter` literals, not a list — find them by
 `st-chapter`, each with a dated comment; line numbers drift with every edit and are no longer
 quoted here).
@@ -638,7 +638,7 @@ quoted here).
 | VI | **People & places** | First contact · Who brought you here · Connected by blood · Lineups · The ones that ended · The concert effect · **The scores you lived in** *(2026-12-15)* · Origins |
 | VII | **Sound & style** | Style atlas · Sound drift · The comfort zone |
 | VIII | **Words & moods** | Languages *(Language drift folded in)* · Mother tongues · Sounds happy, reads dark |
-| IX | **The verdict** | Lyrical diet · **The Reading** |
+| IX | **The verdict** | Lyrical diet · **What travels together** *(2026-12-15)* · **The Reading** |
 
 The order is the argument: everything above chapter IX is the evidence — sound, years, words,
 places — and **The Reading is the verdict, so it reads last.**
@@ -839,6 +839,26 @@ Around them:
   one tour date worth acting on can no longer sit seventh in a list of six.
 - **The way back**: the CROSS-REFERENCES block also writes `culture/rotation_links.js`, and
   Culture's Reader prints an *In Rotation* line from it (see `culture/README.md`).
+
+**Second round, same day — four more modules** (the feed is now **43 sections**):
+
+| module | what it draws | data |
+|---|---|---|
+| **Origins** (`OriginStrip`) | one ranked strip, a segment per country sized by share, the dashed tail every other country; a ranked legend under it lights with its segment. Replaced twelve tiles | `GEOGRAPHY.countries` (unchanged) |
+| **A year in review** (`YearMonths`) | twelve bars for the year on the nav, each in the hue of the artist who led that month, a dashed mark for the same month a year earlier. Sits **outside** the card's keyed swap so the same twelve nodes travel between years | `YEARS[].months` = `[plays, topArtist, topArtistPlays, hue]` × 12. `YEARS[].peakDay` now also honours the offset-double law |
+| **Lyrical diet** — artist rows | each artist's whole theme mix as one bar on the diet's own wheel and stack order; answers the pinned/hovered theme like the stack does | `THEMES.artists[].mix`, per-mille, aligned to `THEMES.names` |
+| **What travels together** (`ThemeWeb`) — NEW, chapter IX, between Lyrical diet and The Reading | which themes turn up in the same song. Wide: an arc diagram on the colour wheel's order, the selected theme throwing an arc to every theme it meets more often than chance. Narrow: one swipeable chip row. Under both: its companions as bars on one lift scale, and its four most-played songs with the line each read gives them | `INSIGHTS.THEME_WEB` |
+
+**`THEME_WEB` — the reads' own module.** Lyrical diet is a classifier scoring every song against
+eighteen buckets; the reads name up to four themes per song by argument. So the reads can answer
+what the diet cannot: what travels *together*. Built in the CROSS-REFERENCES block from every
+read that carries `themes` and has plays: `{ songs, themes: [{t, n, plays, songs: [{id, artist,
+title, plays, hue, means}]}], pairs: [[i, j, shared, lift]], apart: [...] }`. Core themes only
+(30+ songs — the long tail of one-off theme proposals stays out). **Lift** = shared songs × all
+songs ÷ (songs with each): how many times more often than chance the two meet. `pairs` keeps
+every pair with 12+ shared songs; `apart` is the three lowest-lift pairs among themes with 300+
+songs each. Themes the diet has no bucket for take a seat on the same wheel through
+`ST_READ_HUES`, so a theme is one colour wherever it appears (`ST_THEME_HUE`).
 
 ### Explore (the converged digger; reflowed 2026-07-05)
 One filter set — **time** (year chips + "play the decade"), **genre** (families → subgenres),
