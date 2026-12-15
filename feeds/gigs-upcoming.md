@@ -1,14 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-14 · 556 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-15 · 551 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-14 (Mon) · **Paledusk** — Shibuya LOVEZ, Tokyo · 252 plays · seen live 1× · seen · F-LAGSTUF-F presents NOW HERE · https://eplus.jp/sf/word/0000082521
-- 2026-12-14 (Mon) · **MUCC** — Shibuya CLUB QUATTRO, Tokyo area · 15 plays · not seen live · top · MUCC at Shibuya CLUB QUATTRO · https://www.songkick.com/metro-areas/30717-japan-tokyo?page=2
-- 2026-12-14 (Mon) · **Die Spitz** — 代官山 SPACE ODD, Tokyo · 10 plays · not seen live · top · DIE SPITZ · https://www.creativeman.co.jp/event/die-spitz26/
-- 2026-12-14 (Mon) · **ichika Nito** — I'M A SHOW, Tokyo · 9 plays · not seen live · top · ichika Nito 公演 · https://eplus.jp/sf/word/0000117734
-- 2026-12-14 (Mon) · **fulusu** — Spotify O-nest, Tokyo · 8 plays · not seen live · top · "Decay in Vivo" Release Tour 2026 · https://www.livefans.jp/events/1993381
 - 2026-12-15 (Tue) · **A Perfect Circle** — Zepp DiverCity Tokyo, Tokyo area · 1685 plays · not seen live · top · A Perfect Circle, with Puscifer, at Zepp DiverCity · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
 - 2026-12-15 (Tue) · **Puscifer** — Zepp DiverCity Tokyo, Tokyo · 269 plays · not seen live · top · A Perfect Circle · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
 - 2026-12-15 (Tue) · **People In The Box** — 大阪 BananaHall, Osaka · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
