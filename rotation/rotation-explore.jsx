@@ -395,7 +395,11 @@ function mediaRank(M, R, meta, kind, f, limit) {
 // useZoom — shared wheel-zoom + drag-pan for the Explore scatters. Returns a viewBox string, the
 // scale factor k (=vb.w/W) so dots/labels can be drawn a CONSTANT on-screen size at any zoom (which
 // is what actually de-clutters — the gaps grow while the marks stay put), and svg event bindings.
-function useZoom(W, H) {
+// opt (optional, 2026-12-15 canvas dot layer): { panRef, onPanEnd }. panRef names the element the
+// drag-pan translates (default: the svg itself) — a chart whose dots live on a canvas next to the svg
+// pans the wrapper holding both, so the two move as one. onPanEnd(nv) runs on release, after the new
+// view is in vbRef and before the CSS pan is dropped, so a canvas can redraw for it in the same frame.
+function useZoom(W, H, opt) {
   const ref = React.useRef(null);
   const [vb, setVb] = React.useState({ x: 0, y: 0, w: W, h: H });
   const vbRef = React.useRef(vb); vbRef.current = vb;
@@ -425,15 +429,18 @@ function useZoom(W, H) {
   // browser to repaint ALL ~3.9k dots each move. Instead, translate the whole svg with a cheap
   // GPU-composited CSS transform DURING the drag and commit the equivalent viewBox shift only on
   // release (the fisheye is paused while dragging, so nothing reads the viewBox mid-gesture).
-  const onMove = (e) => { const d = drag.current; if (!d || !ref.current) return; d.lx = e.clientX; d.ly = e.clientY; ref.current.style.transform = `translate(${e.clientX - d.mx}px, ${e.clientY - d.my}px)`; };
+  const panEl = () => (opt && opt.panRef && opt.panRef.current) || ref.current;
+  const onMove = (e) => { const d = drag.current; if (!d || !ref.current) return; d.lx = e.clientX; d.ly = e.clientY; panEl().style.transform = `translate(${e.clientX - d.mx}px, ${e.clientY - d.my}px)`; };
   const onUp = () => {
     const d = drag.current; drag.current = null; const el = ref.current; if (!d || !el) return;
-    if (d.lx == null) { el.style.transform = ""; return; }   // a click, no pan
+    const pe = panEl();
+    if (d.lx == null) { pe.style.transform = ""; return; }   // a click, no pan
     const r = el.getBoundingClientRect();
     const nv = { ...d.v, x: d.v.x - (d.lx - d.mx) / r.width * d.v.w, y: d.v.y - (d.ly - d.my) / r.height * d.v.h };
     el.setAttribute("viewBox", `${nv.x} ${nv.y} ${nv.w} ${nv.h}`);   // apply the real pan…
-    el.style.transform = "";                                         // …and drop the CSS pan in the same frame (no jump)
     commit(nv);
+    if (opt && opt.onPanEnd) opt.onPanEnd(nv);                       // (a canvas layer redraws for it here)
+    pe.style.transform = "";                                         // …and drop the CSS pan in the same frame (no jump)
   };
   const reset = () => commit({ x: 0, y: 0, w: W, h: H });
   // button zoom — around the chart centre (the touch-friendly path; pinch handles the rest)
@@ -535,6 +542,348 @@ function useFisheye(svgRef, vbRef, sel, draggingRef) {
   return { run, reset };
 }
 
+// ── CANVAS DOT LAYER for the artist clouds (2026-12-15) ─────────────────────────
+// MoodQuadrant, ArtistCloud and AttrScatter used to draw every dot as an SVG <circle> whose radius
+// was calc(Npx * var(--zk) * var(--fk)). Every zoom frame changed --zk, so the browser re-resolved
+// style for all ~6.4k circles (1.1–1.3 s of style recalc over 12 wheel steps, tasks to 150 ms), and
+// the fisheye wrote --fk on each dot it touched. Those charts now paint their dots on ONE canvas per
+// chart and keep the SVG for everything else (axes, grid, tints, labels, brush). Layering: the base
+// svg, then the canvas (pointer-events: none), then — in AttrScatter — an overlay svg for what sits
+// above the dots. Pointer events stay on an svg; hit-testing is a grid lookup in useDotCanvas.
+// What the canvas reproduces, and how:
+//  · size: a dot's radius r is in the same "base px" the old calc() used, so its on-screen radius is
+//    r * (vb.w / W) * scale = r * plotWidth / W at any zoom — CONSTANT under zoom, as before.
+//  · fisheye: the same lens (55 screen px, max ×1.35, eased t²), computed in the draw.
+//  · opacity / stroke / ring: per dot from the chart's spec; fill opacity tweens over opMs with the
+//    CSS "ease" curve the old fill-opacity transition used; AttrScatter's axis glide tweens position
+//    over posMs with "ease-out" when the chart says so (animatePos).
+//  · mapping: the svg's default preserveAspectRatio (xMidYMid meet), so canvas and svg agree even
+//    when max-height letterboxes the chart.
+// Cost model: the dots are drawn once per view into an offscreen cache; a pointer frame composites
+// the cache and repaints only the pixel-aligned square under the lens (every dot that touches it, in
+// draw order, so stacking is exact). Full redraws happen on a zoom/pan/resize/data change and on each
+// frame of a tween.
+// Test hook: window.__xpDots({ all }) returns the mounted chart's dots as { id, x, y, r } in viewport
+// CSS px (r unmagnified). Default: only interactive dots inside the plot; all:true lists every dot.
+// It is a plain function over state the layer keeps anyway — nothing runs unless something calls it.
+const _cbez = (x1, y1, x2, y2) => {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = X(t) - x, d = dX(t); if (Math.abs(e) < 1e-5 || Math.abs(d) < 1e-6) break; t -= e / d; }
+    return Y(Math.min(1, Math.max(0, t)));
+  };
+};
+const _EASE = _cbez(0.25, 0.1, 0.25, 1), _EASE_OUT = _cbez(0, 0, 0.58, 1);   // CSS "ease" / "ease-out"
+const _DC_FISH_R = 55, _DC_FISH_K = 1.35, _DC_G = 20;   // fisheye radius (screen px), max scale; grid cell (base px)
+const _xpDotReg = new Set();
+if (typeof window !== "undefined") window.__xpDots = (o) => { const out = []; for (const f of _xpDotReg) for (const d of f(o || {})) out.push(d); return out; };
+const _dc01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+// A fill string resolved once to the exact sRGB bytes the canvas itself paints it as (drawn on a 1x1
+// canvas and read back): setting fillStyle to a hex string is ~25% cheaper per dot than re-parsing
+// oklch(), and the clouds give nearly every dot its own hue.
+const _dcColors = new Map(); let _dcCx = null;
+function _dcColor(f) {
+  let c = _dcColors.get(f); if (c) return c;
+  try {
+    if (!_dcCx) { const k = document.createElement("canvas"); k.width = k.height = 1; _dcCx = k.getContext("2d", { willReadFrequently: true }); }
+    _dcCx.clearRect(0, 0, 1, 1); _dcCx.globalAlpha = 1; _dcCx.fillStyle = "#000"; _dcCx.fillStyle = f; _dcCx.fillRect(0, 0, 1, 1);
+    const d = _dcCx.getImageData(0, 0, 1, 1).data;
+    c = "#" + ((1 << 24) | (d[0] << 16) | (d[1] << 8) | d[2]).toString(16).slice(1);
+  } catch (err) { c = f; }
+  _dcColors.set(f, c); return c;
+}
+// one draw per animation frame for everything that is not a zoom/pan/data change: the fisheye's
+// pointer position (fpt, resolved to the lens here), a hover-ring change, and tween frames
+function _dcSchedule(st) {
+  if (st.raf) return;
+  st.raf = requestAnimationFrame(() => {
+    st.raf = 0; const cv = st.cv; if (!cv) return;
+    if (st.fpt && st.map) {
+      const m = st.map, rc = cv.getBoundingClientRect(), cx = st.fpt[0], cy = st.fpt[1];
+      st.lens = (cx >= rc.left && cx <= rc.right && cy >= rc.top && cy <= rc.bottom) ? [(cx - rc.left - m.ox) / m.s, (cy - rc.top - m.oy) / m.s] : null;
+    }
+    st.fpt = null;
+    _dcDraw(st, cv);
+  });
+}
+function _dcEases(st, now) {
+  const po = st.opDur ? _dc01((now - st.t0op) / st.opDur) : 1, pp = st.posDur ? _dc01((now - st.t0pos) / st.posDur) : 1;
+  return { eo: po >= 1 ? 1 : st.opEase(po), ep: pp >= 1 ? 1 : st.posEase(pp), live: po < 1 || pp < 1 };
+}
+// take a new dot spec: carry each surviving id's CURRENT (mid-tween) opacity/position as the tween start
+function _dcReconcile(st, dots, opMs, posMs, animatePos) {
+  const now = performance.now(), e = _dcEases(st, now), n = dots.length;
+  const tx = new Float64Array(n), ty = new Float64Array(n), fx = new Float64Array(n), fy = new Float64Array(n);
+  const top = new Float64Array(n), fop = new Float64Array(n), r = new Float64Array(n), sel = new Uint8Array(n), hit = new Uint8Array(n);
+  const ids = new Array(n), fill = new Array(n), idx = new Map();
+  let maxR = 0.001, anyOp = false, anyPos = false;
+  for (let i = 0; i < n; i++) {
+    const d = dots[i];
+    tx[i] = d.x; ty[i] = d.y; top[i] = d.op; r[i] = d.r; fill[i] = _dcColor(d.fill); sel[i] = d.sel ? 1 : 0; hit[i] = d.hit ? 1 : 0; ids[i] = d.id; idx.set(d.id, i);
+    if (d.r > maxR) maxR = d.r;
+    const j = st.idx.get(d.id);
+    fop[i] = d.op; fx[i] = d.x; fy[i] = d.y;
+    if (j === undefined) continue;   // a newcomer appears in place, at its value (as a fresh <circle> did)
+    if (opMs) { const co = st.fop[j] + (st.top[j] - st.fop[j]) * e.eo; if (Math.abs(co - d.op) > 1e-3) { fop[i] = co; anyOp = true; } }
+    if (animatePos && posMs) {
+      const cx = st.fx[j] + (st.tx[j] - st.fx[j]) * e.ep, cy = st.fy[j] + (st.ty[j] - st.fy[j]) * e.ep;
+      if (Math.abs(cx - d.x) > 0.05 || Math.abs(cy - d.y) > 0.05) { fx[i] = cx; fy[i] = cy; anyPos = true; }
+    }
+  }
+  // spatial index over the target positions (hit-test + lens repaint); each cell lists indices ascending
+  const gc = Math.ceil(st.W / _DC_G) + 1, gr = Math.ceil(st.H / _DC_G) + 1, cells = new Array(gc * gr);
+  for (let i = 0; i < n; i++) {
+    const c = Math.min(gc - 1, Math.max(0, Math.floor(tx[i] / _DC_G))), q = Math.min(gr - 1, Math.max(0, Math.floor(ty[i] / _DC_G))), k = q * gc + c;
+    (cells[k] || (cells[k] = [])).push(i);
+  }
+  Object.assign(st, { n, ids, idx, tx, ty, fx, fy, top, fop, r, fill, sel, hit, maxR, gc, gr, cells,
+    t0op: now, opDur: anyOp ? opMs : 0, t0pos: now, posDur: anyPos ? posMs : 0, ver: st.ver + 1 });
+}
+// indices (ascending = draw order) of dots whose centre lies in the base-px rect. Returns a view on a
+// reused buffer (no per-frame garbage): valid until the next _dcQuery call.
+const _dcBuf = (st, key, n, T) => (st[key] && st[key].length >= n) ? st[key] : (st[key] = new T(Math.max(64, n)));
+function _dcQuery(st, x0, y0, x1, y1) {
+  if (!st.cells || !st.n) return _dcBuf(st, "qbuf", 0, Int32Array).subarray(0, 0);
+  const c0 = Math.max(0, Math.floor(x0 / _DC_G)), c1 = Math.min(st.gc - 1, Math.floor(x1 / _DC_G));
+  const q0 = Math.max(0, Math.floor(y0 / _DC_G)), q1 = Math.min(st.gr - 1, Math.floor(y1 / _DC_G));
+  const buf = _dcBuf(st, "qbuf", st.n, Int32Array);
+  let k = 0;
+  for (let q = q0; q <= q1; q++) for (let c = c0; c <= c1; c++) { const a = st.cells[q * st.gc + c]; if (a) for (let t = 0; t < a.length; t++) buf[k++] = a[t]; }
+  return buf.subarray(0, k).sort();
+}
+const _dcFishK = (lens, bx, by) => {
+  if (!lens) return 1;
+  const dx = bx - lens.x, dy = by - lens.y, rb = lens.rb;
+  if (dx > rb || dx < -rb || dy > rb || dy < -rb) return 1;
+  const dn = Math.sqrt(dx * dx + dy * dy) / rb; if (dn >= 1) return 1;
+  // below +0.4% (under 0.03px on the biggest dot) a scale is treated as 1 — the SVG version rounded k to
+  // 3 decimals for the same reason; here it keeps the outer rim of the lens out of the repaint region
+  const t = 1 - dn, k = 1 + (_DC_FISH_K - 1) * t * t; return k < 1.004 ? 1 : k;
+};
+// bx: the css-px box a dot must touch to be drawn (default: the canvas). ox/oy: a device-px origin
+// shift, integer, used to paint the lens patch into its scratch canvas (an integer shift rasterises
+// exactly as the same draw in place would).
+function _dcDots(st, ctx, m, e, list, lens, bx, ox, oy) {
+  ctx.setTransform(m.kx, 0, 0, m.ky, ox || 0, oy || 0);
+  const TAU = Math.PI * 2, N = list ? list.length : st.n, pos = e.ep < 1, opl = e.eo < 1;
+  const L = bx ? bx[0] - 1 : -2, T = bx ? bx[1] - 1 : -2, Rt = bx ? bx[2] + 1 : m.cw + 2, B = bx ? bx[3] + 1 : m.ch + 2;   // 1px slack for antialiasing
+  let lastFill = null, lastA = -1, stroked = false;
+  for (let q = 0; q < N; q++) {
+    const i = list ? list[q] : q;
+    const bx = pos ? st.fx[i] + (st.tx[i] - st.fx[i]) * e.ep : st.tx[i], by = pos ? st.fy[i] + (st.ty[i] - st.fy[i]) * e.ep : st.ty[i];
+    const a = opl ? st.fop[i] + (st.top[i] - st.fop[i]) * e.eo : st.top[i];
+    const rr = st.r[i] * m.rs * _dcFishK(lens, bx, by);
+    const sx = m.ox + bx * m.s, sy = m.oy + by * m.s;
+    if (sx + rr < L || sx - rr > Rt || sy + rr < T || sy - rr > B) continue;
+    const sl = st.sel[i];
+    if (a <= 0 && !sl) continue;
+    ctx.beginPath(); ctx.arc(sx, sy, rr, 0, TAU);
+    if (a > 0) { if (st.fill[i] !== lastFill) { lastFill = st.fill[i]; ctx.fillStyle = lastFill; } if (a !== lastA) { lastA = a; ctx.globalAlpha = a; } ctx.fill(); }
+    if (sl) { ctx.globalAlpha = 1; lastA = 1; if (!stroked) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; stroked = true; } ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+}
+// Repaint what the lens changes, over the cached unmagnified layer. The region is a stack of
+// device-pixel row strips (4px tall) that together cover the box of every MAGNIFIED dot — about the
+// lens circle rather than the square around it, which is ~45% fewer discs to fill in a dense cloud.
+// Every dot whose (magnified) box touches a strip is painted, in draw order and UNCLIPPED, into a small
+// scratch canvas at an integer device offset; then each strip is cleared on the canvas and copied 1:1
+// from the scratch. Outside the strips every pixel is covered only by dots at scale 1 (a magnified dot's
+// own unmagnified disc sits inside its box), so the cache is already right there. Exact, not
+// approximate. (Not a clip: a many-rect clip sends Skia's path antialiasing down a different
+// rasteriser, and the dot edges inside it came out up to ~12% off the full redraw. A plain square
+// clip doesn't, but that is the 45% we are saving.)
+function _dcLensPatch(st, ctx, m, e, lens, bw, bh) {
+  const s = m.s, kx = m.kx, ky = m.ky, SH = 4;
+  const lx = m.ox + lens.x * s, ly = m.oy + lens.y * s, grow = st.maxR * m.rs * _DC_FISH_K;
+  const reach = (_DC_FISH_R + 2 * grow + 4) / s;   // base px: lens dots + any dot that can touch their boxes
+  const cand = _dcQuery(st, lens.x - reach, lens.y - reach, lens.x + reach, lens.y + reach);
+  const top0 = Math.max(0, Math.floor((ly - _DC_FISH_R - grow - 3) * ky));
+  const nr = Math.max(0, Math.ceil((Math.min(bh, Math.ceil((ly + _DC_FISH_R + grow + 3) * ky)) - top0) / SH));
+  const nc = cand.length;
+  if (!nr || !nc) return null;
+  const lo = _dcBuf(st, "plo", nr, Int32Array), hi = _dcBuf(st, "phi", nr, Int32Array);
+  lo.fill(2147483647, 0, nr); hi.fill(-1, 0, nr);
+  // pass 1: each candidate's device-px box at its lens scale (1px antialias slack), once; the
+  // magnified ones widen the strips
+  const bb = _dcBuf(st, "pbox", 4 * nc, Int32Array);
+  let any = false;
+  for (let q = 0; q < nc; q++) {
+    const i = cand[q], bx = st.tx[i], by = st.ty[i], k = _dcFishK(lens, bx, by), rr = st.r[i] * m.rs * k, sx = m.ox + bx * s, sy = m.oy + by * s;
+    const X0 = Math.floor((sx - rr) * kx) - 1, X1 = Math.ceil((sx + rr) * kx) + 1, Y0 = Math.floor((sy - rr) * ky) - 1, Y1 = Math.ceil((sy + rr) * ky) + 1;
+    bb[4 * q] = X0; bb[4 * q + 1] = X1; bb[4 * q + 2] = Y0; bb[4 * q + 3] = Y1;
+    if (k <= 1) continue;   // only magnified dots define the region
+    const r0 = Math.max(0, Math.floor((Y0 - top0) / SH)), r1 = Math.min(nr - 1, Math.floor((Y1 - 1 - top0) / SH));
+    const x0 = Math.max(0, X0), x1 = Math.min(bw, X1);
+    for (let r = r0; r <= r1; r++) { if (x0 < lo[r]) lo[r] = x0; if (x1 > hi[r]) hi[r] = x1; any = true; }
+  }
+  if (!any) return null;
+  let L = bw, R = 0;
+  for (let r = 0; r < nr; r++) if (hi[r] > lo[r]) { if (lo[r] < L) L = lo[r]; if (hi[r] > R) R = hi[r]; }
+  const pw = R - L, ph = Math.min(nr * SH, bh - top0); if (pw <= 0 || ph <= 0) return null;
+  // pass 2: every candidate whose box touches a strip, in draw order (cand is ascending)
+  const lb = _dcBuf(st, "plist", nc, Int32Array);
+  let nl = 0;
+  for (let q = 0; q < nc; q++) {
+    const X0 = bb[4 * q], X1 = bb[4 * q + 1];
+    const r0 = Math.max(0, Math.floor((bb[4 * q + 2] - top0) / SH)), r1 = Math.min(nr - 1, Math.floor((bb[4 * q + 3] - 1 - top0) / SH));
+    for (let r = r0; r <= r1; r++) if (hi[r] > lo[r] && X1 > lo[r] && X0 < hi[r]) { lb[nl++] = cand[q]; break; }
+  }
+  const list = lb.subarray(0, nl);
+  const sc = st.patch || (st.patch = document.createElement("canvas"));
+  if (sc.width < pw || sc.height < ph) { sc.width = Math.max(sc.width, pw); sc.height = Math.max(sc.height, ph); }
+  const sx = sc.getContext("2d");
+  sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, pw, ph);
+  _dcDots(st, sx, m, e, list, lens, null, -L, -top0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  for (let r = 0; r < nr; r++) {
+    if (hi[r] <= lo[r]) continue;
+    const y = top0 + r * SH, w = hi[r] - lo[r], h = Math.min(SH, bh - y); if (h <= 0) continue;
+    ctx.clearRect(lo[r], y, w, h); ctx.drawImage(sc, lo[r] - L, y - top0, w, h, lo[r], y, w, h);
+  }
+  return [L, top0, R, top0 + ph];   // the device-px box this frame changed
+}
+function _dcDraw(st, cv) {
+  if (!cv) return;
+  // the FRACTIONAL css box (clientWidth rounds, and a 0.4px error grows across the plot); the canvas is
+  // only ever translated (pan), never scaled, so the rect's size is its layout size
+  const bb = cv.getBoundingClientRect(), cw = bb.width, ch = bb.height; if (!cw || !ch) return;
+  const dpr = window.devicePixelRatio || 1, bw = Math.max(1, Math.round(cw * dpr)), bh = Math.max(1, Math.round(ch * dpr));
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  const vb = st.vb, s = Math.min(cw / vb[2], ch / vb[3]);
+  // kx/ky: device px per css px of THIS backing store (bw/cw, not dpr, since bw was rounded)
+  const m = st.map = { s, ox: (cw - vb[2] * s) / 2 - vb[0] * s, oy: (ch - vb[3] * s) / 2 - vb[1] * s, rs: vb[2] / st.W * s, cw, ch, kx: bw / cw, ky: bh / ch };
+  const e = _dcEases(st, performance.now());
+  if (e.live) _dcSchedule(st);   // a tween in flight: draw again next frame
+  const lens = st.lens ? { x: st.lens[0], y: st.lens[1], rb: _DC_FISH_R / s } : null;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  // dirty: the device-px boxes in which the canvas currently differs from the cache (last frame's lens
+  // patch and ring). While the cache is unchanged, a frame only restores that box from the cache —
+  // a full-canvas blit per pointer frame was the next-biggest cost after the discs themselves.
+  const dirty = [];
+  if (e.live) { ctx.clearRect(0, 0, bw, bh); _dcDots(st, ctx, m, e, null, lens); st.shown = ""; }   // tweening: a full draw every frame
+  else {
+    const key = bw + "x" + bh + "|" + vb.join(",") + "|" + st.ver;
+    if (st.cacheKey !== key) {
+      const cc = st.cache || (st.cache = document.createElement("canvas"));
+      if (cc.width !== bw || cc.height !== bh) { cc.width = bw; cc.height = bh; }
+      const c2 = cc.getContext("2d"); c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, bw, bh);
+      _dcDots(st, c2, m, e, null, null); st.cacheKey = key;
+    }
+    if (st.shown === key && st.dirty) {
+      for (const d of st.dirty) { const w = d[2] - d[0], h = d[3] - d[1]; if (w > 0 && h > 0) { ctx.clearRect(d[0], d[1], w, h); ctx.drawImage(st.cache, d[0], d[1], w, h, d[0], d[1], w, h); } }
+    } else if (st.shown !== key) { ctx.clearRect(0, 0, bw, bh); ctx.drawImage(st.cache, 0, 0); }
+    st.shown = key;
+    if (lens) { const p = _dcLensPatch(st, ctx, m, e, lens, bw, bh); if (p) dirty.push(p); }
+  }
+  const g = st.ring;
+  if (g) {
+    ctx.setTransform(m.kx, 0, 0, m.ky, 0, 0);
+    const rr = g.r * m.rs * (g.fish ? _dcFishK(lens, g.x, g.y) : 1), gx = m.ox + g.x * s, gy = m.oy + g.y * s;
+    ctx.beginPath(); ctx.arc(gx, gy, rr, 0, Math.PI * 2);
+    if (g.fill) { ctx.fillStyle = g.fill; ctx.globalAlpha = g.fillOp != null ? g.fillOp : 1; ctx.fill(); }
+    if (g.stroke) { ctx.globalAlpha = 1; ctx.strokeStyle = g.stroke; ctx.lineWidth = g.sw || 1; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    const ext = rr + (g.sw || 1) + 2;   // the ring's own box (antialias + stroke slack)
+    dirty.push([Math.max(0, Math.floor((gx - ext) * m.kx)), Math.max(0, Math.floor((gy - ext) * m.ky)), Math.min(bw, Math.ceil((gx + ext) * m.kx)), Math.min(bh, Math.ceil((gy + ext) * m.ky))]);
+  }
+  st.dirty = dirty;
+}
+// the eligible (hit) dot under a viewport point: of the dots whose (fisheye-scaled) disc contains the
+// point, the one whose centre is nearest; an exact tie goes to the later-drawn (topmost) dot. -1 = none.
+function _dcHit(st, clientX, clientY) {
+  const cv = st.cv, m = st.map; if (!cv || !m || !st.n) return -1;
+  const rc = cv.getBoundingClientRect(), px = clientX - rc.left, py = clientY - rc.top;
+  const bx = (px - m.ox) / m.s, by = (py - m.oy) / m.s, pad = st.maxR * m.rs * _DC_FISH_K / m.s;
+  const lens = st.lens ? { x: st.lens[0], y: st.lens[1], rb: _DC_FISH_R / m.s } : null;
+  const list = _dcQuery(st, bx - pad, by - pad, bx + pad, by + pad);
+  let best = -1, bd = Infinity;
+  for (let q = 0; q < list.length; q++) {
+    const i = list[q]; if (!st.hit[i]) continue;
+    const d = Math.hypot(m.ox + st.tx[i] * m.s - px, m.oy + st.ty[i] * m.s - py);
+    if (d <= st.r[i] * m.rs * _dcFishK(lens, st.tx[i], st.ty[i]) && d <= bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function _dcList(st, o) {
+  const cv = st.cv, m = st.map; if (!cv || !m || !cv.isConnected) return [];
+  const rc = cv.getBoundingClientRect(); if (!rc.width) return [];
+  const out = [];
+  for (let i = 0; i < st.n; i++) {
+    if (!o.all && !st.hit[i]) continue;
+    const x = rc.left + m.ox + st.tx[i] * m.s, y = rc.top + m.oy + st.ty[i] * m.s;
+    if (!o.all && (x < rc.left || x > rc.right || y < rc.top || y > rc.bottom)) continue;
+    out.push({ id: st.ids[i], x, y, r: st.r[i] * m.rs });
+  }
+  return out;
+}
+// useDotCanvas({ W, H, viewBox, dots, ring, opMs, posMs, animatePos, pausedRef }) — dots: memoized
+// array of { id, x, y (base px), r (base px), fill, op, sel (white 2px stroke), hit (interactive) }.
+// ring: null | { x, y, r, fill, fillOp, stroke, sw, fish }. Returns { canvasRef, hitAt(clientX,
+// clientY) -> index into dots or -1, fishRun(clientX, clientY), fishReset(), setView([x,y,w,h]) }.
+function useDotCanvas(o) {
+  const canvasRef = React.useRef(null);
+  const stRef = React.useRef(null);
+  if (!stRef.current) stRef.current = { W: o.W, H: o.H, n: 0, idx: new Map(), vb: [0, 0, o.W, o.H], ver: 0, cacheKey: "", lens: null, fpt: null, ring: null, raf: 0, opDur: 0, posDur: 0 };
+  const st = stRef.current;
+  st.opEase = o.opEase || _EASE; st.posEase = o.posEase || _EASE_OUT; st.pausedRef = o.pausedRef || null;
+  React.useLayoutEffect(() => { st.cv = canvasRef.current; st.vb = o.viewBox.split(" ").map(Number); _dcDraw(st, st.cv); }, [o.viewBox]);
+  React.useLayoutEffect(() => { _dcReconcile(st, o.dots, o.opMs || 0, o.posMs || 0, !!o.animatePos); _dcDraw(st, st.cv); }, [o.dots]);
+  // The hover ring. Chrome dispatches mousemove right before the frame's rAF, but React commits the
+  // hover state AFTER that frame, so a ring that waited for the commit cost a second draw per hover
+  // change. The charts therefore also hand the ring over from the move handler itself (setRing, same
+  // spec), and this effect only draws when the committed ring differs from what is already showing.
+  React.useLayoutEffect(() => { const g = o.ring || null; if (!_dcRingEq(st.ring, g)) { st.ring = g; _dcSchedule(st); } }, [o.ring]);
+  React.useEffect(() => {
+    const cv = canvasRef.current; let ro = null;
+    if (cv && window.ResizeObserver) { ro = new ResizeObserver(() => _dcDraw(st, st.cv)); ro.observe(cv); }
+    const reg = (q) => _dcList(st, q); _xpDotReg.add(reg);
+    return () => { if (ro) ro.disconnect(); _xpDotReg.delete(reg); if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.cv = null; };
+  }, []);
+  return React.useMemo(() => ({
+    canvasRef,
+    hitAt: (x, y) => _dcHit(st, x, y),
+    // pointermove -> the lens follows on the next frame's draw; paused while pausedRef (a pan/brush) is set
+    fishRun: (x, y) => { if (st.pausedRef && st.pausedRef.current) return; st.fpt = [x, y]; _dcSchedule(st); },
+    fishReset: () => { st.fpt = null; if (st.lens) { st.lens = null; _dcSchedule(st); } },
+    setView: (v) => { st.vb = v; _dcDraw(st, st.cv); },
+    setRing: (g) => { g = g || null; if (!_dcRingEq(st.ring, g)) { st.ring = g; _dcSchedule(st); } },
+  }), []);
+}
+const _dcRingEq = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.r === b.r && a.fill === b.fill && a.stroke === b.stroke && a.sw === b.sw && a.fish === b.fish && a.fillOp === b.fillOp);
+const _dcCanvasStyle = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none", display: "block" };
+// Pointer wiring shared by the two clouds (MoodQuadrant, ArtistCloud). Hover = the active dot under the
+// pointer, and it is sticky exactly like the old per-dot mouseenter was: moving off into empty space
+// keeps the last one until the pointer leaves the chart. A click opens the dot under it — unless the
+// press travelled more than 4px, i.e. it was a pan. (With SVG dots a pan that began on a dot also
+// ended on it, because the dot rode the CSS pan under the pointer, so releasing a pan could open that
+// artist; that no longer happens.) The cursor is a pointer over an active dot, grab elsewhere.
+// the clouds' hover highlight: the old ring <circle> — 7 base px, hue at L 0.7, 0.95 fill, white 1.3px, no fisheye
+const _cloudRing = (x, y, hue) => ({ x, y, r: 7, fill: `oklch(0.7 0.16 ${hue})`, fillOp: 0.95, stroke: "#fff", sw: 1.3 });
+function _useCloudPointer(z, dc, dots, hi, setHi, go) {
+  const down = React.useRef(null);
+  const cursor = (on) => { const el = z.bind.ref.current; if (el && el.__onDot !== on) { el.__onDot = on; el.style.cursor = on ? "pointer" : "grab"; } };
+  return {
+    onMouseDown: (e) => { down.current = [e.clientX, e.clientY]; z.bind.onMouseDown(e); },
+    onMouseMove: (e) => {
+      z.bind.onMouseMove(e); dc.fishRun(e.clientX, e.clientY);
+      const i = dc.hitAt(e.clientX, e.clientY); cursor(i >= 0);
+      if (i >= 0 && dots[i].p !== hi) { const d = dots[i]; dc.setRing(_cloudRing(d.x, d.y, d.p.hue)); setHi(d.p); }
+    },
+    onMouseLeave: () => { setHi(null); dc.setRing(null); z.bind.onMouseUp(); dc.fishReset(); cursor(false); },
+    onClick: (e) => {
+      const d = down.current; down.current = null;
+      if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 4) return;
+      const i = dc.hitAt(e.clientX, e.clientY); if (i >= 0) go("artist", dots[i].id);
+    },
+  };
+}
+
 // MoodQuadrant — valence × energy scatter; click a dot to open the artist. It SHOWS an active mood
 // zone (tinted quadrant, dimmed dots) but no longer sets one: the quadrant click was switched off
 // 2026-07-14 ("cool but pointless for now"), so a zone only arrives through a link (#explore/m=…).
@@ -544,18 +893,10 @@ function useFisheye(svgRef, vbRef, sel, draggingRef) {
 // changes elsewhere on the page ripple in smoothly rather than popping.
 function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
   const [hi, setHi] = React.useState(null);
-  // progressive render: mount the ~1000 dots a few hundred per animation frame so opening the
-  // lens never blocks the main thread (the chart "fills in" instead of freezing). Resets only
-  // when the point universe itself changes, not on every filter (activeIds handles those).
-  const [n, setN] = React.useState(0);
-  React.useEffect(() => {
-    setN(0); let raf, i = 0;
-    const step = () => { i = Math.min(pts.length, i + 180); setN(i); if (i < pts.length) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [pts]);
-  const z = useZoom(1000, 560);
-  const fish = useFisheye(z.bind.ref, z.vbRef, ".xp-fdot", z.draggingRef);
+  // (the progressive "plotting n / N…" mount is gone with the SVG dots, 2026-12-15: it existed so
+  // mounting thousands of <circle>s could not block a frame; one canvas draw of the whole set doesn't.)
+  const stageRef = React.useRef(null);
+  const z = useZoom(1000, 560, { panRef: stageRef, onPanEnd: (nv) => dc.setView([nv.x, nv.y, nv.w, nv.h]) });
   // same 1000×560 canvas as the texture scatter so switching lenses doesn't change the
   // module height (Fuad 2026-07-05); quadrants are simply rectangles now.
   const QW = 1000, QH = 560, qp = 40;
@@ -570,26 +911,18 @@ function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
     return Math.max(1, act || all);
   }, [pts, activeIds]);
   const nActive = activeIds.size;
-  // dots memoized without the zoom factor; radius rides the --zk CSS var so zoom rescales
-  // natively without re-reconciling the whole cloud (Fuad 2026-07-09).
-  // `hi` deliberately NOT a dep — hover during drag re-reconciled the whole cloud and killed
-  // performance (Fuad 2026-07-14); the hovered dot gets one separate highlight ring.
-  const dots = React.useMemo(() => pts.slice(0, n).map(p => {
+  // the dot spec for the canvas layer (useDotCanvas). Still memoized without the zoom factor or `hi`
+  // (Fuad 2026-07-09 / 07-14): zoom and hover only redraw the canvas, they never rebuild this.
+  const dots = React.useMemo(() => pts.map(p => {
     const active = activeIds.has(p.id);
     const dimZone = active && moodZone && zoneOf(p.x, p.y) !== moodZone;
     const op = !active ? 0.05 : dimZone ? 0.1 : 0.62;
-    const baseR = 3 + Math.sqrt(p.plays / maxPlays) * 9;
-    return (
-      <circle key={p.id} className="xp-fdot" data-cx={qx(p.x).toFixed(1)} data-cy={qy(p.y).toFixed(1)}
-        cx={qx(p.x)} cy={qy(p.y)} fill={`oklch(0.64 0.16 ${p.hue})`}
-        fillOpacity={op} vectorEffect="non-scaling-stroke"
-        style={{ r: `calc(${baseR.toFixed(2)}px * var(--zk) * var(--fk, 1))`, cursor: active ? "pointer" : "default", pointerEvents: active ? "auto" : "none", transition: "fill-opacity .45s ease" }}
-        onMouseEnter={() => active && setHi(p)} onClick={(e) => { e.stopPropagation(); active && go("artist", p.id); }}><title>{p.name}</title></circle>);
-  }), [pts, n, activeIds, maxPlays, moodZone, go]);
-  const hiRing = hi && (
-    <circle cx={qx(hi.x)} cy={qy(hi.y)} fill={`oklch(0.7 0.16 ${hi.hue})`} fillOpacity={0.95}
-      stroke="#fff" strokeWidth={1.3} vectorEffect="non-scaling-stroke" pointerEvents="none"
-      style={{ r: `calc(7px * var(--zk))` }} />);
+    return { id: p.id, x: qx(p.x), y: qy(p.y), r: 3 + Math.sqrt(p.plays / maxPlays) * 9, fill: `oklch(0.64 0.16 ${p.hue})`, op, hit: active, p };
+  }), [pts, activeIds, maxPlays, moodZone]);
+  // the hovered dot's highlight: same disc as the old ring circle (7 base px, no fisheye)
+  const ring = React.useMemo(() => hi ? _cloudRing(qx(hi.x), qy(hi.y), hi.hue) : null, [hi]);
+  const dc = useDotCanvas({ W: QW, H: QH, viewBox: z.bind.viewBox, dots, ring, opMs: 450, pausedRef: z.draggingRef });
+  const ptr = _useCloudPointer(z, dc, dots, hi, setHi, go);
   const mid = 0.5;
   const zones = [
     { z: "dark-intense", x: qp, y: qp, w: qx(mid) - qp, h: qy(mid) - qp },
@@ -600,9 +933,10 @@ function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
   return (
     <div style={{ padding: "14px 16px 10px", position: "relative" }}>
       <ZoomControls z={z} />
+      {/* the stage holds svg + canvas so a drag-pan translates both as one (useZoom panRef) */}
+      <div ref={stageRef} style={{ position: "relative" }}>
       <svg {...z.bind} style={{ width: "100%", height: "auto", display: "block", cursor: "grab", touchAction: "pan-y", "--zk": z.k }}
-        onMouseMove={(e) => { z.bind.onMouseMove(e); fish.run(e.clientX, e.clientY); }}
-        onMouseLeave={() => { setHi(null); z.bind.onMouseUp(); fish.reset(); }}>
+        onMouseDown={ptr.onMouseDown} onMouseMove={ptr.onMouseMove} onMouseLeave={ptr.onMouseLeave} onClick={ptr.onClick}>
         {zones.map(zn => <rect key={zn.z} x={zn.x} y={zn.y} width={zn.w} height={zn.h}
           fill={moodZone === zn.z ? "var(--accent-bg)" : "transparent"} stroke="none"
           style={{ transition: "fill .35s ease" }}><title>{MOOD_LABELS[zn.z]}</title></rect>)}  {/* quadrant-click filter disabled (Fuad 2026-07-14: cool but pointless for now) */}
@@ -610,58 +944,41 @@ function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
         <line x1={qp} y1={qy(.5)} x2={QW - qp} y2={qy(.5)} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         {[["intense", qx(.5), qp - 4, "middle"], ["calm", qx(.5), QH - qp + 16, "middle"], ["dark", qp - 8, qy(.5), "end"], ["bright", QW - qp + 8, qy(.5), "start"]].map(([t, x, y, anc]) =>
           <text key={t} x={x} y={y} textAnchor={anc} fontFamily="var(--mono)" fontSize={10 * z.k} fill="var(--ink-faint)">{t}</text>)}
-        {dots}
-        {hiRing}
       </svg>
+      <canvas ref={dc.canvasRef} style={_dcCanvasStyle} />
+      </div>
       <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", textAlign: "center", marginTop: 2 }}>
-        {n < pts.length ? `plotting ${fmt(n)} / ${fmt(pts.length)}…` : hi ? hi.name : moodZone ? `${MOOD_LABELS[moodZone]} · clear it from the active filters above` : `${fmt(nActive)} artists · tap a dot to open`}</div>
+        {hi ? hi.name : moodZone ? `${MOOD_LABELS[moodZone]} · clear it from the active filters above` : `${fmt(nActive)} artists · tap a dot to open`}</div>
     </div>
   );
 }
 
 // ArtistCloud — the "artists" granularity for the TEXTURE lens: every (top-played) artist plotted
 // at its primary subgenre's organic↔electronic / calm↔violent position (jittered so a shared
-// subgenre fans out). Progressive render (chunked) so 1000 dots never block; dims dots outside the
+// subgenre fans out). Dots on the shared canvas layer (useDotCanvas); dims dots outside the
 // active slice. Clicking an active dot opens the artist.
 function ArtistCloud({ pts, activeIds, go }) {
   const W = 1000, H = 560, pad = 46;
   const px = (x) => pad + x * (W - pad * 2), py = (y) => H - pad - y * (H - pad * 2);
   const [hi, setHi] = React.useState(null);
-  const [n, setN] = React.useState(0);
-  React.useEffect(() => {
-    setN(0); let raf, i = 0;
-    const step = () => { i = Math.min(pts.length, i + 180); setN(i); if (i < pts.length) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [pts]);
   const maxPlays = React.useMemo(() => Math.max(1, ...pts.map(p => p.plays)), [pts]);
-  const z = useZoom(1000, 560);
-  const fish = useFisheye(z.bind.ref, z.vbRef, ".xp-fdot", z.draggingRef);
-  // dots memoized WITHOUT the zoom factor — radius rides a CSS var (--zk) so zooming rescales
-  // marks natively without React re-reconciling the whole cloud (Fuad 2026-07-09).
-  // `hi` is deliberately NOT a dep: hovering during a drag re-reconciled all ~3.9k dots per
-  // crossed dot and killed the page (Fuad 2026-07-14). The hovered dot gets ONE highlight
-  // ring rendered separately instead.
-  const dots = React.useMemo(() => pts.slice(0, n).map(p => {
+  const stageRef = React.useRef(null);
+  const z = useZoom(1000, 560, { panRef: stageRef, onPanEnd: (nv) => dc.setView([nv.x, nv.y, nv.w, nv.h]) });
+  // the dot spec for the canvas layer — memoized WITHOUT the zoom factor or `hi` (Fuad 2026-07-09 /
+  // 07-14): zooming and hovering only redraw the canvas, they never rebuild this.
+  const dots = React.useMemo(() => pts.map(p => {
     const active = activeIds.has(p.id);
-    const baseR = 2.4 + Math.sqrt(p.plays / maxPlays) * 8.5;
-    return (
-      <circle key={p.id} className="xp-fdot" data-cx={px(p.x).toFixed(1)} data-cy={py(p.y).toFixed(1)}
-        cx={px(p.x)} cy={py(p.y)} fill={`oklch(0.64 0.16 ${p.hue})`} fillOpacity={active ? 0.6 : 0.05}
-        vectorEffect="non-scaling-stroke"
-        style={{ r: `calc(${baseR.toFixed(2)}px * var(--zk) * var(--fk, 1))`, cursor: active ? "pointer" : "default", pointerEvents: active ? "auto" : "none", transition: "fill-opacity .45s ease" }}
-        onMouseEnter={() => active && setHi(p)} onClick={() => active && go("artist", p.id)}><title>{p.name}</title></circle>);
-  }), [pts, n, activeIds, maxPlays, go]);
-  const hiRing = hi && (
-    <circle cx={px(hi.x)} cy={py(hi.y)} fill={`oklch(0.7 0.16 ${hi.hue})`} fillOpacity={0.95}
-      stroke="#fff" strokeWidth={1.3} vectorEffect="non-scaling-stroke" pointerEvents="none"
-      style={{ r: `calc(7px * var(--zk))` }} />);
+    return { id: p.id, x: px(p.x), y: py(p.y), r: 2.4 + Math.sqrt(p.plays / maxPlays) * 8.5, fill: `oklch(0.64 0.16 ${p.hue})`, op: active ? 0.6 : 0.05, hit: active, p };
+  }), [pts, activeIds, maxPlays]);
+  const ring = React.useMemo(() => hi ? _cloudRing(px(hi.x), py(hi.y), hi.hue) : null, [hi]);
+  const dc = useDotCanvas({ W, H, viewBox: z.bind.viewBox, dots, ring, opMs: 450, pausedRef: z.draggingRef });
+  const ptr = _useCloudPointer(z, dc, dots, hi, setHi, go);
   return (
     <div style={{ padding: "14px 16px 10px", position: "relative" }}>
       <ZoomControls z={z} />
+      <div ref={stageRef} style={{ position: "relative" }}>
       <svg {...z.bind} style={{ width: "100%", height: "auto", display: "block", cursor: "grab", touchAction: "pan-y", "--zk": z.k }}
-        onMouseMove={(e) => { z.bind.onMouseMove(e); fish.run(e.clientX, e.clientY); }}
-        onMouseLeave={() => { setHi(null); z.bind.onMouseUp(); fish.reset(); }}>
+        onMouseDown={ptr.onMouseDown} onMouseMove={ptr.onMouseMove} onMouseLeave={ptr.onMouseLeave} onClick={ptr.onClick}>
         {[.25, .5, .75].map(g => (<g key={g}>
           <line x1={px(g)} y1={pad} x2={px(g)} y2={H - pad} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
           <line x1={pad} y1={py(g)} x2={W - pad} y2={py(g)} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
@@ -671,11 +988,11 @@ function ArtistCloud({ pts, activeIds, go }) {
         <text x={W - pad} y={H - 16} fill="var(--ink-faint)" fontSize={11 * z.k} fontFamily="var(--mono)" textAnchor="end" style={{ letterSpacing: ".1em" }}>ELECTRONIC</text>
         <text x={20} y={H - pad} fill="var(--ink-faint)" fontSize={11 * z.k} fontFamily="var(--mono)" transform={`rotate(-90 20 ${H - pad})`} style={{ letterSpacing: ".1em" }}>CALM</text>
         <text x={20} y={pad + 56} fill="var(--ink-faint)" fontSize={11 * z.k} fontFamily="var(--mono)" transform={`rotate(-90 20 ${pad + 56})`} textAnchor="end" style={{ letterSpacing: ".1em" }}>VIOLENT</text>
-        {dots}
-        {hiRing}
       </svg>
+      <canvas ref={dc.canvasRef} style={_dcCanvasStyle} />
+      </div>
       <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", textAlign: "center", marginTop: 2 }}>
-        {n < pts.length ? `plotting ${fmt(n)} / ${fmt(pts.length)}…` : hi ? hi.name : `${fmt(activeIds.size)} artists in view · tap a dot to open`}</div>
+        {hi ? hi.name : `${fmt(activeIds.size)} artists in view · tap a dot to open`}</div>
     </div>
   );
 }
@@ -831,7 +1148,34 @@ function attrBuildArtists(TA, R) {
       feat: { energy: e.sum[0] / e.n, valence: e.sum[1] / e.n, acoustic: e.sum[2] / e.n, tempo: e.sum[3] / e.n, dance: e.sum[4] / e.n, instr: e.sum[5] / e.n },
     });
   }
-  return { artists, totalAudioArtists: acc.size };
+  // ARTIST-LEVEL FALLBACK (2026-12-16, Fuad: "include artists that have sound data at artist
+  // level"). The rows above need three of YOUR tracks with features, which left this chart with
+  // 3,646 artists while the mood and texture charts — reading the artist-level vector R.AUDIO —
+  // plot 6,438. An artist could sit on one chart and be missing from another. Every artist in the
+  // pool that has an R.AUDIO vector and no row yet now gets one from it. Where both exist the two
+  // sources agree to within 4–9 points on a 0–100 axis (checked over 3,633 artists); the catch is
+  // that a fallback dot is placed by the artist's catalogue in general, not by the tracks you
+  // played, so each row carries `approx` and the readout says so. R.AUDIO holds 0–1 fractions and a
+  // normalised tempo; these are converted to the units the track rows use (0–100, tempo in BPM
+  // through the build's own (bpm − 50) / 140 scale).
+  const own = artists.length;
+  if (R.AUDIO) {
+    const have = new Set(artists.map(a => a.id));
+    for (const [id, m] of meta) {
+      if (have.has(id)) continue;
+      const af = R.AUDIO[id]; if (!af) continue;
+      const subIdx0 = (m.s && m.s.length) ? m.s[0] : null;
+      const fam = (subIdx0 != null && R.SUBS[subIdx0]) ? R.SUBS[subIdx0].fam : null;
+      const hue = (fam != null && R.FAMILIES[fam]) ? R.FAMILIES[fam].hue : 300;
+      artists.push({
+        id, name: m.name || id, plays: m.plays || 0, hue, fam,
+        listeners: m.listeners, debut: m.debut, recency: m.recency,
+        seenLive: gigSet.has(id), sub: subIdx0, nTracks: 0, approx: true,
+        feat: { energy: af[0] * 100, valence: af[1] * 100, acoustic: af[2] * 100, tempo: 50 + af[3] * 140, dance: af[4] * 100, instr: af[5] * 100 },
+      });
+    }
+  }
+  return { artists, totalAudioArtists: acc.size, own, fallback: artists.length - own };
 }
 
 // play-weighted subgenre centroids from the per-artist rows. Coloured by family hue too. Subgenre
@@ -868,6 +1212,9 @@ function attrBuildSubs(artists, R) {
   return subs;
 }
 
+// AttrScatter's hover ring on the canvas layer: radius+2 base px, white 1.6px, scaled by the fisheye
+const _attrRing = (pt) => pt ? { x: pt.px, y: pt.py, r: pt.radius + 2, stroke: "#fff", sw: 1.6, fish: true } : null;
+
 function attrRawVal(row, key) {
   if (key === "plays") return row.plays || 0;
   if (key === "popularity") return row.listeners != null ? row.listeners : null;
@@ -900,7 +1247,7 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
   const dragRef = React.useRef(null);
   const z = useZoom(1000, 560);
   const svgRef = z.bind.ref; // share the element useZoom already tracks (wheel-zoom binds to it)
-  const fish = useFisheye(svgRef, z.vbRef, ".xp-fdot", dragRef);   // pause fisheye while brushing (dragRef)
+  // (the fisheye now lives in the canvas dot layer — useDotCanvas below, paused by dragRef while brushing)
 
   const W = 1000, H = 560;
   const PAD_L = 54, PAD_R = 24, PAD_T = 24, PAD_B = 46;
@@ -990,8 +1337,15 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
     const svg = svgRef.current; if (!svg) return null;
     const rect = svg.getBoundingClientRect();
     const vb = z.bind.viewBox.split(" ").map(Number);
-    const vx = vb[0] + (evt.clientX - rect.left) / rect.width * vb[2];
-    const vy = vb[1] + (evt.clientY - rect.top) / rect.height * vb[3];
+    // The svg scales its viewBox UNIFORMLY and centres it (xMidYMid meet). When a max-height makes
+    // the box shorter than its width calls for, the plot is letterboxed inside the box, and mapping
+    // the pointer across the whole box — as this did — put hover and brush up to ~30px off the dot
+    // under the cursor (2026-12-16; the canvas layer and the svg were right, only this was not).
+    // Same mapping the canvas uses; identical to the old one whenever the box is not letterboxed.
+    const sc = Math.min(rect.width / vb[2], rect.height / vb[3]) || 1;
+    const ox = (rect.width - vb[2] * sc) / 2, oy = (rect.height - vb[3] * sc) / 2;
+    const vx = vb[0] + (evt.clientX - rect.left - ox) / sc;
+    const vy = vb[1] + (evt.clientY - rect.top - oy) / sc;
     return { x: vx, y: vy };
   };
   // nearest dot to a pixel-space point — the hover hit test, lifted out of onMove so a TAP can run
@@ -1033,8 +1387,13 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
       }
       setBrush({ x0: d.x, y0: d.y, x1: p.x, y1: p.y }); return;
     }
-    setHover(nearest(p));
-    fish.run(evt.clientX, evt.clientY);   // proximity fisheye (paused while brushing via dragRef)
+    const hv = nearest(p);
+    dc.setRing(_attrRing(hv));   // the ring rides this frame's fisheye draw (see useDotCanvas)
+    setHover(hv);
+    dc.fishRun(evt.clientX, evt.clientY);   // proximity fisheye (paused while brushing via dragRef)
+    // pointer cursor while actually over an interactive dot's disc, as the per-dot css cursor did
+    const el = svgRef.current, onDot = dc.hitAt(evt.clientX, evt.clientY) >= 0;
+    if (el && el.__onDot !== onDot) { el.__onDot = onDot; el.style.cursor = onDot ? "pointer" : "crosshair"; }
   };
   const onCancel = () => { dragRef.current = null; setBrush(null); };
   const onUp = () => {
@@ -1067,7 +1426,7 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
   // next tap says otherwise (audit B6, 2026-09-22).
   const onLeave = (evt) => {
     if (evt && evt.pointerType === "touch") return;
-    if (!dragRef.current) { setHover(null); fish.reset(); }
+    if (!dragRef.current) { setHover(null); dc.fishReset(); }
   };
 
   const inBrush = React.useCallback((pt) => brushed ? (pt.px >= brushed.x0 && pt.px <= brushed.x1 && pt.py >= brushed.y0 && pt.py <= brushed.y1) : true, [brushed]);
@@ -1135,10 +1494,14 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
   prevLensRef.current = lensKey;
   prevUnderCeilRef.current = underCeil;
 
-  // dots memoized WITHOUT the zoom factor — radius rides --zk so wheel-zoom reconciles nothing.
-  // hover is deliberately NOT a dep (it changes every mousemove and used to rebuild the whole
-  // layer per frame — audit 2026-07-18); the hover emphasis is a separate overlay ring below.
-  const dots = React.useMemo(() => pts.map((pt, i) => {
+  // CANVAS (2026-12-15): the dots are now a spec for the shared canvas layer (useDotCanvas), in both
+  // grains. The glide described above is the layer's position tween (posMs, ease-out), armed by the
+  // same animatePos; the opacity transition is its opacity tween (opMs .3s, ease). Tweens follow the
+  // row id, so a dot glides even when an axis with gaps (popularity, debut) shifts its index — the SVG
+  // keyed on id+index, which remounted (and so snapped) those.
+  // The spec stays memoized WITHOUT the zoom factor and WITHOUT hover (audit 2026-07-18): zoom and
+  // hover only redraw the canvas; the hover ring is the layer's `ring`, the label stays in the svg.
+  const dots = React.useMemo(() => pts.map((pt) => {
     const on = inBrush(pt), dimF = isDimFam(pt.row), dimP = isPageDim(pt.row);
     const isSel = (singleSel && pt.row.id === singleSel) || (clickSel && clickSel.has(pt.row.id));
     // page-slice dim is the same visual language as ArtistCloud (0.05) / ExploreScatter (~0.14): a
@@ -1150,18 +1513,14 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
     // opacity, and multiplying the two would conflate the two meanings into one unreadable number.
     const _dimmed = dimF || dimP || (brushed && !on) || ((singleSel || clickSel) && !isSel);
     const op = _dimmed ? _base : _base * shadeOp(pt.row);
-    // Position is ALWAYS via transform (cx/cy=0) so no dot ever switches how it's placed — that's what
-    // kills the corner-flight. Opacity always transitions (cheap). The transform transition is armed
-    // ONLY on a pure lens-change render (animatePos); otherwise transform:none so entering/moved-by-
-    // filter dots snap. data-cx/data-cy keep the TRUE pixel coords for hover/brush/fisheye radius.
-    const trans = animatePos ? `transform ${ATTR_ANIM_MS}ms ease-out, fill-opacity .3s ease` : "fill-opacity .3s ease";
-    return (
-      <circle key={pt.row.id + "-" + i} className="xp-fdot" data-cx={pt.px.toFixed(1)} data-cy={pt.py.toFixed(1)}
-        cx={0} cy={0}
-        fill={fillFor(pt.row)} fillOpacity={op}
-        stroke={isSel ? "#fff" : "none"} strokeWidth={2} vectorEffect="non-scaling-stroke"
-        style={{ transform: `translate(${pt.px.toFixed(1)}px, ${pt.py.toFixed(1)}px)`, r: `calc(${pt.radius.toFixed(2)}px * var(--zk) * var(--fk, 1))`, cursor: dimF || dimP ? "default" : "pointer", pointerEvents: dimF || dimP ? "none" : "auto", transition: trans }} />);
-  }), [pts, brushed, singleSel, clickSel, inBrush, isDimFam, isPageDim, fillFor, shadeOp, mode, animatePos]);
+    // hit = what used to have pointer-events (family- or page-dimmed dots had none). The hover/click
+    // target itself still comes from nearest() below, unchanged; hit drives the cursor and __xpDots.
+    return { id: pt.row.id, x: pt.px, y: pt.py, r: pt.radius, fill: fillFor(pt.row), op, sel: !!isSel, hit: !(dimF || dimP) };
+  }), [pts, brushed, singleSel, clickSel, inBrush, isDimFam, isPageDim, fillFor, shadeOp, mode]);
+  // the hover ring: radius+2, white 1.6px, and it takes the fisheye scale of the spot it sits on
+  // (Fuad 2026-08-20: the blob grew under the cursor while its outline stayed put)
+  const ring = React.useMemo(() => _attrRing(hover), [hover]);
+  const dc = useDotCanvas({ W, H, viewBox: z.bind.viewBox, dots, ring, opMs: 300, posMs: ATTR_ANIM_MS, animatePos, pausedRef: dragRef });
 
   const subLabels = React.useMemo(() => mode !== "subgenres" ? null : pts.filter(pt => labelIds.has(pt.row.id) && !isDimFam(pt.row) && !isPageDim(pt.row)).map(pt => (
     <text key={"lbl" + pt.row.id} x={(pt.px + pt.radius + 3).toFixed(1)} y={(pt.py + 3).toFixed(1)}
@@ -1202,6 +1561,7 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
             {"  ·  " + attrAxisByKey(yKey).label + " " + attrFmtVal(hoverRow, yKey)}
             {"  ·  " + (hoverRow.plays || 0).toLocaleString("en-US") + " plays"}
             {mode !== "subgenres" && hoverRow.seenLive ? "  ·  seen live" : ""}
+            {mode !== "subgenres" && hoverRow.approx ? "  ·  placed by their catalogue's sound" : ""}
           </span>
         ) : <span>
             <span className="r-fine">hover a dot for its values{mode !== "subgenres" ? " · click to pick it" : ""} · drag to brush a region · scroll to zoom</span>
@@ -1224,9 +1584,12 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
               scroll the page past it. pan-y hands a vertical swipe back to the document and keeps
               the sideways gesture for the brush — the same call the texture / mood / family clouds
               in this file already ship (see their svg styles). */}
-          <svg ref={svgRef} viewBox={z.bind.viewBox}
-            style={{ width: "100%", height: "auto", display: "block", background: "var(--bg-2, #0b0a0f)", borderRadius: 6, touchAction: "pan-y", cursor: "crosshair", "--zk": z.k }}
-            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onLeave} onPointerCancel={onCancel}>
+          {/* three layers since 2026-12-15: the base svg (ground, grid, axes, ticks), the canvas dot
+              layer, and the overlay svg on top that takes the pointer and carries what sits above the
+              dots (hover label, brush). The overlay is the svg useZoom binds to. */}
+          <div style={{ position: "relative" }}>
+          <svg viewBox={z.bind.viewBox} aria-hidden="true"
+            style={{ width: "100%", height: "auto", display: "block", background: "var(--bg-2, #0b0a0f)", borderRadius: 6, "--zk": z.k }}>
             {yTicks.map((t, i) => { const y = PAD_T + (1 - t.frac) * PH; return <line key={"gy" + i} x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="var(--rule)" strokeWidth="1" opacity="0.5" vectorEffect="non-scaling-stroke" />; })}
             {xTicks.map((t, i) => { const x = PAD_L + t.frac * PW; return <line key={"gx" + i} x1={x} x2={x} y1={PAD_T} y2={H - PAD_B} stroke="var(--rule)" strokeWidth="1" opacity="0.5" vectorEffect="non-scaling-stroke" />; })}
             <line x1={PAD_L} x2={PAD_L} y1={PAD_T} y2={H - PAD_B} stroke="var(--ink-faint)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -1234,18 +1597,12 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
             {/* tick labels inside the svg so they ride the zoom transform */}
             {xTicks.map((t, i) => <text key={"xt" + i} x={PAD_L + t.frac * PW} y={H - PAD_B + 16} textAnchor="middle" fill="var(--ink-faint)" fontFamily="var(--mono)" style={{ fontSize: `calc(9px * var(--zk))` }}>{t.lbl}</text>)}
             {yTicks.map((t, i) => <text key={"yt" + i} x={PAD_L - 6} y={PAD_T + (1 - t.frac) * PH + 3} textAnchor="end" fill="var(--ink-faint)" fontFamily="var(--mono)" style={{ fontSize: `calc(9px * var(--zk))` }}>{t.lbl}</text>)}
-            {dots}
-            {/* hover emphasis lives OUTSIDE the memoized dot layer: one ring re-renders per
-                mousemove instead of the whole field (audit 2026-07-18) */}
-            {/* the ring carries the fisheye class AND the hovered dot's base coords, so the fisheye
-                pass writes --fk on it exactly as it does on that dot (Fuad 2026-08-20: the blob grew
-                under the cursor while its outline stayed put). It always read var(--fk) — it simply
-                never matched the selector, so it fell back to 1 forever. Ring and dots update on the
-                same mousemove, so a re-render that clears the imperative value is restored next frame. */}
-            {hover && <circle className="xp-fdot" data-cx={hover.px.toFixed(1)} data-cy={hover.py.toFixed(1)}
-              cx={hover.px} cy={hover.py} fill="none" stroke="#fff" strokeWidth="1.6"
-              vectorEffect="non-scaling-stroke" pointerEvents="none"
-              style={{ r: `calc(${(hover.radius + 2).toFixed(2)}px * var(--zk) * var(--fk, 1))` }} />}
+          </svg>
+          {/* the dots and the hover ring (useDotCanvas); rounded like the ground so corner dots clip as they did */}
+          <canvas ref={dc.canvasRef} style={{ ..._dcCanvasStyle, borderRadius: 6 }} />
+          <svg ref={svgRef} viewBox={z.bind.viewBox}
+            style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block", touchAction: "pan-y", cursor: "crosshair", "--zk": z.k }}
+            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onLeave} onPointerCancel={onCancel}>
             {/* printed subgenre labels removed (Fuad 2026-07-14: confusing black text) —
                 replaced by a subtle hover label right above the bubble you're on */}
             {hover && <text x={hover.px} y={hover.py - hover.radius - 7} textAnchor="middle"
@@ -1254,6 +1611,7 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
             {brush && <rect x={bx.toFixed(1)} y={by.toFixed(1)} width={Math.abs(brush.x1 - brush.x0).toFixed(1)} height={Math.abs(brush.y1 - brush.y0).toFixed(1)} fill="var(--accent)" fillOpacity="0.08" stroke="var(--accent)" strokeWidth="1" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />}
             {brushed && !brush && <rect x={brushed.x0.toFixed(1)} y={brushed.y0.toFixed(1)} width={(brushed.x1 - brushed.x0).toFixed(1)} height={(brushed.y1 - brushed.y0).toFixed(1)} fill="none" stroke="var(--accent)" strokeWidth="1" strokeDasharray="4 3" opacity="0.7" vectorEffect="non-scaling-stroke" />}
           </svg>
+          </div>
           <div className="r-mono" style={{ textAlign: "center", marginTop: 4, fontSize: 9.5, color: "var(--ink-faint)", letterSpacing: ".14em", textTransform: "uppercase" }}>{attrAxisByKey(xKey).label} →</div>
         </div>
       </div>
@@ -1410,7 +1768,12 @@ function AttrExplore({ R, go, grain, takeInitSel, onBrushSel, activeIds, activeS
             those 4. (Checked 2026-08-20 when Fuad expected the Explore floor change to move this
             number: it doesn't. The binding constraint here is the ≥3-audio-track bar, not the play
             floor — every artist the floor added has too few tracks with features to qualify.) */}
-        {built.artists.length} of {built.totalAudioArtists || "?"} audio-covered artists plotted · ≥3 featured tracks each · coloured by genre family
+        {/* THE DENOMINATOR (2026-12-16, Fuad: "we have about 3.3k artists but I thought it said it's got
+            covered… 12k?"). It read "3646 of 11897 audio-covered artists": 11,897 is every artist in
+            the whole scrobble history with at least one track that has sound data — 5,753 of them
+            under the three-play floor and not in Explore at all. Nothing on this page is about that
+            population. The honest comparison is with the artists Explore holds. */}
+        {fmt(built.artists.length)} of the {R.EXPLORE ? fmt(new Set(R.EXPLORE.map(a => a.id)).size) : "…"} artists in Explore plotted{built.fallback ? " · " + fmt(built.own) + " placed by the sound of your own tracks, " + fmt(built.fallback) + " by their catalogue's" : " · the ones with 3+ of your tracks carrying sound data"} · coloured by genre family
         {shade === "seenLive" ? " · brighter = seen live" : shade === "recency" ? " · brighter = played more recently" : ""}
         {!restReady ? " · popularity & debut-year fill in as the long-tail universe loads" : ""}
       </div>

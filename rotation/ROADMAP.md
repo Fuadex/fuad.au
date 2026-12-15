@@ -46,7 +46,7 @@ chunks, each one shown to Fuad before the next:
 | scrubber follows the lens | **shipped** — it had been set aside as too heavy; Fuad asked whether it was feasible after all, and it is: the strip reuses the grid's fills, so a switch repaints both in ~110–130 ms and hover is untouched |
 | dropped | a year play button (heavy for what it shows) |
 
-**Explore audit (2026-12-16) — 1–7 and 17 FIXED; 8–16 and 18 open; chart performance in progress.** Run with
+**Explore audit (2026-12-16) — 1–7 and 17 FIXED, chart performance FIXED; 8–16 and 18 open.** Run with
 `tools/render-audit/survey.js explore` and `explore.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests, broken images or overflow) and the year, vocals, family, subgenre, register,
 sort and era filters all agree with the data row by row. What it found:
@@ -69,6 +69,7 @@ sort and era filters all agree with the data row by row. What it found:
 | 14 | weight | opening Explore pulls about 5.2 MB compressed (media-index 2.95, track-audio 1.5, filter-index 0.77) on top of the app's 2.2 MB |
 | 15 | keyboard | result rows, family heads, subgenre rows and era blocks are click-only `div`s — not focusable |
 | 16 | small | the mood chart's "bright" axis label is cut to "brigh"; the texture map's bubble labels pile up unreadably in its densest corner; `ARCHITECTURE.md` still says ~6,000 artists and 8/16/24/32 count buttons (6,864; 16/32/64) |
+| 19 | canvas layer, untested or left | not tried on a real phone or with real touch input (headless Chrome only); a change of device pixel ratio resizes the backing store on the next draw, not at once; in a trace, one ~70–100 ms task can land in whichever gesture is running ~10 s after load (a V8 major GC of the page-load heap, not the chart) |
 
 How 1–5 were fixed, and what they turned up:
 
@@ -108,7 +109,25 @@ I'd also like to explore the performance"):
   the two 6,438-dot artist clouds: each step recomputes the style of every dot (a `--zk` variable in each
   dot's radius), 90–100 ms a step, 24 tasks over 50 ms in a 12-step zoom. Hover on the mood cloud costs
   ~27 ms a move (the fisheye walks every dot). The default chart (3,646 dots, each with its own CSS
-  transform) runs 25–40 fps on hover, zoom and brush. **Fix in progress: draw the artist dots on a canvas.**
+  transform) runs 25–40 fps on hover, zoom and brush.
+- **Performance, charts — fixed: the artist dots are drawn on a canvas** (`useDotCanvas`; built by an Opus
+  subagent to a brief, audited here with `xprofile.js`, `explore.js` at both widths and screenshots). Wheel
+  zoom on the 6,438-dot clouds: ~1,100–1,270 ms of style work and 24 tasks over 50 ms → 7 ms and none. Mood
+  hover 598 + 501 ms (script + style, 40 moves) → 232 + 6. Default chart hover: script 273 → 58, layerize
+  302 → 29. A filter click: 150–315 ms → 35–70 ms, because the chart no longer re-creates thousands of
+  elements. Behaviour kept, with these differences: no "plotting n / N…" while a cloud fills in (it draws at
+  once); no per-dot native tooltip (the caption and readout name the dot); releasing a pan no longer opens
+  an artist; in the clouds the dot whose centre is nearest the pointer wins instead of the topmost one.
+- **How many artists the default chart shows** (Fuad: "I thought it said… 12k?"). The caption read "3646 of
+  11897 audio-covered artists": 11,897 is every artist ever scrobbled with one track of sound data, 5,753 of
+  them under the play floor and not in Explore. It now counts against the artists Explore holds. And (Fuad:
+  "include artists that have sound data at artist level") the chart now plots **6,451** — 3,646 placed by
+  the sound of your own tracks, 2,805 by the artist's catalogue (`R.AUDIO`), flagged `approx` and named as
+  such in the readout — so the three charts show the same people.
+- **Hover under a letterboxed chart** (found by the subagent, pre-existing): `AttrScatter` mapped the pointer
+  across the whole svg box; when a max-height letterboxes the plot the hover landed up to ~30 px (more at
+  the edges) from the dot. It now uses the svg's own uniform-scale mapping. `explore.js` checks fourteen
+  dots at the working height and again with the window squeezed to 430 px.
 
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.

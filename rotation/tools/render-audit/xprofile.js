@@ -24,7 +24,10 @@
   await cdp.waitFor("document.querySelectorAll('.xp-row').length >= 8 && !!window.ROTATION_FILTER && !!window.ROTATION_MEDIA", 120000);
   await cdp.sleep(3000);
   const press = (label) => cdp.eval(`(() => { const e = [...document.querySelectorAll('.xp-lens .r-seg button')].find(q => q.textContent.trim() === ${JSON.stringify(label)}); if (e) e.click(); return !!e; })()`);
-  const plot = () => cdp.eval(`(() => { const s = document.querySelector('.xp-chartwrap svg'); const r = s.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, marks: s.querySelectorAll('circle').length, nodes: s.querySelectorAll('*').length }; })()`);
+  // dots = svg <circle>s plus the canvas dot layer's dots (texture/mood artists and both attribute
+  // grains paint on a canvas since 2026-12-15; window.__xpDots({ all: true }) lists those). svg nodes
+  // counts every svg in the chart (the attributes chart has a base svg and an overlay svg).
+  const plot = () => cdp.eval(`(() => { const w = document.querySelector('.xp-chartwrap'), s = w.querySelector('svg'); const r = s.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, marks: w.querySelectorAll('svg circle').length + (window.__xpDots ? window.__xpDots({ all: true }).length : 0), canvas: !!w.querySelector('canvas'), nodes: w.querySelectorAll('svg *').length }; })()`);
   const traced = async (fn) => {
     trace = [];
     await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel'] } });
@@ -48,7 +51,7 @@
     await mv(20, 300);
     const sw = await traced(async () => { await press(lens); await press(grain); await cdp.sleep(3500); });
     const p = await plot();
-    console.log(`\n${lens} × ${grain}   (${p.marks} dots, ${p.nodes} svg nodes, plot ${Math.round(p.w)}×${Math.round(p.h)}px)`);
+    console.log(`\n${lens} × ${grain}   (${p.marks} dots${p.canvas ? ' on canvas' : ''}, ${p.nodes} svg nodes, plot ${Math.round(p.w)}×${Math.round(p.h)}px)`);
     console.log('  switch : ' + f(sw));
     const cx = p.x + p.w * 0.5, cy = p.y + p.h * 0.45;
     await cdp.eval(watch);

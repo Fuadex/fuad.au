@@ -986,6 +986,31 @@ artists, or `s:<subgenre name>`). The chart owns its selection, so a linked one 
 render (`attrInit`) and taken by `AttrScatter` once at mount. An artist with an empty `fm` belongs to the grey catch-all family "Other".
 **Mood zone:** `moodZone` is applied by all three rank paths. Neither mood chart sets it any more (the
 quadrant click was switched off 2026-07-14); it arrives through `#explore/m=…` and is cleared from the chips.
+**The artist dots are drawn on a canvas (2026-12-16).** The three charts that plot ARTISTS — `MoodQuadrant`,
+`ArtistCloud` and `AttrScatter` (both grains) — used to make one SVG `<circle>` per dot, each with a radius
+of `calc(Npx * var(--zk) * var(--fk, 1))`. Every wheel-zoom frame changed `--zk` and the browser recomputed
+the style of all ~6,400 dots (90–100 ms a step); the fisheye walked every dot per pointer frame; `AttrScatter`
+gave each dot its own CSS transform. `useDotCanvas` now paints them: one canvas per chart between a base
+svg (axes, grid, tints) and, in `AttrScatter`, an overlay svg (hover label, brush) that takes the pointer.
+What it keeps, and how: constant on-screen dot size under zoom; the fisheye (55 px, ×1.35) computed in the
+draw; per-dot fill, opacity and every dim state; the selection stroke and hover ring; opacity changes as
+tweens on the CSS `ease` curve; `AttrScatter`'s axis-change glide as a 450 ms tween under the same
+`ATTR_ANIM_MAX` rule. Cost model: dots are drawn once per view into an offscreen cache; a pointer frame
+repaints only the rows under the magnified dots; full redraws happen on zoom, pan, resize, a data change and
+tween frames. Hit-testing is a 20 px grid lookup. `useZoom` gained `{ panRef, onPanEnd }` so a pan moves
+the canvas with the svg. The subgenre scatters of the texture and mood lenses (≤ 550 bubbles with labels)
+stay in SVG. **Rule for any new chart with thousands of marks: canvas for the marks, SVG for the furniture.**
+**Test hook:** `window.__xpDots({ all })` returns the mounted chart's dots as `{ id, x, y, r }` in viewport
+CSS px — interactive dots inside the plot by default. The audit tools use it; nothing runs unless it is called.
+**Who is plotted (2026-12-16):** all three artist charts show the artists that have sound data. The default
+chart places an artist by the mean of YOUR tracks' features when three or more have them (3,646), and
+otherwise by the artist-level vector `R.AUDIO` (2,805 more, rows flagged `approx`, named in the readout).
+Where both exist they agree to within 4–9 points on a 0–100 axis. `R.AUDIO` is 0–1 fractions with a
+normalised tempo; `attrBuildArtists` converts to the track rows' units (tempo through `50 + 140 × v`).
+The caption counts against the artists in Explore — not `totalAudioArtists` (11,897: every artist ever
+scrobbled with one featured track, most of them under the play floor).
+**Pointer mapping:** `AttrScatter.toLocal` uses the svg's uniform scale and centring (xMidYMid meet), so
+hover and brush stay on the dot when a max-height letterboxes the plot.
 **Attributes-lens dot interaction (2026-07-18):** hover shows an overlay ring (a single separate
 element outside the memoised dot layer — no per-mousemove full layer rebuild); dots are
 **click-to-pick** artists (click again to remove). **Subgenre single-click filter fixed

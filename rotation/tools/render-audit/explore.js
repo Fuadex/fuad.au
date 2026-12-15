@@ -170,14 +170,19 @@ const fs = require('fs'), path = require('path');
   for (const [lens, grain] of [['texture', 'subgenres'], ['texture', 'artists'], ['mood', 'subgenres'], ['mood', 'artists'], ['attributes', 'subgenres'], ['attributes', 'artists']]) {
     const ms1 = await timed(`window.__xp.lens('${lens}')`); const ms2 = await timed(`window.__xp.lens('${grain}')`);
     await settle(2600);
-    const st = await x(`(() => { const s = document.querySelector('.xp-chartwrap svg'); return { dots: document.querySelectorAll('.xp-chartwrap svg circle').length, cap: (document.querySelector('.xp-chartwrap .r-mono, .xp-attr-info') || {}).textContent || '', bad: [...document.querySelectorAll('.xp-chartwrap svg *')].filter(e => [...e.attributes].some(a => /NaN|undefined/.test(a.value))).length }; })()`);
-    check(st.dots > 20 && st.bad === 0, lens + ' × ' + grain + ' draws', st.dots + ' marks · switch took ' + ms1 + ' + ' + ms2 + ' ms' + (st.bad ? ' · ' + st.bad + ' malformed SVG attributes' : ''));
+    // marks = svg <circle>s + the canvas dot layer's dots (the artist clouds and both attribute grains
+    // paint their dots on a canvas since 2026-12-15; window.__xpDots({ all: true }) lists them with
+    // viewport x/y/r). A canvas dot with a non-finite x/y/r counts as malformed, like a NaN attribute.
+    const st = await x(`(() => { const cd = window.__xpDots ? window.__xpDots({ all: true }) : []; return { dots: document.querySelectorAll('.xp-chartwrap svg circle').length + cd.length, cap: (document.querySelector('.xp-chartwrap .r-mono, .xp-attr-info') || {}).textContent || '', bad: [...document.querySelectorAll('.xp-chartwrap svg *')].filter(e => [...e.attributes].some(a => /NaN|undefined/.test(a.value))).length + cd.filter(d => !isFinite(d.x) || !isFinite(d.y) || !isFinite(d.r)).length }; })()`);
+    check(st.dots > 20 && st.bad === 0, lens + ' × ' + grain + ' draws', st.dots + ' marks · switch took ' + ms1 + ' + ' + ms2 + ' ms' + (st.bad ? ' · ' + st.bad + ' malformed SVG attributes or canvas dots' : ''));
     await shot('03-lens-' + lens + '-' + grain);
   }
   await x("window.__xp.lens('attributes')"); await x("window.__xp.lens('artists')"); await settle(2500);
   let chartSelHash = '';
-  // a dot, with the real mouse: hover then click
-  const dot = await x(`(() => { const s = document.querySelector('.xp-chartwrap svg'), r = s.getBoundingClientRect(); const ds = [...s.querySelectorAll('circle')].map(c => c.getBoundingClientRect()).filter(b => b.width > 4 && b.left > r.left + 60 && b.right < r.right - 60 && b.top > r.top + 40 && b.bottom < r.bottom - 60); const b = ds[Math.floor(ds.length / 3)]; return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, n: ds.length } : null; })()`);
+  // a dot, with the real mouse: hover then click. The dots are on a canvas now, so their boxes come from
+  // the chart's test hook (window.__xpDots(): the interactive dots inside the plot, viewport px, in draw
+  // order) — plus any svg <circle>s, should a chart still draw them.
+  const dot = await x(`(() => { const s = document.querySelector('.xp-chartwrap svg'), r = s.getBoundingClientRect(); const cd = (window.__xpDots ? window.__xpDots() : []).map(d => ({ left: d.x - d.r, right: d.x + d.r, top: d.y - d.r, bottom: d.y + d.r, width: 2 * d.r, height: 2 * d.r })); const ds = cd.concat([...document.querySelectorAll('.xp-chartwrap svg circle')].map(c => c.getBoundingClientRect())).filter(b => b.width > 4 && b.left > r.left + 60 && b.right < r.right - 60 && b.top > r.top + 40 && b.bottom < r.bottom - 60); const b = ds[Math.floor(ds.length / 3)]; return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, n: ds.length } : null; })()`);
   if (dot) {
     // the readout is the line that at rest says "hover a dot for its values": remember that box, not a class
     const before = await x(`(() => { const e = [...document.querySelectorAll('.xp-chartwrap span')].find(q => /^(hover|tap) a dot/.test(q.textContent.trim())); window.__xpRO = e ? e.parentElement.parentElement : null; return e ? window.__xpRO.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120) : ''; })()`);
@@ -198,6 +203,34 @@ const fs = require('fs'), path = require('path');
     if (still < 16) { say('info', '"clear all" is not on the page when only a chart selection is active; clicking the dot again to release it'); await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await settle(600); }
   } else say('info', 'no dot found to hover');
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, pointerType: 'mouse' });
+
+  if (W >= 700) {
+    console.log('== hover names the dot under the pointer');
+    // fourteen dots spread across the plot: put the real mouse on each one's centre and compare the
+    // name in the readout with the artist that dot is. Done at the working height and again with the
+    // window squeezed until max-height letterboxes the chart — a mapping that ignores the letterbox
+    // passes the first and fails the second.
+    const hoverAcc = async (label) => {
+      await x('window.scrollTo(0, 0)'); await settle(500);
+      const set = await x(`(() => { const R = window.ROTATION, s = document.querySelector('.xp-chartwrap svg').getBoundingClientRect(); const ds = window.__xpDots().filter(d => d.x > s.left + 30 && d.x < s.right - 30 && d.y > s.top + 20 && d.y < Math.min(s.bottom, innerHeight) - 20); const out = []; for (let i = 0; i < 14 && ds.length; i++) { const d = ds[Math.floor(ds.length * (i + 0.5) / 14)]; const a = R.byId[d.id] || (R.expById && R.expById[d.id]) || {}; out.push({ x: d.x, y: d.y, name: a.name || d.id }); } const ar = 560 / 1000; return { out, box: Math.round(s.width) + 'x' + Math.round(s.height), letterboxed: s.height < s.width * ar - 2 }; })()`);
+      let miss = 0; const eg = [];
+      for (const p of set.out) {
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y, pointerType: 'mouse' }); await settle(130);
+        // the readout: the shortest element in the chart whose text reads "<name> · … N plays"
+        const got = await x("(() => { const re = /\\s·\\s.*\\d plays/; const c = [...document.querySelectorAll('.xp-chartwrap span, .xp-chartwrap div')].filter(q => re.test(q.textContent)).sort((u, v) => u.textContent.length - v.textContent.length)[0]; return c ? c.textContent.split(/\\s+·\\s+/)[0].trim() : ''; })()");
+        if (got !== p.name) { miss++; if (eg.length < 3) eg.push('at "' + p.name + '" the readout says "' + got + '"'); }
+      }
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, pointerType: 'mouse' });
+      check(set.out.length >= 10 && miss <= 1, label + ' (plot ' + set.box + (set.letterboxed ? ', letterboxed' : '') + ')', (set.out.length - miss) + ' of ' + set.out.length + ' dots named correctly' + (eg.length ? ' — ' + eg.join(' | ') : ''));
+      return set.letterboxed;
+    };
+    await x("window.__xp.lens('attributes')"); await x("window.__xp.lens('artists')"); await settle(2000);
+    await hoverAcc('at the working height');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: 430, deviceScaleFactor: 1, mobile: false }); await settle(1200);
+    const lb = await hoverAcc('with the window squeezed to 430px tall');
+    if (!lb) say('info', 'the chart did not letterbox at 430px tall, so that pass only repeats the first');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await settle(1200);
+  }
 
   console.log('== sort');
   await x('window.scrollTo(0, 0)');
