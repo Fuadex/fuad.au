@@ -177,6 +177,32 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
+**Records audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+`tools/render-audit/survey.js shelves` and `records.js` at 1440px and 344px. The page loads clean (no
+errors, failed requests or overflow); the head count, every lens's shelves, the genre order for each
+period, spine order and wear, dig deeper, drag / arrows / progress line, the Reader's figures, crate dig,
+links and the touch grammar (first tap fans, second opens) all agree with the data. What it found:
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | the label lens files 91% of the wall under "no label on record" | 10,606 of 11,696. The lens reads `mb-album-labels.js` (1,137 albums, July); the media index now carries a label for 9,595 racked records, and the Reader prints it — 8,544 records show a label in the Reader and sit on the no-label shelf |
+| 2 | the sealed wall is a July snapshot | 46 of its 6,565 "never pressed play on" records have plays now (one has 8); 42 are by artists under the 20 plays the page states |
+| 3 | sealed records claim plays and wear | spine tooltip "From Zero: A Cappellas — Linkin Park · 6814 plays"; shelf header "880 records · 321,324 plays" (the artist's plays, once per record); 143 of the first 400 sealed spines drawn in the 300+-play tone with its glow |
+| 4 | the sealed Reader names half an artist | "you've played The 817×" for The Dillinger Escape Plan (first word of the name) |
+| 5 | no needle drop on any sealed record | the docs promise an iTunes fallback; the Reader passes no track to look up, so the button never appears |
+| 6 | "finished — every track" starts at 90% | 135 of its 3,335 records have a track unplayed; 315 records count more played tracks than the album has |
+| 7 | what the wall holds is not what the page says | "Every album you've played": it is every release with 3+ plays — 4,989 albums, 141 compilations, 4,474 singles, 2,092 of unknown type. Overview's "7,800 albums" links here and lands on "11,696 records" |
+| 8 | genre shelves are ordered by a number the page does not show | default order is plays in the last 12 months; each shelf prints all-time records and plays, so 7 shelves sit above one with a bigger figure |
+| 9 | state lost | the "sorted by" period and open splits are not in the URL (a reload returns to last 12 months); Back from an album page restores the lens and the page position but the shelf's sideways scroll returns to the start |
+| 10 | brushing a shelf re-renders the whole wall | no component is memoised, so each hover re-renders all 6,463 spines: ~13 ms of script and ~46 ms of main thread per pointer move on an unthrottled desktop |
+| 11 | weight | opening fetches `track-previews.js` (2.4 MB raw) beside the media index; only the needle drop reads it |
+| 12 | phone | the Reader's content column is 33px wider than its sheet at 344px, so the Spotify button is cut off; spines are 18px wide, 2px apart (a missed tap only fans a neighbour) |
+| 13 | keyboard | 0 of 6,463 spines, no shelf row, arrow or progress line takes focus; the Reader has no dialog role and focus stays on the page behind it; lens buttons signal the active one by colour only |
+| 14 | small | the line under the title says "racked by genre" under every lens; a split shelf's header drops its record count; two records are racked twice under different letter case (Cowboy Bebop OST, Straightener) |
+
+Coverage facts for the lenses: no release year for 2,092 records, no sound measurement for 1,848, track
+count unknown for 2,573, no cover art for 884.
+
 **Stories touch-ups asked for during the Time work (2026-12-16), both shipped:** the rail's
 freshness dots are gone (they were permanent and unexplained), and *Themes through the years*
 answers a hover where it can be seen and opens a pinned panel on click (the songs behind a cell).
@@ -188,7 +214,7 @@ The rest of the feed stays on hold.
 |---|---|
 | Phone length | ~36,900px at 344px. Row lists now fold to four on phones too (the expand option, 2026-12-16), so what is left is the charts and the prose. Whether that is a problem is a matter of taste |
 | Expanding past what the build ships | every list now opens to all the rows the payload carries (15 first contacts, 12 blind spots…). Going further — the 50th first contact — means raising the caps in `build-data.js` and weighing the payload |
-| Rendered audit of the other views | Overview, Gigs, Shelves, the artist page; then Culture and Canvas. Stories and Explore have had theirs (Explore's findings are listed above, unfixed); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
+| Rendered audit of the other views | Overview, Gigs, the artist page; then Culture and Canvas. Stories, Explore and Records have had theirs (findings listed above); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
 | Port the interaction harness | the toggle test is in (`toggles.js`). The hover-every-label / click-to-stack test that verified the theme web still lives in a session scratchpad and belongs beside it |
 | The Reading's digests | written 2026-09 from the reads of the time; each era now prints today's read share beside its margin, but the prose has not been re-read against the larger read half |
 | Offset double-scrobbles | kept out of the record books only. Folding them corpus-wide (~3,100 plays by the strict test) would lower real play counts and needs a ruling |
