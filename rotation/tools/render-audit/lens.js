@@ -19,14 +19,18 @@
 //      block; the overlays state what they found (one sentence each), the popup rows carry the
 //      soundtrack and what played after, and the soundtrack filter narrows the dots;
 //  12. with the page scrolled well down, hovering a day with a mouse puts the day tip beside the
-//      cell, inside the viewport, and it is still at the pointer after a real wheel scroll.
+//      cell, inside the viewport, and it is still at the pointer after a real wheel scroll;
+//  13. New, Sound and Age share one file fetched once; each recolours the grid, states a finding,
+//      and turns the year column into a bar whose box shows twelve months; Sound's axes switch;
+//      Artist fetches the active-day file, lights one artist's days, takes a typed query, and
+//      filters the popup's lists to that artist.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
   const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, dir = process.argv[4] || 'shots/lens';
   fs.mkdirSync(dir, { recursive: true });
   const cdp = await require('./cdp.js')(9333);
-  const errors = [], lensReqs = [], themeReqs = [], songReqs = [], cultReqs = [], fails = [];
+  const errors = [], lensReqs = [], themeReqs = [], songReqs = [], cultReqs = [], dayReqs = [], adReqs = [], fails = [];
   cdp.on(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value || a.description || '').join(' '));
@@ -34,6 +38,8 @@ const fs = require('fs'), path = require('path');
     if (m.method === 'Network.requestWillBeSent' && /calendar-lens-theme\.js/.test(m.params.request.url)) themeReqs.push(m.params.request.url);
     if (m.method === 'Network.requestWillBeSent' && /theme-songs\.js/.test(m.params.request.url)) songReqs.push(m.params.request.url);
     if (m.method === 'Network.requestWillBeSent' && /calendar-culture\.js/.test(m.params.request.url)) cultReqs.push(m.params.request.url);
+    if (m.method === 'Network.requestWillBeSent' && /calendar-lens-day\.js/.test(m.params.request.url)) dayReqs.push(m.params.request.url);
+    if (m.method === 'Network.requestWillBeSent' && /artist-days\.js/.test(m.params.request.url)) adReqs.push(m.params.request.url);
   });
   const expect = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); if (!ok) fails.push(what); };
   await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
@@ -59,7 +65,7 @@ const fs = require('fs'), path = require('path');
 
   console.log('== default (' + W + 'px)');
   const base = await fills();
-  expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill:not(.tl-mark)').length")) === 3, 'three lens pills at rest');
+  expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill:not(.tl-mark)').length")) === 7, 'seven lens pills at rest');
   expect((await cdp.eval("document.querySelector('.tl-lens .tl-pill[data-on=\"true\"]').textContent")) === 'Plays', 'Plays is the lens the page opens on');
   expect(lensReqs.length + themeReqs.length + songReqs.length === 0, 'no lens file fetched in the default view');
   const costBase = await hoverCost();
@@ -80,7 +86,7 @@ const fs = require('fs'), path = require('path');
     await cdp.sleep(350);   // let any scroll event from the step before land first: a scroll closes the box, by design
     await cdp.eval(`(() => { const g = document.querySelectorAll('.tl-yr')[3]; g.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); g.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false, pointerType: 'mouse' })); })()`);
     await cdp.sleep(350);
-    const b = await cdp.eval(`(() => { const e = document.querySelector('.tl-yrbox'); if (!e) return null; const r = e.getBoundingClientRect(); return { rows: e.querySelectorAll('.tl-yrbox-r').length, claim: e.querySelector('.tl-yrbox-c').textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height), side: e.getAttribute('data-side'), room: innerWidth - document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().right >= r.width + 22, clear: r.left >= document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().right || r.right <= document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().left }; })()`);
+    const b = await cdp.eval(`(() => { const e = document.querySelector('.tl-yrbox'); if (!e) return null; const r = e.getBoundingClientRect(); return { rows: e.querySelectorAll('.tl-yrbox-r, .tl-yrbox-m span').length, claim: e.querySelector('.tl-yrbox-c').textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height), side: e.getAttribute('data-side'), room: innerWidth - document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().right >= r.width + 22, clear: r.left >= document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().right || r.right <= document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().left }; })()`);
     if (b) expect(b.clear && (b.side === 'right') === b.room, label + ' year box sits to the ' + b.side + ' of its column (room on the right: ' + b.room + ') and clear of it');
     expect(b && b.rows >= 5 && b.inside, label + ' year box: ' + (b ? b.rows + ' rows, ' + b.w + 'x' + b.h + (b.inside ? '' : ' OUTSIDE THE VIEWPORT') + ' — "' + b.claim.trim().slice(0, 110) + '"' : 'did not open'));
     await shot('box-' + label);
@@ -203,6 +209,61 @@ const fs = require('fs'), path = require('path');
   await cdp.sleep(500);
   const aNames = await names();
   expect(tRows > 0 && tNames !== aNames, 'popup lists follow the theme: "' + tNames.slice(0, 90) + '" vs all "' + aNames.slice(0, 90) + '"');
+
+  console.log('== one-number lenses');
+  const claim = () => cdp.eval("(document.querySelector('.tl-claim') || {}).textContent || ''");
+  expect(dayReqs.length === 0, 'calendar-lens-day.js not fetched before its lenses are picked');
+  await click('.tl-lens .tl-pill', 4);
+  expect(await cdp.waitFor("/exploratory|first heard/.test((document.querySelector('.tl-claim') || {}).textContent || '')", 20000), 'New states a finding: "' + (await claim()).trim().slice(0, 190) + '"');
+  await cdp.sleep(400);
+  const nLit = await lit();
+  expect(dayReqs.length === 1 && nLit > 3000 && (await hueCount()) === 1 && (await fills()) !== base, 'New: one fetch, ' + nLit + ' days lit, one hue');
+  await hoverCost();
+  const nNote = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
+  expect(/new in the last 90 days|all familiar|first year/.test(nNote || ''), 'New hover: "' + (nNote || '').slice(0, 150) + '"');
+  const nKey = await cdp.eval("(document.querySelector('.tl-mix-one') || {}).textContent");
+  expect(/% new/.test(nKey || ''), 'New popup line: "' + (nKey || '').slice(0, 130) + '"');
+  await yearBox('new');
+  await shot('12-new');
+  await click('.tl-lens .tl-pill', 5);
+  expect(await cdp.waitFor("/usual energy/.test((document.querySelector('.tl-claim') || {}).textContent || '')", 15000), 'Sound states a finding: "' + (await claim()).trim().slice(0, 190) + '"');
+  await cdp.sleep(300);
+  const eFills = await fills();
+  expect((await cdp.eval("document.querySelectorAll('.tl-cats .tl-pill').length")) === 4 && (await hueCount()) === 2, 'Sound: four axes, a two-hue diverging grid');
+  await shot('13-sound-energy');
+  await click('.tl-cats .tl-pill', 1);
+  await cdp.sleep(400);
+  expect((await fills()) !== eFills && /usual mood/.test(await claim()), 'the mood axis recolours and restates: "' + (await claim()).trim().slice(0, 150) + '"');
+  await yearBox('sound');
+  await click('.tl-lens .tl-pill', 6);
+  expect(await cdp.waitFor("/years? old/.test((document.querySelector('.tl-claim') || {}).textContent || '')", 15000), 'Age states a finding: "' + (await claim()).trim().slice(0, 190) + '"');
+  await cdp.sleep(300);
+  const aH = await hueCount();
+  expect(aH >= 6 && dayReqs.length === 1, 'Age: ' + aH + ' hues along the ramp, still one fetch of the day file');
+  await hoverCost();
+  const aNote = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
+  expect(/typical release \d{4}/.test(aNote || ''), 'Age hover: "' + (aNote || '').slice(0, 140) + '"');
+  await yearBox('age');
+  await shot('14-age');
+  await click('.tl-lens .tl-pill', 3);
+  expect(await cdp.waitFor("/first played/.test((document.querySelector('.tl-claim') || {}).textContent || '')", 20000), 'Artist states a finding: "' + (await claim()).trim().slice(0, 210) + '"');
+  await cdp.sleep(400);
+  const arLit = await lit(), c1 = await claim();
+  expect(adReqs.length <= 1 && arLit > 20 && arLit < nLit && (await cdp.eval("!!document.querySelector('.tl-in')")), 'Artist: ' + arLit + ' days lit for the most-played artist, a look-up field, ' + adReqs.length + ' fetch');
+  const arKey = await cdp.eval("(document.querySelector('.tl-mix-one') || {}).textContent");
+  expect(/lists filtered to/.test(arKey || ''), 'Artist popup line: "' + (arKey || '').slice(0, 130) + '"');
+  await yearBox('artist');
+  // type into the look-up the way a reader would (React reads the native value)
+  await cdp.eval(`(() => { const e = document.querySelector('.tl-in'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'mel'); e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.sleep(400);
+  const sug = await cdp.eval("[...document.querySelectorAll('.tl-artist .tl-pill')].map(b => b.childNodes[1].textContent)");
+  expect(sug.length >= 2 && sug.slice(1).every(n => /mel/i.test(n)), 'typing "mel" narrows the suggestions: ' + sug.slice(0, 6).join(' · '));
+  await click('.tl-artist .tl-pill', 1);
+  await cdp.sleep(500);
+  const c2 = await claim();
+  expect(c2 !== c1 && /first played/.test(c2) && (await lit()) !== arLit, 'picking one moves the lens: "' + c2.trim().slice(0, 170) + '"');
+  if (W < 700) expect((await scrolls('.tl-artist')) !== 'stuck', 'phone: the artist row scrolls sideways');
+  await shot('15-artist');
 
   console.log('== back to plays');
   await click('.tl-lens .tl-pill', 0);

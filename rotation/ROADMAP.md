@@ -40,7 +40,10 @@ chunks, each one shown to Fuad before the next:
 | year box | **shipped** — hover a year's mix column for the breakdown: lead, biggest riser and faller, share and change per block |
 | day tip | **shipped** — a mouse hover opens a card beside the day itself (date, plays, lead artist, lens and overlay lines), so the lower years no longer read off screen |
 | open on overlays | a show or entry stored without a day is not marked or listed; only 33 entries have a soundtrack played three times or more, so most dots say what played after and nothing about a score; the bottom scrubber does not follow a lens (Fuad: too heavy, left for now) |
-| later | mood / audio DNA, new-versus-familiar, origin, age of the music, one artist/album/song lookup, a year play button |
+| 4 · Artist, New, Sound, Age | **shipped** — four one-number lenses on one shared shape (`S`): where an artist lives; new versus familiar; energy / mood / danceable / acoustic against your usual; how old the music was when played. Each states a finding; the year column is a bar and its box twelve months |
+| offered, not picked | when-in-the-day lens (hourly data is already on the page); a finding sentence for Genre and Themes; compare two periods side by side; the reverse link in Culture (what was playing when a film was watched) |
+| open on the new lenses | Artist covers the 404 artists with 100+ plays and knows only whether a day had them, not how many plays; albums and songs cannot be looked up; New counts an artist as new for 90 days from their first SCROBBLE, so music known before 2010 reads as new the first time it was scrobbled |
+| dropped | a year play button (heavy for what it shows); the bottom scrubber following the lens (Fuad: too heavy) |
 
 **Stories touch-ups asked for during the Time work (2026-12-16), both shipped:** the rail's
 freshness dots are gone (they were permanent and unexplained), and *Themes through the years*

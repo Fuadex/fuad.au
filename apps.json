@@ -97,6 +97,7 @@
         "calendar-detail.js",
         "calendar-lens.js",
         "calendar-lens-theme.js",
+        "calendar-lens-day.js",
         "calendar-culture.js",
         "geo-detail.js",
         "world-map.js",

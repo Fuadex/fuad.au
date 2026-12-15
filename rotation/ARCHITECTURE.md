@@ -92,6 +92,7 @@ library — hash routing (`#view/id`) in `rotation-app.jsx` with `pushState` +
 | `calendar-detail.js` | `ROTATION_CAL_DETAIL` | ~2.1 MB | first day/week/month click |
 | `calendar-lens.js` | `ROTATION_CAL_LENS` | ~310 KB | first time the Time page's Genre lens is picked |
 | `calendar-lens-theme.js` | `ROTATION_CAL_LENS_THEME` | ~420 KB | first time the Time page's Themes lens is picked |
+| `calendar-lens-day.js` | `ROTATION_CAL_LENS_DAY` | ~170 KB | first time the Time page's New, Sound or Age lens is picked (one fetch serves all three) |
 | `calendar-culture.js` | `ROTATION_CAL_CULTURE` | ~195 KB | first time the Time page's Culture overlay is switched on |
 
 Every routed view is wrapped in a `<Boundary>` (rotation-core) — a crash inside one page renders
@@ -1004,6 +1005,42 @@ how my life changes literally", with the default kept exactly as it was.
   The period popup gains a family-mix strip, and while a family or subgenre is isolated its three
   lists keep only the artists that belong to it (the plays figure stays the period's true total;
   the strip says "lists filtered to …"). The bottom scrubber does not change with the lens.
+
+**Four one-number lenses (2026-12-16; Fuad picked them from a list).** Genre and Themes say what a
+day was made of; these give each day ONE number and colour it against the rest of the listening.
+
+- **Artist** — where one artist lives in the calendar. Their days are lit, brighter where they led
+  the day (the calendar's own top artist). A look-up field narrows the pills as you type; the most-
+  played artist is shown until one is picked. From `artist-days.js`, the active-day barcodes the
+  artist page already uses, so the pool is the 404 artists with 100+ plays and a day is lit or
+  not — there is no per-day play count for anyone but the day's leader. The popup's lists are
+  filtered to the artist.
+- **New** — how much of a day went to artists first heard within the previous 90 days. The first
+  year of the history is left dark (`base` in the file): scrobbling began in 2010, so everything
+  then is "new" and the number would say nothing. The hover names the day's leading new artist;
+  the popup lists who was new in the period.
+- **Sound** — energy, mood (valence), danceability or acousticness, on a diverging ramp around your
+  own median: warm above, cool below, dim near it. A track's own features where known, otherwise
+  its artist's (98% of plays carry one or the other).
+- **Age** — how old the music was when it was played: the day's median album release year against
+  the day's own year, cyan for that year's music through green to amber for the oldest (86% of
+  plays have a release year; it is the one the Explore decades bar uses).
+
+All four are built as one object, **`S`** (a memo in `CalendarView`): `fill` per cell, `yv` / `mv`
+(a value per year and per month), `yNorm` / `mNorm`, `fmtV` / `fmtD`, `note(y, d)` for the hover
+line and day tip, `period(start, end)` for the popup, `claim` (the serif sentence under the bar)
+and `legend`. Everything downstream reads `S` and does not care which lens it is: `lensFills`
+returns `S.fill`; the year column draws a single bar; the year box draws twelve monthly bars with
+the year's figure, its change on the year before and its peak month; the popup prints the
+period's figure against the usual. **A fifth lens of this kind is one more branch in `S` and a
+pill** — nothing else changes. Months and years with too little behind them (under 80 / 200
+plays) are null and are left out of the sentences.
+
+`calendar-lens-day.js` (the calendar block of `build-data.js`):
+`{ base, names, byYear: { <year>: { n, nt, e, v, dn, ac, a } } }`, every array aligned with
+`calendar.js` `counts` — `n` plays by new artists (-1 before `base`), `nt` the leading new artist as
+an index into `names`, `e v dn ac` the four sound means 0–100 (-1 under three featured plays), `a`
+the median release year (0 under three dated plays).
 
 **Overlays (2026-12-16, chunk 3: gigs and Culture).** A lens changes what a day's colour means; an
 overlay puts a mark on top of whatever the colour is, so it works over Plays, Genre and Themes
