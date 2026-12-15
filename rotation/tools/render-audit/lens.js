@@ -23,7 +23,9 @@
 //  13. New, Sound and Age share one file fetched once; each recolours the grid, states a finding,
 //      and turns the year column into a bar whose box shows twelve months; Sound's axes switch;
 //      Artist fetches the active-day file, lights one artist's days, takes a typed query, and
-//      filters the popup's lists to that artist.
+//      filters the popup's lists to that artist;
+//  14. the bottom scrubber takes the lens's colours in both of its views, is mark-for-mark its
+//      old self back on Plays, and a switch to a loaded lens repaints grid and strip quickly.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
@@ -68,6 +70,12 @@ const fs = require('fs'), path = require('path');
   expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill:not(.tl-mark)').length")) === 7, 'seven lens pills at rest');
   expect((await cdp.eval("document.querySelector('.tl-lens .tl-pill[data-on=\"true\"]').textContent")) === 'Plays', 'Plays is the lens the page opens on');
   expect(lensReqs.length + themeReqs.length + songReqs.length === 0, 'no lens file fetched in the default view');
+  // every mark of the bottom scrubber, as drawn
+  const strip = () => cdp.eval(`[...document.querySelectorAll('.bc-svg line, .bc-svg rect')].map(e => (e.getAttribute('stroke') || '') + '/' + (e.getAttribute('fill') || '') + '/' + (e.getAttribute('height') || '')).join('|')`);
+  const stripHues = (v) => new Set(v.split('|').map(c => (c.match(/oklch\([\d.]+ [\d.]+ ([\d.]+)\)/) || [])[1]).filter(Boolean)).size;
+  const stripView = (name) => cdp.eval(`(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim().toLowerCase() === ${JSON.stringify(name)}); if (b) b.click(); return !!b; })()`);
+  await cdp.waitFor("document.querySelectorAll('.bc-svg line, .bc-svg rect').length > 3000", 30000);
+  const stripBase = await strip();
   const costBase = await hoverCost();
   await shot('1-default');
 
@@ -80,6 +88,16 @@ const fs = require('fs'), path = require('path');
   const hues = await hueCount(), litAll = await lit();
   expect(hues >= 6, hues + ' distinct hues on the grid, ' + nFam + ' families, ' + litAll + ' days lit');
   expect((await fills()) !== base, 'the grid recoloured');
+  const stripG = await strip();
+  expect(stripG !== stripBase && stripHues(stripG) >= 6, 'the scrubber takes the lens colours (' + stripHues(stripG) + ' hues along it)');
+  if (await stripView('barcode')) {
+    await cdp.sleep(400);
+    const stripB = await strip();
+    expect(stripB !== stripG && stripHues(stripB) >= 6, 'and in its barcode view (' + stripHues(stripB) + ' hues)');
+    await shot('2b-genre-barcode');
+    await stripView('horizon');
+    await cdp.sleep(400);
+  }
   expect((await cdp.eval("document.querySelectorAll('.tl-yr-seg').length")) > 20, 'year-mix column drawn');
   // hover a year's column: the breakdown box opens beside it, inside the viewport
   const yearBox = async (label) => {
@@ -271,6 +289,12 @@ const fs = require('fs'), path = require('path');
   const back = await fills();
   // the selected day keeps its outline but fills are what they were
   expect(back === base, 'the default grid is colour-for-colour what it was');
+  expect((await strip()) === stripBase, 'the scrubber is mark-for-mark what it was');
+  // a switch to a lens whose data is already loaded: grid and strip repaint together
+  const sw = await cdp.eval(`(async () => { const b = document.querySelectorAll('.tl-lens .tl-pill'); const two = () => new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q)));
+    const out = []; for (const i of [1, 2, 6]) { const t0 = performance.now(); b[i].click(); await two(); out.push(Math.round(performance.now() - t0)); } b[0].click(); await two(); return out; })()`);
+  expect(Math.max(...sw) < 600, 'switching lens repaints grid and scrubber in ' + sw.join(' / ') + ' ms (genre / themes / age)');
+  await cdp.sleep(400);
   expect((await cdp.eval("document.querySelectorAll('.tl-cats').length")) === 0, 'family row gone');
   expect((await cdp.eval("document.querySelectorAll('.tl-mix').length")) === 0, 'no genre strip in the default popup');
   expect(lensReqs.length === 1 && themeReqs.length === 1 && songReqs.length === 1, 'each lens file was fetched exactly once');

@@ -1004,7 +1004,7 @@ how my life changes literally", with the default kept exactly as it was.
 - **The readout and the popup follow.** The hover line adds the day's leading family and its share.
   The period popup gains a family-mix strip, and while a family or subgenre is isolated its three
   lists keep only the artists that belong to it (the plays figure stays the period's true total;
-  the strip says "lists filtered to …"). The bottom scrubber does not change with the lens.
+  the strip says "lists filtered to …"). The bottom scrubber follows the lens too (below).
 
 **Four one-number lenses (2026-12-16; Fuad picked them from a list).** Genre and Themes say what a
 day was made of; these give each day ONE number and colour it against the rest of the listening.
@@ -1111,6 +1111,19 @@ scroll; with a real wheel that lost the card exactly when it was needed, because
 new `pointerenter` for the cell the pointer is already on. **Mouse only**: a finger's
 tap opens the period overview, and a tip would sit under the thumb. The readout line stays where it
 was and still fills in on a tap.
+
+**The scrubber follows the lens (2026-12-16).** `BarcodeScrubber` takes `tint` — the heatmap's own
+`lensFills`, `{ year: [fill per day] }`, null in the default lens — and maps its ~6,000 day indexes
+onto those fills once (`tintAt`). Both of its views are then drawn in the lens's colours: the
+barcode's hairlines take the fill; the horizon view drops its folded bands (there, colour IS the
+height, so a lens colour would lie) for one plain bar per day, height by volume on a square-root
+scale. A day the lens has nothing to say about stays as a dim mark, so the strip still shows that
+something was played. This had been set aside as too heavy; it is not, because the strip adds no
+data and no arithmetic of its own — the fills already exist — and its layers are memoised on
+`(days, tintAt)`, so nothing runs on hover. Measured in the walk-through: a lens switch repaints
+grid and strip together in about 110–130 ms; hover cost is unchanged. **Any new lens gets the strip
+for free**, since it only has to produce fills. In the default lens `tint` is null and the strip is
+mark-for-mark what it was.
 
 How it is built, for whoever adds the next lens:
 

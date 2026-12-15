@@ -337,7 +337,7 @@ const CAL_HORIZON_COLORS = [
 
 const DAY_MS = 86400e3;
 
-function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, customRange, setCustomRange, onRangeCommit }) {
+function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, customRange, setCustomRange, onRangeCommit, tint }) {
   const [days, setDays] = React.useState(window.ROTATION_DAYS || null);
   const [view, setView] = React.useState(() => {
     // horizon is the DEFAULT (Fuad 2026-07-12: better perf); barcode only if explicitly chosen
@@ -396,7 +396,28 @@ function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, custom
     return { n, msStart, msEnd: msStart + (n - 1) * DAY_MS };
   }, [days]);
 
-  // Memoize the static hairlines — they never change with selection.
+  // THE STRIP FOLLOWS THE LENS (2026-12-16). \`tint\` is the heatmap's own per-cell fills
+  // ({ year: [fill per day] }, null in the default lens) — already computed and memoised for the
+  // grid, so the strip adds no data and no new arithmetic: one pass maps its ~6,000 day indexes
+  // onto those fills, and the two mark layers below rebuild once per lens or selection change.
+  // Nothing here runs on hover: the layers are memoised on (days, tintAt), and tintAt only changes
+  // when the fills do. Fuad had set this aside as "super heavy"; measured, a lens switch repaints
+  // grid and strip together in well under a frame budget's worth of script (see lens.js).
+  // In the default lens tint is null and both layers are exactly what they were.
+  const TINT_DIM = "oklch(0.30 0.02 285)";   // a day the lens has nothing to say about: present, unlit
+  const tintAt = React.useMemo(() => {
+    if (!days || !tint) return null;
+    const n = days.counts.length, t0 = new Date(days.start + "T00:00:00Z").getTime(), out = new Array(n);
+    let y = -1, jan1 = 0, row = null;
+    for (let i = 0; i < n; i++) {
+      const ms = t0 + i * DAY_MS, yy = new Date(ms).getUTCFullYear();
+      if (yy !== y) { y = yy; jan1 = Date.UTC(y, 0, 1); row = tint[y] || null; }
+      out[i] = row ? (row[Math.round((ms - jan1) / DAY_MS)] || null) : null;
+    }
+    return out;
+  }, [days, tint]);
+
+  // Memoize the static hairlines — they change only with the lens.
   const hairlines = React.useMemo(() => {
     if (!days) return null;
     const counts = days.counts;
@@ -409,16 +430,17 @@ function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, custom
       const v = counts[i];
       if (!v) continue;
       const x = (i / (n - 1)) * 1000;  // viewBox width = 1000
-      const col = v >= p95 ? COL_PEAK : v >= p80 ? COL_HEAVY : COL_ACTIVE;
+      const lit = tintAt ? tintAt[i] : null;
+      const col = tintAt ? (lit || TINT_DIM) : (v >= p95 ? COL_PEAK : v >= p80 ? COL_HEAVY : COL_ACTIVE);
       lines.push(
         <line key={i} x1={x.toFixed(2)} x2={x.toFixed(2)}
           y1="0" y2={STRIP_H}
-          stroke={col} strokeWidth="0.8" opacity="0.8"
+          stroke={col} strokeWidth="0.8" opacity={tintAt ? (lit ? "0.95" : "0.5") : "0.8"}
           shapeRendering="crispEdges" />
       );
     }
     return lines;
-  }, [days]);
+  }, [days, tintAt]);
 
   // Horizon bars — memoized; adapted from HorizonInner banding, filling STRIP_H.
   const horizonBars = React.useMemo(() => {
@@ -432,6 +454,17 @@ function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, custom
       const v = counts[i];
       if (!v) continue;
       const norm = v / max;
+      if (tintAt) {
+        // under a lens the colour belongs to the lens, so the horizon's folded bands (where colour
+        // IS the height) would lie: one plain bar per day, height by volume on a square-root scale
+        const barH = Math.max(2, Math.sqrt(norm) * STRIP_H);
+        bars.push(
+          <rect key={i} x={(i * dx).toFixed(2)} y={(STRIP_H - barH).toFixed(2)}
+            width={Math.max(0.8, dx).toFixed(2)} height={barH.toFixed(2)}
+            fill={tintAt[i] || TINT_DIM} opacity={tintAt[i] ? "1" : "0.55"} shapeRendering="crispEdges" />
+        );
+        continue;
+      }
       for (let b = CAL_HORIZON_BANDS - 1; b >= 0; b--) {
         const lo = b / CAL_HORIZON_BANDS;
         if (norm > lo) {
@@ -446,7 +479,7 @@ function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, custom
       }
     }
     return bars;
-  }, [days]);
+  }, [days, tintAt]);
 
   // Year segments in viewBox-x space AND as fractional widths for the HTML label row.
   const yearSegs = React.useMemo(() => {
@@ -2037,6 +2070,7 @@ function CalendarView({ go, seed }) {
           docks and reveals the footer at the page bottom instead of covering it. */}
       {cal && (
         <BarcodeScrubber
+          tint={lensFills}
           years={years} selYear={selYear}
           gran={gran} setGran={setGran} setSel={setSel}
           customRange={customRange} setCustomRange={setCustomRange}
