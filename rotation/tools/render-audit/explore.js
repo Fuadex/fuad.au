@@ -193,13 +193,14 @@ const fs = require('fs'), path = require('path');
     await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dot.x, y: dot.y, button: 'left', clickCount: 1 });
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await settle(700);
     const pick = await x(`({ notes: window.__xp.notes(), rows: window.__xp.rows().length, names: window.__xp.names(3), active: window.__xp.active() })`);
-    const note = pick.notes.find(n => /brushed|picked/.test(n)) || '';
+    const note = pick.notes.find(n => /chart selection|brushed|picked/.test(n)) || '';
     chartSelHash = await x('location.hash');
     check(pick.rows >= 1 && pick.rows < 16, 'clicking a dot filters the list to it', pick.rows + ' rows: ' + pick.names + ' · note: "' + note.slice(0, 90) + '"');
     check(!/\b1 artists\b|\b1 subgenres\b/.test(note), 'the note counts one thing in the singular', '"' + note.slice(0, 70) + '"');
     check(pick.active.length > 0, 'a chart selection shows among the active filters (so "clear all" and the chip row know about it)', 'active chips: [' + pick.active.join(', ') + '] while the list is filtered to ' + pick.rows + ' row(s)');
-    await x('window.__xp.clear()'); await settle();
+    const hadClear = await x('window.__xp.clear()'); await settle(600);
     const still = await x('window.__xp.rows().length');
+    check(hadClear && still === 16, '"clear all" releases a chart selection', hadClear ? still + ' rows after clear all' : 'no clear-all button while the chart selection is the only filter');
     if (still < 16) { say('info', '"clear all" is not on the page when only a chart selection is active; clicking the dot again to release it'); await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await settle(600); }
   } else say('info', 'no dot found to hover');
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, pointerType: 'mouse' });
@@ -283,7 +284,9 @@ const fs = require('fs'), path = require('path');
     const sh = rows.map(r => { const a = window.__xp.rec(r.name); const id = a && a.id; return { name: r.name, share: tot.get(id) ? Math.round((hit.get(id) || 0) / tot.get(id) * 100) : null }; });
     return { rd, n: rows.length, low: sh.filter(q => q.share != null && q.share < 20).map(q => q.name + ' ' + q.share + '%'), thin: sh.filter(q => q.share != null && q.share < 50).length, eg: sh.slice(0, 4).map(q => q.name + ' ' + q.share + '%').join(' · '), yearBar: document.querySelectorAll('.xp-decseg').length, note: window.__xp.notes().join(' · '), active: window.__xp.active() }; })()`);
   check(v.low.length === 0 && v.n > 0, 'era ' + v.rd + 's — every listed artist clears the 20% rule', v.low.length ? v.low.join(' | ') : v.eg);
-  say('info', v.thin + ' of the ' + v.n + ' listed artists have under half their plays in the ' + v.rd + 's (the rule is 20%), and each row still shows the artist\'s ALL-TIME play count, not their plays of ' + v.rd + 's music');
+  { const r = await x(`(() => { const R = window.ROTATION, F = window.ROTATION_FILTER, M = window.ROTATION_MEDIA, rd = +(location.hash.match(/rd=(\\d+)/) || [])[1]; const hit = new Map(); for (const row of M.tracks) { const an = M.artists[row[1]] || '', id = (R.idForName && R.idForName(an)) || R.slug(an); const f = F.t[R.slug(an) + '~' + R.slug(row[0])]; if (f && f[1] >= rd && f[1] <= rd + 9) hit.set(id, (hit.get(id) || 0) + row[2]); }
+      const rows = window.__xp.rows(); const off = rows.filter(q => { const a = window.__xp.rec(q.name); return !a || window.__xp.num(q.val) !== (hit.get(a.id) || 0); }).map(q => q.name + ' shows ' + q.val + ', its ' + rd + 's tracks have ' + ((hit.get((window.__xp.rec(q.name) || {}).id)) || 0)); let desc = true; for (let i = 1; i < rows.length; i++) if (window.__xp.num(rows[i].val) > window.__xp.num(rows[i - 1].val)) desc = false; return { off, desc, top: rows.slice(0, 3).map(q => q.name + ' ' + q.val).join(' · ') }; })()`);
+    check(r.off.length === 0 && r.desc, 'under an era filter each row counts the plays of that era\'s tracks, and the list ranks by them', r.off.length ? r.off.slice(0, 3).join(' | ') : r.top); }
   check(/20%|share|fit/.test(v.note), 'the page says what an era filter keeps', v.note ? '"' + v.note.slice(0, 120) + '"' : 'with only an era selected no note explains the rule (the themes note carries it; an era alone prints nothing)');
   await shot('06-era');
   await x('window.__xp.clear()'); await settle();
@@ -293,7 +296,11 @@ const fs = require('fs'), path = require('path');
   await x(`window.__xp.chip(${JSON.stringify(th.first)}, '.xp-td-themes')`); await settle(900);
   v = await x(`({ names: window.__xp.names(5), n: window.__xp.rows().length, note: window.__xp.notes().join(' · '), chips: [...document.querySelectorAll('.xp-td-themes')][0].querySelectorAll('.xp-chip').length, hash: location.hash })`);
   check(v.n > 0 && v.names !== base.split(' | ').slice(0, 5).join(' | '), 'theme "' + th.first + '" changes the list', v.names + ' · "' + v.note.slice(0, 80) + '"');
-  say('info', 'theme chips carry their size only as a hover title ("' + th.title + '"): ' + th.n + ' chips, no visible counts, and the count is of tracks in the whole library, not in the current slice');
+  { const all = await x("(() => { const c = [...document.querySelectorAll('.xp-td-themes')][0].querySelectorAll('.xp-chip'); return { n: c.length, withCount: [...c].filter(q => q.querySelector('.xp-chip-n')).length, first: c[0].childNodes[0].textContent + ' ' + (c[0].querySelector('.xp-chip-n') || {}).textContent, title: c[0].getAttribute('title') }; })()");
+    await x("document.querySelector('.xp-fam-head').click()"); await settle(800);
+    const sl = await x("(() => { const c = [...document.querySelectorAll('.xp-td-themes')][0].querySelectorAll('.xp-chip'); return { n: c.length, title: (c[0] || {}).getAttribute ? c[0].getAttribute('title') : '' }; })()");
+    check(all.withCount === all.n && all.n >= 20 && sl.title !== all.title, 'theme chips show a count, and it follows the slice', all.n + ' chips, each with a number ("' + all.first + '"); first chip: "' + all.title + '" at rest, "' + sl.title + '" with a family picked');
+    await x('window.__xp.clear()'); await settle(); }
   await x('window.__xp.clear()'); await settle();
   const rg = await x(`(() => { const c = [...document.querySelectorAll('.xp-td-themes')][1].querySelectorAll('.xp-chip'); return c[0].textContent.trim(); })()`);
   await x(`window.__xp.chip(${JSON.stringify(rg)}, '.xp-td-themes')`); await settle(700);
@@ -313,6 +320,22 @@ const fs = require('fs'), path = require('path');
     check(/p=|pick|a=/.test(v.hash), 'a searched artist is in the URL', 'hash is "' + v.hash + '" with an artist picked');
     await x('window.__xp.clear()'); await settle();
   }
+
+  console.log('== keyboard and small things');
+  { const k = await x("({ rows: document.querySelectorAll('.xp-row[tabindex=\"0\"]').length, fams: document.querySelectorAll('.xp-fam-head[tabindex=\"0\"]').length, subs: document.querySelectorAll('.xp-sub-row[tabindex=\"0\"]').length, era: document.querySelectorAll('.xp-decseg[tabindex=\"0\"]').length, allSubs: document.querySelectorAll('.xp-sub-row').length, allEra: document.querySelectorAll('.xp-decseg').length })");
+    check(k.rows === 16 && k.fams >= 10 && k.subs === k.allSubs && k.era === k.allEra, 'result rows, family headers, subgenre rows and era blocks can take keyboard focus', k.rows + ' rows · ' + k.fams + ' family headers · ' + k.subs + '/' + k.allSubs + ' subgenre rows · ' + k.era + '/' + k.allEra + ' era blocks');
+    await x("(() => { const e = document.querySelectorAll('.xp-fam-head')[2]; e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()"); await settle();
+    const act = await x('window.__xp.active()');
+    check(act.some(a => /genre/.test(a)), 'Enter on a focused family header picks it', act.join(', ') || 'no chip appeared');
+    await x('window.__xp.clear()'); await settle(); }
+  await x("window.__xp.lens('mood')"); await x("window.__xp.lens('artists')"); await settle(1800);
+  { const b = await x("(() => { const s = document.querySelector('.xp-chartwrap svg').getBoundingClientRect(); const t = [...document.querySelectorAll('.xp-chartwrap svg text')].find(q => q.textContent === 'bright'); if (!t) return null; const r = t.getBoundingClientRect(); return { over: Math.round(r.right - s.right), left: Math.round(r.left - s.left) }; })()");
+    check(b && b.over <= 1, 'the mood chart\'s "bright" label is inside the chart', b ? (b.over > 1 ? 'it runs ' + b.over + 'px past the right edge' : 'ends ' + (-b.over) + 'px inside the right edge') : 'label not found'); }
+  await x("window.__xp.lens('texture')"); await x("window.__xp.lens('subgenres')"); await settle(1800);
+  { const o = await x("(() => { const ts = [...document.querySelectorAll('.xp-chartwrap svg g text')].map(q => q.getBoundingClientRect()).filter(r => r.width > 0); let hits = 0; for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const a = ts[i], b = ts[j]; const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 3 && oy > 3) hits++; } return { n: ts.length, hits }; })()");
+    check(o.hits === 0, 'the texture map\'s bubble labels do not sit on one another', o.n + ' labels, ' + o.hits + ' overlapping pairs');
+    await shot('08-texture-labels'); }
+  await x("window.__xp.lens('attributes')"); await x("window.__xp.lens('artists')"); await settle(1500);
 
   console.log('== the URL');
   await x("window.__xp.chip(\"'19\")"); await x("document.querySelectorAll('.xp-fam-head')[1].click()"); await x("window.__xp.tab('albums')"); await settle(900);
@@ -352,7 +375,10 @@ const fs = require('fs'), path = require('path');
       const small = [...document.querySelectorAll('.xp .xp-chip, .xp .r-seg button, .xp-sub-row, .xp-decseg')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && r.height < 24; }).length;
       return { time: sc('.xp-chiprow-time'), sort: sc('.xp-td-sort .xp-chiprow'), fam: fam.scrollWidth > fam.clientWidth + 1 ? 'scrolls sideways (' + cards.length + ' cards, ' + Math.round(cards[0].getBoundingClientRect().width) + 'px each)' : 'stacks', chart: Math.round(svg.width) + 'x' + Math.round(svg.height), small, resize: !!document.querySelector('.xp-fam-resize') && getComputedStyle(document.querySelector('.xp-fam-resize')).display !== 'none', side: document.documentElement.scrollWidth - innerWidth }; })()`);
     say('info', 'time chips ' + ph.time + ' · sort chips ' + ph.sort + ' · family cards ' + ph.fam + ' · chart ' + ph.chart + 'px · ' + ph.small + ' tap targets under 24px tall');
-    check(!ph.resize, 'the "drag to expand" handle is not offered where there is no mouse', 'it is on screen at ' + W + 'px, and it listens to mouse events only (mousedown / mousemove), so a finger cannot use it');
+    { const d = await x(`(async () => { const h = document.querySelector('.xp-fam-resize'); if (!h) return null; h.scrollIntoView({ block: 'center' }); await new Promise(q => setTimeout(q, 300)); const list = document.querySelector('.xp-famgrid .r-card > div:last-child'); const before = getComputedStyle(list).maxHeight; const r = h.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+        h.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', button: 0, clientX: x0, clientY: y0 })); window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', clientX: x0, clientY: y0 + 90 })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', clientX: x0, clientY: y0 + 90 })); await new Promise(q => setTimeout(q, 300));
+        return { before, after: getComputedStyle(list).maxHeight, touchAction: getComputedStyle(h).touchAction }; })()`);
+      check(d && d.before !== d.after && d.touchAction === 'none', 'the "drag to expand" handle answers a finger', d ? 'card list ' + d.before + ' → ' + d.after + ' after a 90px touch drag · touch-action ' + d.touchAction : 'handle not found'); }
     check(ph.side <= 1, 'no sideways page scroll', ph.side + 'px');
   }
 

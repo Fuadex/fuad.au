@@ -956,10 +956,10 @@ count as "songs that use it" — it is "songs whose note names it".
 
 ### Explore (the converged digger; reflowed 2026-07-05)
 One filter set — **time** (year chips + "play the decade"), **genre** (families → subgenres),
-**mood quadrant** (valence×energy zones) — over one universe (~6,000 artists). Left surface
+**mood quadrant** (valence×energy zones) — over one universe (6,864 artists with 3+ plays). Left surface
 toggles **texture map** (subgenre scatter) ⇄ **mood lens** (quadrant + facts) ⇄ **attributes
 lens** (dot scatter by audio axes). Right: ranked artists/albums/tracks (full-library media-index;
-**8/16/24/32 count buttons + a "load more" that reveals rows *beyond* the base** — visible =
+**16/32/64 count buttons, the size of the slice beside them, + a "load more" that reveals rows *beyond* the base** — visible =
 base+extra; buttons set the base & reset the expansion, load-more adds +24 and grows the media
 pool, works for all three tabs; unified 2026-07-07). PC fixed-height scroll window. **Below the
 module**: the by-sound **sort row** (plays → energy/mood/…/most obscure), then the "mood over the
@@ -1011,6 +1011,19 @@ The caption counts against the artists in Explore — not `totalAudioArtists` (1
 scrobbled with one featured track, most of them under the play floor).
 **Pointer mapping:** `AttrScatter.toLocal` uses the svg's uniform scale and centring (xMidYMid meet), so
 hover and brush stay on the dot when a max-height letterboxes the plot.
+**A chart selection is a filter with a chip (2026-12-16):** clicking a dot or brushing a region adds a
+"chart" chip to the Active row. The chart owns that selection, so the chip and "clear all" release it by
+bumping `chartClear` (prop `clearSig`), which `AttrScatter` answers by dropping its own state.
+**Theme and era filters count what they are about (2026-12-16):** `passAgg` returns `artHit` / `albHit`
+(plays of the matching tracks per artist / album); with no year or clock filter on, `exploreRank` and
+`mediaRank` use them as the row value, so the list ranks by plays of the era's or theme's tracks. The note
+under the module states the 20% rule for an era alone as well as for themes.
+**The era bar** sizes blocks with `flex: <plays> 1 0` from a 26px floor, so every decade carries its label.
+**Theme chip counts** (`themeCounts`) walk the media index under `decGateIds`, the artist gate the era bar
+uses, so a chip's number is the tracks that would remain in the current slice; it is shown on the chip.
+**Words:** chart axes say mood / dance / acoustic / listeners (keys stay `valence` / `dance` / `acoustic` /
+`popularity`); "popularity" on the page means Spotify's 0–100 only.
+**Keyboard:** click-only rows spread `_kb(fn)` — role, tabIndex and Enter / Space.
 **Zoomed all the way out is home (2026-12-16):** `useZoom` snaps the origin to 0,0 when the width reaches
 full — wheel, the − button and pinch alike. The width always clamped; the origin did not, so zooming in at
 a corner and back out left the plot at full size shoved off its frame with no zoom-out left to fix it.

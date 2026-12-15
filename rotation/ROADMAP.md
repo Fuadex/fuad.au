@@ -46,7 +46,7 @@ chunks, each one shown to Fuad before the next:
 | scrubber follows the lens | **shipped** — it had been set aside as too heavy; Fuad asked whether it was feasible after all, and it is: the strip reuses the grid's fills, so a switch repaints both in ~110–130 ms and hover is untouched |
 | dropped | a year play button (heavy for what it shows) |
 
-**Explore audit (2026-12-16) — 1–7 and 17 FIXED, chart performance FIXED; 8–16 and 18 open.** Run with
+**Explore audit (2026-12-16) — FIXED except 9 (needs Fuad's ruling) and 14 (left, see below).** Run with
 `tools/render-audit/survey.js explore` and `explore.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests, broken images or overflow) and the year, vocals, family, subgenre, register,
 sort and era filters all agree with the data row by row. What it found:
@@ -60,15 +60,15 @@ sort and era filters all agree with the data row by row. What it found:
 | 5 ✅ | nine subgenres are listed twice under two spellings | indie pop / indie-pop · garage rock / garage-rock · 8-bit / 8bit · instrumental hip-hop / hip hop · dance punk / dance-punk · blues rock / blues-rock · rock n roll / rock'n'roll · folk rock / folk-rock · neoclassical / neo-classical. Hyphenation is also mixed (thrash-metal beside groove metal) |
 | 6 ✅ | the URL forgets four things the page filters or orders by | vocals, the sort, artists picked from search, a chart selection — a refresh or a shared link drops them |
 | 7 ✅ | nothing says how big the slice is | sixteen rows and "load more", no count of what matched |
-| 8 | a chart selection filters the list invisibly | click a dot: the list drops to that artist, no active chip appears and "clear all" is not offered; the note reads "1 artists" |
-| 9 | a family plus one of its own subgenres does nothing | the two selections union, so the subgenre is already included: two chips, same list |
-| 10 | the era bar | six of its ten blocks (1920s–1980s) are 3–5px slivers with no label; an era alone prints no note about the 20% rule; filtered rows still show all-time plays (11 of the 16 artists under "2010s" have under half their plays there); "1 plays" |
-| 11 | one word, two meanings; one thing, two words | "popularity" is last.fm listeners on the chart axis (130,236) and Spotify 0–100 in Sort; valence / mood, danceability / dance, debut year / vintage name the same things in the chart and the sort row |
-| 12 | theme chips show no counts | the size is a hover title only, and it counts tracks in the whole library, not in the current slice |
-| 13 | phone | the "drag to expand" handle is shown but listens to mouse events only; the chart is 266×149px for 3,646 dots; 280 tap targets are under 24px tall |
-| 14 | weight | opening Explore pulls about 5.2 MB compressed (media-index 2.95, track-audio 1.5, filter-index 0.77) on top of the app's 2.2 MB |
-| 15 | keyboard | result rows, family heads, subgenre rows and era blocks are click-only `div`s — not focusable |
-| 16 | small | the mood chart's "bright" axis label is cut to "brigh"; the texture map's bubble labels pile up unreadably in its densest corner; `ARCHITECTURE.md` still says ~6,000 artists and 8/16/24/32 count buttons (6,864; 16/32/64) |
+| 8 ✅ | a chart selection filters the list invisibly | click a dot: the list drops to that artist, no active chip appears and "clear all" is not offered; the note reads "1 artists" |
+| 9 — awaiting a ruling | a family plus one of its own subgenres does nothing | the two selections union, so the subgenre is already included: two chips, same list |
+| 10 ✅ | the era bar | six of its ten blocks (1920s–1980s) are 3–5px slivers with no label; an era alone prints no note about the 20% rule; filtered rows still show all-time plays (11 of the 16 artists under "2010s" have under half their plays there); "1 plays" |
+| 11 ✅ | one word, two meanings; one thing, two words | "popularity" is last.fm listeners on the chart axis (130,236) and Spotify 0–100 in Sort; valence / mood, danceability / dance, debut year / vintage name the same things in the chart and the sort row |
+| 12 ✅ | theme chips show no counts | the size is a hover title only, and it counts tracks in the whole library, not in the current slice |
+| 13 ✅ (handle, row height) | phone | the "drag to expand" handle is shown but listens to mouse events only; the chart is 266×149px for 3,646 dots; 280 tap targets are under 24px tall |
+| 14 — left | weight | opening Explore pulls about 5.2 MB compressed (media-index 2.95, track-audio 1.5, filter-index 0.77) on top of the app's 2.2 MB |
+| 15 ✅ | keyboard | result rows, family heads, subgenre rows and era blocks are click-only `div`s — not focusable |
+| 16 ✅ | small | the mood chart's "bright" axis label is cut to "brigh"; the texture map's bubble labels pile up unreadably in its densest corner; `ARCHITECTURE.md` still says ~6,000 artists and 8/16/24/32 count buttons (6,864; 16/32/64) |
 | 19 | canvas layer, untested or left | not tried on a real phone or with real touch input (headless Chrome only); a change of device pixel ratio resizes the backing store on the next draw, not at once; in a trace, one ~70–100 ms task can land in whichever gesture is running ~10 s after load (a V8 major GC of the page-load heap, not the chart) |
 
 How 1–5 were fixed, and what they turned up:
@@ -131,6 +131,30 @@ I'd also like to explore the performance"):
   across the whole svg box; when a max-height letterboxes the plot the hover landed up to ~30 px (more at
   the edges) from the dot. It now uses the svg's own uniform-scale mapping. `explore.js` checks fourteen
   dots at the working height and again with the window squeezed to 430 px.
+
+Third round (Fuad: "you can audit 8-16 if you'd like"):
+
+- **8** — a chart selection puts a "chart" chip in the Active row; the chip and "clear all" both release it
+  (the chart owns the selection, so the page signals it with `clearSig`); the note counts "1 artist".
+- **10** — every era block is labelled (blocks grow in proportion to plays from a floor wide enough for the
+  label); an era alone now prints the 20% rule; and under a theme or era filter a row counts the plays of
+  the MATCHING tracks and the list ranks by them (it kept all-time totals) — artists and albums.
+- **11** — the chart's axes use the Sort row's words (mood, dance, acoustic) and call last.fm listeners
+  "listeners"; "popularity" now means only Spotify's 0–100. Keys in URLs are unchanged. Debut year / vintage
+  left as they are.
+- **12** — theme chips carry a visible count, and it follows the slice (the tracks you played, under the same
+  artist gate the era bar uses) instead of the whole filter index.
+- **13** — the "drag to expand" handle uses pointer events and answers a finger; subgenre rows are 30px tall
+  on touch screens. The chart is still small on a phone (266×149px) — unchanged.
+- **15** — result rows, family headers, subgenre rows and era blocks take keyboard focus and answer Enter and
+  Space (`_kb`), with a visible focus ring.
+- **16** — the mood charts' "bright" label sits inside the frame; the texture map keeps a bubble label only
+  when it clears the ones already kept; the stale figures in ARCHITECTURE are corrected.
+- **9, unruled** — picking a subgenre inside a family that is already selected changes nothing, because the
+  two selections union. Making it narrow would reverse the 2026-09-22 rule that they are independent.
+- **14, left** — the 5.2 MB is the media index, the per-track sound data and the filter index. The default
+  chart needs the sound data at once; the other two feed the era bar and theme chips. Deferring them until
+  that module scrolls into view would save a first-time visitor ~3.7 MB and cost a "loading…" there.
 
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.

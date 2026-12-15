@@ -195,7 +195,10 @@ function exploreRank(R, kind, f, limit = 40) {
       if (f.moodZone) { const afz = R.AUDIO[a.id]; if (!afz || !inMoodZone(afz, f.moodZone)) continue; }
       const plays = hasCells ? tsPlays(R, a.id, cells) : (hasYears ? yearsPlays(a.yp) : a.plays);
       if (hasCells && !plays) continue;
-      let value = plays, disp, bar = true;
+      // UNDER A THEME OR ERA FILTER a row counts the plays of the MATCHING tracks (2026-12-16). It used
+      // to keep the artist's all-time total: pick "2010s" and the list ranked by every play, with
+      // eleven of the sixteen artists on it having less than half their plays in that decade.
+      let value = (pass && pass.artHit && !hasYears && !hasCells) ? (pass.artHit.get(a.id) || 0) : plays, disp, bar = true;
       if (spec) {                                  // sort by a measured/derived axis instead of plays
         // 15 → 3 (Fuad 2026-08-31), i.e. the Explore floor itself, so alt-sorts now reach the whole
         // list. The old floor guarded relevance rather than data quality, and the data holds up at
@@ -332,6 +335,11 @@ function sliceArtists(R, f, applyZone) {
 // hue for a media artist with no profiled record — core's hashInt, mod 360 (dedup 2026-07-18)
 const _hueHash = (s) => window.hashInt(s || "", 0) % 360;
 
+// KEYBOARD (2026-12-16, Explore audit). The result rows, the family headers, the subgenre rows and the
+// era blocks were click-only <div>s: not focusable, so none of it could be reached or pressed from a
+// keyboard. Spread _kb(fn) onto such an element and it takes focus and answers Enter and Space.
+const _kb = (fn) => ({ role: "button", tabIndex: 0, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } } });
+
 // MEDIA KEYS, ONCE (2026-12-16, performance). The filter index is keyed "artistSlug~titleSlug", and
 // every pass that joined it to the media index rebuilt that key per row: the era bar re-slugged all
 // 60,506 tracks on EVERY filter click (it reruns whenever the slice changes), the theme/era
@@ -359,6 +367,9 @@ function mediaRank(M, R, meta, kind, f, limit) {
   const regSet = f.reg && f.reg.size ? f.reg : null;   // active register filter (Set of REG_VOCAB labels)
   const pass = f.pass && f.pass.active ? f.pass : null;   // theme/decade filter (filter-index)
   const hasCells = cells && cells.size > 0, noYear = !(years && years.size > 0);
+  // albums under a theme/era filter count their matching tracks' plays, so the pre-sorted order no
+  // longer holds and the rows are sorted like the year path
+  const albHit = (pass && pass.albHit && kind === "albums" && noYear) ? pass.albHit : null, resort = !noYear || !!albHit;
   const playsInYear = (row, y) => { const t = row[tailIdx]; if (t == null) return 0; if (typeof t === "number") return t === y ? row[2] : 0; for (let i = 0; i < t.length; i += 2) if (t[i] === y) return t[i + 1]; return 0; };
   const playsInYears = (row) => { let s = 0; for (const y of years) s += playsInYear(row, y); return s; };   // union of selected years
   const out = []; let more = false, total = 0;
@@ -383,12 +394,13 @@ function mediaRank(M, R, meta, kind, f, limit) {
     if (!noYear) { value = playsInYears(row); if (!value) continue; }
     // count everything that passes; all-time rows are pre-sorted, so once the top `limit` are in the
     // walk goes on only to count (it used to stop there, which is why no total could be shown)
+    if (albHit) value = albHit.get(keys[ri]) || 0;
     total++;
-    if (noYear && more) continue;
+    if (!resort && more) continue;
     out.push({ id: (kind === "albums" ? "ma" : "mt") + row[1], aid: m.aid, label: row[0], sub: M.artists[row[1]], value, hue: m.hue, kept: kind === "albums" ? true : !!rec, cover: kind === "albums" ? (row[6] || "") : "" });
-    if (noYear && out.length > limit) more = true;   // pre-sorted → top `limit` already
+    if (!resort && out.length > limit) more = true;   // pre-sorted → top `limit` already
   }
-  if (!noYear) { out.sort((a, b) => b.value - a.value); more = out.length > limit; }
+  if (resort) { out.sort((a, b) => b.value - a.value); more = out.length > limit; }
   return { items: out.slice(0, limit), more, total };
 }
 
@@ -950,7 +962,7 @@ function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
           style={{ transition: "fill .35s ease" }}><title>{MOOD_LABELS[zn.z]}</title></rect>)}  {/* quadrant-click filter disabled (Fuad 2026-07-14: cool but pointless for now) */}
         <line x1={qx(.5)} y1={qp} x2={qx(.5)} y2={QH - qp} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         <line x1={qp} y1={qy(.5)} x2={QW - qp} y2={qy(.5)} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        {[["intense", qx(.5), qp - 4, "middle"], ["calm", qx(.5), QH - qp + 16, "middle"], ["dark", qp - 8, qy(.5), "end"], ["bright", QW - qp + 8, qy(.5), "start"]].map(([t, x, y, anc]) =>
+        {[["intense", qx(.5), qp - 4, "middle"], ["calm", qx(.5), QH - qp + 16, "middle"], ["dark", qp - 8, qy(.5), "end"], ["bright", QW - 2, qy(.5), "end"]].map(([t, x, y, anc]) =>
           <text key={t} x={x} y={y} textAnchor={anc} fontFamily="var(--mono)" fontSize={10 * z.k} fill="var(--ink-faint)">{t}</text>)}
       </svg>
       <canvas ref={dc.canvasRef} style={_dcCanvasStyle} />
@@ -1055,7 +1067,7 @@ function SubMoodScatter({ subs, activeSubs, activeFams, onPick, moodZone, setMoo
           style={{ transition: "fill .35s ease" }}><title>{MOOD_LABELS[zn.z]}</title></rect>)}  {/* quadrant-click filter disabled (Fuad 2026-07-14: cool but pointless for now) */}
         <line x1={qx(.5)} y1={qp} x2={qx(.5)} y2={QH - qp} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         <line x1={qp} y1={qy(.5)} x2={QW - qp} y2={qy(.5)} stroke="var(--rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        {[["intense", qx(.5), qp - 4, "middle"], ["calm", qx(.5), QH - qp + 16, "middle"], ["dark", qp - 8, qy(.5), "end"], ["bright", QW - qp + 8, qy(.5), "start"]].map(([t, x, y, anc]) =>
+        {[["intense", qx(.5), qp - 4, "middle"], ["calm", qx(.5), QH - qp + 16, "middle"], ["dark", qp - 8, qy(.5), "end"], ["bright", QW - 2, qy(.5), "end"]].map(([t, x, y, anc]) =>
           <text key={t} x={x} y={y} textAnchor={anc} fontFamily="var(--mono)" fontSize={10 * z.k} fill="var(--ink-faint)">{t}</text>)}
         {bubbles}
       </svg>
@@ -1093,12 +1105,16 @@ const ATTR_ANIM_MS = 450;
 
 const ATTR_AXES = [
   { key: "energy",     label: "energy",       kind: "feat" },
-  { key: "dance",      label: "danceability", kind: "feat" },
-  { key: "valence",    label: "valence",      kind: "feat" },
-  { key: "acoustic",   label: "acousticness", kind: "feat" },
+  { key: "dance",      label: "dance",        kind: "feat" },
+  { key: "valence",    label: "mood",         kind: "feat" },
+  { key: "acoustic",   label: "acoustic",     kind: "feat" },
   { key: "instr",      label: "instrumental", kind: "feat" },
   { key: "tempo",      label: "tempo",        kind: "feat" },
-  { key: "popularity", label: "popularity",   kind: "log" },
+  // LABELS FOLLOW THE SORT ROW'S WORDS (2026-12-16): the chart said valence / danceability /
+  // acousticness where the Sort chips say mood / dance / acoustic for the same data, and it called
+  // last.fm LISTENERS "popularity" — the word the Sort row uses for Spotify's 0–100 score. Keys are
+  // unchanged (they live in shared URLs); only what the reader sees moved.
+  { key: "popularity", label: "listeners",    kind: "log" },
   { key: "debut",      label: "debut year",   kind: "year" },
   { key: "plays",      label: "your plays",   kind: "log" },
 ];
@@ -1248,7 +1264,7 @@ function attrFmtVal(row, key) {
 // memoized without the zoom factor and zoom only mutates the viewBox + a CSS var (no React reconcile
 // of the cloud). Colours ride the family hue; the legend below dims by family (famDims = the Set of
 // selected family indices — empty means no family selection, so nothing dims).
-function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, onBrushSel, pageActiveOf }) {
+function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, clearSig, onBrushSel, pageActiveOf }) {
   const [hover, setHover] = React.useState(null);
   const [brush, setBrush] = React.useState(null);    // live pixel rect while dragging
   const [brushed, setBrushed] = React.useState(null); // committed rect
@@ -1271,6 +1287,9 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
   // wipe a selection the page was opened with (see init0 above)
   const selMounted = React.useRef(false);
   React.useEffect(() => { if (!selMounted.current) { selMounted.current = true; return; } setBrushed(null); setSingleSel(null); setClickSel(null); }, [xKey, yKey, mode]);
+  // the page asks for the selection to be dropped (its "chart" chip, or "clear all")
+  const clearSeen = React.useRef(clearSig);
+  React.useEffect(() => { if (clearSeen.current === clearSig) return; clearSeen.current = clearSig; setBrushed(null); setSingleSel(null); setClickSel(null); }, [clearSig]);
 
   const buildScale = React.useCallback((key) => {
     const ax = attrAxisByKey(key);
@@ -1659,7 +1678,7 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, 
 
 // AttrExplore — the "attributes" lens wrapper: lazy-loads track-audio.js, memoises the centroid
 // pass, owns the X/Y/shade pickers + the family colour key (click a family to dim the rest).
-function AttrExplore({ R, go, grain, takeInitSel, onBrushSel, activeIds, activeSubs, activeFams, onFam, filtersActive, xKey, yKey, setXKey, setYKey }) {
+function AttrExplore({ R, go, grain, takeInitSel, clearSig, onBrushSel, activeIds, activeSubs, activeFams, onFam, filtersActive, xKey, yKey, setXKey, setYKey }) {
   const [taReady, setTaReady] = React.useState(!!window.ROTATION_TRACKAUDIO);
   const [restReady, setRestReady] = React.useState(!!(R && R._restLoaded));
   const [shade, setShade] = React.useState("none");
@@ -1753,7 +1772,7 @@ function AttrExplore({ R, go, grain, takeInitSel, onBrushSel, activeIds, activeS
           <select value={shade} onChange={e => setShade(e.target.value)} style={selBox}>{shadeOpts.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></div>
       </div>
 
-      <AttrScatter rows={rows} mode={mode} xKey={xKey} yKey={yKey} shade={shade} famDims={famDims} go={go} takeInitSel={takeInitSel} onBrushSel={onBrushSel} pageActiveOf={pageActiveOf} />
+      <AttrScatter rows={rows} mode={mode} xKey={xKey} yKey={yKey} shade={shade} famDims={famDims} go={go} takeInitSel={takeInitSel} clearSig={clearSig} onBrushSel={onBrushSel} pageActiveOf={pageActiveOf} />
 
       {/* family colour key — tap a family to add/drop it (the rest dim); "clear" drops them all.
           onFam(i) TOGGLES that family on the page, onFam(null) clears the whole family set. */}
@@ -1999,6 +2018,7 @@ function ExploreView({ t, go, setPop, seed }) {
   const takeAttrInit = React.useCallback(() => { const v = attrInit.current; attrInit.current = null; return v; }, []);
   const [lens, setLens] = React.useState("attributes");   // left surface: "texture" map · "mood" quadrant · "attributes" (default — no panning, best perf; Fuad 2026-07-15)
   const [attrSel, setAttrSel] = React.useState(null);     // attributes-lens brush selection ({mode, keys}) — filters the ranked list
+  const [chartClear, setChartClear] = React.useState(0);  // bumped to tell the chart to drop its own selection (it owns that state)
   // Artists picked out of the search box. Choosing a result used to navigate away to that
   // artist/album/track page, which is the opposite of what a filter bar is for (Fuad 2026-08-20):
   // Explore is where you narrow, so a hit narrows. Album and track hits resolve to their artist,
@@ -2243,7 +2263,7 @@ function ExploreView({ t, go, setPop, seed }) {
     const art = new Set(), alb = new Set();
     for (const [id, hit] of artHit) if (hit / (artTot.get(id) || hit) >= MATCH_FRAC) art.add(id);
     for (const [key, hit] of albHit) if (hit / (albTot.get(key) || hit) >= MATCH_FRAC) alb.add(key);
-    return { active: true, art, alb, trk: passTrack };
+    return { active: true, art, alb, trk: passTrack, artHit, albHit };
   }, [filtActive, passTrack, mediaArtMeta, R]);
   const pass = passAgg;
   // theme chip live-counts (AND semantics): for each theme bit b, how many tracks would REMAIN if
@@ -2252,18 +2272,7 @@ function ExploreView({ t, go, setPop, seed }) {
   // themeMask | (1<<b). Already-selected bits give cand === themeMask (the count of the current
   // result). A zero-count chip hides (unless already selected), so the counts strictly shrink as
   // themes are stacked. Cheap single walk over the (era-filtered) tracks.
-  const themeCounts = React.useMemo(() => {
-    const F = window.ROTATION_FILTER; if (!F) return null;
-    const n = (F.themes || []).length, cnt = new Array(n).fill(0);
-    for (const key in F.t) {
-      const v = F.t[key], m = v[0]; if (!m) continue;
-      if (relLo != null) { const y = v[1]; if (!y || y < relLo || y > relHi) continue; }
-      // only tracks already matching the current AND-selection can contribute to any chip's count
-      if (themeMask && (m & themeMask) !== themeMask) continue;
-      for (let b = 0; b < n; b++) { const cand = themeMask | (1 << b); if ((m & cand) === cand) cnt[b]++; }
-    }
-    return cnt;
-  }, [filtReady, relLo, relHi, themeMask]);
+  // (themeCounts is computed further down, after decGateIds, which it now reads)
 
   // register chip counts: EXPLORE artists whose DOMINANT register (rec.rg) is each label. Register
   // is one value per artist (not per-track), so the count is simply artists-by-dominant-register —
@@ -2311,6 +2320,35 @@ function ExploreView({ t, go, setPop, seed }) {
     }
     return out;
   }, [R, years, hasYears, fams, subIdxs, cells, vocals, regSel, picks, attrSel, lens, moodZone]);
+
+  // THEME CHIP COUNTS FOLLOW THE SLICE, AND ARE SHOWN (2026-12-16, Explore audit). The count was a
+  // hover title only, and it counted tracks across the whole filter index whatever else was selected
+  // — pick a genre and every chip still claimed its library-wide number. It now walks the tracks you
+  // played (media index) under the same artist gate the era bar uses, so a chip says how many tracks
+  // would remain if it were added to everything already selected; the number rides on the chip.
+  const themeCounts = React.useMemo(() => {
+    const F = window.ROTATION_FILTER, M = window.ROTATION_MEDIA; if (!F) return null;
+    const n = (F.themes || []).length, cnt = new Array(n).fill(0);
+    const tally = (m) => { for (let b = 0; b < n; b++) { const cand = themeMask | (1 << b); if ((m & cand) === cand) cnt[b]++; } };
+    if (M && mediaArtMeta) {
+      const K = _mediaKeys(M, R), gate = decGateIds;
+      for (let ti = 0; ti < M.tracks.length; ti++) {
+        const v = F.t[K.t[ti]]; if (!v || !v[0]) continue;
+        if (gate) { const meta = mediaArtMeta[M.tracks[ti][1]]; if (!meta || !gate.has(meta.aid)) continue; }
+        if (relLo != null) { const y = v[1]; if (!y || y < relLo || y > relHi) continue; }
+        if (themeMask && (v[0] & themeMask) !== themeMask) continue;
+        tally(v[0]);
+      }
+    } else {
+      for (const key in F.t) {   // media index not in yet: library-wide, as before
+        const v = F.t[key], m = v[0]; if (!m) continue;
+        if (relLo != null) { const y = v[1]; if (!y || y < relLo || y > relHi) continue; }
+        if (themeMask && (m & themeMask) !== themeMask) continue;
+        tally(m);
+      }
+    }
+    return cnt;
+  }, [filtReady, mediaReady, mediaArtMeta, decGateIds, relLo, relHi, themeMask, R]);
 
   const decadeData = React.useMemo(() => {
     const F = window.ROTATION_FILTER; if (!F) return null;
@@ -2429,6 +2467,7 @@ function ExploreView({ t, go, setPop, seed }) {
   const clearTheme = () => setThemeSel(new Set());
   const clearReg = () => setRegSel(new Set());
   const clearRel = () => { setRelYear(null); setRelDec(null); };
+  const clearChartSel = () => { setChartClear(n => n + 1); setAttrSel(null); };
 
   // terse multi-year label for the active-filter chip: up to 3 years show inline ("'13 '15 '19");
   // beyond that, first year + "+N more" ("'13 +2 more") — matches the site's compact chip idiom.
@@ -2452,6 +2491,11 @@ function ExploreView({ t, go, setPop, seed }) {
   // one chip per picked artist rather than a single "3 artists" chip — you need to be able to drop
   // the wrong one without losing the other two.
   for (const id of picks) chips.push(["artist", (R.byId[id] && R.byId[id].name) || (R.expById && R.expById[id] && R.expById[id].name) || id, () => dropPick(id)]);
+  // A SELECTION MADE ON THE CHART gets a chip too (2026-12-16, Explore audit). Clicking a dot dropped
+  // the list to that one artist while the Active row stayed empty and "clear all" was not even on
+  // the page — a filter nothing admitted to. The chart owns the selection, so the chip clears it by
+  // signal (chartClear) rather than by reaching into the chart's state.
+  if (lens === "attributes" && attrSel && attrSel.keys.size) chips.push(["chart", attrSel.keys.size + (attrSel.mode === "subgenres" ? " subgenre" : " artist") + (attrSel.keys.size === 1 ? "" : "s"), clearChartSel]);
 
   return (
     <div className="r-view xp" ref={ref}>
@@ -2487,7 +2531,7 @@ function ExploreView({ t, go, setPop, seed }) {
               <div className="xp-chiprow">
                 {/* key carries the value: several chips now share a kind (genre, subgenre, artist) */}
                 {chips.map(([k, v, clr]) => <button key={k + "|" + v} className="xp-chip xp-chip-active" onClick={clr}><span className="xp-ck">{k}</span> {v} <span className="xp-x">✕</span></button>)}
-                <button className="xp-chip xp-clearall" onClick={() => { setPlaying(false); setYears(new Set()); clearGenre(); setCells(new Set()); setMoodZone(null); setVocals("any"); clearTheme(); clearReg(); clearRel(); setPicks(new Set()); }}>clear all</button>
+                <button className="xp-chip xp-clearall" onClick={() => { setPlaying(false); setYears(new Set()); clearGenre(); setCells(new Set()); setMoodZone(null); setVocals("any"); clearTheme(); clearReg(); clearRel(); setPicks(new Set()); clearChartSel(); }}>clear all</button>
               </div>
             </div>
           )}
@@ -2519,13 +2563,13 @@ function ExploreView({ t, go, setPop, seed }) {
                 <button data-on={grain === "subs"} onClick={() => setGrain("subs")}>subgenres</button>
                 <button data-on={grain === "artists"} onClick={() => setGrain("artists")}>artists</button>
               </div>
-              <span className="xp-lens-cap">{lens === "texture" ? "organic ↔ electronic" : lens === "mood" ? "valence × energy" : "pick any two axes"}</span>
+              <span className="xp-lens-cap">{lens === "texture" ? "organic ↔ electronic" : lens === "mood" ? "mood × energy" : "pick any two axes"}</span>
             </div>
             <div className="xp-chartwrap">
             {/* AttrExplore's family key drives the page's family Set: onFam(i) toggles that family,
                 onFam(null) is its "clear" button and drops them all. */}
             {lens === "attributes"
-              ? <AttrExplore R={R} go={go} grain={grain} takeInitSel={takeAttrInit} onBrushSel={setAttrSel} activeIds={moodActive} activeSubs={subs} activeFams={fams} onFam={(f) => f == null ? setFams(new Set()) : pickFam(f)} filtersActive={hasYears || _genreOn(fams, subIdxs) || cells.size > 0 || vocals !== "any" || regSel.size > 0 || filtActive || picks.size > 0} xKey={attrX} yKey={attrY} setXKey={setAttrX} setYKey={setAttrY} />
+              ? <AttrExplore R={R} go={go} grain={grain} takeInitSel={takeAttrInit} clearSig={chartClear} onBrushSel={setAttrSel} activeIds={moodActive} activeSubs={subs} activeFams={fams} onFam={(f) => f == null ? setFams(new Set()) : pickFam(f)} filtersActive={hasYears || _genreOn(fams, subIdxs) || cells.size > 0 || vocals !== "any" || regSel.size > 0 || filtActive || picks.size > 0} xKey={attrX} yKey={attrY} setXKey={setAttrX} setYKey={setAttrY} />
               : lens === "texture"
               ? (grain === "subs"
                 ? <ExploreScatter subs={weights} seen={seen} activeSubs={subs} activeFams={fams} onPick={pickSub} expressive={t.chart === "expressive"} setPop={setPop} />
@@ -2554,7 +2598,7 @@ function ExploreView({ t, go, setPop, seed }) {
           </div>
           {cells.size > 0 && kind !== "artists" && <div className="r-mono xp-note">filtered to {kind} by artists active in the selected slots</div>}
           {attrSel && lens === "attributes" && attrSel.keys.size > 0 && (
-            <div className="r-mono xp-note">filtered to the brushed region — {attrSel.keys.size} {attrSel.mode === "subgenres" ? "subgenres" : "artists"} · clear the brush (<span className="r-fine">click</span><span className="r-coarse">tap</span> the chart) to reset</div>
+            <div className="r-mono xp-note">filtered to the chart selection — {attrSel.keys.size} {attrSel.mode === "subgenres" ? "subgenre" : "artist"}{attrSel.keys.size === 1 ? "" : "s"} · drop the chart chip above, or <span className="r-fine">click</span><span className="r-coarse">tap</span> an empty part of the chart, to reset</div>
           )}
           {items.length === 0
             ? <div className="r-card xp-empty">Nothing in this slice — loosen a filter.</div>
@@ -2601,13 +2645,18 @@ function ExploreView({ t, go, setPop, seed }) {
                         const lo = isYear ? "0.40" : "0.34", li = isYear ? (i % 5) * 0.05 : i * 0.055;
                         return (
                           <div key={key} className="xp-decseg" data-on={on}
-                            title={(isYear ? d.year : d.decade + "s") + " · " + d.plays.toLocaleString("en-US") + " plays · " + pct + "%" + (isYear ? " — click to filter" : " — click to drill in")}
+                            title={(isYear ? d.year : d.decade + "s") + " · " + d.plays.toLocaleString("en-US") + (d.plays === 1 ? " play · " : " plays · ") + (pct < 1 ? "under 1" : pct) + "%" + (isYear ? " — click to filter" : " — click to drill in")}
                             onClick={() => isYear ? setRelYear(y => y === d.year ? null : d.year) : toggleDec(d.decade)}
-                            style={{ width: w + "%", minWidth: 3,
+                            {..._kb(() => (isYear ? setRelYear(y => y === d.year ? null : d.year) : toggleDec(d.decade)))} aria-pressed={on}
+                            /* EVERY BLOCK CARRIES ITS LABEL (2026-12-16). Width was a straight percentage with
+                               a 3px floor, so six of the ten decades (1920s–1980s) were unlabelled slivers. A
+                               block now grows in proportion to its plays from a floor wide enough for its
+                               label: the big decades give up a few pixels, the small ones become readable. */
+                            style={{ flex: Math.max(1, d.plays) + " 1 0px", minWidth: isYear ? 22 : 26,
                               background: `oklch(${(+lo) + li} ${isYear ? 0.13 : 0.14} ${hue % 360} / 0.34)`,
                               "--sk": `oklch(${(+lo) + li + 0.22} 0.08 ${hue % 360} / 0.42)`,
                               "--skh": `oklch(${(+lo) + li + 0.28} ${isYear ? 0.17 : 0.18} ${hue % 360} / 0.8)` }}>
-                            {w > (isYear ? 8 : 9) && <span className="xp-decseg-l">{isYear ? "'" + String(d.year).slice(2) : String(d.decade).slice(2) + "s"}</span>}
+                            <span className="xp-decseg-l">{isYear ? "'" + String(d.year).slice(2) : String(d.decade).slice(2) + "s"}</span>
                           </div>
                         );
                       })}
@@ -2630,11 +2679,11 @@ function ExploreView({ t, go, setPop, seed }) {
                   const c = themeCounts ? themeCounts[b] : 0;
                   if (!on && !c) return null;               // hide zero-count chips in the current context
                   return <button key={b} className="xp-chip" data-on={on} onClick={() => toggleTheme(b)}
-                    title={c.toLocaleString("en-US") + " tracks"}>{name}</button>;
+                    title={c.toLocaleString("en-US") + " tracks in the current slice"}>{name}<span className="xp-chip-n">{fmtK(c)}</span></button>;
                 })}
           </div>
         </div>
-        {themeSel.size > 0 && <div className="r-mono xp-note" style={{ marginTop: 6, marginBottom: 0 }}>matching {themeSel.size > 1 ? "ALL selected themes" : "the selected theme"} · artists/albums shown when ≥20% of their plays fit</div>}
+        {filtActive && <div className="r-mono xp-note" style={{ marginTop: 6, marginBottom: 0 }}>{themeSel.size > 0 ? "matching " + (themeSel.size > 1 ? "ALL selected themes" : "the selected theme") + (relLo != null ? ", released in " + (relYear != null ? relYear : "the " + relDec + "s") : "") : "released in " + (relYear != null ? relYear : "the " + relDec + "s")} · an artist or album is shown when 20% or more of its plays fit{hasYears || cells.size ? "" : ", and its count is the plays of the matching tracks"}</div>}
         {/* Register row — mirrors the Themes row's grammar (same .xp-frow/.xp-chiprow/.xp-chip
             classes, same hide-zero-count + multi-select semantics). Each chip carries its REG_HUES
             tint as a small swatch dot; register is ONE dominant value per artist, so multi-select
@@ -2674,6 +2723,10 @@ function ExploreView({ t, go, setPop, seed }) {
            tighter mobile --pad does not collapse it to single digits. (Fuad 2026-09-13) */
         .r-view.xp { padding-top: calc(var(--pad) * 0.5); }
         @media (max-width: 760px) { .r-view.xp { padding-top: 14px; } }
+        .xp-chip-n { margin-left: 6px; font-size: 8.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+        .xp-chip[data-on="true"] .xp-chip-n { color: inherit; opacity: .75; }
+        .xp-row:focus-visible, .xp-carditem:focus-visible, .xp-fam-head:focus-visible, .xp-sub-row:focus-visible, .xp-decseg:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 1px; }
+        @media (pointer: coarse) { .xp-sub-row { min-height: 30px; } .xp-fam-resize { padding: 14px 6px; } }
         .xp-count { margin-left: auto; font-size: 10.5px; letter-spacing: .06em; color: var(--ink-faint); white-space: nowrap; }
         .xp-count b { font-weight: 400; color: var(--ink); }
         .xp-head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
@@ -2749,7 +2802,7 @@ function ExploreView({ t, go, setPop, seed }) {
           .xp-td-sort { flex: 1 1 100%; }
           .xp-td-decs { flex: 1 1 100%; min-width: 0; margin-left: 0; }
         }
-        .xp-td-themes .xp-chiprow { max-height: 132px; overflow-y: auto; }
+        .xp-td-themes .xp-chiprow { max-height: 172px; overflow-y: auto; }   /* five rows: the chips grew a count (2026-12-16) */
         /* 46 -> 30 (Fuad 2026-08-20): the Era bar was the tallest thing in its row, so it set the
            module's height and left the Sort chips beside it floating in space. At 30 it sits level
            with a chip row. The segment labels still fit — they are 10px in a flex-centred box. */
@@ -2996,6 +3049,20 @@ function ExploreScatter({ subs, seen, activeSubs, activeFams, onPick, expressive
   // screen size, no ballooning) × --fk (fisheye growth near the cursor). Both are CSS vars so zoom
   // and fisheye rescale marks natively without React re-reconciling ~200 bubbles (Fuad 2026-07-15).
   const fish = useFisheye(z.bind.ref, z.vbRef, ".xp-fdot", z.draggingRef);
+  // LABELS THAT FIT (2026-12-16). Every bubble past a size wrote its name on itself, and in the dense
+  // corner the names sat on top of one another, unreadable. Heaviest first, a label is kept only if
+  // its box clears the ones already kept; the bubble under the pointer always shows its own.
+  const labelOk = React.useMemo(() => {
+    const ok = new Set(), kept = [];
+    for (const sb of subs.slice().sort((a, b) => b.w - a.w)) {
+      const r0 = sb.w > 0 ? 9 + (sb.w / maxW) * 42 : 0; if (r0 <= 17) continue;
+      const fs0 = Math.min(13, r0 / 3.2), tw = Math.min(sb.name.length, 18) * fs0 * 0.58, th = fs0 * 1.2, cx = px(sb.x), cy = py(sb.y);
+      const box = [cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2];
+      if (kept.some(k => box[0] < k[2] && box[2] > k[0] && box[1] < k[3] && box[3] > k[1])) continue;
+      kept.push(box); ok.add(sb.name);
+    }
+    return ok;
+  }, [subs, maxW]);
   const bubbles = React.useMemo(() => subs.map((s, i) => {
         const present = s.w > 0;
         const baseR = present ? 9 + (s.w / maxW) * 42 : 0;
@@ -3018,10 +3085,10 @@ function ExploreScatter({ subs, seen, activeSubs, activeFams, onPick, expressive
             <circle className="xp-fdot" data-cx={px(s.x).toFixed(1)} data-cy={py(s.y).toFixed(1)} cx={px(s.x)} cy={py(s.y)} fill={col}
               fillOpacity={foc ? .46 : on ? .5 : (expressive ? .28 : .14)} stroke={col} strokeWidth={on || foc ? 2.4 : 1.4} vectorEffect="non-scaling-stroke"
               style={{ r: `calc(${baseR.toFixed(2)}px * var(--zk) * var(--fk, 1))`, transformBox: "fill-box", transformOrigin: "center", transform: foc ? "scale(1.18)" : "scale(1)", transition: "transform .2s cubic-bezier(.3,.8,.3,1), fill-opacity .2s, stroke-width .2s" }} />
-            {baseR > 17 && <text x={px(s.x)} y={py(s.y)} textAnchor="middle" dominantBaseline="middle" fill="var(--ink)" fontFamily="var(--sans)" fontWeight="500" style={{ pointerEvents: "none", fontSize: `calc(${baseFs.toFixed(2)}px * var(--zk))` }}>{s.name.length > 13 ? s.name.split(" ")[0] : s.name}</text>}
+            {baseR > 17 && (labelOk.has(s.name) || foc) && <text x={px(s.x)} y={py(s.y)} textAnchor="middle" dominantBaseline="middle" fill="var(--ink)" fontFamily="var(--sans)" fontWeight="500" style={{ pointerEvents: "none", fontSize: `calc(${baseFs.toFixed(2)}px * var(--zk))` }}>{s.name.length > 13 ? s.name.split(" ")[0] : s.name}</text>}
           </g>
         );
-      }), [subs, maxW, activeSubs, activeFams, expressive, seen, onPick, hi]);
+      }), [subs, maxW, activeSubs, activeFams, expressive, seen, onPick, hi, labelOk]);
   return (
     <div style={{ position: "relative" }}>
       <ZoomControls z={z} />
@@ -3054,10 +3121,13 @@ function ExploreScatter({ subs, seen, activeSubs, activeFams, onPick, expressive
 // reflowing.
 function FamiliesGrid({ order, weights, famPlays, fams, subs, pickFam, pickSub, year, seen, expressive }) {
   const [famH, setFamH] = React.useState(148);
-  const startResize = (e) => { if (e.button !== 0) return; const y0 = e.clientY, h0 = famH;
+  // pointer events, not mouse events (2026-12-16): the handle was drawn on phones and listened to
+  // mousedown / mousemove only, so a finger could not use it. touch-action: none on the handle keeps
+  // the drag from scrolling the page.
+  const startResize = (e) => { if (e.button != null && e.button > 0) return; const y0 = e.clientY, h0 = famH;
     const mv = (ev) => setFamH(Math.max(100, Math.min(1000, h0 + (ev.clientY - y0))));
-    const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
-    window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up); e.preventDefault(); };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up); e.preventDefault(); };
   return (
     <div style={{ marginTop: "var(--gap)" }}>
       <div className="r-mono" style={{ fontSize: 9.5, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--ink-faint)", margin: "4px 0 10px" }}>
@@ -3071,7 +3141,7 @@ function FamiliesGrid({ order, weights, famPlays, fams, subs, pickFam, pickSub, 
           const onFam = fams.has(g.fam);
           return (
             <div key={g.fam} className="r-card" style={{ padding: 16, boxShadow: onFam ? "inset 0 0 0 1px var(--accent)" : "none", transition: ".15s" }}>
-              <div className="xp-fam-head" data-on={onFam} onClick={() => pickFam(g.fam)}>
+              <div className="xp-fam-head" data-on={onFam} onClick={() => pickFam(g.fam)} {..._kb(() => pickFam(g.fam))} aria-pressed={onFam}>
                 <span style={{ width: 12, height: 12, borderRadius: 3, background: `oklch(0.62 0.16 ${g.hue})`, flex: "none" }} />
                 <span style={{ fontFamily: "var(--serif)", fontStyle: "italic", fontSize: 18, flex: 1, minWidth: 0 }}>{g.family}</span>
                 <span className="r-mono" style={{ fontSize: 10, color: "var(--ink-faint)" }} title={fmt(fw) + " plays by the " + fmt(fp.n) + " artists in this family"}>{fmtK(fw)}</span>
@@ -3080,7 +3150,7 @@ function FamiliesGrid({ order, weights, famPlays, fams, subs, pickFam, pickSub, 
                 {g.subs.map((su, si) => {
                   const w = weights[su.idx].w || 0;
                   return (
-                    <div key={su.name} className="xp-sub-row" data-on={subs.has(su.name)} onClick={() => pickSub(su.name)} style={{ opacity: w === 0 ? 0.4 : 1 }} title={su.name}>
+                    <div key={su.name} className="xp-sub-row" data-on={subs.has(su.name)} onClick={() => pickSub(su.name)} {..._kb(() => pickSub(su.name))} aria-pressed={subs.has(su.name)} style={{ opacity: w === 0 ? 0.4 : 1 }} title={su.name}>
                       <span style={{ fontSize: 11.5, color: "var(--ink-soft)", flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{su.name}</span>
                       <div style={{ width: 80, height: 5, background: "var(--bg-3)", borderRadius: 3, overflow: "hidden", margin: "0 8px" }}>
                         <div style={{ height: "100%", width: (seen ? w / fmax * 100 : 0) + "%", background: expressive ? `oklch(0.6 0.16 ${g.hue})` : "var(--accent)", borderRadius: 3, transition: `width .7s cubic-bezier(.3,.8,.3,1) ${(gi * 0.02 + si * 0.03)}s` }} />
@@ -3094,7 +3164,7 @@ function FamiliesGrid({ order, weights, famPlays, fams, subs, pickFam, pickSub, 
           );
         })}
       </div>
-      <div className="xp-fam-resize" onMouseDown={startResize} title="drag to expand every column">
+      <div className="xp-fam-resize" onPointerDown={startResize} style={{ touchAction: "none" }} title="drag to expand every column">
         <span /><span className="r-mono">drag to expand ⇕</span><span />
       </div>
     </div>
@@ -3117,7 +3187,7 @@ function RankRows({ items, go, kind, disp }) {
       {items.map((it, i) => {
         const link = isAlbum || isTrack || it.kept !== false;
         return (
-          <div key={(it.aid || it.id) + "-" + i} className="xp-carditem" data-link={link} onClick={() => onClick(it)}>
+          <div key={(it.aid || it.id) + "-" + i} className="xp-carditem" data-link={link} onClick={() => onClick(it)} {...(link ? _kb(() => onClick(it)) : {})}>
             <div style={{ position: "relative" }}>
               <GenCover hue={it.hue} name={isAlbum ? it.label : (it.aid ? it.sub : it.label)} image={it.cover} thumb={it.cover} size={"100%"} style={{ aspectRatio: "1", width: "100%", height: "auto" }} radius={4} />
               <span className="xp-cardrk">{String(i + 1).padStart(2, "0")}</span>
@@ -3132,7 +3202,7 @@ function RankRows({ items, go, kind, disp }) {
   return (
     <div className="xp-rows">
       {items.map((it, i) => (
-        <div key={(it.aid || it.id) + "-" + i} className="xp-row" data-link={isAlbum || isTrack || it.kept !== false} onClick={() => onClick(it)}>
+        <div key={(it.aid || it.id) + "-" + i} className="xp-row" data-link={isAlbum || isTrack || it.kept !== false} onClick={() => onClick(it)} {...(isAlbum || isTrack || it.kept !== false ? _kb(() => onClick(it)) : {})}>
           <span className="xp-rank">{String(i + 1).padStart(2, "0")}</span>
           <GenCover hue={it.hue} name={isAlbum ? it.label : (it.aid ? it.sub : it.label)} image={it.cover} thumb={it.cover} size={34} radius={3} />
           <div className="xp-row-main">
