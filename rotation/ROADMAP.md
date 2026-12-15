@@ -177,7 +177,7 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
-**Records audit (2026-12-16) — 1–8 FIXED (Fuad: "Let's fix 1 to 8, afterwards we can look at 9 to 14"); 9–14 open.** Run with
+**Records audit (2026-12-16) — 1–8 FIXED (Fuad: "Let's fix 1 to 8, afterwards we can look at 9 to 14"), then 10 and 12; 9, 11, 13, 14 open.** Run with
 `tools/render-audit/survey.js shelves` and `records.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests or overflow); the head count, every lens's shelves, the genre order for each
 period, spine order and wear, dig deeper, drag / arrows / progress line, the Reader's figures, crate dig,
@@ -194,9 +194,9 @@ links and the touch grammar (first tap fans, second opens) all agree with the da
 | 7 ✅ | what the wall holds is not what the page says | "Every album you've played": it is every release with 3+ plays — 4,989 albums, 141 compilations, 4,474 singles, 2,092 of unknown type. Overview's "7,800 albums" links here and lands on "11,696 records" |
 | 8 ✅ | genre shelves are ordered by a number the page does not show | default order is plays in the last 12 months; each shelf prints all-time records and plays, so 7 shelves sit above one with a bigger figure |
 | 9 | state lost | the "sorted by" period and open splits are not in the URL (a reload returns to last 12 months); Back from an album page restores the lens and the page position but the shelf's sideways scroll returns to the start |
-| 10 | brushing a shelf re-renders the whole wall | no component is memoised, so each hover re-renders all 6,463 spines: ~13 ms of script and ~46 ms of main thread per pointer move on an unthrottled desktop |
+| 10 ✅ | brushing a shelf re-renders the whole wall | no component is memoised, so each hover re-renders all 6,463 spines: ~13 ms of script and ~46 ms of main thread per pointer move on an unthrottled desktop |
 | 11 | weight | opening fetches `track-previews.js` (2.4 MB raw) beside the media index; only the needle drop reads it |
-| 12 | phone | the Reader's content column is 33px wider than its sheet at 344px, so the Spotify button is cut off; spines are 18px wide, 2px apart (a missed tap only fans a neighbour) |
+| 12 ✅ (Reader; spine width left) | phone | the Reader's content column is 33px wider than its sheet at 344px, so the Spotify button is cut off; spines are 18px wide, 2px apart (a missed tap only fans a neighbour) |
 | 13 | keyboard | 0 of 6,463 spines, no shelf row, arrow or progress line takes focus; the Reader has no dialog role and focus stays on the page behind it; lens buttons signal the active one by colour only |
 | 14 | small | the line under the title says "racked by genre" under every lens; a split shelf's header drops its record count; two records are racked twice under different letter case (Cowboy Bebop OST, Straightener) |
 
@@ -232,6 +232,19 @@ What the first round did:
   keeps its sentence. Overview's "7,800 albums" still links here and still counts differently (LPs with any
   plays) — a type filter here, or a link that lands on albums only, would close that gap and has not been
   asked for.
+- **10** — three causes, found with a trace (`rprofile.js`), not one. (a) No component was memoised, so a
+  hover re-rendered all 6,463 spines: `ShSpine` and `ShShelf` are memoised and the page hands each shelf
+  only its own fanned spine — script for 60 moves 710 ms → ~70 ms. (b) That was a sixth of the cost. Each
+  shelf draws 540 spines and shows about 66, and the rest were laid out, painted and hit-tested on every
+  fan: spines now sit in `content-visibility: auto` chunks of 30, which the browser skips while they are
+  scrolled out of the row. (c) The pulsing "now playing" dot in the top bar animated a box-shadow, which
+  repainted the whole page 60 times a second on every Rotation page, forever — a fifth of the main thread
+  on Records at rest. It is now a ring that scales and fades on the compositor. Brush of 60 moves: paint
+  701 → 130 ms, layerize 689 → 237, layout 201 → 60; main thread per move 42 → 12 ms. Page scroll and
+  shelf pan are 3–5× lighter, lens switches about twice as fast, and an idle page paints nothing.
+- **12** — on a phone the Reader's text column takes the sheet's width (it was as wide as its longest line,
+  33px past the edge at 344px) and the four buttons fit one row. Spines stay 18px wide: a missed tap only
+  fans a neighbour, and wider spines would halve what a phone shows of a shelf.
 - **8** — each genre shelf prints the figure it was ordered by ("· 4,093 in the last 12 months", "· 3,746
   in 2015"); a split shelf's header keeps its counts too (that part of 14).
 

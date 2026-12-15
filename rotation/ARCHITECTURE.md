@@ -1333,6 +1333,19 @@ Positioning: **Explore is the database, Shelves is the record shop.**
   Collapsed spines are pure divs; hover/first-tap fans open a **progressive cover** (64px CDN
   variant instantly → 300px swap). Rows **drag-to-pan** (Culture-style, hidden scrollbar) with
   a progress line + % underneath; caps 540/+720 per dig; `content-visibility` on rows.
+- **What a hover costs (2026-12-16)**: `ShSpine` is `React.memo`; `ShShelf` is memoised on its data
+  props only (`SH_SHELF_SAME` — its callbacks are deliberately not compared, so any callback that
+  reads page state other than `splitOn` must have that state added there). The page keeps the
+  fanned spine as `{ key, shelf }` and gives each shelf only its own (`expFor`), so a hover
+  re-renders two shelves and two spines. A split shelf's sub-rows are cached per wall (`subCache`)
+  so their arrays keep their identity. Spines render in **chunks of 30** (`SH_CHUNK`, `.sh-chunk`,
+  `content-visibility: auto` with an explicit intrinsic width): the browser skips the chunks
+  scrolled out of the row instead of laying out, painting and hit-testing all 540.
+  `tools/render-audit/rprofile.js` traces the brush, page scroll, shelf pan and lens switch.
+  Found on the way, and site-wide: the top bar's live dot (`.r-live .dot`, rotation-core) pulsed by
+  animating `box-shadow`, which paints on the main thread — every Rotation page repainted 60 times a
+  second at rest. The pulse is now a `::after` ring animated with `transform` and `opacity` only.
+  **Rule: a looping animation in the shell animates transform and opacity, nothing else.**
 - **Reader** bottom-sheet: big cover, stats (incl. n/N completeness), **needle drop** (vinyl
   slides out *behind* the text and spins while playing; guarded **iTunes fallback** covers
   preview-less records by track, and sealed records by record — `ShNeedle anyTrack` asks

@@ -15,6 +15,7 @@
 const SH_MIN_PLAYS = 3;
 const SH_CAP = 540;           // spines initially visible per shelf ("dig deeper" reveals more)
 const SH_STEP = 720;          // per dig
+const SH_CHUNK = 30;          // spines per content-visibility chunk (see ShShelf)
 
 // — CDN size variants: tiny (instant, 64px) → small (sharp, ≈300px) for the fan-open; big for the Reader —
 const shTiny = (url) => !url ? "" :
@@ -177,7 +178,13 @@ function ShFanCover({ cover }) {
 }
 
 // — one spine. Collapsed: a colored slab. Expanded: the cover slides out. —
-function ShSpine({ al, expanded, onExpand, onOpen }) {
+// MEMOISED (2026-12-16). Fanning a spine open is a state change at the top of the page, and until
+// now it re-rendered every spine on the wall — 6,463 of them, ~42 ms of main thread for each pointer
+// move along a shelf. With the memo here and on ShShelf, a hover re-renders the two shelves and the
+// two spines whose state actually changed. For it to hold, every prop must keep its identity
+// between renders: `al` is a row of a memoised list, `expanded` a boolean, and the two callbacks
+// are stable (ShShelf builds onExpand with useCallback; onOpen is a state setter).
+const ShSpine = React.memo(function ShSpine({ al, expanded, onExpand, onOpen }) {
   // A sealed record has no wear and no plays of its own (2026-12-16). Its `plays` is the ARTIST's
   // total, kept only to order the sealed wall — it used to light the spine as a 300-play favourite
   // and print "· 6814 plays" on a record never played.
@@ -195,7 +202,7 @@ function ShSpine({ al, expanded, onExpand, onOpen }) {
         : <span className="sh-label">{al.title}</span>}
     </div>
   );
-}
+});
 
 // ── RE-SHELVING LENSES — same records, different walls ──
 const SH_LENSES = [["genre", "genre"], ["decade", "decade"], ["found", "when you found them"], ["mood", "mood"], ["done", "completeness"], ["labels", "label"]];
@@ -439,8 +446,21 @@ function shGroupShelves(albums, R, window) {
 //   `plays` is their artist's total, which summed to "880 records · 321,324 plays").
 // `note`   — a figure the shelf was ORDERED by that the header would not otherwise show (the genre
 //   shelves sort by a period's plays while printing all-time ones).
-function ShShelf({ id, name, hue, albums, depth, cap, onMore, splittable, splitLabel, splitOn, onSplit, splitPill, expanded, setExpanded, setReader, sealed, note }) {
+// MEMOISED on its data, not its callbacks (2026-12-16) — see SH_SHELF_SAME below.
+// `expanded` is the key of the fanned-open spine IF it is on this shelf, else null: the page keeps
+// { key, shelf } and hands each shelf only its own, so a hover on one shelf changes no prop of the
+// other sixteen.
+function ShShelfInner({ id, name, hue, albums, depth, cap, onMore, splittable, splitLabel, splitOn, onSplit, splitPill, expanded, setExpanded, setReader, sealed, note }) {
+  const onExpand = React.useCallback((key) => setExpanded(key == null ? null : { key, shelf: id }), [id, setExpanded]);
   const visible = albums.slice(0, cap);
+  // SPINES IN CHUNKS OF 30 (2026-12-16). A shelf draws up to 540 spines and shows about 66; the
+  // rest sit scrolled out of the row. They were all laid out, painted and hit-tested anyway, so
+  // fanning one spine open cost the whole row: ~5 ms of paint and ~4.5 ms of hit-testing per frame
+  // (traced with tools/render-audit/rprofile.js). Each chunk is content-visibility:auto, which lets
+  // the browser skip the ones outside the row's window entirely and bring them back as they scroll
+  // in — no scroll bookkeeping here, and the DOM, the search-in-page text and the scroll width
+  // stay what they were. A skipped chunk needs its width told to it: 18px spines, 2px apart.
+  const chunks = React.useMemo(() => { const out = []; for (let i = 0; i < visible.length; i += SH_CHUNK) out.push(visible.slice(i, i + SH_CHUNK)); return out; }, [albums, cap]);
   const rowRef = React.useRef(null), barRef = React.useRef(null), pctRef = React.useRef(null), progRef = React.useRef(null), trackRef = React.useRef(null);
   const drag = React.useRef({ down: false, moved: false });
   const progDrag = React.useRef(null);   // the live scrub gesture (see onProgDown)
@@ -542,9 +562,13 @@ function ShShelf({ id, name, hue, albums, depth, cap, onMore, splittable, splitL
         <button className="sh-arrow sh-arrow-l" onClick={() => arrow(-1)} aria-label="scroll left" tabIndex={-1}>‹</button>
         <div className="sh-row" ref={rowRef} onScroll={syncProg} onMouseLeave={() => setExpanded(null)}
           onMouseDown={onDown} onClickCapture={onClickCapture}>
-          {visible.map(al => (
-            <ShSpine key={al.key} al={al} expanded={expanded === al.key}
-              onExpand={setExpanded} onOpen={setReader} />
+          {chunks.map((part, ci) => (
+            <div key={ci} className="sh-chunk" style={{ containIntrinsicWidth: "auto " + (part.length * 20 - 2) + "px" }}>
+              {part.map(al => (
+                <ShSpine key={al.key} al={al} expanded={expanded === al.key}
+                  onExpand={onExpand} onOpen={setReader} />
+              ))}
+            </div>
           ))}
           {albums.length > cap && (
             <button className="sh-more" onClick={onMore}>+{fmt(albums.length - cap)}<br />dig<br />deeper</button>
@@ -559,6 +583,16 @@ function ShShelf({ id, name, hue, albums, depth, cap, onMore, splittable, splitL
     </section>
   );
 }
+// What makes a shelf need re-rendering. The callbacks (onMore, onSplit, setExpanded, setReader) are
+// deliberately NOT compared: the page creates onMore and onSplit afresh on every render, so
+// comparing them would defeat the memo. That is safe only because of what they close over — state
+// setters and functional updates, plus the one value (is this shelf split?) that arrives here as
+// `splitOn` and so forces a re-render, and a fresh closure, when it changes. A callback that reads
+// any other page state must have that state added to this list.
+const SH_SHELF_SAME = (a, b) => a.id === b.id && a.albums === b.albums && a.cap === b.cap && a.expanded === b.expanded
+  && a.name === b.name && a.hue === b.hue && a.depth === b.depth && a.splittable === b.splittable && a.splitLabel === b.splitLabel
+  && a.splitOn === b.splitOn && a.splitPill === b.splitPill && a.sealed === b.sealed && a.note === b.note;
+const ShShelf = React.memo(ShShelfInner, SH_SHELF_SAME);
 
 function ShelvesView({ go, seed }) {
   const R = window.ROTATION;
@@ -571,7 +605,8 @@ function ShelvesView({ go, seed }) {
     return o;
   })()).current;
   const [ready, setReady] = React.useState(!!(window.ROTATION_MEDIA && window.ROTATION_PREVIEWS));
-  const [expanded, setExpanded] = React.useState(null);   // fanned-open spine key
+  const [expanded, setExpanded] = React.useState(null);   // the fanned-open spine: { key, shelf } | null
+  const expFor = (id) => expanded && expanded.shelf === id ? expanded.key : null;
   const [reader, setReader] = React.useState(null);       // album in the Reader
   const [caps, setCaps] = React.useState({});             // shelfKey → extra visibility
   const [split, setSplit] = React.useState({});           // famIdx → split into subgenre rows
@@ -700,6 +735,9 @@ function ShelvesView({ go, seed }) {
     return { albums, kinds };
   }, [ready, R]);
   const rackShelves = React.useMemo(() => data ? shGroupBy(lens, data.albums, R, labelGrouped, gWindow === "all" ? null : gWindow) : null, [data, lens, labelsReady, labelGrouped, R, gWindow]);
+  // a split shelf's sub-rows, computed once per wall: recomputed on every render they were new
+  // arrays each time, which re-rendered every sub-shelf on every hover (see SH_SHELF_SAME)
+  const subCache = React.useMemo(() => new Map(), [rackShelves, lens]);
 
   // the shrinkwrap wall — LPs by well-played artists that were never pressed play on
   const unData = React.useMemo(() => {
@@ -901,7 +939,7 @@ function ShelvesView({ go, seed }) {
                         <ShShelf id={shelfId + "|" + lname} name={lname} hue={g.hue} albums={arr} depth={1}
                           cap={SH_CAP + (caps[shelfId + "|" + lname] || 0)}
                           onMore={() => setCaps(p => ({ ...p, [shelfId + "|" + lname]: (p[shelfId + "|" + lname] || 0) + SH_STEP }))}
-                          expanded={expanded} setExpanded={setExpanded} setReader={setReader} />
+                          expanded={expFor(shelfId + "|" + lname)} setExpanded={setExpanded} setReader={setReader} />
                       </div>
                     ))}
                   </div>
@@ -929,7 +967,7 @@ function ShelvesView({ go, seed }) {
                   onMore={() => setCaps(p => ({ ...p, [shelfId]: (p[shelfId] || 0) + SH_STEP }))}
                   splittable={multi} splitLabel={`split · ${g.labelNames.length} labels`}
                   splitOn={false} splitPill onSplit={() => toggleSplitGroup(g.key)}
-                  expanded={expanded} setExpanded={setExpanded} setReader={setReader} />
+                  expanded={expFor(shelfId)} setExpanded={setExpanded} setReader={setReader} />
               );
               return subtitle
                 ? <div key={shelfId} className="sh-labelgroup">{shelf}{subtitle}</div>
@@ -948,12 +986,12 @@ function ShelvesView({ go, seed }) {
               <span className="sh-shelf-n">{fmt(g.albums.length)} records · {fmt(g.plays)} plays{winNote(g) ? <span className="sh-shelf-w"> · {winNote(g)}</span> : null}</span>
               <button className="sh-split" onClick={() => mergeFam(g.fam)}>merge ▴</button>
             </div>
-            {subRows(g).map(([sname, arr], si) => (
+            {(subCache.get(g.fam) || (subCache.set(g.fam, subRows(g)), subCache.get(g.fam))).map(([sname, arr], si) => (
               <div key={g.fam + sname} className="sh-reveal" style={{ animationDelay: (si * 45) + "ms" }}>
                 <ShShelf id={g.fam + ":" + sname} name={sname} hue={g.hue} albums={arr} depth={1}
                   cap={SH_CAP + (caps[g.fam + ":" + sname] || 0)}
                   onMore={() => setCaps(p => ({ ...p, [g.fam + ":" + sname]: (p[g.fam + ":" + sname] || 0) + SH_STEP }))}
-                  expanded={expanded} setExpanded={setExpanded} setReader={setReader} />
+                  expanded={expFor(g.fam + ":" + sname)} setExpanded={setExpanded} setReader={setReader} />
               </div>
             ))}
           </div>
@@ -966,7 +1004,7 @@ function ShelvesView({ go, seed }) {
               splitLabel={SPLIT_LABELS[lens]} splitOn={!!split[g.fam]}
               onSplit={() => split[g.fam] ? mergeFam(g.fam) : setSplit(p => ({ ...p, [g.fam]: true }))}
               sealed={mode === "wrap"} note={winNote(g)}
-              expanded={expanded} setExpanded={setExpanded} setReader={setReader} />
+              expanded={expFor(mode + lens + g.fam)} setExpanded={setExpanded} setReader={setReader} />
           </div>)}
 
       {reader && <ShReader al={reader} onClose={() => setReader(null)} go={go}
@@ -1042,6 +1080,11 @@ function ShelvesView({ go, seed }) {
         .sh-row { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 2px; overflow-x: auto; padding: 6px 2px 0;
           -webkit-overflow-scrolling: touch; scrollbar-width: none; cursor: grab; user-select: none; }
         .sh-row::-webkit-scrollbar { display: none; }
+        /* a run of 30 spines the browser may skip while it is scrolled out of the row (see ShShelf).
+           Laid out exactly as the row lays its children out, so the wall looks the same; the clip
+           margin keeps a spine's glow from being cut at its chunk's edge. */
+        .sh-chunk { flex: none; display: flex; align-items: flex-end; gap: 2px; content-visibility: auto;
+          contain-intrinsic-height: 128px; overflow-clip-margin: 16px; }
         .sh-row:active, .sh-row.dragging { cursor: grabbing; }
         .sh-cover { -webkit-user-drag: none; user-drag: none; }
         /* Culture-style arrows — BESIDE the row in their own 24px gutter (reserved even when hidden,
@@ -1158,8 +1201,14 @@ function ShelvesView({ go, seed }) {
           font-size: 10px; letter-spacing: .1em; text-transform: uppercase; text-align: center;
           border: 1px solid var(--rule-2); background: none; color: var(--ink-soft); }
         @media (max-width: 520px) {
-          .sh-reader-actions { gap: 6px; }
-          .sh-reader-actions .sh-needle, .sh-reader-actions .sh-open, .sh-reader-actions .r-extlink { padding: 6px 9px; font-size: 9px; letter-spacing: .06em; }
+          .sh-reader-actions { gap: 5px; }
+          .sh-reader-actions .sh-needle, .sh-reader-actions .sh-open, .sh-reader-actions .r-extlink { padding: 6px 8px; font-size: 9px; letter-spacing: .06em; }
+        }
+        /* the four buttons were 2px too wide for a 344px sheet and further over on anything
+           narrower; the row is one line by rule, so the buttons give, not the row (2026-12-16) */
+        @media (max-width: 360px) {
+          .sh-reader-actions { gap: 4px; }
+          .sh-reader-actions .sh-needle, .sh-reader-actions .sh-open, .sh-reader-actions .r-extlink { padding: 6px 6px; letter-spacing: .02em; }
         }
         .sh-needle[data-on="true"] { color: oklch(0.82 0.12 var(--h)); border-color: oklch(0.6 0.14 var(--h) / .7);
           background: oklch(0.6 0.14 var(--h) / .13); }
@@ -1184,11 +1233,16 @@ function ShelvesView({ go, seed }) {
           .sh-dig-lbl { display: none; }
           .sh-dig { padding: 8px 13px; }
           .sh-reader { flex-direction: column; align-items: flex-start; gap: 14px; }
+          /* In a column the text block was as wide as its longest line, not as wide as the sheet:
+             at 344px it ran 33px past the edge and the last button was cut off (2026-12-16).
+             Stretched, it is the sheet's width and its lines wrap inside it. */
+          .sh-reader-body { align-self: stretch; }
           .sh-sleeve { width: 132px; height: 132px; }
           .sh-reader-cover { width: 132px; height: 132px; }
           .sh-vinyl { width: 122px; height: 122px; left: 20px; }
           .sh-sleeve[data-spin="true"] .sh-vinyl { left: 54px; }
           .sh-spine { height: 108px; }
+          .sh-chunk { contain-intrinsic-height: 108px; }
           .sh-spine.on { width: 108px; }
           .sh-cover { width: 108px; height: 108px; }
           .sh-more { height: 108px; }

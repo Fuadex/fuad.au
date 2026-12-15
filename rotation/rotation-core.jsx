@@ -113,9 +113,15 @@ body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 .r-head .right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .r-live { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-soft);
   display: flex; align-items: center; gap: 8px; }
-.r-live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
-  box-shadow: 0 0 0 0 var(--accent); animation: rpulse 2.4s infinite; }
-@keyframes rpulse { 0%{box-shadow:0 0 0 0 var(--accent-bg)} 70%{box-shadow:0 0 0 7px transparent} 100%{box-shadow:0 0 0 0 transparent} }
+/* THE PULSE IS A SCALED RING, NOT A BOX-SHADOW (2026-12-16). Animating box-shadow is painted on the
+   main thread: this 7px dot made the whole page repaint and re-layer sixty times a second, for as
+   long as any Rotation page was open — about a fifth of the main thread on Records, idle, where
+   the page is 13,000 nodes in one layer. A ring that only scales and fades runs on the compositor
+   and costs the page nothing. Same look: a 7px ring growing to 21px while it fades. */
+.r-live .dot { position: relative; isolation: isolate; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.r-live .dot::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--accent-bg);
+  will-change: transform, opacity; animation: rpulse 2.4s infinite; }
+@keyframes rpulse { 0%{transform:scale(1);opacity:1} 70%{transform:scale(3);opacity:0} 100%{transform:scale(3);opacity:0} }
 .r-live b { color: var(--ink); font-weight: 600; }
 
 /* ───── view scaffolding ───── */
