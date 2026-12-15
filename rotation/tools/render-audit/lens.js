@@ -6,19 +6,25 @@
 //   3. picking a family unfolds its subgenres and dims every other day;
 //   4. picking a subgenre narrows again;
 //   5. a clicked day opens the popup with its genre strip, and the lists follow the isolated genre;
-//   6. back on Plays the grid is colour-for-colour what it was in step 1;
-//   7. hovering 150 cells costs about the same in a lens as in the default view.
+//   6. picking Themes fetches its own file once (and not the genre one again), shows the theme
+//      pills, recolours the grid; isolating a theme leaves one hue, fetches theme-songs.js and
+//      filters the popup's lists;
+//   7. back on Plays the grid is colour-for-colour what it was in step 1;
+//   8. hovering 150 cells costs about the same in a lens as in the default view;
+//   9. on a phone the family, subgenre and theme rows scroll sideways and the page does not.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
   const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, dir = process.argv[4] || 'shots/lens';
   fs.mkdirSync(dir, { recursive: true });
   const cdp = await require('./cdp.js')(9333);
-  const errors = [], lensReqs = [], fails = [];
+  const errors = [], lensReqs = [], themeReqs = [], songReqs = [], fails = [];
   cdp.on(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value || a.description || '').join(' '));
     if (m.method === 'Network.requestWillBeSent' && /calendar-lens\.js/.test(m.params.request.url)) lensReqs.push(m.params.request.url);
+    if (m.method === 'Network.requestWillBeSent' && /calendar-lens-theme\.js/.test(m.params.request.url)) themeReqs.push(m.params.request.url);
+    if (m.method === 'Network.requestWillBeSent' && /theme-songs\.js/.test(m.params.request.url)) songReqs.push(m.params.request.url);
   });
   const expect = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); if (!ok) fails.push(what); };
   await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
@@ -44,9 +50,9 @@ const fs = require('fs'), path = require('path');
 
   console.log('== default (' + W + 'px)');
   const base = await fills();
-  expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill').length")) === 2, 'two lens pills at rest');
+  expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill').length")) === 3, 'three lens pills at rest');
   expect((await cdp.eval("document.querySelector('.tl-lens .tl-pill[data-on=\"true\"]').textContent")) === 'Plays', 'Plays is the lens the page opens on');
-  expect(lensReqs.length === 0, 'calendar-lens.js not fetched in the default view');
+  expect(lensReqs.length + themeReqs.length + songReqs.length === 0, 'no lens file fetched in the default view');
   const costBase = await hoverCost();
   await shot('1-default');
 
@@ -76,6 +82,13 @@ const fs = require('fs'), path = require('path');
   const litFam = await lit();
   expect(litFam < litAll && litFam > 0, 'isolating dims the rest: ' + litFam + ' of ' + litAll + ' days lit');
   expect((await hueCount()) === 1, 'one hue on the grid');
+  // a row scrolls sideways when it is wider than its box and takes a scroll offset
+  const scrolls = (sel) => cdp.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 'missing'; if (e.scrollWidth <= e.clientWidth + 1) return 'fits'; e.scrollLeft = 160; const ok = e.scrollLeft > 100; e.scrollLeft = 0; return ok ? 'scrolls' : 'stuck'; })()`);
+  if (W < 700) {
+    expect((await scrolls('.tl-cats')) === 'scrolls', 'phone: the family row scrolls sideways');
+    const sub = await scrolls('.tl-subs');
+    expect(sub === 'scrolls', 'phone: the subgenre row scrolls sideways (' + sub + ')');
+  }
   await shot('3-family');
 
   console.log('== one subgenre');
@@ -103,6 +116,37 @@ const fs = require('fs'), path = require('path');
   expect(rowsAll >= rowsFiltered, 'lists: ' + rowsFiltered + ' rows filtered, ' + rowsAll + ' with all genres');
   await shot('6-popup-all');
 
+  console.log('== themes');
+  await click('.tl-lens .tl-pill', 2);
+  expect(await cdp.waitFor("document.querySelectorAll('.tl-cats .tl-pill').length > 20", 20000), 'theme pills appear');
+  await cdp.sleep(600);
+  expect(themeReqs.length === 1 && lensReqs.length === 1, 'calendar-lens-theme.js fetched once, the genre file not again');
+  expect(songReqs.length === 0, 'theme-songs.js not fetched until a theme is isolated');
+  expect((await cdp.eval("document.querySelectorAll('.tl-subwrap').length")) === 0, 'no subgenre row in the themes lens');
+  const tHues = await hueCount(), tLit = await lit();
+  expect(tHues >= 8 && tLit > 3000, tHues + ' theme hues on the grid, ' + tLit + ' days lit');
+  await hoverCost();
+  const tNote = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
+  expect(/leads|none of it read/.test(tNote || ''), 'hover readout names the theme: "' + (tNote || '').slice(0, 120) + '"');
+  const tKey = await cdp.eval("(document.querySelector('.tl-mix-key') || {}).textContent");
+  expect(/read plays/.test(tKey || ''), 'the popup strip is of read plays: "' + (tKey || '').slice(0, 130) + '"');
+  if (W < 700) expect((await scrolls('.tl-cats')) === 'scrolls', 'phone: the theme row scrolls sideways');
+  await shot('7-themes');
+  await click('.tl-cats .tl-pill', 0);
+  await cdp.sleep(600);
+  const thName = await cdp.eval("document.querySelector('.tl-cats .tl-pill[data-on=\"true\"]').childNodes[1].textContent");
+  const thLit = await lit();
+  expect(thLit < tLit && thLit > 0 && (await hueCount()) === 1, thName + ': ' + thLit + ' of ' + tLit + ' days lit, one hue');
+  expect(await cdp.waitFor('window.ROTATION_THEME_SONGS && true', 20000) && songReqs.length === 1, 'theme-songs.js fetched once a theme is isolated');
+  await cdp.sleep(600);
+  const names = () => cdp.eval("[...document.querySelectorAll('.cal-float .cal-nm, .cal-float .cal-gtile-title')].map(e => e.textContent).slice(0, 6).join(' / ')");
+  const tRows = await cdp.eval("document.querySelectorAll('.cal-float .cal-row, .cal-float .cal-gtile').length"), tNames = await names();
+  await shot('8-theme-isolated');
+  await click('.tl-clear');
+  await cdp.sleep(500);
+  const aNames = await names();
+  expect(tRows > 0 && tNames !== aNames, 'popup lists follow the theme: "' + tNames.slice(0, 90) + '" vs all "' + aNames.slice(0, 90) + '"');
+
   console.log('== back to plays');
   await click('.tl-lens .tl-pill', 0);
   await cdp.sleep(500);
@@ -111,7 +155,7 @@ const fs = require('fs'), path = require('path');
   expect(back === base, 'the default grid is colour-for-colour what it was');
   expect((await cdp.eval("document.querySelectorAll('.tl-cats').length")) === 0, 'family row gone');
   expect((await cdp.eval("document.querySelectorAll('.tl-mix').length")) === 0, 'no genre strip in the default popup');
-  expect(lensReqs.length === 1, 'still one lens fetch');
+  expect(lensReqs.length === 1 && themeReqs.length === 1 && songReqs.length === 1, 'each lens file was fetched exactly once');
   const over = await cdp.eval("document.documentElement.scrollWidth - innerWidth");
   expect(over <= 1, 'no sideways page scroll (' + over + 'px)');
   await shot('7-plays-again');

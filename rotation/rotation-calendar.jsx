@@ -726,11 +726,13 @@ function CalendarView({ go, seed }) {
   // subgenres and see how my life changes literally") ═══════════════════════════════════════
   // The heatmap's default colours a day by how MUCH was played; a lens colours it by WHAT.
   //   lens "plays" — the default, untouched: same colours, same cost, no extra file.
+  //   lens "theme" — each day takes the hue of the theme its READ songs carried most (the reads'
+  //                  hand-argued themes); picking a theme isolates it. See TH below.
   //   lens "genre" — each day takes the hue of its dominant genre family, strength by the day's
   //                  volume. Picking a family isolates it (only that family's plays light up) and
   //                  unfolds its subgenres; picking a subgenre narrows to that.
-  // The per-day breakdown lives in calendar-lens.js and is fetched the first time the reader leaves
-  // the default, so a visitor who never touches the bar pays nothing for it.
+  // Each lens has its own per-day file (calendar-lens.js, calendar-lens-theme.js), fetched the first
+  // time that lens is picked, so a visitor who never touches the bar pays nothing for any of them.
   // PERFORMANCE: the grid is ~6,000 rects and re-renders on every hover. Nothing below is computed
   // per hover — the summary tables and the fill string for every cell are memoised on the lens and
   // the selection, so a hover in a lens costs the same array read the default view's colour() does.
@@ -738,12 +740,21 @@ function CalendarView({ go, seed }) {
   const [lens, setLens] = React.useState("plays");
   const [gFam, setGFam] = React.useState(null);     // isolated family (index into R.FAMILIES by .i)
   const [gSub, setGSub] = React.useState(null);     // isolated subgenre (index into R.SUBS), within gFam
+  const [gTheme, setGTheme] = React.useState(null);  // isolated theme (index into the theme lens's names)
   const [lensData, setLensData] = React.useState(window.ROTATION_CAL_LENS || null);
+  const [themeData, setThemeData] = React.useState(window.ROTATION_CAL_LENS_THEME || null);
+  const [themeSongs, setThemeSongs] = React.useState(window.ROTATION_THEME_SONGS || null);
   React.useEffect(() => {
-    if (lens === "plays" || lensData) return;
-    return window.ensureShard("calendar-lens.js", "ROTATION_CAL_LENS", () => setLensData(window.ROTATION_CAL_LENS || null));
+    if (lens === "genre" && !lensData) return window.ensureShard("calendar-lens.js", "ROTATION_CAL_LENS", () => setLensData(window.ROTATION_CAL_LENS || null));
+    if (lens === "theme" && !themeData) return window.ensureShard("calendar-lens-theme.js", "ROTATION_CAL_LENS_THEME", () => setThemeData(window.ROTATION_CAL_LENS_THEME || null));
   }, [lens]);
-  const pickLens = (k) => { setLens(k); if (k === "plays") { setGFam(null); setGSub(null); } };
+  // the popup's lists can only follow an isolated theme once they know which songs carry it — the
+  // same theme-songs.js the Stories theme web stacks with, fetched when a theme is first isolated
+  React.useEffect(() => {
+    if (lens !== "theme" || gTheme == null || themeSongs) return;
+    return window.ensureShard("theme-songs.js", "ROTATION_THEME_SONGS", () => setThemeSongs(window.ROTATION_THEME_SONGS || null));
+  }, [lens, gTheme]);
+  const pickLens = (k) => { if (k === lens) return; setLens(k); setGFam(null); setGSub(null); setGTheme(null); };
   const famBy = React.useMemo(() => new Map((R.FAMILIES || []).map(f => [f.i, f])), []);
   const G = React.useMemo(() => {
     const LD = lensData && lensData.genre;
@@ -772,14 +783,68 @@ function CalendarView({ go, seed }) {
       .map(([i, n]) => ({ i, n, name: R.SUBS[i].name, hue: R.SUBS[i].hue }));
     return { LD, fams, subsOf, famMax, subMax, yearFam, volRef };
   }, [cal, lensData]);
+  // THE THEMES LENS (2026-12-16, chunk 2). Themes come from the reads — argued by hand, up to four
+  // per song — so three things differ from genre and the page says each of them:
+  //   · only a READ song can colour a day. Coverage runs from most of the early years to about a
+  //     third of the late ones; brightness in the all-themes view is the day's read plays, and the
+  //     legend prints the overall coverage.
+  //   · a play counts toward EVERY theme its song carries, so shares sum past 100%.
+  //   · there is no second level — the twenty-eight core themes are the whole row.
+  //   · an ISOLATED theme is drawn by its SHARE of the day's read plays, not its play count. The
+  //     big themes turn up on four days in five, so a count just redraws the volume heatmap in
+  //     one colour; the share shows when the theme actually ran the day. A day with only a few
+  //     read plays is held back (full weight from eight), or one song would light it fully.
+  // Hues are the Stories feed's (ST_THEME_HUE), so a theme is one colour across the site.
+  const TH = React.useMemo(() => {
+    if (!cal || !themeData) return null;
+    const names = themeData.names, T = names.length;
+    const hueOf = (i) => (typeof ST_THEME_HUE === "function" ? ST_THEME_HUE(names[i]) : (i * 47) % 360);
+    const tot = new Array(T).fill(0), vals = names.map(() => []), readVals = [], yearMix = {}, yearRead = {};
+    let read = 0, all = 0;
+    for (const y of cal.years) {
+      const Y = themeData.byYear[y], C = cal.byYear[y].counts; if (!Y) continue;
+      const yt = new Array(T).fill(0); let yr = 0;
+      for (let d = 0; d < Y.t.length; d++) {
+        all += C[d] || 0;
+        const t = Y.t[d]; if (!t) continue;
+        yr += Y.r[d]; readVals.push(Y.r[d]);
+        for (let i = 0; i < t.length; i += 2) { tot[t[i]] += t[i + 1]; yt[t[i]] += t[i + 1]; if (Y.r[d] >= 8) vals[t[i]].push(t[i + 1] / Y.r[d]); }
+      }
+      read += yr; yearRead[y] = yr;
+      yearMix[y] = yt.map((n, i) => [i, n]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
+    }
+    const p95 = (a, floor) => { if (!a.length) return floor; a.sort((x, y) => x - y); return Math.max(floor, a[Math.min(a.length - 1, Math.floor(a.length * 0.95))]); };
+    const themes = names.map((name, i) => ({ i, name, n: tot[i], hue: hueOf(i) })).sort((a, b) => b.n - a.n);
+    return { D: themeData, names, hueOf, themes, shareRef: vals.map(a => p95(a, 0.05)), readRef: p95(readVals, 1), yearMix, yearRead, cov: all ? Math.round(read / all * 100) : 0 };
+  }, [cal, themeData]);
+  // which songs, and which artists, carry the isolated theme — for the popup's lists
+  const themeKeep = React.useMemo(() => {
+    if (lens !== "theme" || gTheme == null || !themeSongs) return null;
+    const bit = 1 << gTheme, songs = new Set(), artists = new Set();
+    for (const sg of themeSongs.songs) if (sg[3] & bit) { const a = R.slug(themeSongs.artists[sg[0]]); artists.add(a); songs.add(a + "~" + R.slug(sg[1])); }
+    return { songs, artists };
+  }, [lens, gTheme, themeSongs]);
   // one fill string per cell for the active lens + selection; null in the default lens
   const lensFills = React.useMemo(() => {
-    if (lens !== "genre" || !G || !cal) return null;
+    if (!cal || lens === "plays" || (lens === "genre" && !G) || (lens === "theme" && !TH)) return null;
     const out = {};
     // sqrt, not linear: on the default's linear ramp an ordinary 50-play day sits at a tenth of the
     // record day and would carry almost no chroma — fine for one hue, useless for telling hues apart
     const tone = (hue, k, grey) => { const q = Math.sqrt(Math.max(0, Math.min(1, k))); return "oklch(" + (0.30 + q * 0.48).toFixed(3) + " " + (grey ? 0.015 : 0.045 + q * 0.14).toFixed(3) + " " + hue + ")"; };
     const pairVal = (arr, key) => { if (arr) for (let i = 0; i < arr.length; i += 2) if (arr[i] === key) return arr[i + 1]; return 0; };
+    if (lens === "theme") {
+      for (const y of cal.years) {
+        const Y = TH.D.byYear[y], N = cal.byYear[y].counts.length, arr = new Array(N);
+        for (let d = 0; d < N; d++) {
+          const t = Y && Y.t[d];
+          if (!t) arr[d] = null;
+          else if (gTheme != null) { const v = pairVal(t, gTheme), r = Y.r[d] || 1; const k = Math.min(1, (v / r) / TH.shareRef[gTheme]) * Math.min(1, r / 8); arr[d] = v ? tone(TH.hueOf(gTheme), k * k) : null; }   // k squared: tone() takes a square root, and a share wants the straight ramp
+          else arr[d] = tone(TH.hueOf(t[0]), Y.r[d] / TH.readRef);
+        }
+        out[y] = arr;
+      }
+      return out;
+    }
     for (const y of cal.years) {
       const Y = G.LD.byYear[y], C = cal.byYear[y].counts, arr = new Array(C.length);
       for (let d = 0; d < C.length; d++) {
@@ -792,7 +857,7 @@ function CalendarView({ go, seed }) {
       out[y] = arr;
     }
     return out;
-  }, [lens, G, cal, gFam, gSub]);
+  }, [lens, G, TH, cal, gFam, gSub, gTheme]);
 
   // audit B2 2026-09-22 (4.4): calendar.js was injected with no onerror, so a 404 left this view
   // on "loading the calendar…" forever. ensureShard settles either way and calGone turns the
@@ -902,7 +967,7 @@ function CalendarView({ go, seed }) {
   const max = cal.max || 1;
   const color = (c) => c <= 0 ? "var(--bg-3)" : `oklch(${(0.3 + (c / max) * 0.5).toFixed(3)} ${(0.04 + (c / max) * 0.13).toFixed(3)} var(--acc-h))`;
   const years = cal.years;
-  const mixW = lens !== "plays" && G ? 16 : 0;   // the per-year mix column a lens adds at the row's end
+  const mixW = (lens === "genre" && G) || (lens === "theme" && TH) ? 16 : 0;   // the per-year mix column a lens adds at the row's end
   const W = leftPad + 53 * step + 6 + mixW;
   const H = topPad + years.length * (rowH + yearGap);
 
@@ -914,10 +979,15 @@ function CalendarView({ go, seed }) {
   const hov = hover ? { date: fmtDate(dateOf(hover.y, hover.d)), count: hover.count, top: hover.top } : null;
   // ── lens helpers ──
   const kfmt = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
-  const lensOn = lens === "genre" && !!G;
+  const genreOn = lens === "genre" && !!G, themeOn = lens === "theme" && !!TH, lensOn = genreOn || themeOn;
   // what the active lens has to say about one day — appended to the hover readout
   const lensNote = (y, d) => {
-    if (!lensOn) return null;
+    if (themeOn) {
+      const Y = TH.D.byYear[y], t = Y && Y.t[d]; if (!t) return { hue: null, txt: "none of it read" };
+      if (gTheme != null) { let v = 0; for (let i = 0; i < t.length; i += 2) if (t[i] === gTheme) v = t[i + 1]; return { hue: TH.hueOf(gTheme), txt: v ? TH.names[gTheme] + " on " + v + " of " + Y.r[d] + " read plays (" + Math.round(v / (Y.r[d] || 1) * 100) + "%)" : "no " + TH.names[gTheme] }; }
+      return { hue: TH.hueOf(t[0]), txt: TH.names[t[0]] + " leads · " + Y.r[d] + " of " + cal.byYear[y].counts[d] + " read" };
+    }
+    if (!genreOn) return null;
     const Y = G.LD.byYear[y]; const f = Y && Y.f[d]; if (!f) return null;
     let tot = 0; for (let i = 1; i < f.length; i += 2) tot += f[i];
     if (gSub != null) { const sb = Y.s[d]; let v = 0; if (sb) for (let i = 0; i < sb.length; i += 2) if (sb[i] === gSub) v = sb[i + 1]; return { hue: R.SUBS[gSub].hue, txt: v ? v + " " + R.SUBS[gSub].name : "no " + R.SUBS[gSub].name }; }
@@ -927,23 +997,45 @@ function CalendarView({ go, seed }) {
   };
   // the family mix of any [startMs, endMs] window, heaviest first — the popup's strip
   const mixOf = (startMs, endMs) => {
-    if (!lensOn) return null;
+    if (themeOn) {
+      // widths share out the theme plays; the percentages are of READ plays, so they sum past 100
+      const m = new Map(); let tot = 0, read = 0;
+      for (let ms = startMs; ms <= endMs; ms += 86400e3) {
+        const dt = new Date(ms), y = dt.getUTCFullYear(), Y = TH.D.byYear[y]; if (!Y) continue;
+        const d = Math.round((ms - Date.UTC(y, 0, 1)) / 86400e3), t = Y.t[d]; if (!t) continue;
+        read += Y.r[d];
+        for (let i = 0; i < t.length; i += 2) { m.set(t[i], (m.get(t[i]) || 0) + t[i + 1]); tot += t[i + 1]; }
+      }
+      return tot ? { tot, den: read, sel: gTheme, pick: (i) => setGTheme(gTheme === i ? null : i), read,
+        rows: [...m.entries()].sort((a, b) => b[1] - a[1]).map(([i, n]) => ({ i, n, family: TH.names[i], hue: TH.hueOf(i) })) } : null;
+    }
+    if (!genreOn) return null;
     const m = new Map(); let tot = 0;
     for (let ms = startMs; ms <= endMs; ms += 86400e3) {
       const dt = new Date(ms), y = dt.getUTCFullYear(), Y = G.LD.byYear[y]; if (!Y) continue;
       const f = Y.f[Math.round((ms - Date.UTC(y, 0, 1)) / 86400e3)]; if (!f) continue;
       for (let i = 0; i < f.length; i += 2) { m.set(f[i], (m.get(f[i]) || 0) + f[i + 1]); tot += f[i + 1]; }
     }
-    return tot ? { tot, rows: [...m.entries()].sort((a, b) => b[1] - a[1]).map(([i, n]) => ({ ...(famBy.get(i) || {}), i, n })) } : null;
+    return tot ? { tot, den: tot, sel: gFam, pick: (i) => { setGSub(null); setGFam(gFam === i ? null : i); },
+      rows: [...m.entries()].sort((a, b) => b[1] - a[1]).map(([i, n]) => ({ ...(famBy.get(i) || {}), i, n })) } : null;
   };
-  // does this artist belong to the isolated family / subgenre? (always true with nothing isolated)
-  const lensKeep = (name) => {
-    if (!lensOn || (gFam == null && gSub == null)) return true;
+  // does this row belong to what is isolated? (always true with nothing isolated)
+  //   genre — the artist's primary family / subgenre.
+  //   theme — a SONG row (title given) must itself carry the theme; an artist or album row is kept
+  //           when that artist has any song that does. Until theme-songs.js lands nothing is hidden.
+  const lensKeep = (name, title) => {
+    if (themeOn) {
+      if (gTheme == null || !themeKeep) return true;
+      const a = R.slug(name);
+      return title != null ? themeKeep.songs.has(a + "~" + R.slug(title)) : themeKeep.artists.has(a);
+    }
+    if (!genreOn || (gFam == null && gSub == null)) return true;
     const id = R.slug(name), rec = (R.expById && R.expById[id]) || R.byId[id]; if (!rec) return !R.expById;   // before the deferred payload lands nothing can be judged, so nothing is hidden
     if (gSub != null) return !!(rec.s && rec.s[0] === gSub);
     return (rec.fm && rec.fm.length ? rec.fm[0] : rec.fam) === gFam;
   };
-  const lensFilterLabel = lensOn && (gFam != null || gSub != null) ? (gSub != null ? R.SUBS[gSub].name : (famBy.get(gFam) || {}).family) : null;
+  const lensFilterLabel = themeOn ? (gTheme != null ? TH.names[gTheme] : null)
+    : genreOn && (gFam != null || gSub != null) ? (gSub != null ? R.SUBS[gSub].name : (famBy.get(gFam) || {}).family) : null;
   const NM = detail && detail.names;
   const selArr = selHours.size ? [...selHours].sort((a, b) => a - b) : null;
   const period = (detail && sel) ? (detail[gran] || {})[sel] : null;
@@ -986,15 +1078,26 @@ function CalendarView({ go, seed }) {
       <div className="tl-lens">
         <div className="tl-pills">
           <span className="tl-cap">colour the days by</span>
-          {[["plays", "Plays"], ["genre", "Genre"]].map(([k, l]) => (
-            <button key={k} className="tl-pill" data-on={lens === k} onClick={() => pickLens(k)} style={{ "--th": k === "plays" ? "var(--acc-h)" : 285 }}>
+          {[["plays", "Plays", "var(--acc-h)"], ["genre", "Genre", 285], ["theme", "Themes", 35]].map(([k, l, h]) => (
+            <button key={k} className="tl-pill" data-on={lens === k} onClick={() => pickLens(k)} style={{ "--th": h }}>
               <span className="tl-sq" />{l}
             </button>
           ))}
-          {lens !== "plays" && !lensData ? <span className="tl-cap">loading…</span> : null}
-          {lensOn && (gFam != null || gSub != null) ? <button className="tl-clear" onClick={() => { setGFam(null); setGSub(null); }}>show all genres</button> : null}
+          {(lens === "genre" && !lensData) || (lens === "theme" && !themeData) ? <span className="tl-cap">loading…</span> : null}
+          {lensFilterLabel ? <button className="tl-clear" onClick={() => { setGFam(null); setGSub(null); setGTheme(null); }}>{themeOn ? "show all themes" : "show all genres"}</button> : null}
         </div>
-        {lensOn && (
+        {themeOn && (
+          <div className="tl-pills tl-cats">
+            {TH.themes.map(t => (
+              <button key={t.i} className="tl-pill" data-on={gTheme === t.i} data-dim={gTheme != null && gTheme !== t.i}
+                onClick={() => setGTheme(gTheme === t.i ? null : t.i)} style={{ "--th": t.hue }}
+                title={fmt(t.n) + " plays of songs that carry it"}>
+                <span className="tl-sq" />{t.name}<span className="tl-n">{kfmt(t.n)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {genreOn && (
           <>
             <div className="tl-pills tl-cats">
               {G.fams.map(f => (
@@ -1063,16 +1166,16 @@ function CalendarView({ go, seed }) {
                 })}
                 {/* the year's family mix as one column at the row's end (lens only): the change from
                     year to year is readable down this column without hovering a single day */}
-                {mixW && G.yearFam[y] ? (() => {
-                  const rows = G.yearFam[y], tot = rows.reduce((a, r) => a + r[1], 0) || 1;
+                {mixW && (themeOn ? TH.yearMix[y] : G.yearFam[y]) ? (() => {
+                  const rows = themeOn ? TH.yearMix[y] : G.yearFam[y], tot = rows.reduce((a, r) => a + r[1], 0) || 1;
                   let acc = 0; const x0 = leftPad + 53 * step + 6;
                   return rows.map(([fi, n]) => {
-                    const F = famBy.get(fi) || {}, h = n / tot * rowH, y0 = gy + acc; acc += h;
-                    const dim = gFam != null && gFam !== fi;
+                    const F = themeOn ? { family: TH.names[fi], hue: TH.hueOf(fi) } : (famBy.get(fi) || {}), h = n / tot * rowH, y0 = gy + acc; acc += h;
+                    const cur = themeOn ? gTheme : gFam, dim = cur != null && cur !== fi;
                     return <rect key={fi} x={x0} y={y0} width={9} height={Math.max(0.5, h - 0.6)} rx={1}
                       fill={F.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (F.hue != null ? F.hue : 265) + ")"} opacity={dim ? 0.18 : 0.9}
-                      style={{ cursor: "pointer" }} onClick={() => { setGSub(null); setGFam(gFam === fi ? null : fi); }}>
-                      <title>{y + " · " + (F.family || "?") + " — " + Math.round(n / tot * 100) + "% of tagged plays"}</title>
+                      style={{ cursor: "pointer" }} onClick={() => { if (themeOn) setGTheme(gTheme === fi ? null : fi); else { setGSub(null); setGFam(gFam === fi ? null : fi); } }}>
+                      <title>{y + " · " + (F.family || "?") + " — " + (themeOn ? "on " + Math.round(n / (TH.yearRead[y] || 1) * 100) + "% of read plays" : Math.round(n / tot * 100) + "% of tagged plays")}</title>
                     </rect>;
                   });
                 })() : null}
@@ -1084,7 +1187,9 @@ function CalendarView({ go, seed }) {
 
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 12, fontFamily: "var(--mono)", fontSize: 10, color: "var(--ink-faint)" }}>
         {lensOn
-          ? <span>hue = {lensFilterLabel ? lensFilterLabel + " only" : "the day's leading genre"} · brighter = more plays{mixW ? " · the column at each row's end is that year's mix" : ""}</span>
+          ? (themeOn
+            ? <span>hue = {lensFilterLabel ? lensFilterLabel + " only" : "the theme the day's read songs carried most"} · brighter = {lensFilterLabel ? "a larger share of the day's read plays" : "more read plays"} · themes come from the reads, which cover {TH.cov}% of these plays</span>
+            : <span>hue = {lensFilterLabel ? lensFilterLabel + " only" : "the day's leading genre"} · brighter = more plays{mixW ? " · the column at each row's end is that year's mix" : ""}</span>)
           : <>less{[0, 0.18, 0.4, 0.68, 1].map((f, i) => <span key={i} style={{ width: 11, height: 11, borderRadius: 2, background: f === 0 ? "var(--bg-3)" : color(f * max) }} />)}more</>}
         <span style={{ marginLeft: "auto" }}><span className="r-fine">click</span><span className="r-coarse">tap</span> the grid to open a {gran} ↓</span>
       </div>
@@ -1125,16 +1230,17 @@ function CalendarView({ go, seed }) {
                     <div className="tl-mix">
                       <div className="tl-mix-bar">
                         {mix.rows.map(r => (
-                          <i key={r.i} title={(r.family || "?") + " — " + Math.round(r.n / mix.tot * 100) + "%"}
-                            onClick={() => { setGSub(null); setGFam(gFam === r.i ? null : r.i); }}
+                          <i key={r.i} title={(r.family || "?") + " — " + Math.round(r.n / mix.den * 100) + "%"}
+                            onClick={() => mix.pick(r.i)}
                             style={{ width: (r.n / mix.tot * 100) + "%", background: r.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (r.hue != null ? r.hue : 265) + ")",
-                              opacity: gFam != null && gFam !== r.i ? 0.2 : 0.9 }} />
+                              opacity: mix.sel != null && mix.sel !== r.i ? 0.2 : 0.9 }} />
                         ))}
                       </div>
                       <div className="tl-mix-key">
                         {mix.rows.slice(0, 4).map(r => (
-                          <span key={r.i}><i style={{ background: r.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (r.hue != null ? r.hue : 265) + ")" }} />{r.family} {Math.round(r.n / mix.tot * 100)}%</span>
+                          <span key={r.i}><i style={{ background: r.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (r.hue != null ? r.hue : 265) + ")" }} />{r.family} {Math.round(r.n / mix.den * 100)}%</span>
                         ))}
+                        {themeOn ? <em>of {fmt(mix.read)} read plays</em> : null}
                         {lensFilterLabel ? <b>lists filtered to {lensFilterLabel}</b> : null}
                       </div>
                     </div>
@@ -1225,7 +1331,7 @@ function CalendarView({ go, seed }) {
                 })()}
                 {(pane === "albums" || pane === "songs") && (() => {
                   const isSongs = pane === "songs";
-                  const rows = (isSongs ? panelP.s : panelP.al).map(iRow).filter(r => lensKeep(r.artist));
+                  const rows = (isSongs ? panelP.s : panelP.al).map(iRow).filter(r => lensKeep(r.artist, isSongs ? r.title : null));
                   const shown = rows.slice(0, rowCap);
                   const remaining = rows.length - rowCap;
                   if (panelView === "grid") return (
@@ -1361,7 +1467,7 @@ function CalendarView({ go, seed }) {
         .tl-clear:hover { color: var(--accent); }
         .tl-subwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .34s cubic-bezier(.22,.61,.36,1); }
         .tl-subwrap[data-open] { grid-template-rows: 1fr; }
-        .tl-subwrap > .tl-subs { overflow: hidden; min-height: 0; }
+        .tl-subwrap > .tl-subs { overflow: hidden; min-height: 0; min-width: 0; }
         .tl-subwrap[data-open] > .tl-subs { margin-top: 7px; }
         .tl-subwrap[aria-hidden="true"] { pointer-events: none; }
         .tl-mix { margin: 12px 0 2px; }
@@ -1370,8 +1476,10 @@ function CalendarView({ go, seed }) {
         .tl-mix-key { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 6px; font-family: var(--mono); font-size: 9.5px; color: var(--ink-soft); }
         .tl-mix-key i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; }
         .tl-mix-key b { font-weight: 400; color: var(--accent); }
+        .tl-mix-key em { font-style: normal; color: var(--ink-faint); }
         @media (max-width: 700px) {
-          .tl-cats, .tl-subs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+          .tl-cats, .tl-subwrap > .tl-subs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 2px;
+            -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
           .tl-cats::-webkit-scrollbar, .tl-subs::-webkit-scrollbar { display: none; }
           .tl-pill { flex: none; }
         }

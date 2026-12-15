@@ -90,7 +90,8 @@ library — hash routing (`#view/id`) in `rotation-app.jsx` with `pushState` +
 | `geo-detail.js` | `ROTATION_GEO` | ~480 KB | first country/city selection on Map |
 | `calendar.js` | `ROTATION_CAL` | ~128 KB | Calendar view |
 | `calendar-detail.js` | `ROTATION_CAL_DETAIL` | ~2.1 MB | first day/week/month click |
-| `calendar-lens.js` | `ROTATION_CAL_LENS` | ~310 KB | first time a Time lens other than Plays is picked |
+| `calendar-lens.js` | `ROTATION_CAL_LENS` | ~310 KB | first time the Time page's Genre lens is picked |
+| `calendar-lens-theme.js` | `ROTATION_CAL_LENS_THEME` | ~420 KB | first time the Time page's Themes lens is picked |
 
 Every routed view is wrapped in a `<Boundary>` (rotation-core) — a crash inside one page renders
 a fallback card instead of blanking the site. Unknown hashes render a not-found card. The
@@ -970,7 +971,7 @@ period summary (calendar-detail.js). Beside it (sticky right rail) the **Rhythm 
 Selecting hours on the clock **re-weights the heatmap** to just those hours (from the per-day
 `Y.hours` histograms in calendar.js) — the clock↔heatmap tandem is live.
 
-**Lenses (2026-12-16, chunk 1: genre).** A bar above the readout line chooses what a day's colour
+**Lenses (2026-12-16; chunk 1 genre, chunk 2 themes).** A bar above the readout line chooses what a day's colour
 means. Fuad's brief: "options to change the highlight to genres or maybe even subgenres and see
 how my life changes literally", with the default kept exactly as it was.
 
@@ -980,6 +981,17 @@ how my life changes literally", with the default kept exactly as it was.
   first. Picking a family isolates it — only days that carry it stay lit, strength by that
   family's plays — and unfolds its subgenres; picking a subgenre narrows again. A thin column at
   the end of each year row is that year's family mix, clickable.
+- **Themes** — the reads' hand-argued themes (Fuad: "we'd use reads' hand-argued themes"), the
+  twenty-eight core ones, in the Stories feed's hues. Each day takes the hue of the theme its read
+  songs carried most; brightness is the day's read plays. Picking a theme isolates it, and an
+  isolated theme is drawn by its **share of the day's read plays**, not its count — the big themes
+  turn up on four days in five, so a count would only redraw the volume heatmap in one colour.
+  Three things the page states because they differ from genre: only a **read** song can colour a
+  day (the legend prints the coverage, about half of all plays, far higher in the early years); a
+  play counts toward **every** theme its song carries, so shares sum past 100%; there is no second
+  level. With a theme isolated the popup's song list keeps the songs that carry it, and its artist
+  and album lists keep the artists who have any such song (`theme-songs.js`, the file the Stories
+  theme web stacks with, fetched when a theme is first isolated).
 - **The readout and the popup follow.** The hover line adds the day's leading family and its share.
   The period popup gains a family-mix strip, and while a family or subgenre is isolated its three
   lists keep only the artists that belong to it (the plays figure stays the period's true total;
@@ -992,18 +1004,30 @@ How it is built, for whoever adds the next lens:
   up with `calendar.js` `counts[d]` and are flat `index, plays` pairs, heaviest first — `f` over
   `R.FAMILIES` (every family heard that day), `s` over `R.SUBS` (**the day's six heaviest only**,
   so a subgenre that was seventh on a day does not light it). An artist counts toward their primary
-  family and subgenre (EXPLORE `fm[0]` / `s[0]`). A new lens is a new top-level key beside `genre`.
-  Untracked build output; it is in the `apps.json` deploy list.
-- **Fetched lazily**, the first time the reader leaves Plays (`ensureShard`). The default view
-  never requests it.
+  family and subgenre (EXPLORE `fm[0]` / `s[0]`).
+  `calendar-lens-theme.js`, written by the CROSS-REFERENCES block beside `theme-songs.js`:
+  `window.ROTATION_CAL_LENS_THEME = { names, byYear: { <year>: { t, r } } }`; `names` is
+  `THEME_WEB.themes` order (so an index is the same bit as the `theme-songs.js` mask), `t[d]` is
+  flat `themeIndex, plays` pairs for **every** core theme heard that day, `r[d]` the day's read
+  plays. **One file per lens**, so no lens pays for another; a new lens is a new file, a new
+  `ensureShard` line and a branch in `lensFills`. Both are untracked build output in the
+  `apps.json` deploy list.
+- **Fetched lazily**, each the first time its lens is picked (`ensureShard`). The default view
+  requests none of them.
 - **Performance**: the grid is ~6,000 rects and re-renders on every hover. Nothing lens-related is
-  computed per hover: the summary tables (`G`) and one fill string per cell (`lensFills`) are
+  computed per hover: the summary tables (`G`, `TH`) and one fill string per cell (`lensFills`) are
   memoised on the lens and the selection, so a hover costs an array read. Keep it that way — a
   new lens adds a branch to `lensFills`, never work inside the cell loop of the render.
 - **Scale**: strength is measured against the 95th percentile of the days a category appears on,
   not the record day, and runs on a square-root curve — on the default's linear ramp an ordinary
   day would carry too little chroma to tell one hue from another.
 - **Hooks**: every lens hook sits above the `if (!cal)` early return, like the rest of the file.
+- **The lens colours whole days.** Selecting hours on the Rhythm clock re-weights the default view
+  only; a lens ignores the hour selection.
+- **Phones**: the family, subgenre and theme rows are single lines that scroll sideways. The
+  subgenre row needs its scroll rule written against `.tl-subwrap > .tl-subs` — the unfold's
+  `overflow: hidden` on that selector out-ranks a plain `.tl-subs` rule — and `min-width: 0`,
+  or the grid item grows to its content and nothing scrolls.
 - **CSS**: `.tl-*` in the calendar's own style block. The pills copy the Gigs genre-filter idiom
   (swatch, name, count; a pick unfolds the row beneath) but squared, and cannot reuse `gv-*`
   because the Gigs styles are only present while Gigs is mounted.

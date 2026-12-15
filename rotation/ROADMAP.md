@@ -33,8 +33,9 @@ chunks, each one shown to Fuad before the next:
 | chunk | state |
 |---|---|
 | 1 · Genre / subgenre | **shipped** — family hue per day, isolate a family, unfold subgenres, year-mix column, popup strip + filtered lists |
-| 2 · Themes | next. Fuad: use the reads' hand-argued themes. Coverage is the open question — only songs with a read carry themes, so a day is coloured by the read share of its plays |
-| 3 · Gigs and Culture overlays | toggleable marks on top of any lens (a gig night, a film watched), not lenses themselves |
+| 2 · Themes | **shipped** — the reads' twenty-eight core themes; lead theme per day, isolate one (drawn by share of the day's read plays), year-mix column, popup strip + lists that follow the theme. Coverage is printed in the legend |
+| open on themes | the all-themes view leads with whichever theme has the most plays, which favours the big ones (anger, artifice); colouring by the theme most ABOVE its usual share would be more telling and harder to explain. Unruled |
+| 3 · Gigs and Culture overlays | next. Toggleable marks on top of any lens (a gig night, a film watched), not lenses themselves |
 | later | mood / audio DNA, new-versus-familiar, origin, age of the music, one artist/album/song lookup, a year play button |
 | undecided | whether the bottom scrubber follows the lens (Fuad: "maaaybe... or not") — untouched so far |
 
