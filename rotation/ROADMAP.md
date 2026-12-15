@@ -46,6 +46,33 @@ chunks, each one shown to Fuad before the next:
 | scrubber follows the lens | **shipped** — it had been set aside as too heavy; Fuad asked whether it was feasible after all, and it is: the strip reuses the grid's fills, so a switch repaints both in ~110–130 ms and hover is untouched |
 | dropped | a year play button (heavy for what it shows) |
 
+**Explore audit (2026-12-16) — findings recorded, NOTHING FIXED YET; waiting on Fuad's pick.** Run with
+`tools/render-audit/survey.js explore` and `explore.js` at 1440px and 344px. The page loads clean (no
+errors, failed requests, broken images or overflow) and the year, vocals, family, subgenre, register,
+sort and era filters all agree with the data row by row. What it found:
+
+| # | finding | evidence |
+|---|---|---|
+| 1 | the mood filter does not filter the Artists list | `#explore/m=dark-calm`: the chip reads "mood dark · calm", the list is identical to the unfiltered one (16 of 16 outside the quadrant; 389 artists are in it). `exploreRank`'s artists path never tests `moodZone`; albums and tracks do |
+| 2 | both mood charts say "tap a quadrant to filter" and nothing happens | the quadrant click was switched off 2026-07-14; the captions stayed. The filter is now reachable only through a link |
+| 3 | the sort note says "artists with ≥15 plays"; the floor is 3 | energy sort's top five have 103 / 11 / 8 / 7 / 4 plays |
+| 4 | the family cards count plays several times over | the sixteen cards sum to 1,269,000 against 310,899 plays in the pool. "Metalcore/Nu 245k" is the sum of its subgenre rows; artists in the family played 77,764 (63,251 as their main family — the Time page says 68k) |
+| 5 | nine subgenres are listed twice under two spellings | indie pop / indie-pop · garage rock / garage-rock · 8-bit / 8bit · instrumental hip-hop / hip hop · dance punk / dance-punk · blues rock / blues-rock · rock n roll / rock'n'roll · folk rock / folk-rock · neoclassical / neo-classical. Hyphenation is also mixed (thrash-metal beside groove metal) |
+| 6 | the URL forgets four things the page filters or orders by | vocals, the sort, artists picked from search, a chart selection — a refresh or a shared link drops them |
+| 7 | nothing says how big the slice is | sixteen rows and "load more", no count of what matched |
+| 8 | a chart selection filters the list invisibly | click a dot: the list drops to that artist, no active chip appears and "clear all" is not offered; the note reads "1 artists" |
+| 9 | a family plus one of its own subgenres does nothing | the two selections union, so the subgenre is already included: two chips, same list |
+| 10 | the era bar | six of its ten blocks (1920s–1980s) are 3–5px slivers with no label; an era alone prints no note about the 20% rule; filtered rows still show all-time plays (11 of the 16 artists under "2010s" have under half their plays there); "1 plays" |
+| 11 | one word, two meanings; one thing, two words | "popularity" is last.fm listeners on the chart axis (130,236) and Spotify 0–100 in Sort; valence / mood, danceability / dance, debut year / vintage name the same things in the chart and the sort row |
+| 12 | theme chips show no counts | the size is a hover title only, and it counts tracks in the whole library, not in the current slice |
+| 13 | phone | the "drag to expand" handle is shown but listens to mouse events only; the chart is 266×149px for 3,646 dots; 280 tap targets are under 24px tall |
+| 14 | weight | opening Explore pulls about 5.2 MB compressed (media-index 2.95, track-audio 1.5, filter-index 0.77) on top of the app's 2.2 MB |
+| 15 | keyboard | result rows, family heads, subgenre rows and era blocks are click-only `div`s — not focusable |
+| 16 | small | the mood chart's "bright" axis label is cut to "brigh"; the texture map's bubble labels pile up unreadably in its densest corner; `ARCHITECTURE.md` still says ~6,000 artists and 8/16/24/32 count buttons (6,864; 16/32/64) |
+
+Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
+(the filter says how many it hides), a register for 62%, sound features for 94%.
+
 **Stories touch-ups asked for during the Time work (2026-12-16), both shipped:** the rail's
 freshness dots are gone (they were permanent and unexplained), and *Themes through the years*
 answers a hover where it can be seen and opens a pinned panel on click (the songs behind a cell).
@@ -57,7 +84,7 @@ The rest of the feed stays on hold.
 |---|---|
 | Phone length | ~36,900px at 344px. Row lists now fold to four on phones too (the expand option, 2026-12-16), so what is left is the charts and the prose. Whether that is a problem is a matter of taste |
 | Expanding past what the build ships | every list now opens to all the rows the payload carries (15 first contacts, 12 blind spots…). Going further — the 50th first contact — means raising the caps in `build-data.js` and weighing the payload |
-| Rendered audit of the other views | Overview, Explore, Gigs, Shelves, the artist page; then Culture and Canvas. Stories has had the full audit; the Time page has a lens walk-through (`lens.js`) but not the general checks |
+| Rendered audit of the other views | Overview, Gigs, Shelves, the artist page; then Culture and Canvas. Stories and Explore have had theirs (Explore's findings are listed above, unfixed); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
 | Port the interaction harness | the toggle test is in (`toggles.js`). The hover-every-label / click-to-stack test that verified the theme web still lives in a session scratchpad and belongs beside it |
 | The Reading's digests | written 2026-09 from the reads of the time; each era now prints today's read share beside its margin, but the prose has not been re-read against the larger read half |
 | Offset double-scrobbles | kept out of the record books only. Folding them corpus-wide (~3,100 plays by the strict test) would lower real play counts and needs a ruling |

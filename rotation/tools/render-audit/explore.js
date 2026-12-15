@@ -1,0 +1,271 @@
+// Rendered audit: the Explore page, control by control.
+// Usage: node explore.js <width> <height> <outDir>
+// survey.js says what is on the page and what is objectively broken. This presses each control and
+// asks two things a survey cannot: did the page do what the control says, and does what it now shows
+// agree with the data it was computed from? Every row a filter leaves is re-tested against that
+// filter's own rule, read straight from window.ROTATION in the page.
+//   ok       the control did what it says and the rows agree with the data
+//   FINDING  it did not, or the page says something the data does not support
+//   info     a measurement or a fact worth having in front of you (no judgement)
+// It exits 0 either way: this is an audit that reports, not a gate. (Once the findings are fixed,
+// the FINDING lines become the regression list.)
+const fs = require('fs'), path = require('path');
+(async () => {
+  const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, dir = process.argv[4] || 'shots/explore';
+  fs.mkdirSync(dir, { recursive: true });
+  const cdp = await require('./cdp.js')(9333);
+  const errors = [], findings = [];
+  cdp.on(m => {
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { const t = m.params.args.map(a => a.value || a.description || '').join(' '); if (!/in-browser Babel transformer/.test(t)) errors.push(t); }
+  });
+  const say = (kind, what) => { console.log(('  ' + kind).padEnd(11) + what); if (kind === 'FINDING') findings.push(what); };
+  const check = (ok, what, detail) => say(ok ? 'ok' : 'FINDING', what + (detail ? ' — ' + detail : ''));
+  const x = (js) => cdp.eval(js);
+  const settle = (ms = 450) => cdp.sleep(ms);
+  const shot = async (name) => { const r = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(dir, name + '.png'), Buffer.from(r.data, 'base64')); };
+  const load = async (hash) => {
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8765/rotation/#' + hash });
+    await cdp.waitFor("document.querySelectorAll('.xp-row').length >= 8 && !!window.ROTATION_FILTER && !!window.ROTATION_MEDIA && !!(window.ROTATION.expById)", 120000);
+    await settle(2500);
+    await x(BOOT);
+  };
+  // helpers living in the page
+  const BOOT = `(() => { const R = window.ROTATION; window.__xp = {
+    rows: () => [...document.querySelectorAll('.xp-row, .xp-carditem')].map(r => ({ name: (r.querySelector('.xp-row-name, .xp-cardnm') || {}).textContent || '', sub: (r.querySelector('.xp-row-sub, .xp-cardsub') || {}).textContent || '', val: (r.querySelector('.xp-val') || {}).textContent || '' })),
+    names: (n) => window.__xp.rows().slice(0, n || 99).map(r => r.name).join(' | '),
+    chip: (label, sel) => { const e = [...document.querySelectorAll((sel || '.xp') + ' .xp-chip')].find(q => q.textContent.trim() === label); if (e) e.click(); return !!e; },
+    // the list tabs and the chart grain toggle BOTH have a button labelled "artists": every press is scoped
+    tab: (label) => { const e = [...document.querySelectorAll('.xp-right .r-seg button')].find(q => q.textContent.trim() === label); if (e) e.click(); return !!e; },
+    lens: (label) => { const e = [...document.querySelectorAll('.xp-lens .r-seg button')].find(q => q.textContent.trim() === label); if (e) e.click(); return !!e; },
+    active: () => [...document.querySelectorAll('.xp-chip-active')].map(e => e.textContent.replace('✕', '').replace(/\\s+/g, ' ').trim()),
+    clear: () => { const e = document.querySelector('.xp-clearall'); if (e) e.click(); return !!e; },
+    rec: (name) => { const id = (R.idForName && R.idForName(name)) || R.slug(name); return (R.expById && R.expById[id]) || R.byId[id] || null; },
+    num: (s) => +String(s).replace(/[^0-9.-]/g, ''),
+    notes: () => [...document.querySelectorAll('.xp .xp-note')].map(e => e.textContent.replace(/\\s+/g, ' ').trim()),
+  }; })()`;
+  // run an action in the page and time it to the second frame after
+  const timed = (js) => x(`(async () => { const t0 = performance.now(); ${js}; await new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))); return Math.round(performance.now() - t0); })()`);
+
+  await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 700 });
+  const t0 = Date.now(); await load('explore'); const tLoad = Date.now() - t0;
+  console.log('== Explore at ' + W + 'px');
+  say('info', 'ready (rows, filter index, media index) ' + tLoad + ' ms after navigation');
+  const base = await x('window.__xp.names(16)');
+  const uni = await x(`(() => { const R = window.ROTATION; return { explore: R.EXPLORE.length, audio: R.EXPLORE.filter(a => R.AUDIO[a.id]).length, vx: R.EXPLORE.filter(a => a.vx !== undefined).length, rg: R.EXPLORE.filter(a => a.rg != null).length, scrobbles: R.TOTALS.scrobbles }; })()`);
+  say('info', uni.explore + ' artists in the pool · ' + uni.audio + ' with sound features · ' + uni.vx + ' with vocals data (' + Math.round(uni.vx / uni.explore * 100) + '%) · ' + uni.rg + ' with a register (' + Math.round(uni.rg / uni.explore * 100) + '%)');
+
+  console.log('== the list');
+  check((await x('window.__xp.rows().length')) === 16, '16 rows at rest');
+  const total = await x(`[...document.querySelectorAll('.xp-right *')].filter(e => e.childElementCount === 0 && /\\b(of|total|match|artists? in)\\b/i.test(e.textContent) && /\\d{3}/.test(e.textContent)).map(e => e.textContent.trim().slice(0, 60))`);
+  check(total.length > 0, 'the list says how many artists are in the slice', total.length ? total.join(' | ') : 'nothing on the page gives the size of the slice: 16 rows and "load more", with no count behind them');
+  await x("window.__xp.tab('32')"); await settle();
+  const n32 = await x('window.__xp.rows().length');
+  await x("document.querySelector('.xp-loadmore').click()"); await settle();
+  const n56 = await x('window.__xp.rows().length');
+  check(n32 === 32 && n56 === 56, 'the count buttons and load-more reveal what they say', n32 + ' rows at 32, ' + n56 + ' after load more');
+  await x("window.__xp.tab('16')"); await settle();
+  for (const k of ['albums', 'tracks']) {
+    const ms = await timed(`window.__xp.tab('${k}')`); await settle(600);
+    const r = await x('window.__xp.rows().slice(0, 3)');
+    const dupe = await x(`(() => { const r = window.__xp.rows(); const s = new Set(r.map(q => q.name + '~' + q.sub)); return r.length - s.size; })()`);
+    check(r.length === 3 && r[0].name && dupe === 0, k + ' tab lists ' + k, r.map(q => q.name + ' — ' + q.sub + ' (' + q.val + ')').join(' | ') + ' · ' + ms + ' ms' + (dupe ? ' · ' + dupe + ' duplicate rows' : ''));
+    const sortRow = await x("!!document.querySelector('.xp-td-sort')");
+    say('info', 'the Sort row is ' + (sortRow ? 'shown' : 'hidden') + ' on the ' + k + ' tab');
+  }
+  await x("window.__xp.tab('grid')"); await settle(700);
+  check((await x("document.querySelectorAll('.xp-carditem').length")) === 16, 'grid view shows 16 cards');
+  await shot('01-tracks-grid');
+  await x("window.__xp.tab('list')"); await x("window.__xp.tab('artists')"); await settle();
+
+  console.log('== time');
+  await x("window.__xp.chip(\"'15\")"); await settle();
+  let v = await x(`(() => { const R = window.ROTATION, rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || !a.yp || (a.yp[2015] || 0) !== window.__xp.num(r.val); }).map(r => r.name + ' shows ' + r.val + ', data ' + ((window.__xp.rec(r.name) || {}).yp || {})[2015]); return { n: rows.length, bad, top: rows[0], active: window.__xp.active(), hash: location.hash }; })()`);
+  check(v.bad.length === 0 && v.n === 16, "'15 — every row's count is that artist's 2015 plays", v.bad.length ? v.bad.slice(0, 3).join(' | ') : 'top: ' + v.top.name + ' ' + v.top.val);
+  check(/y=2015/.test(v.hash) && v.active.some(a => /time/.test(a)), 'the year shows as an active chip and in the URL', v.hash);
+  await x("window.__xp.chip(\"'16\")"); await settle();
+  v = await x(`(() => { const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || ((a.yp[2015] || 0) + (a.yp[2016] || 0)) !== window.__xp.num(r.val); }).length; return { bad, hash: location.hash }; })()`);
+  check(v.bad === 0, "two years add up (each row = 2015 + 2016 plays)", v.hash);
+  const fam0 = await x(`[...document.querySelectorAll('.xp-fam-head')].slice(0, 3).map(e => e.textContent.replace(/\\s+/g, ' ').trim())`);
+  await x('window.__xp.clear()'); await settle();
+  check((await x('window.__xp.names(16)')) === base && (await x('location.hash')) === '#explore', 'clear all returns the page and the URL to rest');
+
+  console.log('== vocals');
+  for (const [lab, rule] of [['Female', "vx !== '' && new Set(vx).size === 1 && vx[0] === 'f'"], ['Instrumental', "vx === ''"], ['Mixed', 'new Set(vx).size >= 2']]) {
+    await x(`window.__xp.chip('${lab}', '.xp-vocals')`); await settle();
+    v = await x(`(() => { const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); const vx = a && a.vx; return vx === undefined || vx === null || !(${rule}); }).map(r => r.name + ' [' + JSON.stringify((window.__xp.rec(r.name) || {}).vx) + ']'); return { n: rows.length, bad, note: window.__xp.notes().join(' · '), hash: location.hash, top: window.__xp.names(4) }; })()`);
+    check(v.bad.length === 0 && v.n > 0, lab + ' — every row passes the rule', v.bad.length ? v.bad.slice(0, 4).join(' | ') : v.top + ' · ' + v.note);
+  }
+  check(/v=|voc/.test(v.hash), 'the vocals filter is in the URL (so a refresh or a shared link keeps it)', 'hash is "' + v.hash + '"');
+  await x("window.__xp.chip('Any', '.xp-vocals')"); await settle();
+
+  console.log('== genre');
+  const famName = await x("document.querySelector('.xp-fam-head span:nth-child(2)').textContent");
+  const famTotals = await x(`(() => { const R = window.ROTATION; const heads = [...document.querySelectorAll('.xp-fam-head')].map(e => [e.children[1].textContent, e.children[2].textContent]); const toN = (s) => parseFloat(s) * (/k/i.test(s) ? 1000 : /m/i.test(s) ? 1e6 : 1); const sum = heads.reduce((a, h) => a + toN(h[1]), 0);
+    const prim = new Map(); for (const a of R.EXPLORE) { const f = a.fm && a.fm.length ? a.fm[0] : -1; prim.set(f, (prim.get(f) || 0) + a.plays); }
+    const any = new Map(); for (const a of R.EXPLORE) for (const f of new Set(a.fm || [])) any.set(f, (any.get(f) || 0) + a.plays);
+    const first = R.FAMILIES.find(f => f.family === heads[0][0]); return { heads: heads.slice(0, 4), sum: Math.round(sum), scrobbles: R.TOTALS.scrobbles, pool: R.EXPLORE.reduce((s, a) => s + a.plays, 0), firstPrim: prim.get(first.i), firstAny: any.get(first.i) }; })()`);
+  check(famTotals.sum <= famTotals.pool * 1.05, 'the family cards add up to no more than the plays there are', 'the ' + famTotals.heads.length + '+ cards sum to ' + famTotals.sum.toLocaleString('en-US') + ' against ' + famTotals.pool.toLocaleString('en-US') + ' plays in the pool: "' + famTotals.heads[0][0] + ' ' + famTotals.heads[0][1] + '" is the sum of its subgenre rows, and an artist with three subgenres in the family is counted three times (artists IN the family played ' + (famTotals.firstAny || 0).toLocaleString('en-US') + '; as their main family ' + (famTotals.firstPrim || 0).toLocaleString('en-US') + ')');
+  await x("document.querySelector('.xp-fam-head').click()"); await settle();
+  v = await x(`(() => { const R = window.ROTATION, fam = R.FAMILIES.find(f => f.family === ${JSON.stringify(famName)}); const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || !(a.fm || []).includes(fam.i); }).map(r => r.name); return { bad, n: rows.length, names: window.__xp.names(16), active: window.__xp.active(), hash: location.hash }; })()`);
+  check(v.bad.length === 0, 'family "' + famName + '" — every row is in the family', v.bad.length ? v.bad.join(', ') : v.active.join(' · ') + ' ' + v.hash);
+  const famRows = v.names;
+  const subName = await x("document.querySelectorAll('.xp-sub-row')[4].getAttribute('title')");
+  await x("document.querySelectorAll('.xp-sub-row')[4].click()"); await settle();
+  v = await x(`({ names: window.__xp.names(16), active: window.__xp.active() })`);
+  check(v.names !== famRows, 'picking a subgenre INSIDE the selected family narrows the list', 'with "' + famName + '" on, adding its own subgenre "' + subName + '" leaves the list exactly as it was (family and subgenre selections union, so the subgenre is already included) — two active chips, no visible effect');
+  await x('window.__xp.clear()'); await settle();
+  await x("document.querySelectorAll('.xp-sub-row')[4].click()"); await settle();
+  v = await x(`(() => { const R = window.ROTATION, si = R.SUBS.findIndex(s => s.name === ${JSON.stringify(subName)}); const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); const fs = a && (a.sq || a.s) || []; return fs.indexOf(si) < 0; }).map(r => r.name); return { bad, n: rows.length, top: window.__xp.names(4) }; })()`);
+  check(v.bad.length === 0 && v.n > 0, 'subgenre "' + subName + '" alone — every row carries it', v.bad.length ? v.bad.join(', ') : v.top);
+  await x('window.__xp.clear()'); await settle();
+  const dup = await x(`(() => { const R = window.ROTATION, norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ''), m = new Map(); R.SUBS.forEach(s => { const k = norm(s.name); if (!m.has(k)) m.set(k, []); m.get(k).push(s.name); }); return [...m.values()].filter(a => a.length > 1).map(a => a.join(' = ')); })()`);
+  check(dup.length === 0, 'no subgenre is listed twice under two spellings', dup.length + ' pairs: ' + dup.join(' · '));
+
+  console.log('== mood');
+  // The mood lens says "tap a quadrant to filter". Press a quadrant the way the page would receive it
+  // (a click on the quadrant's own rect — no pointer, so the fisheye cannot slide a dot underneath
+  // and turn the press into "open this artist") and see whether a mood filter appears.
+  for (const grain of ['artists', 'subgenres']) {
+    await x("window.__xp.lens('mood')"); await x("window.__xp.lens('" + grain + "')"); await settle(3000);
+    const cap = await x("[...document.querySelectorAll('.xp-chartwrap .r-mono')].map(e => e.textContent).join(' ').replace(/\\s+/g, ' ').trim()");
+    await x("(() => { const r = [...document.querySelectorAll('.xp-chartwrap svg rect')].find(e => e.querySelector('title')); if (r) r.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()"); await settle(600);
+    const z = await x("(location.hash.match(/m=([a-z-]+)/) || [])[1] || ''");
+    if (/quadrant/.test(cap)) check(!!z, 'mood × ' + grain + ' — the caption\'s "tap a quadrant" does something', 'caption: "' + cap.slice(0, 90) + '" · pressing a quadrant sets no filter: the quadrants have no click handler');
+    else say('info', 'mood × ' + grain + ' caption: "' + cap.slice(0, 90) + '"');
+    if (z) { await x('window.__xp.clear()'); await settle(); }
+  }
+  await shot('02-mood');
+  // the filter still exists and can arrive through a link: does the list honour it?
+  await load('explore/m=dark-calm');
+  v = await x(`(() => { const R = window.ROTATION, z = 'dark-calm', rows = window.__xp.rows(); const zoneOf = (af) => (af[1] >= 0.5 ? 'bright' : 'dark') + '-' + (af[0] >= 0.5 ? 'intense' : 'calm');
+    const out = rows.filter(r => { const a = window.__xp.rec(r.name), af = a && R.AUDIO[a.id]; return !af || zoneOf(af) !== z; }).map(r => r.name);
+    const pool = R.EXPLORE.filter(a => R.AUDIO[a.id] && zoneOf(R.AUDIO[a.id]) === z).length;
+    return { act: window.__xp.active(), out, n: rows.length, names: window.__xp.names(16), pool }; })()`);
+  check(v.out.length === 0, 'a mood filter (#explore/m=dark-calm) — every listed artist is in that quadrant', v.out.length + ' of ' + v.n + ' listed artists are outside it (' + v.out.slice(0, 4).join(', ') + '…) while the active chip reads "' + v.act.join(' · ') + '"; the list is ' + (v.names === base ? 'IDENTICAL to the unfiltered one' : 'different from the unfiltered one') + ' — ' + v.pool + ' artists are actually in that quadrant');
+  await x("window.__xp.tab('tracks')"); await settle(900);
+  const tr = await x(`(() => { const R = window.ROTATION, rows = window.__xp.rows(); const out = rows.filter(r => { const a = window.__xp.rec(r.sub), af = a && R.AUDIO[a.id]; return !af || ((af[1] >= 0.5 ? 'bright' : 'dark') + '-' + (af[0] >= 0.5 ? 'intense' : 'calm')) !== 'dark-calm'; }).length; return { out, n: rows.length, top: window.__xp.rows().slice(0, 3).map(q => q.name + ' — ' + q.sub).join(' | ') }; })()`);
+  check(tr.out === 0, 'the same mood filter on the tracks tab', tr.out + ' of ' + tr.n + ' rows outside the quadrant · ' + tr.top);
+  await shot('02-mood-url');
+  await load('explore');
+  console.log('== lenses');
+  for (const [lens, grain] of [['texture', 'subgenres'], ['texture', 'artists'], ['mood', 'subgenres'], ['mood', 'artists'], ['attributes', 'subgenres'], ['attributes', 'artists']]) {
+    const ms1 = await timed(`window.__xp.lens('${lens}')`); const ms2 = await timed(`window.__xp.lens('${grain}')`);
+    await settle(2600);
+    const st = await x(`(() => { const s = document.querySelector('.xp-chartwrap svg'); return { dots: document.querySelectorAll('.xp-chartwrap svg circle').length, cap: (document.querySelector('.xp-chartwrap .r-mono, .xp-attr-info') || {}).textContent || '', bad: [...document.querySelectorAll('.xp-chartwrap svg *')].filter(e => [...e.attributes].some(a => /NaN|undefined/.test(a.value))).length }; })()`);
+    check(st.dots > 20 && st.bad === 0, lens + ' × ' + grain + ' draws', st.dots + ' marks · switch took ' + ms1 + ' + ' + ms2 + ' ms' + (st.bad ? ' · ' + st.bad + ' malformed SVG attributes' : ''));
+    await shot('03-lens-' + lens + '-' + grain);
+  }
+  await x("window.__xp.lens('attributes')"); await x("window.__xp.lens('artists')"); await settle(2500);
+  // a dot, with the real mouse: hover then click
+  const dot = await x(`(() => { const s = document.querySelector('.xp-chartwrap svg'), r = s.getBoundingClientRect(); const ds = [...s.querySelectorAll('circle')].map(c => c.getBoundingClientRect()).filter(b => b.width > 4 && b.left > r.left + 60 && b.right < r.right - 60 && b.top > r.top + 40 && b.bottom < r.bottom - 60); const b = ds[Math.floor(ds.length / 3)]; return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, n: ds.length } : null; })()`);
+  if (dot) {
+    // the readout is the line that at rest says "hover a dot for its values": remember that box, not a class
+    const before = await x(`(() => { const e = [...document.querySelectorAll('.xp-chartwrap span')].find(q => /^(hover|tap) a dot/.test(q.textContent.trim())); window.__xpRO = e ? e.parentElement.parentElement : null; return e ? window.__xpRO.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120) : ''; })()`);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dot.x, y: dot.y, pointerType: 'mouse' }); await settle(500);
+    const hov = await x(`(() => { const e = window.__xpRO; if (!e || !e.isConnected) return null; const r = e.getBoundingClientRect(); return { text: e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120), dist: Math.round(Math.hypot((r.left + r.right) / 2 - ${dot.x}, (r.top + r.bottom) / 2 - ${dot.y})), onScreen: r.top >= 0 && r.bottom <= innerHeight, label: [...document.querySelectorAll('.xp-chartwrap svg text')].some(t => { const q = t.getBoundingClientRect(); return Math.hypot(q.left + q.width / 2 - ${dot.x}, q.top + q.height / 2 - ${dot.y}) < 40; }) }; })()`);
+    check(hov && hov.text && hov.text !== before, 'hovering a dot reads it out', hov ? '"' + hov.text + '" · the readout line is ' + hov.dist + 'px from the pointer' + (hov.onScreen ? ', on screen' : ' and OFF SCREEN') + (hov.label ? ' · a name label also appears at the dot' : ' · nothing appears at the dot itself') : 'no readout found');
+    await shot('04-dot-hover');
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dot.x, y: dot.y, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await settle(700);
+    const pick = await x(`({ notes: window.__xp.notes(), rows: window.__xp.rows().length, names: window.__xp.names(3), active: window.__xp.active() })`);
+    const note = pick.notes.find(n => /brushed|picked/.test(n)) || '';
+    check(pick.rows >= 1 && pick.rows < 16, 'clicking a dot filters the list to it', pick.rows + ' rows: ' + pick.names + ' · note: "' + note.slice(0, 90) + '"');
+    check(!/\b1 artists\b|\b1 subgenres\b/.test(note), 'the note counts one thing in the singular', '"' + note.slice(0, 70) + '"');
+    check(pick.active.length > 0, 'a chart selection shows among the active filters (so "clear all" and the chip row know about it)', 'active chips: [' + pick.active.join(', ') + '] while the list is filtered to ' + pick.rows + ' row(s)');
+    await x('window.__xp.clear()'); await settle();
+    const still = await x('window.__xp.rows().length');
+    if (still < 16) { say('info', '"clear all" is not on the page when only a chart selection is active; clicking the dot again to release it'); await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await settle(600); }
+  } else say('info', 'no dot found to hover');
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, pointerType: 'mouse' });
+
+  console.log('== sort');
+  await x('window.scrollTo(0, 0)');
+  for (const [lab, key] of [['energy', 'energy'], ['mood', 'valence'], ['tempo', 'tempo'], ['loud', 'loud'], ['popularity', 'pop'], ['most mine', 'mine'], ['discovered', 'disc'], ['span', 'span'], ['vintage', 'vintage']]) {
+    await x(`window.__xp.chip('${lab}', '.xp-td-sort')`); await settle();
+    v = await x(`(() => { const R = window.ROTATION, rows = window.__xp.rows(); const idx = { energy: 0, valence: 1, tempo: 3, loud: 9, pop: 7 }[${JSON.stringify(key)}];
+      const val = (r) => { const a = window.__xp.rec(r.name); if (!a) return null; if (idx !== undefined) { const af = R.AUDIO[a.id]; return af ? af[idx] : null; } return ${JSON.stringify(key)} === 'mine' ? (a.l > 0 ? a.plays / a.l : null) : ${JSON.stringify(key)} === 'disc' ? a.fd : ${JSON.stringify(key)} === 'span' ? a.sd : a.d; };
+      const vs = rows.map(val); let mono = true, dirn = 0; for (let i = 1; i < vs.length; i++) { if (vs[i] == null || vs[i - 1] == null) { mono = false; break; } const d = Math.sign(vs[i - 1] - vs[i]); if (d && !dirn) dirn = d; if (d && d !== dirn) { mono = false; break; } }
+      return { mono, dirn, first: rows[0], last: rows[rows.length - 1], plays: rows.slice(0, 5).map(r => (window.__xp.rec(r.name) || {}).plays), hint: window.__xp.notes().join(' · ').slice(0, 110), flip: [...document.querySelectorAll('.xp-td-sort .xp-chip')].map(e => e.textContent.trim()).filter(t => /^[▼▲]/.test(t)).join('') }; })()`);
+    check(v.mono, 'sort by ' + lab + ' is in order by the data', (v.first.name + ' ' + v.first.val + ' … ' + v.last.name + ' ' + v.last.val) + ' · top five have ' + v.plays.join('/') + ' plays · ' + (v.flip || 'no flip button') + ' · "' + v.hint + '"');
+  }
+  await shot('05-sort-vintage');
+  await x("window.__xp.chip('plays', '.xp-td-sort')"); await settle();
+  const sortHash = await x("(() => { window.__xp.chip('energy', '.xp-td-sort'); return new Promise(r => setTimeout(() => r(location.hash), 400)); })()");
+  check(/so=|sort|snd/.test(sortHash), 'the sort is in the URL', 'hash is "' + sortHash + '" with the energy sort on');
+  const sortChip = await x('window.__xp.active()');
+  say('info', 'with a sort on, the active-filter row shows [' + sortChip.join(', ') + '] (a sort is not a filter, but it does drop artists without that data)');
+  await x("window.__xp.chip('plays', '.xp-td-sort')"); await settle();
+
+  console.log('== era');
+  const era = await x(`(() => { const segs = [...document.querySelectorAll('.xp-decseg')]; return { n: segs.length, labelled: segs.filter(s => s.textContent.trim()).length, titles: segs.map(s => (s.getAttribute('title') || '').split(' — ')[0]), widths: segs.map(s => Math.round(s.getBoundingClientRect().width)) }; })()`);
+  check(era.labelled === era.n, 'every era block says which decade it is', era.labelled + ' of ' + era.n + ' blocks carry a label; the rest are slivers ' + era.widths.filter((w, i) => i < era.n - era.labelled).join('/') + 'px wide readable only through a hover title: ' + era.titles.slice(0, era.n - era.labelled).join(' · '));
+  const eraIdx = era.n - 2;
+  await x(`document.querySelectorAll('.xp-decseg')[${eraIdx}].click()`); await settle(800);
+  v = await x(`(() => { const R = window.ROTATION, F = window.ROTATION_FILTER, M = window.ROTATION_MEDIA; const rd = +(location.hash.match(/rd=(\\d+)/) || [])[1]; const rows = window.__xp.rows();
+    // each listed artist: share of their matched-track plays released in the decade
+    const tot = new Map(), hit = new Map(); for (const row of M.tracks) { const an = M.artists[row[1]] || '', id = (R.idForName && R.idForName(an)) || R.slug(an); tot.set(id, (tot.get(id) || 0) + row[2]); const f = F.t[R.slug(an) + '~' + R.slug(row[0])]; if (f && f[1] >= rd && f[1] <= rd + 9) hit.set(id, (hit.get(id) || 0) + row[2]); }
+    const sh = rows.map(r => { const a = window.__xp.rec(r.name); const id = a && a.id; return { name: r.name, share: tot.get(id) ? Math.round((hit.get(id) || 0) / tot.get(id) * 100) : null }; });
+    return { rd, n: rows.length, low: sh.filter(q => q.share != null && q.share < 20).map(q => q.name + ' ' + q.share + '%'), thin: sh.filter(q => q.share != null && q.share < 50).length, eg: sh.slice(0, 4).map(q => q.name + ' ' + q.share + '%').join(' · '), yearBar: document.querySelectorAll('.xp-decseg').length, note: window.__xp.notes().join(' · '), active: window.__xp.active() }; })()`);
+  check(v.low.length === 0 && v.n > 0, 'era ' + v.rd + 's — every listed artist clears the 20% rule', v.low.length ? v.low.join(' | ') : v.eg);
+  say('info', v.thin + ' of the ' + v.n + ' listed artists have under half their plays in the ' + v.rd + 's (the rule is 20%), and each row still shows the artist\'s ALL-TIME play count, not their plays of ' + v.rd + 's music');
+  check(/20%|share|fit/.test(v.note), 'the page says what an era filter keeps', v.note ? '"' + v.note.slice(0, 120) + '"' : 'with only an era selected no note explains the rule (the themes note carries it; an era alone prints nothing)');
+  await shot('06-era');
+  await x('window.__xp.clear()'); await settle();
+
+  console.log('== themes and register');
+  const th = await x(`(() => { const c = [...document.querySelectorAll('.xp-td-themes')][0].querySelectorAll('.xp-chip'); return { n: c.length, first: c[0].textContent.trim(), title: c[0].getAttribute('title') }; })()`);
+  await x(`window.__xp.chip(${JSON.stringify(th.first)}, '.xp-td-themes')`); await settle(900);
+  v = await x(`({ names: window.__xp.names(5), n: window.__xp.rows().length, note: window.__xp.notes().join(' · '), chips: [...document.querySelectorAll('.xp-td-themes')][0].querySelectorAll('.xp-chip').length, hash: location.hash })`);
+  check(v.n > 0 && v.names !== base.split(' | ').slice(0, 5).join(' | '), 'theme "' + th.first + '" changes the list', v.names + ' · "' + v.note.slice(0, 80) + '"');
+  say('info', 'theme chips carry their size only as a hover title ("' + th.title + '"): ' + th.n + ' chips, no visible counts, and the count is of tracks in the whole library, not in the current slice');
+  await x('window.__xp.clear()'); await settle();
+  const rg = await x(`(() => { const c = [...document.querySelectorAll('.xp-td-themes')][1].querySelectorAll('.xp-chip'); return c[0].textContent.trim(); })()`);
+  await x(`window.__xp.chip(${JSON.stringify(rg)}, '.xp-td-themes')`); await settle(700);
+  v = await x(`(() => { const REG = ['anguished', 'bittersweet', 'bleak', 'tender', 'angry', 'defiant', 'joyful', 'neutral', 'bitter']; const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || REG[a.rg] !== ${JSON.stringify(rg)}; }).map(r => r.name); return { bad, n: rows.length, top: window.__xp.names(4) }; })()`);
+  check(v.bad.length === 0 && v.n > 0, 'register "' + rg + '" — every row has it as its dominant register', v.bad.length ? v.bad.join(', ') : v.top);
+  await x('window.__xp.clear()'); await settle();
+
+  console.log('== search');
+  await x(`(() => { const e = document.querySelector('.xp-search input'); e.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'melt'); e.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle(600);
+  const sr = await x(`[...document.querySelectorAll('.xp-search-item')].map(e => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 40)).slice(0, 8)`);
+  check(sr.length > 0, 'the search box finds things', sr.join(' | '));
+  await shot('07-search');
+  if (sr.length) {
+    await x("document.querySelector('.xp-search-item').click()"); await settle(700);
+    v = await x(`({ n: window.__xp.rows().length, names: window.__xp.names(3), active: window.__xp.active(), hash: location.hash })`);
+    check(v.n >= 1 && v.n <= 3 && v.active.some(a => /artist/.test(a)), 'picking a result narrows the page to that artist', v.names + ' · ' + v.active.join(', '));
+    check(/p=|pick|a=/.test(v.hash), 'a searched artist is in the URL', 'hash is "' + v.hash + '" with an artist picked');
+    await x('window.__xp.clear()'); await settle();
+  }
+
+  console.log('== the URL');
+  await x("window.__xp.chip(\"'19\")"); await x("document.querySelectorAll('.xp-fam-head')[1].click()"); await x("window.__xp.tab('albums')"); await settle(900);
+  const want = await x(`({ hash: location.hash, names: window.__xp.names(8), active: window.__xp.active().sort().join(' · ') })`);
+  await load(want.hash.slice(1));
+  const got = await x(`({ hash: location.hash, names: window.__xp.names(8), active: window.__xp.active().sort().join(' · ') })`);
+  check(got.names === want.names && got.active === want.active, 'a slice survives a reload from its URL', want.hash + ' → ' + (got.names === want.names ? 'same rows' : 'DIFFERENT rows: ' + got.names.slice(0, 80)) + ' · ' + got.active);
+  await x('window.__xp.clear()'); await x("window.__xp.tab('artists')"); await settle();
+
+  console.log('== play the decade');
+  await x("document.querySelector('.xp-play').click()"); await settle(2200);
+  const p1 = await x("location.hash"); await settle(1800); const p2 = await x("location.hash");
+  await x("document.querySelector('.xp-play').click()"); await settle(300);
+  check(p1 !== p2 && /y=\d{4}/.test(p1), 'play the decade steps through the years', p1 + ' → ' + p2);
+  await x('window.__xp.clear()'); await settle();
+
+  if (W < 700) {
+    console.log('== phone');
+    const ph = await x(`(() => { const sc = (sel) => { const e = document.querySelector(sel); return e ? (e.scrollWidth > e.clientWidth + 1 ? 'scrolls' : 'fits') : 'missing'; }; const fam = document.querySelector('.xp-famgrid'); const fr = fam.getBoundingClientRect(); const cards = [...fam.children]; const svg = document.querySelector('.xp-chartwrap svg').getBoundingClientRect();
+      const small = [...document.querySelectorAll('.xp .xp-chip, .xp .r-seg button, .xp-sub-row, .xp-decseg')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && r.height < 24; }).length;
+      return { time: sc('.xp-chiprow-time'), sort: sc('.xp-td-sort .xp-chiprow'), fam: fam.scrollWidth > fam.clientWidth + 1 ? 'scrolls sideways (' + cards.length + ' cards, ' + Math.round(cards[0].getBoundingClientRect().width) + 'px each)' : 'stacks', chart: Math.round(svg.width) + 'x' + Math.round(svg.height), small, resize: !!document.querySelector('.xp-fam-resize') && getComputedStyle(document.querySelector('.xp-fam-resize')).display !== 'none', side: document.documentElement.scrollWidth - innerWidth }; })()`);
+    say('info', 'time chips ' + ph.time + ' · sort chips ' + ph.sort + ' · family cards ' + ph.fam + ' · chart ' + ph.chart + 'px · ' + ph.small + ' tap targets under 24px tall');
+    check(!ph.resize, 'the "drag to expand" handle is not offered where there is no mouse', 'it is on screen at ' + W + 'px, and it listens to mouse events only (mousedown / mousemove), so a finger cannot use it');
+    check(ph.side <= 1, 'no sideways page scroll', ph.side + 'px');
+  }
+
+  console.log('\n' + findings.length + ' finding(s)' + (errors.length ? ' · ' + errors.length + ' page error(s):' : ' · no page errors'));
+  for (const e of errors.slice(0, 6)) console.log('  ' + String(e).slice(0, 300));
+  cdp.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });
