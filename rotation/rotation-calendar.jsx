@@ -956,13 +956,31 @@ function CalendarView({ go, seed }) {
   // hovers were answered off screen. The tip says the same things as that line — the date, the
   // plays, who led, what the lens and the overlays have to say — beside the cell itself. It is
   // fixed-positioned from the cell's rect captured on pointerenter (mouse only), ignores the
-  // pointer, and is dropped on scroll, when that rect stops being true.
-  const tipOn = !!(hover && hover.tx != null);
+  // pointer, and FOLLOWS ITS CELL THROUGH A SCROLL.
+  // (First version captured the cell's rect on pointerenter and dropped the tip on scroll. Driven
+  // with a real wheel that failed at the one thing it was for: scroll down while pointing at the
+  // grid and the tip vanished, and it did not come back until the pointer crossed into another
+  // cell — a browser sends no new pointerenter for the cell it is already on. Fuad, same day:
+  // "the day tip on hover does not seem to really work".)
+  // So the tip keeps the cell ELEMENT, not a rect, and is positioned straight on the DOM from that
+  // element's live rect: after every render (layout effect, before paint) and on every scroll,
+  // with no state change — a scroll costs one getBoundingClientRect, not a re-render of the grid.
+  const hoverEl = React.useRef(null), tipRef = React.useRef(null);
+  const tipOn = !!(hover && hover.tip);
+  const placeTip = () => {
+    const el = hoverEl.current, t = tipRef.current; if (!el || !t) return;
+    const r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, below = r.top < 200;
+    t.style.left = Math.max(160, Math.min(r.left + r.width / 2, vw - 160)) + "px";
+    t.style.top = (below ? r.bottom + 9 : r.top - 9) + "px";
+    if (below) t.setAttribute("data-below", "true"); else t.removeAttribute("data-below");
+    // a cell scrolled under the header or off the bottom takes its tip with it
+    t.style.visibility = r.bottom < 70 || r.top > vh - 20 ? "hidden" : "visible";
+  };
+  React.useLayoutEffect(() => { if (tipOn) placeTip(); });
   React.useEffect(() => {
     if (!tipOn) return;
-    const off = () => setHover(h => (h && h.tx != null ? { ...h, tx: null } : h));
-    window.addEventListener("scroll", off, true);
-    return () => window.removeEventListener("scroll", off, true);
+    window.addEventListener("scroll", placeTip, true); window.addEventListener("resize", placeTip);
+    return () => { window.removeEventListener("scroll", placeTip, true); window.removeEventListener("resize", placeTip); };
   }, [tipOn]);
   // the year box follows the pointer's column and must not outlive it: a scroll, or a tap anywhere
   // off the column on a touch screen (where nothing ever "leaves"), puts it away
@@ -1348,10 +1366,9 @@ function CalendarView({ go, seed }) {
           block with its share and its change. Fixed-positioned beside the column, pointer-events
           none, so it can never sit between the pointer and the thing it describes. */}
       {tipOn ? (() => {
-        const vw = window.innerWidth, below = hover.ty < 200, cx = Math.max(160, Math.min(hover.tx, vw - 160));
         const ln = hover.count ? lensNote(hover.y, hover.d) : null;
         return (
-          <div className="tl-tip" data-below={below || undefined} style={{ left: cx, top: below ? hover.tb + 9 : hover.ty - 9 }}>
+          <div className="tl-tip" ref={tipRef}>
             <div className="tl-tip-h"><b>{fmtDate(dateOf(hover.y, hover.d))}</b><span>{hover.count ? fmt(hover.count) + (hover.count === 1 ? " play" : " plays") : "quiet"}</span></div>
             {hover.count && hover.top ? <div className="tl-tip-l">mostly <b>{hover.top[0]}</b>{hover.top[1] ? " (" + hover.top[1] + ")" : ""}</div> : null}
             {ln ? <div className="tl-tip-l" style={{ color: "oklch(0.82 0.12 " + (ln.hue != null ? ln.hue : 265) + ")" }}>{ln.txt}</div> : null}
@@ -1372,10 +1389,13 @@ function CalendarView({ go, seed }) {
         const cur = themeOn ? gTheme : gFam, top = list.slice(0, small ? 7 : 10), mx = top[0].pct || 1;
         // the box is about 170px of text plus 21 per row; the bottom dock (scrubber, and on a phone the
         // peeked popup) takes the last 110 / 200px of the screen
-        const left = Math.max(8, Math.min(mixHover.left - BW - 14, vw - BW - 8)), topPx = Math.max(64, Math.min(mixHover.top - 24, vh - (small ? 200 : 110) - 170 - top.length * 21));
+        // to the RIGHT of the column when the screen has the room (Fuad 2026-12-16), so the box never covers
+        // the year it describes; on a narrow screen, where it cannot fit there, to the left
+        const fitsRight = mixHover.right + 14 + BW <= vw - 8;
+        const left = fitsRight ? mixHover.right + 14 : Math.max(8, Math.min(mixHover.left - BW - 14, vw - BW - 8)), topPx = Math.max(64, Math.min(mixHover.top - 24, vh - (small ? 200 : 110) - 170 - top.length * 21));
         const pt = (v) => (v >= 10 ? Math.round(v) : v.toFixed(1));
         return (
-          <div className="tl-yrbox" style={{ left, top: topPx, width: BW }}>
+          <div className="tl-yrbox" data-side={fitsRight ? "right" : "left"} style={{ left, top: topPx, width: BW }}>
             <div className="tl-yrbox-h">{y} · {themeOn ? "themes" : "genres"}</div>
             <p className="tl-yrbox-c">
               <em style={{ color: "oklch(0.84 0.12 " + lead.hue + ")" }}>{lead.name}</em> {themeOn ? "ran through" : "led with"} {pt(lead.pct)}%{themeOn ? " of the read plays" : ""}.
@@ -1432,8 +1452,9 @@ function CalendarView({ go, seed }) {
                     onPointerEnter={(e) => {
                       // a mouse also gets the day tip, anchored to this cell; a finger does not (its tap
                       // opens the overview, and a tip would sit under the thumb)
-                      const r = e.pointerType === "mouse" ? e.currentTarget.getBoundingClientRect() : null;
-                      setHover({ y, d, count: cv, top: selArr ? null : (Y.tops[d] || null), tx: r ? r.left + r.width / 2 : null, ty: r ? r.top : 0, tb: r ? r.bottom : 0 });
+                      const mouse = e.pointerType === "mouse";
+                      hoverEl.current = mouse ? e.currentTarget : null;
+                      setHover({ y, d, count: cv, top: selArr ? null : (Y.tops[d] || null), tip: mouse });
                     }}
                     onClick={() => pick(y, d)} />;
                 })}
@@ -1457,7 +1478,7 @@ function CalendarView({ go, seed }) {
                   /* the column is one hover target (a 9px strip is no target at all, so a clear
                      rect widens it); the breakdown box reads from mixHover. Each block still
                      takes its own click. */
-                  return <g className="tl-yr" onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMixHover({ y, left: r.left, top: r.top }); }}
+                  return <g className="tl-yr" onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMixHover({ y, left: r.left, right: r.right, top: r.top }); }}
                     onPointerLeave={(e) => { if (e.pointerType !== "touch") setMixHover(null); }}>
                     <rect className="tl-yr-hit" x={x0 - 4} y={gy} width={17} height={rowH} fill="transparent" />
                     {rows.map(([fi, n]) => {
@@ -1815,7 +1836,7 @@ function CalendarView({ go, seed }) {
         .tl-also-row > .tl-ring, .tl-also-row > .tl-dot { margin-top: 5px; }
         .tl-also-d { padding-top: 3px; }
         /* the day tip */
-        .tl-tip { position: fixed; z-index: 61; pointer-events: none; width: max-content; max-width: 300px; box-sizing: border-box; transform: translate(-50%, -100%);
+        .tl-tip { position: fixed; left: 0; top: 0; visibility: hidden; z-index: 61; pointer-events: none; width: max-content; max-width: 300px; box-sizing: border-box; transform: translate(-50%, -100%);
           padding: 9px 12px 10px; background: var(--bg-2, var(--bg)); border: 1px solid var(--rule-2, var(--rule)); border-radius: 9px;
           box-shadow: 0 12px 34px oklch(0 0 0 / .55); font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
         .tl-tip[data-below] { transform: translate(-50%, 0); }

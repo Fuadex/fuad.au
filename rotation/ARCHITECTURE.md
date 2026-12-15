@@ -1055,6 +1055,8 @@ breakdown of genres or themes").** Hovering a year's mix column (tapping it, on 
 card beside it: one sentence — who led, who rose and who fell most against the year before — then
 up to ten blocks (seven on a phone) with a hollow bar, the share, and the change in points on the
 previous year. Themes say their share is of read plays and print that year's read coverage.
+It opens to the **right** of the column when the screen has room (so it never covers the year it
+describes) and to the left when it does not, as on a phone.
 `mixHover` holds the column's screen position; the card is `position: fixed` (the heat card
 scrolls sideways and would clip it) and `pointer-events: none`, so it cannot sit between the
 pointer and its column. It closes on leave, on scroll, and on a tap anywhere off a column. The
@@ -1064,8 +1066,12 @@ column's blocks keep their click (isolate that family or theme).
 the lower years was answered off screen (Fuad: it shows "when you're scrolled at the top but not when
 you scroll down"). A mouse hover now also opens a small card beside the cell — the date and plays,
 who led the day, the lens's clause, and the overlays' lines — above the cell, or below it near the
-top of the screen. The cell's screen rect is captured on `pointerenter` into `hover.tx/ty/tb`; the
-card is `position: fixed`, ignores the pointer, and is dropped on scroll. **Mouse only**: a finger's
+top of the screen. The card keeps the cell **element** (`hoverEl`), not a rect, and `placeTip` sets
+its position straight on the DOM from that element's live rect: after every render (layout effect)
+and on every scroll, with no state change, so a scroll costs one `getBoundingClientRect` and not a
+re-render of the grid. The first version captured a rect on `pointerenter` and dropped the card on
+scroll; with a real wheel that lost the card exactly when it was needed, because a browser sends no
+new `pointerenter` for the cell the pointer is already on. **Mouse only**: a finger's
 tap opens the period overview, and a tip would sit under the thumb. The readout line stays where it
 was and still fills in on a tap.
 

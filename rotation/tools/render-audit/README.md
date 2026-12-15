@@ -41,7 +41,7 @@ which would take the owner's own browser with it.
 | `checks.js` | console errors and exceptions · failed and 4xx/5xx requests · broken images · `NaN`/`undefined` in any SVG attribute, zero-size charts · elements past the viewport or their section · rows clipped by ellipsis · text nodes reading `undefined`/`NaN` · section and chapter counts, per-section heights, the rail's box |
 | `shots.js` | captures every `.st-feed section` to `<dir>/<slug>.png` with animations frozen at their end state — in place, one section-sized viewport at a time (see the fourth trap) |
 | `interact.js` | clicks the year/pair navs nine times and reports whether the section height or chart position moved; hovers the first link row of each section and reports the ones that do not visibly respond |
-| `lens.js` | the Time page (`#calendar`): the default view fetches no lens data; picking Genre fetches it once and recolours the grid; a family pick unfolds subgenres and dims the rest; the popup carries the genre strip and filtered lists; Themes fetches its own file once, and isolating a theme fetches `theme-songs.js` and filters the popup; on a phone the family, subgenre and theme rows scroll sideways; the Gigs overlay rings show nights with no fetch and no change to a cell colour, the Culture overlay fetches its file once, a kind switches off, the hover line and popup name what was seen, and the marks stay on top of a lens; each overlay states what it found, the popup rows carry the soundtrack and what played after, and the soundtrack filter narrows the dots; hovering a year's mix column opens the breakdown box inside the viewport and leaving closes it; with the page scrolled down, a mouse hover puts the day tip beside the cell and a scroll drops it; back on Plays the grid is colour-for-colour what it was; a hover still fits in a frame. Exits non-zero on a failure or a page error |
+| `lens.js` | the Time page (`#calendar`): the default view fetches no lens data; picking Genre fetches it once and recolours the grid; a family pick unfolds subgenres and dims the rest; the popup carries the genre strip and filtered lists; Themes fetches its own file once, and isolating a theme fetches `theme-songs.js` and filters the popup; on a phone the family, subgenre and theme rows scroll sideways; the Gigs overlay rings show nights with no fetch and no change to a cell colour, the Culture overlay fetches its file once, a kind switches off, the hover line and popup name what was seen, and the marks stay on top of a lens; each overlay states what it found, the popup rows carry the soundtrack and what played after, and the soundtrack filter narrows the dots; hovering a year's mix column opens the breakdown box inside the viewport and leaving closes it; with the page scrolled down, a REAL mouse move (`Input.dispatchMouseEvent`) puts the day tip at the pointer and it is still there after a real wheel scroll and a one-pixel nudge; back on Plays the grid is colour-for-colour what it was; a hover still fits in a frame. Exits non-zero on a failure or a page error |
 | `themeyears.js` | Stories' Themes through the years: the songs file is not fetched until the grid is touched; a hover fills the readout and the readout is inside the viewport (run it on a short screen — 620px — so the readout's resting place is below the fold); a click opens the pinned panel with a bar per year and the songs with their readings; a bar walks the year; close puts it away. Also: the rail draws no freshness dots |
 | `toggles.js` | presses every `.st-more` once and again; reports any list that does not grow, or does not return to its resting length. Exits non-zero on a failure or a page error |
 
@@ -60,6 +60,15 @@ which would take the owner's own browser with it.
   Blocking `resize` does not help; the remount arrives through `matchMedia`. `shots.js` therefore
   sets the viewport as tall as each section, scrolls the section into it, measures it there and
   captures it in place. If you write a new capturing script, do the same.
+
+## Test hovers with the browser's own mouse
+
+A synthetic `PointerEvent` dispatched on an element proves the handler runs. It does not prove the
+interaction works: the day tip on the Time page passed every synthetic check and failed with a real
+mouse, because a wheel scroll changes what is under a pointer that never moved and the browser's
+event sequence for that is not the one a test invents. For anything a reader does with a pointer —
+hover, then scroll, then nudge — drive `Input.dispatchMouseEvent` (`mouseMoved`, `mouseWheel`) and
+assert on what is on screen afterwards.
 
 ## Writing patch scripts
 

@@ -19,7 +19,7 @@
 //      block; the overlays state what they found (one sentence each), the popup rows carry the
 //      soundtrack and what played after, and the soundtrack filter narrows the dots;
 //  12. with the page scrolled well down, hovering a day with a mouse puts the day tip beside the
-//      cell, inside the viewport; a scroll drops it.
+//      cell, inside the viewport, and it is still at the pointer after a real wheel scroll.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
@@ -80,7 +80,8 @@ const fs = require('fs'), path = require('path');
     await cdp.sleep(350);   // let any scroll event from the step before land first: a scroll closes the box, by design
     await cdp.eval(`(() => { const g = document.querySelectorAll('.tl-yr')[3]; g.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); g.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false, pointerType: 'mouse' })); })()`);
     await cdp.sleep(350);
-    const b = await cdp.eval(`(() => { const e = document.querySelector('.tl-yrbox'); if (!e) return null; const r = e.getBoundingClientRect(); return { rows: e.querySelectorAll('.tl-yrbox-r').length, claim: e.querySelector('.tl-yrbox-c').textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+    const b = await cdp.eval(`(() => { const e = document.querySelector('.tl-yrbox'); if (!e) return null; const r = e.getBoundingClientRect(); return { rows: e.querySelectorAll('.tl-yrbox-r').length, claim: e.querySelector('.tl-yrbox-c').textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height), side: e.getAttribute('data-side'), room: innerWidth - document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().right >= r.width + 22, clear: r.left >= document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().right || r.right <= document.querySelectorAll('.tl-yr')[3].getBoundingClientRect().left }; })()`);
+    if (b) expect(b.clear && (b.side === 'right') === b.room, label + ' year box sits to the ' + b.side + ' of its column (room on the right: ' + b.room + ') and clear of it');
     expect(b && b.rows >= 5 && b.inside, label + ' year box: ' + (b ? b.rows + ' rows, ' + b.w + 'x' + b.h + (b.inside ? '' : ' OUTSIDE THE VIEWPORT') + ' — "' + b.claim.trim().slice(0, 110) + '"' : 'did not open'));
     await shot('box-' + label);
     await cdp.eval(`(() => { const g = document.querySelectorAll('.tl-yr')[3]; g.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: document.body })); g.dispatchEvent(new PointerEvent('pointerleave', { bubbles: false, pointerType: 'mouse' })); })()`);
@@ -88,24 +89,36 @@ const fs = require('fs'), path = require('path');
     expect((await cdp.eval("document.querySelectorAll('.tl-yrbox').length")) === 0, label + ' year box closes when the pointer leaves');
   };
   await yearBox('genre');
-  // the day tip: scroll well down (the readout line is then off screen), hover a visible cell with a mouse
-  await cdp.eval('window.scrollTo(0, 900)');
-  await cdp.sleep(500);
-  const tip = await cdp.eval(`(async () => {
-    const cells = [...document.querySelectorAll('.cal-heatleft svg > g > rect')].filter(r => { const b = r.getBoundingClientRect(); return /^oklch/.test(r.getAttribute('fill') || '') && b.top > 260 && b.bottom < innerHeight - 200 && b.left > 0 && b.right < innerWidth; });
-    const c = cells[Math.floor(cells.length / 2)]; if (!c) return { none: true };
-    c.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); c.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false, pointerType: 'mouse' }));
-    await new Promise(q => setTimeout(q, 300));
-    const e = document.querySelector('.tl-tip'); if (!e) return { missing: true };
-    const r = e.getBoundingClientRect(), cr = c.getBoundingClientRect(), line = document.querySelector('.cal-detail').getBoundingClientRect();
-    return { text: e.textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, gap: Math.round(Math.min(Math.abs(r.bottom - cr.top), Math.abs(r.top - cr.bottom))), lineOnScreen: line.bottom > 70 && line.top < innerHeight };
-  })()`);
+  // THE DAY TIP, WITH REAL INPUT. Synthetic pointer events passed a version that a real mouse broke:
+  // a wheel scroll dropped the tip and nothing brought it back. So this drives the browser's own
+  // mouse — move onto a cell, wheel the page, nudge a pixel — and asks each time whether a tip is
+  // on screen within reach of the pointer.
   if (W >= 700) {
-    expect(tip && tip.text && tip.inside && tip.gap <= 14, 'day tip beside the cell with the page scrolled down' + (tip && tip.text ? ' (' + tip.gap + 'px from it, readout line ' + (tip.lineOnScreen ? 'on' : 'off') + ' screen): "' + tip.text.slice(0, 110) + '"' : ': ' + JSON.stringify(tip)));
-    await shot('tip');
-    await cdp.eval('window.scrollTo(0, 960)');
+    await cdp.eval('window.scrollTo(0, 900)');
+    await cdp.sleep(500);
+    const pt = await cdp.eval(`(() => { const cs = [...document.querySelectorAll('.cal-heatleft svg > g > rect')].filter(r => { const q = r.getBoundingClientRect(); return /^oklch/.test(r.getAttribute('fill') || '') && q.top > 300 && q.bottom < innerHeight - 260 && q.left > 0 && q.right < innerWidth; });
+      const q = cs[Math.floor(cs.length / 2)].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
+    const tipNear = () => cdp.eval(`(() => { const e = document.querySelector('.tl-tip'); if (!e || getComputedStyle(e).visibility !== 'visible') return null; const r = e.getBoundingClientRect();
+      return { text: e.textContent.slice(0, 80), inside: r.left >= 0 && r.top >= 60 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, dx: Math.round(Math.abs((r.left + r.right) / 2 - ${pt.x})), dy: Math.round(Math.min(Math.abs(r.bottom - ${pt.y}), Math.abs(r.top - ${pt.y}))),
+        lineOnScreen: document.querySelector('.cal-detail').getBoundingClientRect().bottom > 70 }; })()`);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pt.x, y: pt.y, pointerType: 'mouse' });
     await cdp.sleep(400);
-    expect((await cdp.eval("document.querySelectorAll('.tl-tip').length")) === 0, 'a scroll drops the tip');
+    let tip = await tipNear();
+    expect(tip && tip.inside && tip.dx <= 165 && tip.dy <= 24, 'real mouse, page scrolled down: the day tip is at the pointer' + (tip ? ' (' + tip.dx + ',' + tip.dy + 'px off; readout line ' + (tip.lineOnScreen ? 'on' : 'off') + ' screen): "' + tip.text + '"' : ': no tip'));
+    await shot('tip');
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: pt.x, y: pt.y, deltaX: 0, deltaY: 260 });
+    await cdp.sleep(900);
+    tip = await tipNear();
+    expect(tip && tip.inside && tip.dx <= 165 && tip.dy <= 24, 'after a wheel scroll with the pointer left where it is, a tip is still at the pointer' + (tip ? ' (' + tip.dx + ',' + tip.dy + 'px off): "' + tip.text + '"' : ': no tip'));
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pt.x + 1, y: pt.y + 1, pointerType: 'mouse' });
+    await cdp.sleep(300);
+    tip = await tipNear();
+    expect(tip && tip.inside && tip.dy <= 24, 'and after a one-pixel nudge');
+    await shot('tip-after-wheel');
+    // off the grid: gone
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 40, y: 400, pointerType: 'mouse' });
+    await cdp.sleep(300);
+    expect((await tipNear()) === null, 'the tip goes when the pointer leaves the grid');
   }
   await cdp.eval('window.scrollTo(0, 0)');
   await cdp.sleep(400);
