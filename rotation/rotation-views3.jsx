@@ -526,8 +526,25 @@ function ThemeWeb({ W, narrow, go }) {
 // bottom-right and the eye gets the whole migration at once. The strip above the columns is the
 // honesty row: how much of each year has a read at all. The outlined cell is the theme's peak.
 function ThemeYears({ TY, narrow, go }) {
-  const [hi, setHi] = React.useState(null);     // [theme index, year index]
+  // INTERACTION (2026-12-16, Fuad: "hovers do not seem to show anything… hovering and/or clicking
+  // on it [should show] something more that made sense, perhaps under the visualization").
+  // The grid always answered a hover — in one line under twenty-eight rows, off the bottom of the
+  // screen for anyone pointing at the top of it. Two changes:
+  //   · the readout STICKS to the bottom of the viewport for as long as the grid is on screen, and
+  //     the hovered cell's row, column and year light up, so a hover is answered where it is seen;
+  //   · a CLICK pins the cell and opens a panel under the grid: that theme across every year (bars
+  //     you can click to walk the years) and the songs that carried it in the pinned year, each
+  //     with its one-line reading. The songs come from the lazy theme-years.js, fetched the first
+  //     time the grid is touched.
+  const [hi, setHi] = React.useState(null);     // hovered cell: [theme index, year index]
+  const [pin, setPin] = React.useState(null);   // clicked cell — stays until clicked again or closed
   const [all, setAll] = React.useState(false);
+  const [want, setWant] = React.useState(false);
+  const [deep, setDeep] = React.useState(window.ROTATION_THEME_YEARS || null);
+  React.useEffect(() => {
+    if (!want || deep) return;
+    return window.ensureShard("theme-years.js", "ROTATION_THEME_YEARS", () => setDeep(window.ROTATION_THEME_YEARS || null));
+  }, [want]);
   const Y = TY.years, n = Y.length;
   const rows = React.useMemo(() => TY.themes.map((t, i) => {
     const tot = t.v.reduce((a, b) => a + b, 0) || 1;
@@ -535,7 +552,19 @@ function ThemeYears({ TY, narrow, go }) {
   }).sort((a, b) => a.com - b.com), [TY]);
   const shown = narrow && !all ? rows.slice(0, 10) : rows;
   const cols = { gridTemplateColumns: "repeat(" + n + ", minmax(0, 1fr))" };
-  const R = hi ? rows.find(r => r.i === hi[0]) : null;
+  const cur = hi || pin;                         // what the readout speaks about
+  const R = cur ? rows.find(r => r.i === cur[0]) : null;
+  const P = pin ? rows.find(r => r.i === pin[0]) : null;
+  const touch = (i, j) => { setHi([i, j]); if (!want) setWant(true); };
+  const press = (i, j) => { setPin(pin && pin[0] === i && pin[1] === j ? null : [i, j]); if (!want) setWant(true); };
+  // the songs behind one cell: { n, songs: [{ artist, title, id, means, plays }] }
+  const cellOf = (i, j) => {
+    const c = deep && deep.cells[i] && deep.cells[i][j]; if (!c) return null;
+    const songs = []; for (let k = 1; k < c.length; k += 2) { const sg = deep.songs[c[k]]; if (sg) songs.push({ artist: sg[0], title: sg[1], id: sg[2], means: sg[3], plays: c[k + 1] }); }
+    return { n: c[0], songs };
+  };
+  const curCell = cur ? cellOf(cur[0], cur[1]) : null, pinCell = pin ? cellOf(pin[0], pin[1]) : null;
+  const pct = (v) => (v / 10).toFixed(1);
   return (
     <div className="st-ty" onMouseLeave={() => setHi(null)}>
       <div className="st-ty-row st-ty-head">
@@ -548,14 +577,18 @@ function ThemeYears({ TY, narrow, go }) {
       {shown.map(r => {
         const h = ST_THEME_HUE(r.t);
         return (
-          <div key={r.t} className="st-ty-row" data-on={hi && hi[0] === r.i ? "true" : undefined}>
+          <div key={r.t} className="st-ty-row" data-on={cur && cur[0] === r.i ? "true" : undefined}>
             <span className="st-ty-name"><i style={{ background: "oklch(0.70 0.15 " + h + ")" }} />{r.t}</span>
             <div className="st-ty-cells" style={cols}>
-              {r.v.map((v, j) => (
-                <i key={j} onMouseEnter={() => setHi([r.i, j])} onClick={() => setHi([r.i, j])}
-                  style={{ background: "oklch(0.70 0.15 " + h + " / " + (0.05 + 0.85 * v / r.max).toFixed(2) + ")",
-                    boxShadow: j === r.pk ? "inset 0 0 0 1px oklch(0.88 0.09 " + h + ")" : hi && hi[0] === r.i && hi[1] === j ? "inset 0 0 0 1px var(--ink)" : undefined }} />
-              ))}
+              {r.v.map((v, j) => {
+                const isPin = pin && pin[0] === r.i && pin[1] === j, isHi = hi && hi[0] === r.i && hi[1] === j;
+                return (
+                  <i key={j} onMouseEnter={() => touch(r.i, j)} onClick={() => press(r.i, j)}
+                    data-col={cur && cur[1] === j && cur[0] !== r.i ? "true" : undefined}
+                    style={{ background: "oklch(0.70 0.15 " + h + " / " + (0.05 + 0.85 * v / r.max).toFixed(2) + ")",
+                      boxShadow: isPin ? "inset 0 0 0 1.5px var(--accent)" : isHi ? "inset 0 0 0 1px var(--ink)" : j === r.pk ? "inset 0 0 0 1px oklch(0.88 0.09 " + h + ")" : undefined }} />
+                );
+              })}
             </div>
             <span className="st-ty-now">{Math.round(r.v[n - 1] / 10)}%
               <small style={{ color: r.d > 0 ? "oklch(0.78 0.13 150)" : r.d < 0 ? "oklch(0.72 0.14 25)" : undefined }}>{r.d > 0 ? "+" : ""}{(r.d / 10).toFixed(1)}</small></span>
@@ -564,22 +597,57 @@ function ThemeYears({ TY, narrow, go }) {
       })}
       <div className="st-ty-row st-ty-axis">
         <span className="st-ty-name" />
-        <div className="st-ty-cells" style={cols}>{Y.map((y, j) => <span key={y}>{(n - 1 - j) % 2 === 0 ? "’" + String(y).slice(2) : ""}</span>)}</div>
+        <div className="st-ty-cells" style={cols}>{Y.map((y, j) => <span key={y} data-on={cur && cur[1] === j ? "true" : undefined}>{(n - 1 - j) % 2 === 0 || (cur && cur[1] === j) ? "’" + String(y).slice(2) : ""}</span>)}</div>
         <span className="st-ty-now">now<small>since</small></span>
       </div>
       {narrow && rows.length > 10 && (
         <button className="st-more" onClick={() => setAll(v => !v)} aria-expanded={all}>{all ? "show fewer" : "show all " + rows.length}</button>
       )}
-      <div className="st-ty-read">
+      {/* the readout — sticks to the bottom of the screen while the grid is in view */}
+      <div className="st-ty-read" data-live={R ? "true" : undefined}>
         {R ? (
           <>
-            <b>{Y[hi[1]]}</b> · <span style={{ color: "oklch(0.84 0.12 " + ST_THEME_HUE(R.t) + ")" }}>{R.t}</span> — on {(R.v[hi[1]] / 10).toFixed(1)}% of that year's read
-            plays{hi[1] === R.pk ? ", its peak" : ""}.
-            {R.song ? <> In {Y[R.pk]}, its biggest year, the song that carried it most was{" "}
-              <b className="st-inline-link" data-link={true} onClick={() => go("track", R.song.id)}>{R.song.title}</b> by {R.song.artist}.</> : null}
+            <b>{Y[cur[1]]}</b> · <span style={{ color: "oklch(0.84 0.12 " + ST_THEME_HUE(R.t) + ")" }}>{R.t}</span> — on {pct(R.v[cur[1]])}% of that year's read
+            plays{cur[1] === R.pk ? ", its peak" : <> (peak {pct(R.v[R.pk])}% in {Y[R.pk]})</>}
+            {curCell && curCell.songs.length ? <>; {curCell.n} {curCell.n === 1 ? "song" : "songs"} carried it, most of all <b>{curCell.songs[0].title}</b> by {curCell.songs[0].artist} ({curCell.songs[0].plays})</> : null}.
+            {!pin || pin[0] !== cur[0] || pin[1] !== cur[1] ? <i> {narrow ? "Tap" : "Click"} to keep it open.</i> : null}
           </>
-        ) : <i>Each cell is a theme's share of one year, shaded against its own best year; the outlined cell is that peak. {narrow ? "Tap" : "Hover"} any cell.</i>}
+        ) : <i>Each cell is a theme's share of one year, shaded against its own best year; the outlined cell is that peak. {narrow ? "Tap a cell to open it." : "Hover a cell to read it, click to open it."}</i>}
       </div>
+      {/* the pinned cell, opened: the theme across the years, and the songs that carried it that year */}
+      {P ? (() => {
+        const h = ST_THEME_HUE(P.t), j = pin[1];
+        return (
+          <div className="st-ty-pin" style={{ "--th": h }}>
+            <div className="st-ty-pin-h">
+              <div>
+                <div className="st-ty-pin-t"><em>{P.t}</em> in {Y[j]}</div>
+                <div className="st-ty-pin-s">on {pct(P.v[j])}% of that year's read plays{j === P.pk ? " — its peak" : " · peak " + pct(P.v[P.pk]) + "% in " + Y[P.pk]}
+                  {pinCell ? " · " + pinCell.n + (pinCell.n === 1 ? " song" : " songs") + " carried it" : ""} · {TY.cov[j]}% of {Y[j]} has a read</div>
+              </div>
+              <button className="st-ty-pin-x" onClick={() => setPin(null)} aria-label="close">✕</button>
+            </div>
+            <div className="st-ty-pin-b">
+              <div className="st-ty-bars" role="group" aria-label={P.t + " through the years"}>
+                {P.v.map((v, k) => (
+                  <button key={k} data-on={k === j ? "true" : undefined} onClick={() => setPin([P.i, k])} title={Y[k] + " — " + pct(v) + "%"}>
+                    <i style={{ height: Math.max(3, v / P.max * 100) + "%" }} />
+                    <span>{k === j || k === 0 || k === n - 1 ? "’" + String(Y[k]).slice(2) : ""}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="st-ty-songs">
+                {pinCell ? (pinCell.songs.length ? pinCell.songs.map(sg => (
+                  <div key={sg.id} className="st-ty-song" data-link={true} onClick={() => go("track", sg.id)}>
+                    <div className="st-ty-song-t"><b>{sg.title}</b> <span>{sg.artist}</span><small>{sg.plays} {sg.plays === 1 ? "play" : "plays"} in {Y[j]}</small></div>
+                    {sg.means ? <div className="st-ty-song-m">{sg.means}</div> : null}
+                  </div>
+                )) : <div className="st-ty-song-m">No read song carried it that year.</div>) : <div className="st-ty-song-m">loading the songs…</div>}
+              </div>
+            </div>
+          </div>
+        );
+      })() : null}
     </div>
   );
 }
@@ -1270,8 +1338,13 @@ function StoriesView({ t, go, seed }) {
                     this is the whole row — the numeral alone, middot for the hero row, which has
                     none. Its own copy of the freshness dot, because the label carrying the other
                     one is display:none there; exactly one of the two is ever visible. */}
-                <span className="st-toc-min">{it.num || "·"}{hot ? <i className="st-fresh" /> : null}</span>
-                <span className="st-toc-lbl">{it.num ? <b className="st-toc-num">{it.num}</b> : null}{it.num ? " " : null}{it.label}{hot ? <i className="st-fresh" /> : null}</span>
+                {/* THE FRESHNESS DOT IS GONE (2026-12-16, Fuad: "weird dots on the legend next to What
+                    Lasted and People & Places"). It marked a chapter whose data "changed recently",
+                    but the tests behind it — a discovery in the last thirty days, a streak of thirty
+                    — are true almost every day of the year, so two chapters wore a permanent,
+                    unexplained dot. The tooltip still says "changed recently"; nothing is drawn. */}
+                <span className="st-toc-min">{it.num || "·"}</span>
+                <span className="st-toc-lbl">{it.num ? <b className="st-toc-num">{it.num}</b> : null}{it.num ? " " : null}{it.label}</span>
               </button>
             );
           })}
@@ -3966,9 +4039,42 @@ function StoriesView({ t, go, seed }) {
         .st-ty-cov b { display: block; width: 100%; border-radius: 1.5px 1.5px 0 0; background: var(--rule-2); }
         .st-ty-axis { margin-top: 3px; }
         .st-ty-axis .st-ty-cells span { text-align: center; font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
-        .st-ty-read { margin-top: 10px; min-height: 2.9em; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+        /* the readout rides the bottom of the viewport while the grid is on screen (sticky inside
+           .st-ty), so a hover on the top rows is answered where the reader is looking */
+        .st-ty-read { position: sticky; bottom: 10px; z-index: 3; margin-top: 10px; min-height: 2.9em; padding: 8px 12px; box-sizing: border-box;
+          font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); background: var(--bg-2); border: 1px solid var(--rule); border-radius: 7px;
+          transition: border-color .15s; }
+        .st-ty-read[data-live] { border-color: var(--rule-2); box-shadow: 0 8px 26px oklch(0 0 0 / .45); }
         .st-ty-read b { color: var(--ink); }
         .st-ty-read i { font-style: normal; color: var(--ink-faint); }
+        .st-ty-cells > i[data-col] { outline: 1px solid var(--rule-2); outline-offset: -1px; }
+        .st-ty-axis .st-ty-cells span[data-on] { color: var(--ink); }
+        .st-ty-cells > i { cursor: pointer; }
+        .st-ty-pin { margin-top: 12px; padding: 14px 16px 15px; border: 1px solid oklch(0.70 0.14 var(--th) / .45); border-radius: 8px; background: oklch(0.70 0.14 var(--th) / .05); }
+        .st-ty-pin-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .st-ty-pin-t { font-family: var(--serif); font-size: 21px; line-height: 1.2; color: var(--ink); }
+        .st-ty-pin-t em { font-style: italic; color: oklch(0.86 0.12 var(--th)); }
+        .st-ty-pin-s { margin-top: 5px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; line-height: 1.5; color: var(--ink-faint); }
+        .st-ty-pin-x { flex: none; background: none; border: 0; padding: 2px 4px; cursor: pointer; color: var(--ink-faint); font-size: 12px; }
+        .st-ty-pin-x:hover { color: var(--ink); }
+        .st-ty-pin-b { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; margin-top: 14px; align-items: start; }
+        .st-ty-bars { display: flex; align-items: flex-end; gap: 3px; height: 96px; }
+        .st-ty-bars button { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px;
+          background: none; border: 0; padding: 0; cursor: pointer; }
+        .st-ty-bars i { display: block; width: 100%; box-sizing: border-box; border: 1px solid oklch(0.70 0.14 var(--th) / .7); border-radius: 2px 2px 0 0;
+          background: oklch(0.70 0.14 var(--th) / .12); transition: background .15s; }
+        .st-ty-bars button:hover i { background: oklch(0.70 0.14 var(--th) / .3); }
+        .st-ty-bars button[data-on] i { background: oklch(0.70 0.14 var(--th) / .75); border-color: oklch(0.86 0.12 var(--th)); }
+        .st-ty-bars span { height: 10px; font-family: var(--mono); font-size: 8.5px; color: var(--ink-faint); white-space: nowrap; }
+        .st-ty-bars button[data-on] span { color: var(--ink); }
+        .st-ty-song { padding: 7px 0; border-top: 1px solid var(--rule); cursor: pointer; }
+        .st-ty-song:first-child { border-top: 0; padding-top: 0; }
+        .st-ty-song-t { font-size: 13px; color: var(--ink-soft); }
+        .st-ty-song-t b { color: var(--ink); font-weight: 600; transition: color .15s; }
+        .st-ty-song:hover .st-ty-song-t b { color: var(--accent); }
+        .st-ty-song-t small { margin-left: 8px; font-family: var(--mono); font-size: 9px; color: var(--ink-faint); white-space: nowrap; }
+        .st-ty-song-m { margin-top: 3px; font-family: var(--serif); font-style: italic; font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); }
+        @media (max-width: 700px) { .st-ty-pin-b { grid-template-columns: minmax(0, 1fr); gap: 14px; } .st-ty-bars { height: 70px; } .st-ty-pin-t { font-size: 18px; } }
         .st-dv { margin-top: 14px; }
         .st-dv-bars { display: grid; gap: 1px; }
         .st-dv-row { display: grid; grid-template-columns: 210px minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 4px 6px; margin: 0 -6px;
@@ -4114,8 +4220,6 @@ function StoriesView({ t, go, seed }) {
            spacing of its own: it inherits the crumb's face and is separated by a word space. */
         .st-toc-num { color: var(--accent-dim); font-weight: 400; margin-right: 4px; }
         .st-toc button[data-on="true"] .st-toc-num { color: var(--accent); }
-        .st-fresh { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
-          margin-right: 6px; vertical-align: 1px; }
         .st-chapter { display: flex; align-items: baseline; gap: 10px; margin: 14px 2px 0;
           font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink); }
         .st-chapter span { font-family: var(--mono); font-style: normal; font-size: 9.5px;
@@ -4207,7 +4311,6 @@ function StoriesView({ t, go, seed }) {
           .st-toc button { gap: 0; min-height: 22px; padding: 4px 0; }
           .st-node, .st-toc-lbl { display: none; }
           .st-toc-min { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; color: var(--ink-faint); }
-          .st-toc-min .st-fresh { width: 4px; height: 4px; margin: 0 0 0 2px; }
           .st-toc button[data-reached="true"] .st-toc-min { color: var(--accent-dim); }
           .st-toc button[data-on="true"] .st-toc-min { color: var(--accent); }
         }

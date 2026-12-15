@@ -950,6 +950,20 @@ function CalendarView({ go, seed }) {
     }
     return out;
   }, [markGigs, markCult, gigDays, cultData]);
+  // THE DAY TIP (2026-12-16, Fuad: the readout "does show when you're scrolled at the top but not
+  // when you scroll down towards the bottom, it might be worth having a popup… when hovering over
+  // the squares"). The grid is seventeen years tall and the readout line sits above it, so most
+  // hovers were answered off screen. The tip says the same things as that line — the date, the
+  // plays, who led, what the lens and the overlays have to say — beside the cell itself. It is
+  // fixed-positioned from the cell's rect captured on pointerenter (mouse only), ignores the
+  // pointer, and is dropped on scroll, when that rect stops being true.
+  const tipOn = !!(hover && hover.tx != null);
+  React.useEffect(() => {
+    if (!tipOn) return;
+    const off = () => setHover(h => (h && h.tx != null ? { ...h, tx: null } : h));
+    window.addEventListener("scroll", off, true);
+    return () => window.removeEventListener("scroll", off, true);
+  }, [tipOn]);
   // the year box follows the pointer's column and must not outlive it: a scroll, or a tap anywhere
   // off the column on a touch screen (where nothing ever "leaves"), puts it away
   React.useEffect(() => {
@@ -1121,14 +1135,14 @@ function CalendarView({ go, seed }) {
     return bits.length ? bits.join(" · ") : null;
   };
   // what the overlays have to say about one day — appended to the hover readout
-  const markNote = (y, d) => {
+  const markNote = (y, d, block) => {
     if (!markGigs && !markCult) return null;
     const iso = isoOf(Date.UTC(y, 0, 1) + d * 86400e3), g = markGigs ? gigDays.get(iso) : null, c = markCult ? cultDays.get(iso) : null;
     if (!g && !c) return null;
     return <>
-      {g ? <span className="tl-note-gig"> · saw {g.acts.slice(0, 2).map(a => a.artist).join(", ")}{g.acts.length > 2 ? " +" + (g.acts.length - 2) : ""}{g.venues[0] ? " at " + g.venues[0] : ""}
+      {g ? <span className="tl-note-gig">{block ? <span className="tl-ring" /> : " · "}saw {g.acts.slice(0, 2).map(a => a.artist).join(", ")}{g.acts.length > 2 ? " +" + (g.acts.length - 2) : ""}{g.venues[0] ? " at " + g.venues[0] : ""}
         {(() => { const a = g.acts.find(x => x.b30 !== undefined && x.b30 + x.a30 >= 5); return a ? <i> — {a.artist}: {a.b30} plays the month before, {a.a30} {a.wo ? "since" : "after"}</i> : null; })()}</span> : null}
-      {c ? <span className="tl-note-cult"> · {CULT_VERB[c[0][1]]} {c[0][2]}{c.length > 1 ? " +" + (c.length - 1) : ""}
+      {c ? <span className="tl-note-cult">{block ? <span className="tl-dot" /> : " · "}{CULT_VERB[c[0][1]]} {c[0][2]}{c.length > 1 ? " +" + (c.length - 1) : ""}
         {(() => {
           const hit = c.find(it => cultData.sc && cultData.sc[it[4]] && cultData.sc[it[4]].p);
           if (hit) return <i> — {c.length > 1 ? hit[2] + ": " : ""}{scLine(cultData.sc[hit[4]], CULT_VERB[hit[1]])}</i>;
@@ -1333,6 +1347,18 @@ function CalendarView({ go, seed }) {
           says it in words and numbers: who led, who moved most against the year before, then every
           block with its share and its change. Fixed-positioned beside the column, pointer-events
           none, so it can never sit between the pointer and the thing it describes. */}
+      {tipOn ? (() => {
+        const vw = window.innerWidth, below = hover.ty < 200, cx = Math.max(160, Math.min(hover.tx, vw - 160));
+        const ln = hover.count ? lensNote(hover.y, hover.d) : null;
+        return (
+          <div className="tl-tip" data-below={below || undefined} style={{ left: cx, top: below ? hover.tb + 9 : hover.ty - 9 }}>
+            <div className="tl-tip-h"><b>{fmtDate(dateOf(hover.y, hover.d))}</b><span>{hover.count ? fmt(hover.count) + (hover.count === 1 ? " play" : " plays") : "quiet"}</span></div>
+            {hover.count && hover.top ? <div className="tl-tip-l">mostly <b>{hover.top[0]}</b>{hover.top[1] ? " (" + hover.top[1] + ")" : ""}</div> : null}
+            {ln ? <div className="tl-tip-l" style={{ color: "oklch(0.82 0.12 " + (ln.hue != null ? ln.hue : 265) + ")" }}>{ln.txt}</div> : null}
+            {markNote(hover.y, hover.d, true)}
+          </div>
+        );
+      })() : null}
       {mixHover && mixW ? (() => {
         const y = mixHover.y, src = themeOn ? TH.yearMix : G.yearFam, rows = src[y]; if (!rows) return null;
         const prev = src[y - 1], sum = (a) => a.reduce((t, r) => t + r[1], 0) || 1;
@@ -1403,7 +1429,12 @@ function CalendarView({ go, seed }) {
                        still clears on mouseleave only, so a tapped day stays read until the next
                        tap: pinned, not flickering. Touch's implicit pointer capture keeps a
                        sideways scroll of the grid from re-reading every cell it slides over. */
-                    onPointerEnter={() => setHover({ y, d, count: cv, top: selArr ? null : (Y.tops[d] || null) })}
+                    onPointerEnter={(e) => {
+                      // a mouse also gets the day tip, anchored to this cell; a finger does not (its tap
+                      // opens the overview, and a tip would sit under the thumb)
+                      const r = e.pointerType === "mouse" ? e.currentTarget.getBoundingClientRect() : null;
+                      setHover({ y, d, count: cv, top: selArr ? null : (Y.tops[d] || null), tx: r ? r.left + r.width / 2 : null, ty: r ? r.top : 0, tb: r ? r.bottom : 0 });
+                    }}
                     onClick={() => pick(y, d)} />;
                 })}
                 {/* OVERLAY MARKS — a ring for a gig night, a dot for a Culture day (two or more
@@ -1783,6 +1814,18 @@ function CalendarView({ go, seed }) {
         .tl-also-row { align-items: flex-start; }
         .tl-also-row > .tl-ring, .tl-also-row > .tl-dot { margin-top: 5px; }
         .tl-also-d { padding-top: 3px; }
+        /* the day tip */
+        .tl-tip { position: fixed; z-index: 61; pointer-events: none; width: max-content; max-width: 300px; box-sizing: border-box; transform: translate(-50%, -100%);
+          padding: 9px 12px 10px; background: var(--bg-2, var(--bg)); border: 1px solid var(--rule-2, var(--rule)); border-radius: 9px;
+          box-shadow: 0 12px 34px oklch(0 0 0 / .55); font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+        .tl-tip[data-below] { transform: translate(-50%, 0); }
+        .tl-tip-h { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+        .tl-tip-h b { font-family: var(--serif); font-size: 14.5px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+        .tl-tip-h span { font-family: var(--mono); font-size: 10px; color: var(--ink-soft); white-space: nowrap; }
+        .tl-tip-l { margin-top: 3px; }
+        .tl-tip-l b { color: var(--ink); font-weight: 600; }
+        .tl-tip .tl-note-gig, .tl-tip .tl-note-cult { display: block; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--rule); }
+        .tl-tip .tl-note-gig > .tl-ring, .tl-tip .tl-note-cult > .tl-dot { display: inline-block; margin-right: 7px; vertical-align: 0; }
         /* the year box */
         .tl-yr-seg { transition: opacity .15s; }
         .tl-yrbox { position: fixed; z-index: 60; pointer-events: none; box-sizing: border-box; padding: 12px 14px 11px; background: var(--bg-2, var(--bg)); border: 1px solid var(--rule-2, var(--rule));

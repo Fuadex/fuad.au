@@ -17,7 +17,9 @@
 //      hover line and the popup name what was seen; marks stay on top of a lens; off means gone;
 //  11. hovering a year's mix column opens the breakdown box, inside the viewport, with a row per
 //      block; the overlays state what they found (one sentence each), the popup rows carry the
-//      soundtrack and what played after, and the soundtrack filter narrows the dots.
+//      soundtrack and what played after, and the soundtrack filter narrows the dots;
+//  12. with the page scrolled well down, hovering a day with a mouse puts the day tip beside the
+//      cell, inside the viewport; a scroll drops it.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
@@ -75,6 +77,7 @@ const fs = require('fs'), path = require('path');
   expect((await cdp.eval("document.querySelectorAll('.tl-yr-seg').length")) > 20, 'year-mix column drawn');
   // hover a year's column: the breakdown box opens beside it, inside the viewport
   const yearBox = async (label) => {
+    await cdp.sleep(350);   // let any scroll event from the step before land first: a scroll closes the box, by design
     await cdp.eval(`(() => { const g = document.querySelectorAll('.tl-yr')[3]; g.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); g.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false, pointerType: 'mouse' })); })()`);
     await cdp.sleep(350);
     const b = await cdp.eval(`(() => { const e = document.querySelector('.tl-yrbox'); if (!e) return null; const r = e.getBoundingClientRect(); return { rows: e.querySelectorAll('.tl-yrbox-r').length, claim: e.querySelector('.tl-yrbox-c').textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height) }; })()`);
@@ -85,6 +88,27 @@ const fs = require('fs'), path = require('path');
     expect((await cdp.eval("document.querySelectorAll('.tl-yrbox').length")) === 0, label + ' year box closes when the pointer leaves');
   };
   await yearBox('genre');
+  // the day tip: scroll well down (the readout line is then off screen), hover a visible cell with a mouse
+  await cdp.eval('window.scrollTo(0, 900)');
+  await cdp.sleep(500);
+  const tip = await cdp.eval(`(async () => {
+    const cells = [...document.querySelectorAll('.cal-heatleft svg > g > rect')].filter(r => { const b = r.getBoundingClientRect(); return /^oklch/.test(r.getAttribute('fill') || '') && b.top > 260 && b.bottom < innerHeight - 200 && b.left > 0 && b.right < innerWidth; });
+    const c = cells[Math.floor(cells.length / 2)]; if (!c) return { none: true };
+    c.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); c.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false, pointerType: 'mouse' }));
+    await new Promise(q => setTimeout(q, 300));
+    const e = document.querySelector('.tl-tip'); if (!e) return { missing: true };
+    const r = e.getBoundingClientRect(), cr = c.getBoundingClientRect(), line = document.querySelector('.cal-detail').getBoundingClientRect();
+    return { text: e.textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, gap: Math.round(Math.min(Math.abs(r.bottom - cr.top), Math.abs(r.top - cr.bottom))), lineOnScreen: line.bottom > 70 && line.top < innerHeight };
+  })()`);
+  if (W >= 700) {
+    expect(tip && tip.text && tip.inside && tip.gap <= 14, 'day tip beside the cell with the page scrolled down' + (tip && tip.text ? ' (' + tip.gap + 'px from it, readout line ' + (tip.lineOnScreen ? 'on' : 'off') + ' screen): "' + tip.text.slice(0, 110) + '"' : ': ' + JSON.stringify(tip)));
+    await shot('tip');
+    await cdp.eval('window.scrollTo(0, 960)');
+    await cdp.sleep(400);
+    expect((await cdp.eval("document.querySelectorAll('.tl-tip').length")) === 0, 'a scroll drops the tip');
+  }
+  await cdp.eval('window.scrollTo(0, 0)');
+  await cdp.sleep(400);
   const costLens = await hoverCost();
   expect(costLens < costBase * 1.6 + 4, 'hover cost per cell: default ' + costBase + 'ms, genre ' + costLens + 'ms');
   const note = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");

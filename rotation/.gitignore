@@ -85,6 +85,7 @@ gigs.ics
 scripts/__pycache__/
 gigs-feed.xml
 theme-songs.js
+theme-years.js
 calendar-lens.js
 calendar-lens-theme.js
 calendar-culture.js

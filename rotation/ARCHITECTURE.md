@@ -529,6 +529,7 @@ renders what it rendered before.
 | `INSIGHTS.THEME_YEARS` = `{years, cov, themes[{t, v[], d, pk, song?}]}` | core | `v` per-mille of that year's read plays; `d` per-mille points, last three years minus first three; `pk` index into `years` |
 | `INSIGHTS.DEVICES` = `{songs, named, devices[{k, d, n, artists[≤5], songs[4]}]}` | core | a census of the reads' `built` notes by their own wording — see §8 |
 | `ROTATION.SCREEN` = `{works[{t, k, y, c?, r?, f?, w?, d?}], by{artistSlug: [[workIdx, role, plays, track?]]}}` | **deferred** (`music-rest.js`; stubbed `null` in core) | role `"s"` score / `"g"` song |
+| `window.ROTATION_THEME_YEARS` = `{songs[[artist, title, id, means]], cells[theme][year] = [nSongs, songIdx, plays, …]}` | **lazy** `theme-years.js` (~135 KB) | the songs behind each cell of Themes through the years: how many carried the theme that year, then its four most-played as indexes into `songs`; themes and years in `THEME_YEARS` order; fetched the first time the grid is touched; untracked build output in the rotation deploy list |
 | `window.ROTATION_THEME_SONGS` = `{artists[], songs[[artistIdx, title, plays, mask, means]]}` | **lazy** `theme-songs.js` (~680 KB) | `mask` = one bit per `THEME_WEB.themes` index; pre-sorted by plays; untracked build output in the rotation deploy list |
 | `window.CULTURE_ROTATION` = `{cultureId: [artist, artistSlug, plays]}` | **written into `../culture/rotation_links.js`** | Culture's Reader reads it; untracked build output in the *culture* deploy list |
 
@@ -681,6 +682,12 @@ quoted here).
 
 The order is the argument: everything above chapter IX is the evidence — sound, years, words,
 places — and **The Reading is the verdict, so it reads last.**
+
+**The rail draws no freshness dot (2026-12-16).** It used to mark a chapter whose data "changed
+recently" (`fresh` in `StoriesView`), but the tests behind it — a discovery in the last thirty days,
+a streak of thirty — hold almost every day, so two chapters wore a permanent unexplained dot. The
+tooltip still says "changed recently"; nothing is drawn. If a marker comes back it needs a test
+that is false most of the time.
 
 **The TOC rail is DOM-derived, not declared** (the registration effect in `StoriesView`, search
 `PASS 1`): it walks
@@ -917,7 +924,7 @@ written from them.
 
 | module | what it draws | data |
 |---|---|---|
-| **Themes through the years** (`ThemeYears`) | a grid — a theme per row, a year per column, each cell shaded against that theme's own best year, the peak outlined. Rows are ordered by *when* the theme weighed most (centre of mass), so the colour drifts top-left to bottom-right. A strip above the columns shows how much of each year has a read at all | `INSIGHTS.THEME_YEARS` = `{ years, cov, themes: [{t, v (per-mille per year), d, pk, song}] }` |
+| **Themes through the years** (`ThemeYears`) | a grid — a theme per row, a year per column, each cell shaded against that theme's own best year, the peak outlined. Rows are ordered by *when* the theme weighed most (centre of mass), so the colour drifts top-left to bottom-right. A strip above the columns shows how much of each year has a read at all. **Interaction (2026-12-16):** the readout line is `position: sticky; bottom` inside `.st-ty`, so it rides the bottom of the screen while the grid is in view (it used to sit under twenty-eight rows, off screen for anyone pointing at the top — which read as "hover does nothing"); the hovered row, column and year light up. A **click pins** the cell and opens a panel under the grid: the theme across every year as hollow bars (click one to walk the years) and the four songs that carried it in the pinned year, each with its one-line reading, linking to the track | `INSIGHTS.THEME_YEARS` = `{ years, cov, themes: [{t, v (per-mille per year), d, pk, song}] }` + the lazy `theme-years.js` |
 | **What travels together** (`ThemeWeb`) — now **stackable** | click themes onto a stack of up to four. The first leads (arcs, companion bars); with two or more, the right column lists the songs that carry **all** of them | `INSIGHTS.THEME_WEB` + the lazy `theme-songs.js` |
 | **How the songs are built** (`DeviceCensus`) | ranked bars for fourteen recurring devices; pick one for the artists who lean on it (by lift) and its most-played songs with their note | `INSIGHTS.DEVICES` = `{ songs, named, devices: [{k, d, n, artists, songs}] }` |
 | **On this day** | the hero gains the date's most-played song across all years, with its one-line reading where it has been read (290 of 366 dates) | `ON_THIS_DAY[mm-dd].song` |
@@ -1052,6 +1059,15 @@ previous year. Themes say their share is of read plays and print that year's rea
 scrolls sideways and would clip it) and `pointer-events: none`, so it cannot sit between the
 pointer and its column. It closes on leave, on scroll, and on a tap anywhere off a column. The
 column's blocks keep their click (isolate that family or theme).
+
+**The day tip (2026-12-16).** The readout line sits above a grid seventeen years tall, so a hover on
+the lower years was answered off screen (Fuad: it shows "when you're scrolled at the top but not when
+you scroll down"). A mouse hover now also opens a small card beside the cell — the date and plays,
+who led the day, the lens's clause, and the overlays' lines — above the cell, or below it near the
+top of the screen. The cell's screen rect is captured on `pointerenter` into `hover.tx/ty/tb`; the
+card is `position: fixed`, ignores the pointer, and is dropped on scroll. **Mouse only**: a finger's
+tap opens the period overview, and a tip would sit under the thumb. The readout line stays where it
+was and still fills in on a tap.
 
 How it is built, for whoever adds the next lens:
 

@@ -38,8 +38,14 @@ chunks, each one shown to Fuad before the next:
 | 3 · Gigs and Culture overlays | **shipped** — toggles on the lens bar; a ring per show night, a dot per Culture day (kinds switchable), over any lens; hover line and popup list what was seen. Backlog-logging days (7+ entries) are left unmarked |
 | 3b · what the overlays found | **shipped** — each Culture entry's soundtrack in the library (plays, month before / after, days to the first play), what played on the day and the two after, each show's month before / after; one sentence per overlay; an accent dot and a filter for played soundtracks |
 | year box | **shipped** — hover a year's mix column for the breakdown: lead, biggest riser and faller, share and change per block |
+| day tip | **shipped** — a mouse hover opens a card beside the day itself (date, plays, lead artist, lens and overlay lines), so the lower years no longer read off screen |
 | open on overlays | a show or entry stored without a day is not marked or listed; only 33 entries have a soundtrack played three times or more, so most dots say what played after and nothing about a score; the bottom scrubber does not follow a lens (Fuad: too heavy, left for now) |
 | later | mood / audio DNA, new-versus-familiar, origin, age of the music, one artist/album/song lookup, a year play button |
+
+**Stories touch-ups asked for during the Time work (2026-12-16), both shipped:** the rail's
+freshness dots are gone (they were permanent and unexplained), and *Themes through the years*
+answers a hover where it can be seen and opens a pinned panel on click (the songs behind a cell).
+The rest of the feed stays on hold.
 
 **On hold by Fuad's word (2026-12-16) — do not start without it:**
 
