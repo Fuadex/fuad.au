@@ -966,7 +966,15 @@ module**: the by-sound **sort row** (plays → energy/mood/…/most obscure), th
 years" arc, then the **genre families as a 6-column grid** (3-col ≤1250px, 1-col ≤760px; each
 family's subgenre list capped + scrollable). The Rhythm clock-cell filter was **removed** (clock
 moved to Calendar). Subgenre spelling variants (hip hop/hip-hop, nu metal, dnb…) merge via
-`SUB_CANON` in build-data.
+`SUB_CANON` in build-data. A build-time guard (2026-12-16) warns when two subgenre names are the same
+once spaces and punctuation are stripped, which is how nine pairs (folk rock / folk-rock…) had got through.
+**What the numbers on the genre cards count (2026-12-16):** a card's header is the plays, in the selected
+years, of the artists whose family membership (`fm`) includes it — exactly what clicking the card selects
+(`famPlays`, via `recInFam`), not the sum of its rows, which counted an artist once per subgenre. A row is
+the plays of every artist tagged with that subgenre, in the family or not, so a row can outweigh its card;
+the line above the grid says so. An artist with an empty `fm` belongs to the grey catch-all family "Other".
+**Mood zone:** `moodZone` is applied by all three rank paths. Neither mood chart sets it any more (the
+quadrant click was switched off 2026-07-14); it arrives through `#explore/m=…` and is cleared from the chips.
 **Attributes-lens dot interaction (2026-07-18):** hover shows an overlay ring (a single separate
 element outside the memoised dot layer — no per-mousemove full layer rebuild); dots are
 **click-to-pick** artists (click again to remove). **Subgenre single-click filter fixed

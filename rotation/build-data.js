@@ -5495,6 +5495,11 @@ const SUB_CANON = new Map([
   ["new wave", "new-wave"], ["hard rock", "hard-rock"],
   ["black metal", "black-metal"], ["death metal", "death-metal"], ["doom metal", "doom-metal"],
   ["power metal", "power-metal"], ["thrash metal", "thrash-metal"], ["heavy metal", "heavy-metal"],
+  // 2026-12-16 (Explore audit): nine subgenres were listed twice under two spellings. Each pair
+  // folds onto the spelling that carried the plays; the guard below keeps a tenth from slipping in.
+  ["indie-pop", "indie pop"], ["garage-rock", "garage rock"], ["8bit", "8-bit"], ["instrumental hip hop", "instrumental hip-hop"],
+  ["dance punk", "dance-punk"], ["blues-rock", "blues rock"], ["rock'n'roll", "rock n roll"], ["folk-rock", "folk rock"],
+  ["neoclassical", "neo-classical"],
 ]);
 const canonSub = (t) => SUB_CANON.get(t) || t;
 const SUBS = [];
@@ -5516,6 +5521,16 @@ const SUBS = [];
       y: Math.round(clamp01(f.cy + ((tagHash(tag + "y") % 1000) / 1000 - .5) * 0.18) * 100) / 100,
     });
   }
+}
+// SPELLING GUARD (2026-12-16). Two SUBS entries that are the same word once spaces and punctuation
+// are stripped ("folk rock" / "folk-rock") are one subgenre listed twice: half its artists land on
+// each row and a filter on either misses the other. SUB_CANON is where a pair gets folded; this
+// only makes sure a new one is seen in the build log instead of on the page.
+{
+  const seen = new Map(), dup = [];
+  for (const sb of SUBS) { const k = sb.name.toLowerCase().replace(/[^a-z0-9]/g, ""); if (seen.has(k)) dup.push(seen.get(k) + " = " + sb.name); else seen.set(k, sb.name); }
+  if (dup.length) console.warn("⚠ SUBS: " + dup.length + " subgenre(s) listed under two spellings — add to SUB_CANON: " + dup.join(" · "));
+  else console.log("subs: " + SUBS.length + " subgenres, no duplicate spellings");
 }
 // synthetic catch-all subgenre for the "Other" family — real tags never classify here (its kw
 // never matches), so artists reach it only via the explicit EXPLORE fallback below. Keeps the

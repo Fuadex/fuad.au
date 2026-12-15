@@ -46,18 +46,18 @@ chunks, each one shown to Fuad before the next:
 | scrubber follows the lens | **shipped** — it had been set aside as too heavy; Fuad asked whether it was feasible after all, and it is: the strip reuses the grid's fills, so a switch repaints both in ~110–130 ms and hover is untouched |
 | dropped | a year play button (heavy for what it shows) |
 
-**Explore audit (2026-12-16) — findings recorded, NOTHING FIXED YET; waiting on Fuad's pick.** Run with
+**Explore audit (2026-12-16) — items 1–5 FIXED the same day (Fuad: "Let's first 1-5 first"); 6–16 open.** Run with
 `tools/render-audit/survey.js explore` and `explore.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests, broken images or overflow) and the year, vocals, family, subgenre, register,
 sort and era filters all agree with the data row by row. What it found:
 
 | # | finding | evidence |
 |---|---|---|
-| 1 | the mood filter does not filter the Artists list | `#explore/m=dark-calm`: the chip reads "mood dark · calm", the list is identical to the unfiltered one (16 of 16 outside the quadrant; 389 artists are in it). `exploreRank`'s artists path never tests `moodZone`; albums and tracks do |
-| 2 | both mood charts say "tap a quadrant to filter" and nothing happens | the quadrant click was switched off 2026-07-14; the captions stayed. The filter is now reachable only through a link |
-| 3 | the sort note says "artists with ≥15 plays"; the floor is 3 | energy sort's top five have 103 / 11 / 8 / 7 / 4 plays |
-| 4 | the family cards count plays several times over | the sixteen cards sum to 1,269,000 against 310,899 plays in the pool. "Metalcore/Nu 245k" is the sum of its subgenre rows; artists in the family played 77,764 (63,251 as their main family — the Time page says 68k) |
-| 5 | nine subgenres are listed twice under two spellings | indie pop / indie-pop · garage rock / garage-rock · 8-bit / 8bit · instrumental hip-hop / hip hop · dance punk / dance-punk · blues rock / blues-rock · rock n roll / rock'n'roll · folk rock / folk-rock · neoclassical / neo-classical. Hyphenation is also mixed (thrash-metal beside groove metal) |
+| 1 ✅ | the mood filter does not filter the Artists list | `#explore/m=dark-calm`: the chip reads "mood dark · calm", the list is identical to the unfiltered one (16 of 16 outside the quadrant; 389 artists are in it). `exploreRank`'s artists path never tests `moodZone`; albums and tracks do |
+| 2 ✅ | both mood charts say "tap a quadrant to filter" and nothing happens | the quadrant click was switched off 2026-07-14; the captions stayed. The filter is now reachable only through a link |
+| 3 ✅ | the sort note says "artists with ≥15 plays"; the floor is 3 | energy sort's top five have 103 / 11 / 8 / 7 / 4 plays |
+| 4 ✅ | the family cards count plays several times over | the sixteen cards sum to 1,269,000 against 310,899 plays in the pool. "Metalcore/Nu 245k" is the sum of its subgenre rows; artists in the family played 77,764 (63,251 as their main family — the Time page says 68k) |
+| 5 ✅ | nine subgenres are listed twice under two spellings | indie pop / indie-pop · garage rock / garage-rock · 8-bit / 8bit · instrumental hip-hop / hip hop · dance punk / dance-punk · blues rock / blues-rock · rock n roll / rock'n'roll · folk rock / folk-rock · neoclassical / neo-classical. Hyphenation is also mixed (thrash-metal beside groove metal) |
 | 6 | the URL forgets four things the page filters or orders by | vocals, the sort, artists picked from search, a chart selection — a refresh or a shared link drops them |
 | 7 | nothing says how big the slice is | sixteen rows and "load more", no count of what matched |
 | 8 | a chart selection filters the list invisibly | click a dot: the list drops to that artist, no active chip appears and "clear all" is not offered; the note reads "1 artists" |
@@ -69,6 +69,27 @@ sort and era filters all agree with the data row by row. What it found:
 | 14 | weight | opening Explore pulls about 5.2 MB compressed (media-index 2.95, track-audio 1.5, filter-index 0.77) on top of the app's 2.2 MB |
 | 15 | keyboard | result rows, family heads, subgenre rows and era blocks are click-only `div`s — not focusable |
 | 16 | small | the mood chart's "bright" axis label is cut to "brigh"; the texture map's bubble labels pile up unreadably in its densest corner; `ARCHITECTURE.md` still says ~6,000 artists and 8/16/24/32 count buttons (6,864; 16/32/64) |
+
+How 1–5 were fixed, and what they turned up:
+
+- **1** — `exploreRank`'s artists path (and its pre-media-index albums/tracks path) now apply `moodZone` with
+  the same rule `mediaRank` used.
+- **2** — the captions say what the charts do ("tap a dot to open", "tap one to filter"). The quadrant click
+  stays off, as Fuad left it in July; a mood zone still arrives by link and is cleared from the active chips.
+  **Open: bring the click back, or leave it** — unruled.
+- **3** — the note reads "artists with 3+ plays" (adds "in the selected years" when years are picked).
+- **4** — a card's number is now the plays of the artists in that family, i.e. what clicking the card selects
+  (`famPlays`, using the filter's own `recInFam`); cards are ordered by it; a line above the grid says what
+  the numbers count. Metalcore/Nu 245k → 78k; the sixteen cards sum to ~430k over a 311k pool because an
+  artist in two families counts in both. Found while fixing it: **the "Other" card selected nobody** — its 381
+  artists carry an empty `fm` and the membership test only read `fm`. An empty `fm` now means the catch-all.
+- **5** — the nine pairs fold in `SUB_CANON` onto the spelling that carried the plays (275 → 269 subgenres),
+  and the build now warns if two subgenre names are the same once punctuation is stripped.
+
+| new, from fixing 4 | evidence |
+|---|---|
+| 17 · a subgenre row's number is not what clicking it keeps | a row counts every artist TAGGED with the subgenre (`a.s`, "mention"); the filter keeps only artists for whom it is a main tag (`sq`). "rap metal" shows 23,450 and selects 166 plays; "groove metal" 28,966 → 6,143. The same loose weights size the texture map's bubbles. Making rows click-consistent would change most numbers on the cards and the map — needs a ruling |
+| 18 · a row can outweigh its card | follows from 17 and from family membership being stricter than tagging: "heavy-metal 76k" sits in "Heavy/Doom 38k". Explained by the line above the grid, not removed |
 
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.

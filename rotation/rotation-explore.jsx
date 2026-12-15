@@ -78,9 +78,14 @@ function mapWeights(R, years) {
 
 // FAMILY membership: test the record's `fm` array (approved 2026-08-12 — mention ≠ membership).
 // Falls back to any-sub-in-family only for legacy records that predate `fm`.
+// THE CATCH-ALL FAMILY (2026-12-16, Explore audit): "Other" is where the build files every artist
+// whose tags classify nowhere, and it deliberately keeps that family OUT of `fm` — so those 381
+// artists carry an empty `fm`, and a membership test that only read `fm` made the "Other" card
+// select nobody ("Nothing in this slice"). An empty `fm` IS membership of the grey family.
+const _greyFam = (R) => { if (R.__greyFam === undefined) { const g = (R.FAMILIES || []).find(f => f.grey); R.__greyFam = g ? g.i : -1; } return R.__greyFam; };
 function recInFam(R, rec, fam) {
   if (fam == null) return true;
-  if (rec && rec.fm) return rec.fm.indexOf(fam) >= 0;
+  if (rec && rec.fm) return rec.fm.length ? rec.fm.indexOf(fam) >= 0 : fam === _greyFam(R);
   return !!(rec && rec.s && rec.s.some(si => R.SUBS[si] && R.SUBS[si].fam === fam));
 }
 // SUBGENRE membership for FILTERING: `sq` (subs whose backing tag ≥25% of the artist's top-tag
@@ -178,6 +183,11 @@ function exploreRank(R, kind, f, limit = 40) {
         else if (!a.s.some(ix => f.attrSel.keys.has(ix))) continue;
       }
       if (f.picks && f.picks.size && !f.picks.has(a.id)) continue;   // artists chosen from the search box
+      // MOOD ZONE (2026-12-16, Explore audit). This path never tested it: with a mood filter on, the
+      // chip read "mood dark · calm" over a list identical to the unfiltered one (16 of 16 artists
+      // outside the quadrant), while albums and tracks — mediaRank — filtered correctly. Same rule
+      // as there: the artist needs measured sound, and it has to sit in the quadrant.
+      if (f.moodZone) { const afz = R.AUDIO[a.id]; if (!afz || !inMoodZone(afz, f.moodZone)) continue; }
       const plays = hasCells ? tsPlays(R, a.id, cells) : (hasYears ? yearsPlays(a.yp) : a.plays);
       if (hasCells && !plays) continue;
       let value = plays, disp, bar = true;
@@ -222,6 +232,7 @@ function exploreRank(R, kind, f, limit = 40) {
   }
   if (_genreOn(fams, subIdxs)) src = src.filter(it => recInGenre(R, R.expById[it.aid], fams, subIdxs));
   if (hasCells) src = src.filter(it => tsPlays(R, it.aid, cells) > 0);
+  if (f.moodZone) src = src.filter(it => { const afz = R.AUDIO[it.aid]; return !!afz && inMoodZone(afz, f.moodZone); });   // the pre-media-index path, same rule
   if (pass) src = src.filter(it => kind === "albums" ? pass.alb.has(it.id) : pass.trk(it.id));   // it.id = artSlug~titleSlug
   if (vocals) src = src.filter(it => { const e = R.expById[it.aid] || R.byId[it.aid]; return e && vocalsPass(e.vx, vocals); });   // vocals dimension
   if (regSet) src = src.filter(it => { const e = R.expById[it.aid] || R.byId[it.aid]; return e && registerPass(e.rg, regSet); });   // register dimension (by the track/album artist's dominant register)
@@ -494,8 +505,11 @@ function useFisheye(svgRef, vbRef, sel, draggingRef) {
   return { run, reset };
 }
 
-// MoodQuadrant — valence × energy scatter that doubles as a filter: click a quadrant to scope the
-// ranked results to that mood zone; click a dot to open the artist. It renders a stable universe of
+// MoodQuadrant — valence × energy scatter; click a dot to open the artist. It SHOWS an active mood
+// zone (tinted quadrant, dimmed dots) but no longer sets one: the quadrant click was switched off
+// 2026-07-14 ("cool but pointless for now"), so a zone only arrives through a link (#explore/m=…).
+// The captions kept saying "tap a quadrant to filter" until the 2026-12-16 audit; they now say what
+// the chart does. To bring the click back, give the quadrant rects an onClick and restore the words. It renders a stable universe of
 // dots and animates each dot's opacity/size as the active slice (activeIds) changes, so filter
 // changes elsewhere on the page ripple in smoothly rather than popping.
 function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
@@ -570,7 +584,7 @@ function MoodQuadrant({ pts, activeIds, go, moodZone, setMoodZone }) {
         {hiRing}
       </svg>
       <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", textAlign: "center", marginTop: 2 }}>
-        {n < pts.length ? `plotting ${fmt(n)} / ${fmt(pts.length)}…` : hi ? hi.name : moodZone ? `${MOOD_LABELS[moodZone]} — tap again to clear` : `${fmt(nActive)} artists · tap a quadrant to filter · tap a dot to open`}</div>
+        {n < pts.length ? `plotting ${fmt(n)} / ${fmt(pts.length)}…` : hi ? hi.name : moodZone ? `${MOOD_LABELS[moodZone]} · clear it from the active filters above` : `${fmt(nActive)} artists · tap a dot to open`}</div>
     </div>
   );
 }
@@ -691,7 +705,7 @@ function SubMoodScatter({ subs, activeSubs, activeFams, onPick, moodZone, setMoo
         {bubbles}
       </svg>
       <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", textAlign: "center", marginTop: 2 }}>
-        {hi ? hi : moodZone ? `${MOOD_LABELS[moodZone]} — tap again to clear` : `${fmt(subs.length)} subgenres · tap to filter · tap a quadrant to scope`}</div>
+        {hi ? hi : moodZone ? `${MOOD_LABELS[moodZone]} · clear it from the active filters above` : `${fmt(subs.length)} subgenres · tap one to filter`}</div>
     </div>
   );
 }
@@ -1709,12 +1723,33 @@ function ExploreView({ t, go, setPop, seed }) {
     const byFam = new Map();
     R.SUBS.forEach((s, i) => {
       if (!byFam.has(s.fam)) byFam.set(s.fam, { fam: s.fam, family: (R.FAMILIES.find(f => f.i === s.fam) || {}).family || "—", hue: s.hue, subs: [], total: 0 });
-      const g = byFam.get(s.fam); g.subs.push({ idx: i, name: s.name }); g.total += allW[i].w;
+      const g = byFam.get(s.fam); g.subs.push({ idx: i, name: s.name });
     });
+    // cards are ordered by the plays of the artists IN each family (see famPlays) — not by the sum
+    // of their subgenre rows, which counted an artist once per subgenre
+    for (const a of R.EXPLORE) for (const g of byFam.values()) if (recInFam(R, a, g.fam)) g.total += a.plays;
     const arr = [...byFam.values()];
     arr.forEach(g => g.subs.sort((a, b) => allW[b.idx].w - allW[a.idx].w));
     return arr.sort((a, b) => b.total - a.total);
   }, [R]);
+  // FAMILY TOTALS (2026-12-16, Explore audit). The number on a family card used to be the SUM OF ITS
+  // SUBGENRE ROWS, and an artist carrying three of the family's subgenres was counted three times:
+  // the sixteen cards added up to 1,269,000 against 310,899 plays in the pool ("Metalcore/Nu 245k";
+  // its artists played 77,764). It is now what the card selects when clicked — the plays, in the
+  // selected years, of the artists whose family membership includes it (recInFam, the filter's own
+  // test), with how many artists that is. A subgenre ROW still counts every artist tagged with it,
+  // in the family or not, so a row can outweigh its card (heavy-metal reaches well past Heavy/Doom);
+  // the line above the grid says so.
+  const famPlays = React.useMemo(() => {
+    const m = new Map();
+    for (const a of R.EXPLORE) {
+      let p = a.plays;
+      if (hasYears) { p = 0; if (a.yp) for (const y of years) p += a.yp[y] || 0; }
+      if (!p) continue;
+      for (const f of R.FAMILIES) if (recInFam(R, a, f.i)) { const e = m.get(f.i) || { plays: 0, n: 0 }; e.plays += p; e.n++; m.set(f.i, e); }
+    }
+    return m;
+  }, [R, years, hasYears]);
   const [sound, setSound] = React.useState(null);
   const [sndDir, setSndDir] = React.useState(1);
 
@@ -2132,7 +2167,7 @@ function ExploreView({ t, go, setPop, seed }) {
             </div>
           </div>
         </div>
-        {kind === "artists" && sound && <div className="r-mono xp-note" style={{ marginTop: 8, marginBottom: 0 }}>{SND_HINT[sound] || "share of that trait, 0–100%"} · artists with ≥15 plays</div>}
+        {kind === "artists" && sound && <div className="r-mono xp-note" style={{ marginTop: 8, marginBottom: 0 }}>{SND_HINT[sound] || "share of that trait, 0–100%"} · artists with 3+ plays{hasYears ? " in the selected years" : ""}</div>}
         <div className="xp-frow xp-td-themes" style={{ marginBottom: 0, marginTop: 12 }}>
           <span className="xp-flabel">Themes</span>
           <div className="xp-chiprow">
@@ -2174,7 +2209,7 @@ function ExploreView({ t, go, setPop, seed }) {
           Stories as a lifetime section. MoodContext (above) + moodSet are kept for that follow-up. */}
 
       {/* genres grouped under families — 6 columns per row, each card scrollable (Fuad) */}
-      <FamiliesGrid order={order} weights={weights} fams={fams} subs={subs} pickFam={pickFam} pickSub={pickSub} year={curYear} seen={seen} expressive={t.chart === "expressive"} />
+      <FamiliesGrid order={order} weights={weights} famPlays={famPlays} fams={fams} subs={subs} pickFam={pickFam} pickSub={pickSub} year={curYear} seen={seen} expressive={t.chart === "expressive"} />
 
       {/* Rhythm (the 7×24 clock) moved to the Calendar page (2026-07-05) — time-of-day lives with time. */}
       {/* per-year stat card only makes sense for a single selected year (multiselect has no single "year") */}
@@ -2563,7 +2598,7 @@ function ExploreScatter({ subs, seen, activeSubs, activeFams, onPick, expressive
 // unfolded beneath it, and a subgenre can be lit while its family is not. Order is stable
 // (all-time); only the bars move when you scrub years, so play-the-decade animates instead of
 // reflowing.
-function FamiliesGrid({ order, weights, fams, subs, pickFam, pickSub, year, seen, expressive }) {
+function FamiliesGrid({ order, weights, famPlays, fams, subs, pickFam, pickSub, year, seen, expressive }) {
   const [famH, setFamH] = React.useState(148);
   const startResize = (e) => { if (e.button !== 0) return; const y0 = e.clientY, h0 = famH;
     const mv = (ev) => setFamH(Math.max(100, Math.min(1000, h0 + (ev.clientY - y0))));
@@ -2573,10 +2608,11 @@ function FamiliesGrid({ order, weights, fams, subs, pickFam, pickSub, year, seen
     <div style={{ marginTop: "var(--gap)" }}>
       <div className="r-mono" style={{ fontSize: 9.5, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--ink-faint)", margin: "4px 0 10px" }}>
         Genres — tap a family or subgenre to filter {year ? "· " + year : ""}
+        <span style={{ textTransform: "none", letterSpacing: ".02em", marginLeft: 10 }}>a card's number is the plays of the artists in that family · a row counts every artist tagged with it, in the family or not</span>
       </div>
       <div className="xp-famgrid" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "var(--gap)" }}>
         {order.map((g, gi) => {
-          const fw = g.subs.reduce((s, su) => s + (weights[su.idx].w || 0), 0);
+          const fp = (famPlays && famPlays.get(g.fam)) || { plays: 0, n: 0 }, fw = fp.plays;
           const fmax = Math.max(1, ...g.subs.map(su => weights[su.idx].w || 0));
           const onFam = fams.has(g.fam);
           return (
@@ -2584,7 +2620,7 @@ function FamiliesGrid({ order, weights, fams, subs, pickFam, pickSub, year, seen
               <div className="xp-fam-head" data-on={onFam} onClick={() => pickFam(g.fam)}>
                 <span style={{ width: 12, height: 12, borderRadius: 3, background: `oklch(0.62 0.16 ${g.hue})`, flex: "none" }} />
                 <span style={{ fontFamily: "var(--serif)", fontStyle: "italic", fontSize: 18, flex: 1, minWidth: 0 }}>{g.family}</span>
-                <span className="r-mono" style={{ fontSize: 10, color: "var(--ink-faint)" }}>{fmtK(fw)}</span>
+                <span className="r-mono" style={{ fontSize: 10, color: "var(--ink-faint)" }} title={fmt(fw) + " plays by the " + fmt(fp.n) + " artists in this family"}>{fmtK(fw)}</span>
               </div>
               <div style={{ display: "grid", gap: 6, marginTop: 12, maxHeight: famH, overflowY: "auto", paddingRight: 4 }}>
                 {g.subs.map((su, si) => {

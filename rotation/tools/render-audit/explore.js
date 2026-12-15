@@ -102,11 +102,20 @@ const fs = require('fs'), path = require('path');
 
   console.log('== genre');
   const famName = await x("document.querySelector('.xp-fam-head span:nth-child(2)').textContent");
-  const famTotals = await x(`(() => { const R = window.ROTATION; const heads = [...document.querySelectorAll('.xp-fam-head')].map(e => [e.children[1].textContent, e.children[2].textContent]); const toN = (s) => parseFloat(s) * (/k/i.test(s) ? 1000 : /m/i.test(s) ? 1e6 : 1); const sum = heads.reduce((a, h) => a + toN(h[1]), 0);
-    const prim = new Map(); for (const a of R.EXPLORE) { const f = a.fm && a.fm.length ? a.fm[0] : -1; prim.set(f, (prim.get(f) || 0) + a.plays); }
-    const any = new Map(); for (const a of R.EXPLORE) for (const f of new Set(a.fm || [])) any.set(f, (any.get(f) || 0) + a.plays);
-    const first = R.FAMILIES.find(f => f.family === heads[0][0]); return { heads: heads.slice(0, 4), sum: Math.round(sum), scrobbles: R.TOTALS.scrobbles, pool: R.EXPLORE.reduce((s, a) => s + a.plays, 0), firstPrim: prim.get(first.i), firstAny: any.get(first.i) }; })()`);
-  check(famTotals.sum <= famTotals.pool * 1.05, 'the family cards add up to no more than the plays there are', 'the ' + famTotals.heads.length + '+ cards sum to ' + famTotals.sum.toLocaleString('en-US') + ' against ' + famTotals.pool.toLocaleString('en-US') + ' plays in the pool: "' + famTotals.heads[0][0] + ' ' + famTotals.heads[0][1] + '" is the sum of its subgenre rows, and an artist with three subgenres in the family is counted three times (artists IN the family played ' + (famTotals.firstAny || 0).toLocaleString('en-US') + '; as their main family ' + (famTotals.firstPrim || 0).toLocaleString('en-US') + ')');
+  // every card: its number against the plays of the artists its own click keeps (the filter's rule:
+  // the family is in the artist's membership list, or the list is empty and this is the catch-all)
+  const famTotals = await x(`(() => { const R = window.ROTATION, grey = (R.FAMILIES.find(f => f.grey) || {}).i; const toN = (t) => parseFloat(t) * (/k/i.test(t) ? 1000 : /m/i.test(t) ? 1e6 : 1);
+    const inFam = (a, fi) => (a.fm && a.fm.length ? a.fm.includes(fi) : fi === grey);
+    const cards = [...document.querySelectorAll('.xp-fam-head')].map(e => { const name = e.children[1].textContent, shown = toN(e.children[2].textContent), F = R.FAMILIES.find(f => f.family === name); let plays = 0, n = 0; for (const a of R.EXPLORE) if (inFam(a, F.i)) { plays += a.plays; n++; } return { name, shown, plays, n, label: e.children[2].textContent }; });
+    const off = cards.filter(c => Math.abs(c.shown - c.plays) > Math.max(60, c.plays * 0.06)).map(c => c.name + ' shows ' + c.label + ', its artists played ' + c.plays.toLocaleString('en-US'));
+    return { off, n: cards.length, sum: Math.round(cards.reduce((t, c) => t + c.shown, 0)), pool: R.EXPLORE.reduce((t, a) => t + a.plays, 0), eg: cards.slice(0, 3).map(c => c.name + ' ' + c.label + ' (' + c.n + ' artists)').join(' · '), note: (document.querySelector('.xp-famgrid').previousElementSibling || {}).textContent || '' }; })()`);
+  check(famTotals.off.length === 0, 'each family card\'s number is the plays of the artists it selects', famTotals.off.length ? famTotals.off.slice(0, 4).join(' | ') : famTotals.eg + ' · the ' + famTotals.n + ' cards sum to ' + famTotals.sum.toLocaleString('en-US') + ' over a pool of ' + famTotals.pool.toLocaleString('en-US') + ' (an artist in two families counts in both)');
+  check(/artists in that family/.test(famTotals.note), 'the page says what the numbers count', '"' + famTotals.note.replace(/\s+/g, ' ').trim().slice(0, 150) + '"');
+  // the catch-all card has to select its artists too
+  await x("(() => { const e = [...document.querySelectorAll('.xp-fam-head')].find(h => h.children[1].textContent === 'Other'); if (e) e.click(); })()"); await settle();
+  const oth = await x("({ n: window.__xp.rows().length, top: window.__xp.names(3), empty: !!document.querySelector('.xp-empty') })");
+  check(oth.n > 0 && !oth.empty, 'the "Other" card selects its artists', oth.n ? oth.top : 'clicking it leaves "Nothing in this slice"');
+  await x('window.__xp.clear()'); await settle();
   await x("document.querySelector('.xp-fam-head').click()"); await settle();
   v = await x(`(() => { const R = window.ROTATION, fam = R.FAMILIES.find(f => f.family === ${JSON.stringify(famName)}); const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || !(a.fm || []).includes(fam.i); }).map(r => r.name); return { bad, n: rows.length, names: window.__xp.names(16), active: window.__xp.active(), hash: location.hash }; })()`);
   check(v.bad.length === 0, 'family "' + famName + '" — every row is in the family', v.bad.length ? v.bad.join(', ') : v.active.join(' · ') + ' ' + v.hash);
@@ -188,6 +197,8 @@ const fs = require('fs'), path = require('path');
       const val = (r) => { const a = window.__xp.rec(r.name); if (!a) return null; if (idx !== undefined) { const af = R.AUDIO[a.id]; return af ? af[idx] : null; } return ${JSON.stringify(key)} === 'mine' ? (a.l > 0 ? a.plays / a.l : null) : ${JSON.stringify(key)} === 'disc' ? a.fd : ${JSON.stringify(key)} === 'span' ? a.sd : a.d; };
       const vs = rows.map(val); let mono = true, dirn = 0; for (let i = 1; i < vs.length; i++) { if (vs[i] == null || vs[i - 1] == null) { mono = false; break; } const d = Math.sign(vs[i - 1] - vs[i]); if (d && !dirn) dirn = d; if (d && d !== dirn) { mono = false; break; } }
       return { mono, dirn, first: rows[0], last: rows[rows.length - 1], plays: rows.slice(0, 5).map(r => (window.__xp.rec(r.name) || {}).plays), hint: window.__xp.notes().join(' · ').slice(0, 110), flip: [...document.querySelectorAll('.xp-td-sort .xp-chip')].map(e => e.textContent.trim()).filter(t => /^[▼▲]/.test(t)).join('') }; })()`);
+    { const fl = +((v.hint.match(/artists with (?:≥\s*)?(\d+)\+? plays/) || [])[1] || NaN), low = Math.min(...v.plays);
+      if (lab === 'energy') check(!(fl > low), 'the sort note states the floor the sort uses', 'note says ' + fl + '+ plays; the top five have ' + v.plays.join('/') + ' · "' + v.hint.slice(0, 90) + '"'); }
     check(v.mono, 'sort by ' + lab + ' is in order by the data', (v.first.name + ' ' + v.first.val + ' … ' + v.last.name + ' ' + v.last.val) + ' · top five have ' + v.plays.join('/') + ' plays · ' + (v.flip || 'no flip button') + ' · "' + v.hint + '"');
   }
   await shot('05-sort-vintage');
