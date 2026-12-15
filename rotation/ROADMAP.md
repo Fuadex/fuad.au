@@ -226,11 +226,12 @@ What the first round did:
   Not found means no button, as before. In the rendered run 7 of 16 sealed records sampled across the wall resolved.
 - **6** — the shelf is named for its rule: "finished — nine tracks in ten, or more". The 90% stays, because
   track counts are not exact (315 records count more played tracks than the album lists).
-- **7** — the line under the title says what the wall is and counts it: "Every release you've played three
-  times or more, racked by genre: 4,989 albums, 4,474 singles and EPs, 141 compilations and 2,092 with no
-  type on record", and names the lens in use; the kicker adds "3+ plays each". Overview's "7,800
-  albums" still links here and still counts differently (LPs with any plays) — a type filter here, or a
-  link that lands on albums only, would close that gap and has not been asked for.
+- **7** — the line under the title is gone from the racks (Fuad, the same day: "I think we can remove this
+  anyway"). The kicker carries the rule ("11,696 records racked · 3+ plays each") and, on hover, the kinds:
+  4,989 albums · 4,474 singles and EPs · 141 compilations · 2,092 with no type on record. The sealed wall
+  keeps its sentence. Overview's "7,800 albums" still links here and still counts differently (LPs with any
+  plays) — a type filter here, or a link that lands on albums only, would close that gap and has not been
+  asked for.
 - **8** — each genre shelf prints the figure it was ordered by ("· 4,093 in the last 12 months", "· 3,746
   in 2015"); a split shelf's header keeps its counts too (that part of 14).
 

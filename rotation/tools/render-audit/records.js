@@ -78,8 +78,9 @@ const fs = require('fs'), path = require('path');
   check(base.kn === base.n && base.sumRec === base.n && base.sumPlays === base.plays, 'the head count, and the shelves added up, are the albums with 3+ plays', '"' + base.kicker.trim() + '" · ' + base.shelves + ' shelves hold ' + base.sumRec + ' records, ' + base.sumPlays + ' plays (data: ' + base.n + ', ' + base.plays + ')');
   say('info', 'what is racked, by release type: ' + Object.entries(base.types).map(([k, v]) => (({ a: 'albums', s: 'singles', c: 'compilations', e: 'EPs', '?': 'type unknown' })[k] || k) + ' ' + v).join(' · ') + ' · no cover art: ' + base.noCover);
   say('info', 'Overview links here from its "albums" figure: ' + base.albumsLP + ' albums (+' + base.eps + ' EPs and singles) there, ' + base.n + ' records here');
-  { const lede = await x("document.querySelector('.r-lede').textContent.replace(/,/g, '')");
-    check(/three times or more/.test(lede) && lede.includes((base.types.a || 0) + ' albums') && lede.includes((base.types.s || 0) + ' singles'), 'the line under the title says what the wall holds, with the counts the data gives', '"' + lede.trim().slice(0, 170) + '…"'); }
+  { // the racks have no line under the title (Fuad 2026-12-16); the kicker states the rule and its tooltip the kinds
+    const hd = await x("({ lede: !!document.querySelector('.r-lede'), tip: (document.querySelector('.r-kicker').getAttribute('title') || '').replace(/,/g, '') })");
+    check(!hd.lede && /3[+] plays/.test(base.kicker) && hd.tip.includes((base.types.a || 0) + ' albums') && hd.tip.includes((base.types.s || 0) + ' singles'), 'the head says what the wall holds: the rule in the kicker, the kinds on hover, no line under it', '"' + base.kicker.trim() + '" · hover: "' + hd.tip + '"'); }
   check(base.dup === 0, 'no record is racked twice', base.dup ? base.dup + ' share an artist and a title with another record, e.g. ' + base.dups.join(' ; ') : 'every artist + title pair appears once');
   say('info', 'page: ' + base.nodes + ' nodes, ' + base.spines + ' spines drawn, document ' + base.docH + 'px tall');
 
@@ -208,9 +209,9 @@ const fs = require('fs'), path = require('path');
   for (const [k, label] of [['decade', 'decade'], ['found', 'when you found them'], ['mood', 'mood'], ['done', 'completeness']]) {
     const ms = await timed('__rc.lens(' + JSON.stringify(label) + ')'); await settle(900);
     const r = await x(`(() => { const exp = __rc.expect(${JSON.stringify(k)}), sh = __rc.shelves(), got = {}; sh.forEach(s => { got[s.name] = s.records; }); const names = Object.keys(exp); const ok = names.length === sh.length && names.every(n => got[n] === exp[n]);
-      return { ok, got: sh.map(s => s.name.replace(' — when you found them', '') + ' ' + s.records).join(' · '), miss: names.filter(n => got[n] !== exp[n]).map(n => n + ' ' + exp[n] + ' vs ' + got[n]).join(', '), hash: location.hash, lede: document.querySelector('.r-lede').textContent }; })()`);
+      return { ok, got: sh.map(s => s.name.replace(' — when you found them', '') + ' ' + s.records).join(' · '), miss: names.filter(n => got[n] !== exp[n]).map(n => n + ' ' + exp[n] + ' vs ' + got[n]).join(', '), hash: location.hash, lede: (document.querySelector('.r-lede') || { textContent: '' }).textContent }; })()`);
     check(r.ok, 'shelved by ' + label + ': every shelf holds what the data says', r.got.slice(0, 260) + (r.miss ? ' · MISMATCH ' + r.miss : '') + ' · ' + ms + ' ms');
-    if (k === 'decade') { check(!/racked by genre/.test(r.lede), 'the line under the title describes the wall as it is shelved', '"' + r.lede.trim().slice(0, 48) + '…" while shelved by decade'); check(r.hash === '#shelves/l=decade', 'the lens is in the URL', r.hash);
+    if (k === 'decade') { check(!/racked by genre/.test(r.lede), 'nothing on the page says "racked by genre" while it is shelved by decade', r.lede ? '"' + r.lede.trim().slice(0, 48) + '…"' : 'no line under the title'); check(r.hash === '#shelves/l=decade', 'the lens is in the URL', r.hash);
       const f = await x('(() => { const A = __rc.albums(); return { un: A.filter(a => !(a.meta && a.meta[0])).length, n: A.length }; })()'); say('info', 'no release year for ' + f.un + ' of ' + f.n + ' records'); }
     if (k === 'done') { const f = await x('(() => { const A = __rc.albums().filter(a => a.tt); const fin = A.filter(a => Math.min(1, a.played / a.tt) >= 0.9); return { fin: fin.length, notAll: fin.filter(a => a.played < a.tt).length, over: A.filter(a => a.played > a.tt).length, unknown: __rc.albums().filter(a => !a.tt).length, n: __rc.albums().length }; })()');
       const fname = await x("(__rc.shelves().find(s => s.name.startsWith('finished')) || {}).name || ''");

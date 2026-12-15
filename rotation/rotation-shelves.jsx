@@ -199,8 +199,10 @@ function ShSpine({ al, expanded, onExpand, onOpen }) {
 
 // ── RE-SHELVING LENSES — same records, different walls ──
 const SH_LENSES = [["genre", "genre"], ["decade", "decade"], ["found", "when you found them"], ["mood", "mood"], ["done", "completeness"], ["labels", "label"]];
-// how the line under the title finishes "racked by …" for each lens
-const SH_LEDE_BY = { genre: "genre", decade: "the decade they came out", found: "the year you found them", mood: "mood", done: "how much of each you have heard", labels: "label" };
+// what the wall holds, by kind of release — the kicker's tooltip (the wall is every RELEASE with
+// three plays or more, and four in ten of them are singles and EPs)
+const shKindsLine = (k) => [[k.a, "albums"], [k.s, "singles and EPs"], [k.c, "compilations"], [k.u, "with no type on record"]]
+  .filter(q => q[0]).map(q => fmt(q[0]) + " " + q[1]).join(" · ");
 function shGroupBy(lens, albums, R, labelGrouped, gWindow) {
   if (lens === "genre" || !lens) return shGroupShelves(albums, R, gWindow);
   if (lens === "labels") return shGroupLabels(albums, labelGrouped);
@@ -783,7 +785,7 @@ function ShelvesView({ go, seed }) {
     <div className="r-view">
       <div className={"r-viewhead sh-head" + (mode === "wrap" ? "" : " r-headbare")}>
         <div>
-          <div className="r-kicker">Records · {mode === "wrap"
+          <div className="r-kicker" title={mode === "wrap" ? undefined : shKindsLine(data.kinds)}>Records · {mode === "wrap"
             ? (unData ? `${fmt(unData.albums.length)} LPs still in shrinkwrap` : "…")
             : `${fmt(data.albums.length)} records racked · 3+ plays each`}</div>
           {/* "The record shop." retired (Fuad 2026-09-13) — the kicker above already names the page.
@@ -801,19 +803,15 @@ function ShelvesView({ go, seed }) {
           <button className="sh-dig" onClick={dig} title="crate dig">🎲<span className="sh-dig-lbl"> crate dig</span></button>
         </div>
       </div>
-      <p className="r-lede" style={{ marginTop: 0, marginBottom: 22 }}>
-        {mode === "wrap"
-          ? <>Records by artists you love (20+ plays) that you've <b>never pressed play on</b>. The blind-spot wall.</>
-          : <>{/* The line says what the wall holds (2026-12-16). It read "Every album you've played,
-                 racked by genre": the wall is every RELEASE with three plays or more — 4,474 of its
-                 11,696 are singles and EPs — and it said "by genre" under every lens. Overview's
-                 "albums" figure links here and counts differently (LPs with any plays), which is
-                 why the two numbers were never going to match; this line now says its own rule. */}
-            Every release you've played three times or more, racked by {SH_LEDE_BY[lens] || "genre"}:{" "}
-            {fmt(data.kinds.a)} albums, {fmt(data.kinds.s)} singles and EPs{data.kinds.c ? <>, {fmt(data.kinds.c)} compilations</> : null}
-            {data.kinds.u ? <> and {fmt(data.kinds.u)} with no type on record</> : null}. Brush a spine to fan it open{" "}
-            <span className="r-mono" style={{ fontSize: 10 }}>(tap once on touch)</span> — click the cover for the counter.</>}
-      </p>
+      {/* The racks carry no line under the title (Fuad 2026-12-16: "I think we can remove this
+          anyway"). What it had come to say — every release with three plays, counted by kind — is
+          in the kicker above: the rule in words, the breakdown on hover. The sealed wall keeps its
+          sentence; it states that wall's rule and nothing else on the page does. */}
+      {mode === "wrap" && (
+        <p className="r-lede" style={{ marginTop: 0, marginBottom: 22 }}>
+          Records by artists you love (20+ plays) that you've <b>never pressed play on</b>. The blind-spot wall.
+        </p>
+      )}
 
       {mode === "racks" && (
         <div className="sh-lensbar">
@@ -975,7 +973,9 @@ function ShelvesView({ go, seed }) {
         label={mode === "racks" && lens === "labels" && rackShelves && rackShelves.labelOf ? rackShelves.labelOf.get(reader.key) : null} />}
 
       <style>{`
-        .sh-lensbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: -6px 0 20px; }
+        /* top margin was -6px, pulling the bar up under the line that used to sit above it; with that
+           line gone (2026-12-16) the bar sat 2px under the mode buttons on a phone */
+        .sh-lensbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 4px 0 20px; }
         .sh-lens { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--rule); background: none;
           color: var(--ink-faint); cursor: pointer; font-family: var(--mono); font-size: 9px;
           letter-spacing: .1em; text-transform: uppercase; transition: color .15s, border-color .15s; }

@@ -1327,7 +1327,8 @@ Recently-played rows.
 ### Shelves (the record shop — V1+V2+V3 all live, rotation-shelves.jsx)
 Positioning: **Explore is the database, Shelves is the record shop.**
 - **Spines**: every release ≥3 plays (11,696: 4,989 albums, 4,474 singles and EPs, 141 compilations,
-  2,092 untyped — the line under the title counts them) as flat single-tone spines (deeper/richer palette
+  2,092 untyped — the kicker says "3+ plays each" and its tooltip counts the kinds; the racks have
+  no line under the title, the sealed wall keeps its one) as flat single-tone spines (deeper/richer palette
   after the pastel round was rejected); wear = lighter tone + glow at 25/100/300 plays.
   Collapsed spines are pure divs; hover/first-tap fans open a **progressive cover** (64px CDN
   variant instantly → 300px swap). Rows **drag-to-pan** (Culture-style, hidden scrollbar) with
