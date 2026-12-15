@@ -435,7 +435,12 @@ function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, custom
       lines.push(
         <line key={i} x1={x.toFixed(2)} x2={x.toFixed(2)}
           y1="0" y2={STRIP_H}
-          stroke={col} strokeWidth="0.8" opacity={tintAt ? (lit ? "0.95" : "0.5") : "0.8"}
+          /* strokeOpacity, NOT opacity (2026-12-16). Element opacity makes the browser treat each
+             of these ~5,800 lines as its own transparency group: profiled, the barcode view spent
+             six times the horizon view's time layerizing and four times rasterising, on every
+             hover and scroll. Stroke opacity blends the same way for a single stroke and costs
+             nothing of the kind. */
+          stroke={col} strokeWidth="0.8" strokeOpacity={tintAt ? (lit ? "0.95" : "0.5") : "0.8"}
           shapeRendering="crispEdges" />
       );
     }
@@ -461,7 +466,7 @@ function BarcodeScrubber({ years, selYear, onYear, gran, setGran, setSel, custom
         bars.push(
           <rect key={i} x={(i * dx).toFixed(2)} y={(STRIP_H - barH).toFixed(2)}
             width={Math.max(0.8, dx).toFixed(2)} height={barH.toFixed(2)}
-            fill={tintAt[i] || TINT_DIM} opacity={tintAt[i] ? "1" : "0.55"} shapeRendering="crispEdges" />
+            fill={tintAt[i] || TINT_DIM} fillOpacity={tintAt[i] ? "1" : "0.55"} shapeRendering="crispEdges" />
         );
         continue;
       }

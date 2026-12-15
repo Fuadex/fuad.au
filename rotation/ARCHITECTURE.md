@@ -1125,6 +1125,21 @@ grid and strip together in about 110–130 ms; hover cost is unchanged. **Any ne
 for free**, since it only has to produce fills. In the default lens `tint` is null and the strip is
 mark-for-mark what it was.
 
+**The barcode view's lines use `strokeOpacity`, never `opacity`.** Fuad asked why barcode was slower
+than horizon; `tools/render-audit/profile.js` answered it. Element opacity makes the browser treat
+each of the ~5,800 lines as its own transparency group, and the view spent six times horizon's time
+layerizing and four times rasterising on every hover and scroll (255 ms against 42 over forty strip
+hovers; 64 against 11 over thirty scrolls). Stroke opacity blends identically for a single stroke
+and costs none of that: the two views now profile the same. The rule for any many-element SVG
+layer here: put the alpha in the paint (`strokeOpacity`, `fillOpacity`, an alpha in the colour),
+not on the element.
+
+**What a hover costs.** The same profile: about 8–12 ms of script per grid hover, because a hover
+re-renders all ~6,000 cells (the hovered cell's outline is a prop on the cell). A lens is not dearer
+than the default — slightly cheaper, since its fills are precomputed strings while the default
+builds each colour string again. If hover ever needs to be faster, the lever is to draw the hover
+outline as one overlay element and memoise the cell layer, not anything lens-specific.
+
 How it is built, for whoever adds the next lens:
 
 - **Data**: `calendar-lens.js`, written by the calendar block of `build-data.js`.
