@@ -2828,9 +2828,12 @@ function ExploreView({ t, go, setPop, seed }) {
              that group is appearing anyway, and the year chips beside it give way.
            · 1600px and under (Vocals on a line of its own, left-aligned): at the end of that line.
            Both are in the markup; the width decides which one is shown. */
-        .xp-nodata { margin: 0 6px 0 0; align-self: center; white-space: nowrap; }
-        .xp-nodata-v { display: none; margin: 0 0 0 4px; }
-        @media (max-width: 1600px) { .xp-nodata-a { display: none; } .xp-nodata-v { display: inline; } }
+        /* .xp-note.xp-nodata, not .xp-nodata: the general .xp-note rule further down carries
+           margin-bottom:10px and, at equal weight, won — in a centred row that lifted the note 5px
+           above the Active label beside it (Fuad 2026-12-16: "not aligned properly with ACTIVE"). */
+        .xp-note.xp-nodata { margin: 0 6px 0 0; align-self: center; white-space: nowrap; line-height: 1; }
+        .xp-note.xp-nodata-v { display: none; margin: 0 0 0 4px; }
+        @media (max-width: 1600px) { .xp-note.xp-nodata-a { display: none; } .xp-note.xp-nodata-v { display: inline; } }
         .xp-count { margin-left: auto; font-size: 10.5px; letter-spacing: .06em; color: var(--ink-faint); white-space: nowrap; }
         .xp-count b { font-weight: 400; color: var(--ink); }
         .xp-head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
