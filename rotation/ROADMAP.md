@@ -46,7 +46,7 @@ chunks, each one shown to Fuad before the next:
 | scrubber follows the lens | **shipped** — it had been set aside as too heavy; Fuad asked whether it was feasible after all, and it is: the strip reuses the grid's fills, so a switch repaints both in ~110–130 ms and hover is untouched |
 | dropped | a year play button (heavy for what it shows) |
 
-**Explore audit (2026-12-16) — items 1–5 FIXED the same day (Fuad: "Let's first 1-5 first"); 6–16 open.** Run with
+**Explore audit (2026-12-16) — 1–7 and 17 FIXED; 8–16 and 18 open; chart performance in progress.** Run with
 `tools/render-audit/survey.js explore` and `explore.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests, broken images or overflow) and the year, vocals, family, subgenre, register,
 sort and era filters all agree with the data row by row. What it found:
@@ -58,8 +58,8 @@ sort and era filters all agree with the data row by row. What it found:
 | 3 ✅ | the sort note says "artists with ≥15 plays"; the floor is 3 | energy sort's top five have 103 / 11 / 8 / 7 / 4 plays |
 | 4 ✅ | the family cards count plays several times over | the sixteen cards sum to 1,269,000 against 310,899 plays in the pool. "Metalcore/Nu 245k" is the sum of its subgenre rows; artists in the family played 77,764 (63,251 as their main family — the Time page says 68k) |
 | 5 ✅ | nine subgenres are listed twice under two spellings | indie pop / indie-pop · garage rock / garage-rock · 8-bit / 8bit · instrumental hip-hop / hip hop · dance punk / dance-punk · blues rock / blues-rock · rock n roll / rock'n'roll · folk rock / folk-rock · neoclassical / neo-classical. Hyphenation is also mixed (thrash-metal beside groove metal) |
-| 6 | the URL forgets four things the page filters or orders by | vocals, the sort, artists picked from search, a chart selection — a refresh or a shared link drops them |
-| 7 | nothing says how big the slice is | sixteen rows and "load more", no count of what matched |
+| 6 ✅ | the URL forgets four things the page filters or orders by | vocals, the sort, artists picked from search, a chart selection — a refresh or a shared link drops them |
+| 7 ✅ | nothing says how big the slice is | sixteen rows and "load more", no count of what matched |
 | 8 | a chart selection filters the list invisibly | click a dot: the list drops to that artist, no active chip appears and "clear all" is not offered; the note reads "1 artists" |
 | 9 | a family plus one of its own subgenres does nothing | the two selections union, so the subgenre is already included: two chips, same list |
 | 10 | the era bar | six of its ten blocks (1920s–1980s) are 3–5px slivers with no label; an era alone prints no note about the 20% rule; filtered rows still show all-time plays (11 of the 16 artists under "2010s" have under half their plays there); "1 plays" |
@@ -76,7 +76,7 @@ How 1–5 were fixed, and what they turned up:
   the same rule `mediaRank` used.
 - **2** — the captions say what the charts do ("tap a dot to open", "tap one to filter"). The quadrant click
   stays off, as Fuad left it in July; a mood zone still arrives by link and is cleared from the active chips.
-  **Open: bring the click back, or leave it** — unruled.
+  **Ruled 2026-12-16: leave the quadrant click off.**
 - **3** — the note reads "artists with 3+ plays" (adds "in the selected years" when years are picked).
 - **4** — a card's number is now the plays of the artists in that family, i.e. what clicking the card selects
   (`famPlays`, using the filter's own `recInFam`); cards are ordered by it; a line above the grid says what
@@ -88,8 +88,27 @@ How 1–5 were fixed, and what they turned up:
 
 | new, from fixing 4 | evidence |
 |---|---|
-| 17 · a subgenre row's number is not what clicking it keeps | a row counts every artist TAGGED with the subgenre (`a.s`, "mention"); the filter keeps only artists for whom it is a main tag (`sq`). "rap metal" shows 23,450 and selects 166 plays; "groove metal" 28,966 → 6,143. The same loose weights size the texture map's bubbles. Making rows click-consistent would change most numbers on the cards and the map — needs a ruling |
+| 17 ✅ · a subgenre row's number is not what clicking it keeps | a row counts every artist TAGGED with the subgenre (`a.s`, "mention"); the filter keeps only artists for whom it is a main tag (`sq`). "rap metal" shows 23,450 and selects 166 plays; "groove metal" 28,966 → 6,143. The same loose weights size the texture map's bubbles. Making rows click-consistent would change most numbers on the cards and the map — needs a ruling |
 | 18 · a row can outweigh its card | follows from 17 and from family membership being stricter than tagging: "heavy-metal 76k" sits in "Heavy/Doom 38k". Explained by the line above the grid, not removed |
+
+Second round (Fuad: "Leave the quadrant off, subgenre rows show what clicking them keeps, let's do next 6-7,
+I'd also like to explore the performance"):
+
+- **17** — `mapWeights` counts `_filtSubs(a)`, the list the filter itself tests, so a row's number is the plays
+  its click keeps ("rap metal" 23,450 → 166). The same weights size the texture map's bubbles. A subgenre
+  that selects nobody is no longer offered as a row. 18 stands, and the line above the grid says why.
+- **6** — the URL now carries `v=` (vocals), `so=` / `sd=-1` (sort and its flip), `p=` (searched artists) and
+  `as=` (a chart selection: up to 24 artists, or one subgenre by name; a larger brush is a region and is not
+  carried). A linked chart selection is parsed during the first render and handed to the chart once.
+- **7** — a count sits beside the 16/32/64 buttons ("6,861 artists"), from the rank functions' own `.total`.
+- **Performance, filters** — every filter click re-slugged all 60,506 media tracks to redraw the era bar.
+  The keys are now built once (`_mediaKeys`). Theme chip 279 → 134 ms, family 232 → 118 ms, others 20–40 ms
+  faster. What is left of a click (~120–180 ms) is the chart re-creating its dots.
+- **Performance, charts** — measured with `tools/render-audit/xprofile.js`. The stutter is the wheel zoom on
+  the two 6,438-dot artist clouds: each step recomputes the style of every dot (a `--zk` variable in each
+  dot's radius), 90–100 ms a step, 24 tasks over 50 ms in a 12-step zoom. Hover on the mood cloud costs
+  ~27 ms a move (the fisheye walks every dot). The default chart (3,646 dots, each with its own CSS
+  transform) runs 25–40 fps on hover, zoom and brush. **Fix in progress: draw the artist dots on a canvas.**
 
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.

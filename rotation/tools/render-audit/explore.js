@@ -58,8 +58,9 @@ const fs = require('fs'), path = require('path');
 
   console.log('== the list');
   check((await x('window.__xp.rows().length')) === 16, '16 rows at rest');
-  const total = await x(`[...document.querySelectorAll('.xp-right *')].filter(e => e.childElementCount === 0 && /\\b(of|total|match|artists? in)\\b/i.test(e.textContent) && /\\d{3}/.test(e.textContent)).map(e => e.textContent.trim().slice(0, 60))`);
-  check(total.length > 0, 'the list says how many artists are in the slice', total.length ? total.join(' | ') : 'nothing on the page gives the size of the slice: 16 rows and "load more", with no count behind them');
+  const cnt0 = await x("(() => { const e = document.querySelector('.xp-count'); return e ? { text: e.textContent.trim(), n: window.__xp.num(e.textContent) } : null; })()");
+  const uniq = await x('new Set(window.ROTATION.EXPLORE.map(a => a.id)).size');   // a few artists share an id; the list keeps one of each
+  check(!!cnt0 && cnt0.n === uniq, 'the list says how many artists are in the slice', cnt0 ? '"' + cnt0.text + '" at rest (' + uniq + ' distinct artists in the pool)' : 'nothing on the page gives the size of the slice');
   await x("window.__xp.tab('32')"); await settle();
   const n32 = await x('window.__xp.rows().length');
   await x("document.querySelector('.xp-loadmore').click()"); await settle();
@@ -84,6 +85,8 @@ const fs = require('fs'), path = require('path');
   let v = await x(`(() => { const R = window.ROTATION, rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || !a.yp || (a.yp[2015] || 0) !== window.__xp.num(r.val); }).map(r => r.name + ' shows ' + r.val + ', data ' + ((window.__xp.rec(r.name) || {}).yp || {})[2015]); return { n: rows.length, bad, top: rows[0], active: window.__xp.active(), hash: location.hash }; })()`);
   check(v.bad.length === 0 && v.n === 16, "'15 — every row's count is that artist's 2015 plays", v.bad.length ? v.bad.slice(0, 3).join(' | ') : 'top: ' + v.top.name + ' ' + v.top.val);
   check(/y=2015/.test(v.hash) && v.active.some(a => /time/.test(a)), 'the year shows as an active chip and in the URL', v.hash);
+  { const c = await x("(() => { const R = window.ROTATION, ids = new Set(); for (const a of R.EXPLORE) if (a.yp && a.yp[2015]) ids.add(a.id); return { shown: window.__xp.num(document.querySelector('.xp-count').textContent), real: ids.size }; })()");
+    check(c.shown === c.real, "the count follows the filter ('15)", c.shown + ' shown, ' + c.real + ' artists have plays in 2015'); }
   await x("window.__xp.chip(\"'16\")"); await settle();
   v = await x(`(() => { const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); return !a || ((a.yp[2015] || 0) + (a.yp[2016] || 0)) !== window.__xp.num(r.val); }).length; return { bad, hash: location.hash }; })()`);
   check(v.bad === 0, "two years add up (each row = 2015 + 2016 plays)", v.hash);
@@ -110,7 +113,7 @@ const fs = require('fs'), path = require('path');
     const off = cards.filter(c => Math.abs(c.shown - c.plays) > Math.max(60, c.plays * 0.06)).map(c => c.name + ' shows ' + c.label + ', its artists played ' + c.plays.toLocaleString('en-US'));
     return { off, n: cards.length, sum: Math.round(cards.reduce((t, c) => t + c.shown, 0)), pool: R.EXPLORE.reduce((t, a) => t + a.plays, 0), eg: cards.slice(0, 3).map(c => c.name + ' ' + c.label + ' (' + c.n + ' artists)').join(' · '), note: (document.querySelector('.xp-famgrid').previousElementSibling || {}).textContent || '' }; })()`);
   check(famTotals.off.length === 0, 'each family card\'s number is the plays of the artists it selects', famTotals.off.length ? famTotals.off.slice(0, 4).join(' | ') : famTotals.eg + ' · the ' + famTotals.n + ' cards sum to ' + famTotals.sum.toLocaleString('en-US') + ' over a pool of ' + famTotals.pool.toLocaleString('en-US') + ' (an artist in two families counts in both)');
-  check(/artists in that family/.test(famTotals.note), 'the page says what the numbers count', '"' + famTotals.note.replace(/\s+/g, ' ').trim().slice(0, 150) + '"');
+  check(/plays of the artists/.test(famTotals.note), 'the page says what the numbers count', '"' + famTotals.note.replace(/\s+/g, ' ').trim().slice(0, 150) + '"');
   // the catch-all card has to select its artists too
   await x("(() => { const e = [...document.querySelectorAll('.xp-fam-head')].find(h => h.children[1].textContent === 'Other'); if (e) e.click(); })()"); await settle();
   const oth = await x("({ n: window.__xp.rows().length, top: window.__xp.names(3), empty: !!document.querySelector('.xp-empty') })");
@@ -128,6 +131,11 @@ const fs = require('fs'), path = require('path');
   await x("document.querySelectorAll('.xp-sub-row')[4].click()"); await settle();
   v = await x(`(() => { const R = window.ROTATION, si = R.SUBS.findIndex(s => s.name === ${JSON.stringify(subName)}); const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); const fs = a && (a.sq || a.s) || []; return fs.indexOf(si) < 0; }).map(r => r.name); return { bad, n: rows.length, top: window.__xp.names(4) }; })()`);
   check(v.bad.length === 0 && v.n > 0, 'subgenre "' + subName + '" alone — every row carries it', v.bad.length ? v.bad.join(', ') : v.top);
+  { const r = await x(`(() => { const R = window.ROTATION, toN = (t) => parseFloat(t) * (/k/i.test(t) ? 1000 : /m/i.test(t) ? 1e6 : 1); const bad = [], rows = [...document.querySelectorAll('.xp-sub-row')];
+      const kept = new Array(R.SUBS.length).fill(0); for (const a of R.EXPLORE) for (const si of (a.sq || a.s || [])) kept[si] += a.plays;
+      for (const e of rows) { const name = e.getAttribute('title'), si = R.SUBS.findIndex(q => q.name === name), shown = toN(e.lastElementChild.textContent); if (si < 0) continue; if (Math.abs(shown - kept[si]) > Math.max(60, kept[si] * 0.06)) bad.push(name + ' shows ' + e.lastElementChild.textContent + ', a click keeps ' + kept[si].toLocaleString('en-US')); }
+      return { n: rows.length, bad, zero: rows.filter(e => toN(e.lastElementChild.textContent) === 0).length, count: window.__xp.num(document.querySelector('.xp-count').textContent), listed: R.EXPLORE.filter(a => (a.sq || a.s || []).includes(R.SUBS.findIndex(q => q.name === ${JSON.stringify(subName)}))).length }; })()`);
+    check(r.bad.length === 0 && r.zero === 0, 'every subgenre row shows the plays its click keeps (' + r.n + ' rows, none empty)', r.bad.length ? r.bad.slice(0, 4).join(' | ') : (r.zero ? r.zero + ' rows show 0' : 'with "' + subName + '" picked the count reads ' + r.count + ' against ' + r.listed + ' artists that carry it')); }
   await x('window.__xp.clear()'); await settle();
   const dup = await x(`(() => { const R = window.ROTATION, norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ''), m = new Map(); R.SUBS.forEach(s => { const k = norm(s.name); if (!m.has(k)) m.set(k, []); m.get(k).push(s.name); }); return [...m.values()].filter(a => a.length > 1).map(a => a.join(' = ')); })()`);
   check(dup.length === 0, 'no subgenre is listed twice under two spellings', dup.length + ' pairs: ' + dup.join(' · '));
@@ -167,6 +175,7 @@ const fs = require('fs'), path = require('path');
     await shot('03-lens-' + lens + '-' + grain);
   }
   await x("window.__xp.lens('attributes')"); await x("window.__xp.lens('artists')"); await settle(2500);
+  let chartSelHash = '';
   // a dot, with the real mouse: hover then click
   const dot = await x(`(() => { const s = document.querySelector('.xp-chartwrap svg'), r = s.getBoundingClientRect(); const ds = [...s.querySelectorAll('circle')].map(c => c.getBoundingClientRect()).filter(b => b.width > 4 && b.left > r.left + 60 && b.right < r.right - 60 && b.top > r.top + 40 && b.bottom < r.bottom - 60); const b = ds[Math.floor(ds.length / 3)]; return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, n: ds.length } : null; })()`);
   if (dot) {
@@ -180,6 +189,7 @@ const fs = require('fs'), path = require('path');
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dot.x, y: dot.y, button: 'left', clickCount: 1 }); await settle(700);
     const pick = await x(`({ notes: window.__xp.notes(), rows: window.__xp.rows().length, names: window.__xp.names(3), active: window.__xp.active() })`);
     const note = pick.notes.find(n => /brushed|picked/.test(n)) || '';
+    chartSelHash = await x('location.hash');
     check(pick.rows >= 1 && pick.rows < 16, 'clicking a dot filters the list to it', pick.rows + ' rows: ' + pick.names + ' · note: "' + note.slice(0, 90) + '"');
     check(!/\b1 artists\b|\b1 subgenres\b/.test(note), 'the note counts one thing in the singular', '"' + note.slice(0, 70) + '"');
     check(pick.active.length > 0, 'a chart selection shows among the active filters (so "clear all" and the chip row know about it)', 'active chips: [' + pick.active.join(', ') + '] while the list is filtered to ' + pick.rows + ' row(s)');
@@ -258,6 +268,23 @@ const fs = require('fs'), path = require('path');
   const got = await x(`({ hash: location.hash, names: window.__xp.names(8), active: window.__xp.active().sort().join(' · ') })`);
   check(got.names === want.names && got.active === want.active, 'a slice survives a reload from its URL', want.hash + ' → ' + (got.names === want.names ? 'same rows' : 'DIFFERENT rows: ' + got.names.slice(0, 80)) + ' · ' + got.active);
   await x('window.__xp.clear()'); await x("window.__xp.tab('artists')"); await settle();
+
+  await load('explore/v=female;so=energy;sd=-1');
+  { const r = await x(`(() => { const R = window.ROTATION, rows = window.__xp.rows(); const on = (sel, t) => [...document.querySelectorAll(sel + ' .xp-chip')].some(q => q.textContent.trim() === t && q.getAttribute('data-on') === 'true');
+      const vs = rows.map(q => { const a = window.__xp.rec(q.name); return a && R.AUDIO[a.id] ? R.AUDIO[a.id][0] : null; }); let asc = true; for (let i = 1; i < vs.length; i++) if (vs[i] == null || vs[i] < vs[i - 1]) asc = false;
+      const fem = rows.every(q => { const a = window.__xp.rec(q.name); return a && a.vx && new Set(a.vx).size === 1 && a.vx[0] === 'f'; });
+      return { voc: on('.xp-vocals', 'Female'), sort: on('.xp-td-sort', 'energy'), asc, fem, n: rows.length, top: window.__xp.names(3), hash: location.hash }; })()`);
+    check(r.voc && r.sort && r.asc && r.fem && r.n > 0, 'vocals and a flipped sort survive a reload from the URL', r.hash + ' → Female ' + (r.voc ? 'on' : 'OFF') + ', energy sort ' + (r.sort ? 'on' : 'OFF') + ', ' + (r.asc ? 'lowest first' : 'NOT in flipped order') + ' · ' + r.top); }
+  await load('explore/p=melt-banana');
+  { const r = await x("({ n: window.__xp.rows().length, top: window.__xp.names(2), active: window.__xp.active(), hash: location.hash })");
+    check(r.n === 1 && /Melt/.test(r.top) && r.active.some(a => /artist/.test(a)), 'a searched artist survives a reload from the URL', r.hash + ' → ' + r.top + ' · ' + r.active.join(', ')); }
+  if (chartSelHash && /as=/.test(chartSelHash)) {
+    await load(chartSelHash.slice(1));
+    await cdp.waitFor("document.querySelectorAll('.xp-row').length < 8", 15000);
+    const r = await x("({ n: window.__xp.rows().length, top: window.__xp.names(2), notes: window.__xp.notes().join(' · ').slice(0, 80) })");
+    check(r.n >= 1 && r.n < 8, 'a chart selection survives a reload from the URL', chartSelHash + ' → ' + r.n + ' row(s): ' + r.top + ' · "' + r.notes + '"');
+  } else check(false, 'a chart selection is in the URL', 'after clicking a dot the hash was "' + chartSelHash + '"');
+  await load('explore');
 
   console.log('== play the decade');
   await x("document.querySelector('.xp-play').click()"); await settle(2200);

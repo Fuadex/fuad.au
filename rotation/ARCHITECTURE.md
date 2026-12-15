@@ -968,11 +968,22 @@ family's subgenre list capped + scrollable). The Rhythm clock-cell filter was **
 moved to Calendar). Subgenre spelling variants (hip hop/hip-hop, nu metal, dnb…) merge via
 `SUB_CANON` in build-data. A build-time guard (2026-12-16) warns when two subgenre names are the same
 once spaces and punctuation are stripped, which is how nine pairs (folk rock / folk-rock…) had got through.
-**What the numbers on the genre cards count (2026-12-16):** a card's header is the plays, in the selected
-years, of the artists whose family membership (`fm`) includes it — exactly what clicking the card selects
-(`famPlays`, via `recInFam`), not the sum of its rows, which counted an artist once per subgenre. A row is
-the plays of every artist tagged with that subgenre, in the family or not, so a row can outweigh its card;
-the line above the grid says so. An artist with an empty `fm` belongs to the grey catch-all family "Other".
+**What the numbers on the genre cards count (2026-12-16): what a click keeps.** A card's header is the
+plays, in the selected years, of the artists whose family membership (`fm`) includes it (`famPlays`, via
+`recInFam`) — not the sum of its rows, which counted an artist once per subgenre. A row is the plays of the
+artists for whom that subgenre is a main tag (`mapWeights` over `_filtSubs`, the filter's own list) — not of
+every artist merely tagged with it. A subgenre reaches past its family, so a row can still outweigh its
+card; the line above the grid says so. The same weights size the texture map's bubbles.
+**The size of the slice** is shown beside the 16/32/64 buttons; `exploreRank` returns it as `.total` on its
+array and `mediaRank` as `total` (it now walks the whole index to count instead of stopping at the limit).
+**Media keys are built once** (`_mediaKeys(M, R)` → `M.__keys.t` / `.a`, "artistSlug~titleSlug" per track and
+album row). The era bar, the theme/era aggregation and `mediaRank` used to slug per row on every filter
+change — 60,506 tracks a click. Anything new that joins the media index to the filter index uses the keys.
+**The URL** (`#explore/…`, `;`-separated) carries: `y` years · `s` / `f` subgenres / families · `m` mood zone ·
+`c` clock cells · `t` themes · `rg` registers · `rd` / `ry` release decade / year · `k` tab · `ax` / `ay` axes ·
+`v` vocals · `so` / `sd` sort and flip · `p` searched artists · `as` a chart selection (`a:id,id…` up to 24
+artists, or `s:<subgenre name>`). The chart owns its selection, so a linked one is parsed during the first
+render (`attrInit`) and taken by `AttrScatter` once at mount. An artist with an empty `fm` belongs to the grey catch-all family "Other".
 **Mood zone:** `moodZone` is applied by all three rank paths. Neither mood chart sets it any more (the
 quadrant click was switched off 2026-07-14); it arrives through `#explore/m=…` and is cleared from the chips.
 **Attributes-lens dot interaction (2026-07-18):** hover shows an overlay ring (a single separate

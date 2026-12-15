@@ -62,8 +62,13 @@ function tsPlays(R, id, cells) {
   return s;
 }
 
-// subgenre bubble weights for the selected years, summed over the EXPLORE universe (so map ↔ ranking
-// match). `years` is a Set of listening years; empty/null = all-time. Multiselect sums across the set.
+// subgenre weights for the selected years, summed over the EXPLORE universe so that map ↔ rows ↔
+// ranking match. `years` is a Set of listening years; empty/null = all-time. Multiselect sums.
+// A SUBGENRE'S NUMBER IS WHAT CLICKING IT KEEPS (Fuad 2026-12-16). It used to sum every artist that
+// merely carries the tag (`a.s`, the display list) while the filter keeps only artists for whom it
+// is a main tag (`_filtSubs`: `sq` where present) — "rap metal" read 23,450 and selected 166 plays.
+// Both now use _filtSubs, which is what the comment above always claimed. The same weights size the
+// texture map's bubbles and order the rows inside each family card.
 function mapWeights(R, years) {
   const hasYears = years && years.size > 0;
   const w = new Array(R.SUBS.length).fill(0);
@@ -71,7 +76,7 @@ function mapWeights(R, years) {
     let p = a.plays;
     if (hasYears) { p = 0; if (a.yp) for (const y of years) p += a.yp[y] || 0; }
     if (!p) continue;
-    for (const si of a.s) w[si] += p;
+    for (const si of _filtSubs(a)) w[si] += p;
   }
   return R.SUBS.map((s, i) => ({ ...s, w: w[i] }));
 }
@@ -209,7 +214,10 @@ function exploreRank(R, kind, f, limit = 40) {
         sub: (R.SUBS[a.s[0]] || {}).name || "" });
     }
     const _seen = new Set();   // distinct artists can share a slug id (✝✝✝/Crosses) — keep one, avoids key collisions
-    return arr.sort((x, y) => (y.value - x.value) * (snd ? dir : 1)).filter(x => _seen.has(x.id) ? false : _seen.add(x.id)).slice(0, limit);
+    // .total = the size of the whole slice (2026-12-16): the page showed sixteen rows and "load
+    // more" with nothing to say how many stood behind them
+    const all = arr.sort((x, y) => (y.value - x.value) * (snd ? dir : 1)).filter(x => _seen.has(x.id) ? false : _seen.add(x.id));
+    const top = all.slice(0, limit); top.total = all.length; return top;
   }
   let src;
   if (!hasYears) {
@@ -236,7 +244,8 @@ function exploreRank(R, kind, f, limit = 40) {
   if (pass) src = src.filter(it => kind === "albums" ? pass.alb.has(it.id) : pass.trk(it.id));   // it.id = artSlug~titleSlug
   if (vocals) src = src.filter(it => { const e = R.expById[it.aid] || R.byId[it.aid]; return e && vocalsPass(e.vx, vocals); });   // vocals dimension
   if (regSet) src = src.filter(it => { const e = R.expById[it.aid] || R.byId[it.aid]; return e && registerPass(e.rg, regSet); });   // register dimension (by the track/album artist's dominant register)
-  return src.map(it => ({ ...it, kept: !!(R.byId[it.aid] || (R.expById && R.expById[it.aid])) })).sort((a, b) => b.value - a.value).slice(0, limit);
+  const top = src.map(it => ({ ...it, kept: !!(R.byId[it.aid] || (R.expById && R.expById[it.aid])) })).sort((a, b) => b.value - a.value).slice(0, limit);
+  top.total = src.length; return top;
 }
 
 // ── register filter (the REGISTER dimension) ──
@@ -323,6 +332,21 @@ function sliceArtists(R, f, applyZone) {
 // hue for a media artist with no profiled record — core's hashInt, mod 360 (dedup 2026-07-18)
 const _hueHash = (s) => window.hashInt(s || "", 0) % 360;
 
+// MEDIA KEYS, ONCE (2026-12-16, performance). The filter index is keyed "artistSlug~titleSlug", and
+// every pass that joined it to the media index rebuilt that key per row: the era bar re-slugged all
+// 60,506 tracks on EVERY filter click (it reruns whenever the slice changes), the theme/era
+// aggregation did three slugs a track, mediaRank two. Profiled, slug() alone was the largest single
+// cost of a filter click. The keys depend on nothing but the index, so they are built once — one
+// slug per artist, one per title — and kept on the index object.
+function _mediaKeys(M, R) {
+  if (M.__keys) return M.__keys;
+  const as = M.artists.map(n => R.slug(n || ""));
+  const t = new Array(M.tracks.length), a = new Array(M.albums.length);
+  for (let i = 0; i < M.tracks.length; i++) { const r = M.tracks[i]; t[i] = as[r[1]] + "~" + R.slug(r[0]); }
+  for (let i = 0; i < M.albums.length; i++) { const r = M.albums[i]; a[i] = as[r[1]] + "~" + R.slug(r[0]); }
+  return (M.__keys = { t, a });
+}
+
 // mediaRank — rank albums/tracks from the lazy media-index at FULL depth, applying the same filter
 // set as the inline ranking. `meta` is the precomputed per-artist resolution (id/record/hue). Returns
 // the top `limit` rows + whether more exist. Genre/mood/clock reach as far as the artist data does;
@@ -337,11 +361,13 @@ function mediaRank(M, R, meta, kind, f, limit) {
   const hasCells = cells && cells.size > 0, noYear = !(years && years.size > 0);
   const playsInYear = (row, y) => { const t = row[tailIdx]; if (t == null) return 0; if (typeof t === "number") return t === y ? row[2] : 0; for (let i = 0; i < t.length; i += 2) if (t[i] === y) return t[i + 1]; return 0; };
   const playsInYears = (row) => { let s = 0; for (const y of years) s += playsInYear(row, y); return s; };   // union of selected years
-  const out = []; let more = false;
-  for (const row of rows) {
+  const out = []; let more = false, total = 0;
+  const keys = pass ? _mediaKeys(M, R)[kind === "albums" ? "a" : "t"] : null;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const row = rows[ri];
     const m = meta[row[1]]; if (!m) continue;   // guard: a media row whose artist idx has no meta (index desync) — skip, don't throw
     const rec = m.rec;
-    if (pass) { const aname = M.artists[row[1]] || "", key = R.slug(aname) + "~" + R.slug(row[0]); if (kind === "albums" ? !pass.alb.has(key) : !pass.trk(key)) continue; }
+    if (pass) { const key = keys[ri]; if (kind === "albums" ? !pass.alb.has(key) : !pass.trk(key)) continue; }
     if (!recInGenre(R, rec, fams, subIdxs)) continue;   // genre layer: union of the selected families + subgenres (an unprofiled rec fails it)
     if (vocals) { const vx = (rec && rec.vx !== undefined) ? rec.vx : (R.byId[m.aid] && R.byId[m.aid].vx); if (!vocalsPass(vx, vocals)) continue; }   // vocals dimension
     if (regSet) { const rg = (rec && rec.rg !== undefined) ? rec.rg : (R.byId[m.aid] && R.byId[m.aid].rg); if (!registerPass(rg, regSet)) continue; }   // register dimension (by artist's dominant register)
@@ -355,11 +381,15 @@ function mediaRank(M, R, meta, kind, f, limit) {
     // (m.aid always present once m is; label/sub read row[0]/M.artists[row[1]] which are guarded above)
     let value = row[2];
     if (!noYear) { value = playsInYears(row); if (!value) continue; }
+    // count everything that passes; all-time rows are pre-sorted, so once the top `limit` are in the
+    // walk goes on only to count (it used to stop there, which is why no total could be shown)
+    total++;
+    if (noYear && more) continue;
     out.push({ id: (kind === "albums" ? "ma" : "mt") + row[1], aid: m.aid, label: row[0], sub: M.artists[row[1]], value, hue: m.hue, kept: kind === "albums" ? true : !!rec, cover: kind === "albums" ? (row[6] || "") : "" });
-    if (noYear && out.length > limit) { more = true; break; }   // pre-sorted → top `limit` already
+    if (noYear && out.length > limit) more = true;   // pre-sorted → top `limit` already
   }
   if (!noYear) { out.sort((a, b) => b.value - a.value); more = out.length > limit; }
-  return { items: out.slice(0, limit), more };
+  return { items: out.slice(0, limit), more, total };
 }
 
 // useZoom — shared wheel-zoom + drag-pan for the Explore scatters. Returns a viewBox string, the
@@ -857,12 +887,16 @@ function attrFmtVal(row, key) {
 // memoized without the zoom factor and zoom only mutates the viewBox + a CSS var (no React reconcile
 // of the cloud). Colours ride the family hue; the legend below dims by family (famDims = the Set of
 // selected family indices — empty means no family selection, so nothing dims).
-function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, onBrushSel, pageActiveOf }) {
+function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, takeInitSel, onBrushSel, pageActiveOf }) {
   const [hover, setHover] = React.useState(null);
   const [brush, setBrush] = React.useState(null);    // live pixel rect while dragging
   const [brushed, setBrushed] = React.useState(null); // committed rect
-  const [singleSel, setSingleSel] = React.useState(null); // single-clicked subgenre row id (multi = drag)
-  const [clickSel, setClickSel] = React.useState(null);   // artists grain: click-picked dot ids (Set) — click again to remove (Fuad 2026-07-18)
+  // a selection carried by a link is taken once, at mount (see attrInit in ExploreView): one
+  // subgenre becomes the single-clicked row, a list of artists becomes the click-picked dots
+  const init0 = React.useRef(undefined);
+  if (init0.current === undefined) init0.current = (takeInitSel && takeInitSel()) || null;
+  const [singleSel, setSingleSel] = React.useState(() => (init0.current && init0.current.mode === "subgenres" && init0.current.keys.size === 1 ? "sub-" + [...init0.current.keys][0] : null)); // single-clicked subgenre row id (multi = drag)
+  const [clickSel, setClickSel] = React.useState(() => (init0.current && init0.current.mode === "artists" && init0.current.keys.size ? new Set(init0.current.keys) : null));   // artists grain: click-picked dot ids (Set) — click again to remove (Fuad 2026-07-18)
   const dragRef = React.useRef(null);
   const z = useZoom(1000, 560);
   const svgRef = z.bind.ref; // share the element useZoom already tracks (wheel-zoom binds to it)
@@ -872,7 +906,10 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, onBrushSel, p
   const PAD_L = 54, PAD_R = 24, PAD_T = 24, PAD_B = 46;
   const PW = W - PAD_L - PAD_R, PH = H - PAD_T - PAD_B;
 
-  React.useEffect(() => { setBrushed(null); setSingleSel(null); setClickSel(null); }, [xKey, yKey, mode]);
+  // a change of axes or grain drops the selection — but not the first run, at mount, which would
+  // wipe a selection the page was opened with (see init0 above)
+  const selMounted = React.useRef(false);
+  React.useEffect(() => { if (!selMounted.current) { selMounted.current = true; return; } setBrushed(null); setSingleSel(null); setClickSel(null); }, [xKey, yKey, mode]);
 
   const buildScale = React.useCallback((key) => {
     const ax = attrAxisByKey(key);
@@ -1250,7 +1287,7 @@ function AttrScatter({ rows, mode, xKey, yKey, shade, famDims, go, onBrushSel, p
 
 // AttrExplore — the "attributes" lens wrapper: lazy-loads track-audio.js, memoises the centroid
 // pass, owns the X/Y/shade pickers + the family colour key (click a family to dim the rest).
-function AttrExplore({ R, go, grain, onBrushSel, activeIds, activeSubs, activeFams, onFam, filtersActive, xKey, yKey, setXKey, setYKey }) {
+function AttrExplore({ R, go, grain, takeInitSel, onBrushSel, activeIds, activeSubs, activeFams, onFam, filtersActive, xKey, yKey, setXKey, setYKey }) {
   const [taReady, setTaReady] = React.useState(!!window.ROTATION_TRACKAUDIO);
   const [restReady, setRestReady] = React.useState(!!(R && R._restLoaded));
   const [shade, setShade] = React.useState("none");
@@ -1344,7 +1381,7 @@ function AttrExplore({ R, go, grain, onBrushSel, activeIds, activeSubs, activeFa
           <select value={shade} onChange={e => setShade(e.target.value)} style={selBox}>{shadeOpts.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></div>
       </div>
 
-      <AttrScatter rows={rows} mode={mode} xKey={xKey} yKey={yKey} shade={shade} famDims={famDims} go={go} onBrushSel={onBrushSel} pageActiveOf={pageActiveOf} />
+      <AttrScatter rows={rows} mode={mode} xKey={xKey} yKey={yKey} shade={shade} famDims={famDims} go={go} takeInitSel={takeInitSel} onBrushSel={onBrushSel} pageActiveOf={pageActiveOf} />
 
       {/* family colour key — tap a family to add/drop it (the rest dim); "clear" drops them all.
           onFam(i) TOGGLES that family on the page, onFam(null) clears the whole family set. */}
@@ -1566,6 +1603,23 @@ function ExploreView({ t, go, setPop, seed }) {
   const [cells, setCells] = React.useState(() => new Set());
   const [vocals, setVocals] = React.useState("any");      // vocals dimension: any/male/female/mixed/nb/instrumental
   const [playing, setPlaying] = React.useState(false);
+  // sort key + direction. Declared up here (2026-12-16) because the URL effects below read them.
+  const [sound, setSound] = React.useState(null);
+  const [sndDir, setSndDir] = React.useState(1);
+  // A chart selection carried by a link (#explore/as=…), parsed ONCE during the first render so it
+  // is in hand before the chart mounts. The chart takes it exactly once (takeAttrInit): its
+  // selection is its own state, and a remount must not resurrect a selection the reader cleared.
+  const attrInit = React.useRef(undefined);
+  if (attrInit.current === undefined) {
+    attrInit.current = null;
+    const m = seed && /(?:^|;)as=([as]):([^;]+)/.exec(seed);
+    if (m) {
+      if (m[1] === "a") { const ids = m[2].split(",").filter(x => /^[a-z0-9-]+$/.test(x)); if (ids.length) attrInit.current = { mode: "artists", keys: new Set(ids) }; }
+      else { const nm = (x) => (x || "").toLowerCase().replace(/[^a-z0-9]/g, ""), si = R.SUBS.findIndex(q => nm(q.name) === nm(m[2])); if (si >= 0) attrInit.current = { mode: "subgenres", keys: new Set([si]) }; }
+    }
+  }
+  const attrInit0 = attrInit.current;   // what this render started with (for the grain default just below)
+  const takeAttrInit = React.useCallback(() => { const v = attrInit.current; attrInit.current = null; return v; }, []);
   const [lens, setLens] = React.useState("attributes");   // left surface: "texture" map · "mood" quadrant · "attributes" (default — no panning, best perf; Fuad 2026-07-15)
   const [attrSel, setAttrSel] = React.useState(null);     // attributes-lens brush selection ({mode, keys}) — filters the ranked list
   // Artists picked out of the search box. Choosing a result used to navigate away to that
@@ -1582,7 +1636,7 @@ function ExploreView({ t, go, setPop, seed }) {
   // axis keys are validated against ATTR_AXES (unknown/absent → the default).
   const [attrX, setAttrX] = React.useState("energy");
   const [attrY, setAttrY] = React.useState("popularity");
-  const [grain, setGrain] = React.useState("artists");    // plot granularity for either lens: "subs" or "artists" (default artists; Fuad 2026-07-15)
+  const [grain, setGrain] = React.useState(() => (attrInit0 && attrInit0.mode === "subgenres" ? "subs" : "artists"));   // plot granularity: "subs" or "artists" (default artists; Fuad 2026-07-15) — a linked subgenre selection needs its grain
   const [moodZone, setMoodZone] = React.useState(null);   // active valence×energy quadrant filter, or null
   const [themeSel, setThemeSel] = React.useState(() => new Set());   // selected theme bit-indices (AND within selection)
   const [regSel, setRegSel] = React.useState(() => new Set());       // selected register labels (OR — an artist's ONE dominant register matches any selected)
@@ -1652,6 +1706,12 @@ function ExploreView({ t, go, setPop, seed }) {
       if (p.rd && !isNaN(+p.rd)) setRelDec(+p.rd);
       if (p.ry && !isNaN(+p.ry)) setRelYear(+p.ry);
       if (p.k === "albums" || p.k === "tracks") setKind(p.k);
+      // v = vocals · so/sd = sort key and "-1" when flipped · p = artists picked from the search box
+      // (","-joined ids) · as = a chart selection (read at first render, see attrInit). All four were
+      // missing: a refresh or a shared link silently dropped them (Explore audit, 2026-12-16).
+      if (p.v && ["male", "female", "mixed", "nb", "instrumental"].includes(p.v)) setVocals(p.v);
+      if (p.so && SND_SPECS[p.so]) { setSound(p.so); if (p.sd === "-1") setSndDir(-1); }
+      if (p.p) { const ids = p.p.split(",").filter(x => /^[a-z0-9-]+$/.test(x)); if (ids.length) setPicks(new Set(ids)); }
       // attributes-lens axis pair (ax=X, ay=Y). Validated against ATTR_AXES; unknown/absent keeps
       // the Energy × Popularity default set above (backward compat with links that predate this).
       if (p.ax && ATTR_AXES.some(a => a.key === p.ax)) setAttrX(p.ax);
@@ -1683,13 +1743,23 @@ function ExploreView({ t, go, setPop, seed }) {
     if (relDec != null) parts.push("rd=" + relDec);
     if (relYear != null) parts.push("ry=" + relYear);
     if (kind !== "artists") parts.push("k=" + kind);
+    if (vocals !== "any") parts.push("v=" + vocals);
+    if (sound) { parts.push("so=" + sound); if (sndDir === -1) parts.push("sd=-1"); }
+    if (picks.size) parts.push("p=" + [...picks].join(","));
+    // a chart selection travels when it is small enough to name: up to 24 picked or brushed artists,
+    // or one subgenre (by name — SUBS indexes move between builds). A larger brush is a region, not
+    // a list, and is not carried.
+    if (lens === "attributes" && attrSel && attrSel.keys.size) {
+      if (attrSel.mode === "subgenres") { if (attrSel.keys.size === 1) { const sb = R.SUBS[[...attrSel.keys][0]]; if (sb) parts.push("as=s:" + encodeURIComponent(sb.name)); } }
+      else if (attrSel.keys.size <= 24) parts.push("as=a:" + [...attrSel.keys].join(","));
+    }
     // attributes-lens axis pair — only serialise when it differs from the Energy × Popularity default
     // (absent = default), so ordinary links stay clean and old links keep working.
     if (attrX !== "energy") parts.push("ax=" + attrX);
     if (attrY !== "popularity") parts.push("ay=" + attrY);
     const target = "#explore" + (parts.length ? "/" + parts.join(";") : "");
     if ((window.location.hash || "") !== target) window.history.replaceState(null, "", target);
-  }, [kind, years, fams, subs, moodZone, cells, themeSel, regSel, relDec, relYear, attrX, attrY, R]);
+  }, [kind, years, fams, subs, moodZone, cells, themeSel, regSel, relDec, relYear, attrX, attrY, vocals, sound, sndDir, picks, attrSel, lens, R]);
 
   const yearKeys = React.useMemo(() => Object.keys(R.CLOCK_BY_YEAR).map(Number).sort((a, b) => a - b), [R]);
   const subNames = React.useMemo(() => R.SUBS.map(s => s.name), [R]);
@@ -1723,7 +1793,7 @@ function ExploreView({ t, go, setPop, seed }) {
     const byFam = new Map();
     R.SUBS.forEach((s, i) => {
       if (!byFam.has(s.fam)) byFam.set(s.fam, { fam: s.fam, family: (R.FAMILIES.find(f => f.i === s.fam) || {}).family || "—", hue: s.hue, subs: [], total: 0 });
-      const g = byFam.get(s.fam); g.subs.push({ idx: i, name: s.name });
+      const g = byFam.get(s.fam); if (allW[i].w > 0) g.subs.push({ idx: i, name: s.name });   // a row that would select nobody is not a row
     });
     // cards are ordered by the plays of the artists IN each family (see famPlays) — not by the sum
     // of their subgenre rows, which counted an artist once per subgenre
@@ -1750,9 +1820,6 @@ function ExploreView({ t, go, setPop, seed }) {
     }
     return m;
   }, [R, years, hasYears]);
-  const [sound, setSound] = React.useState(null);
-  const [sndDir, setSndDir] = React.useState(1);
-
   // per-media-artist resolution (id / profiled record / hue), computed once the index is loaded
   const mediaArtMeta = React.useMemo(() => {
     const M = window.ROTATION_MEDIA; if (!M) return null;
@@ -1785,14 +1852,15 @@ function ExploreView({ t, go, setPop, seed }) {
     const F = window.ROTATION_FILTER, M = window.ROTATION_MEDIA;
     if (!filtActive || !F || !M || !mediaArtMeta) return null;
     const artTot = new Map(), artHit = new Map(), albTot = new Map(), albHit = new Map();
-    for (const row of M.tracks) {
+    const K = _mediaKeys(M, R);
+    for (let ti = 0; ti < M.tracks.length; ti++) {
+      const row = M.tracks[ti];
       const meta = mediaArtMeta[row[1]]; if (!meta) continue;   // guard: media artist idx with no meta (index desync) — skip, don't throw
       const plays = row[2], aid = meta.aid, ai = row[3];
-      const alb = ai >= 0 ? M.albums[ai] : null;   // guard: a dangling album idx must not throw the whole aggregation
-      const albKey = alb ? R.slug(M.artists[alb[1]]) + "~" + R.slug(alb[0]) : null;
+      const albKey = ai >= 0 && M.albums[ai] ? K.a[ai] : null;   // guard: a dangling album idx must not throw the whole aggregation
       artTot.set(aid, (artTot.get(aid) || 0) + plays);
       if (albKey) albTot.set(albKey, (albTot.get(albKey) || 0) + plays);
-      const key = R.slug(M.artists[row[1]] || "") + "~" + R.slug(row[0]);
+      const key = K.t[ti];
       if (passTrack(key)) { artHit.set(aid, (artHit.get(aid) || 0) + plays); if (albKey) albHit.set(albKey, (albHit.get(albKey) || 0) + plays); }
     }
     const art = new Set(), alb = new Set();
@@ -1875,9 +1943,11 @@ function ExploreView({ t, go, setPop, seed }) {
     // plays per track: filter-index has no plays, so fold in media-index track plays by key.
     const M = window.ROTATION_MEDIA;
     if (M) {
-      for (const row of M.tracks) {
+      const K = _mediaKeys(M, R);
+      for (let ti = 0; ti < M.tracks.length; ti++) {
+        const row = M.tracks[ti];
         if (gate) { const meta = mediaArtMeta && mediaArtMeta[row[1]]; if (!meta || !gate.has(meta.aid)) continue; }
-        const v = F.t[R.slug(M.artists[row[1]] || "") + "~" + R.slug(row[0])]; if (!v || !v[1]) continue;
+        const v = F.t[K.t[ti]]; if (!v || !v[1]) continue;
         if (themeMask && (v[0] & themeMask) !== themeMask) continue;   // themes narrow the bar; the era window must not
         add(v[1], row[2]);
       }
@@ -1913,6 +1983,8 @@ function ExploreView({ t, go, setPop, seed }) {
   // more rows to reveal? true whenever the ranked pool has more than we're currently showing —
   // works for artists (full list) AND albums/tracks (media pool), so load-more applies to all three.
   const more = items.length > visN;
+  // how many artists / albums / tracks are in the slice — not how many are shown
+  const total = (kind !== "artists" && mediaItems) ? mediaItems.total : (items.total != null ? items.total : items.length);
   // a new slice resets the load-more expansion (the chosen 16/32/64 base stays)
   React.useEffect(() => { setExtra(0); }, [kind, years, fams, subIdxs, cells, moodZone, vocals, regSel, attrSel, themeMask, relLo, relHi, picks]);
   // how many artists the ACTIVE vocals filter drops purely for lacking vocals data — same "N without
@@ -2076,7 +2148,7 @@ function ExploreView({ t, go, setPop, seed }) {
             {/* AttrExplore's family key drives the page's family Set: onFam(i) toggles that family,
                 onFam(null) is its "clear" button and drops them all. */}
             {lens === "attributes"
-              ? <AttrExplore R={R} go={go} grain={grain} onBrushSel={setAttrSel} activeIds={moodActive} activeSubs={subs} activeFams={fams} onFam={(f) => f == null ? setFams(new Set()) : pickFam(f)} filtersActive={hasYears || _genreOn(fams, subIdxs) || cells.size > 0 || vocals !== "any" || regSel.size > 0 || filtActive || picks.size > 0} xKey={attrX} yKey={attrY} setXKey={setAttrX} setYKey={setAttrY} />
+              ? <AttrExplore R={R} go={go} grain={grain} takeInitSel={takeAttrInit} onBrushSel={setAttrSel} activeIds={moodActive} activeSubs={subs} activeFams={fams} onFam={(f) => f == null ? setFams(new Set()) : pickFam(f)} filtersActive={hasYears || _genreOn(fams, subIdxs) || cells.size > 0 || vocals !== "any" || regSel.size > 0 || filtActive || picks.size > 0} xKey={attrX} yKey={attrY} setXKey={setAttrX} setYKey={setAttrY} />
               : lens === "texture"
               ? (grain === "subs"
                 ? <ExploreScatter subs={weights} seen={seen} activeSubs={subs} activeFams={fams} onPick={pickSub} expressive={t.chart === "expressive"} setPop={setPop} />
@@ -2099,6 +2171,9 @@ function ExploreView({ t, go, setPop, seed }) {
             <div className="r-seg">
               {[16, 32, 64].map(n => <button key={n} data-on={extra === 0 && showN === n} onClick={() => { setShowN(n); setExtra(0); }}>{n}</button>)}
             </div>
+            {/* THE SIZE OF THE SLICE (2026-12-16): sixteen rows and "load more" said nothing about how
+                many stood behind them. Counted by the same rank function that makes the rows. */}
+            <span className="r-mono xp-count" title={"in the current slice · " + fmt(Math.min(visN, items.length)) + " shown"}><b>{fmt(total)}</b> {total === 1 ? kind.slice(0, -1) : kind}</span>
           </div>
           {cells.size > 0 && kind !== "artists" && <div className="r-mono xp-note">filtered to {kind} by artists active in the selected slots</div>}
           {attrSel && lens === "attributes" && attrSel.keys.size > 0 && (
@@ -2222,6 +2297,8 @@ function ExploreView({ t, go, setPop, seed }) {
            tighter mobile --pad does not collapse it to single digits. (Fuad 2026-09-13) */
         .r-view.xp { padding-top: calc(var(--pad) * 0.5); }
         @media (max-width: 760px) { .r-view.xp { padding-top: 14px; } }
+        .xp-count { margin-left: auto; font-size: 10.5px; letter-spacing: .06em; color: var(--ink-faint); white-space: nowrap; }
+        .xp-count b { font-weight: 400; color: var(--ink); }
         .xp-head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
         .xp-search { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-dim); min-width: 240px; transition: border-color .15s; }
         .xp-search:focus-within { border-color: var(--ink-faint); }
@@ -2608,7 +2685,7 @@ function FamiliesGrid({ order, weights, famPlays, fams, subs, pickFam, pickSub, 
     <div style={{ marginTop: "var(--gap)" }}>
       <div className="r-mono" style={{ fontSize: 9.5, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--ink-faint)", margin: "4px 0 10px" }}>
         Genres — tap a family or subgenre to filter {year ? "· " + year : ""}
-        <span style={{ textTransform: "none", letterSpacing: ".02em", marginLeft: 10 }}>a card's number is the plays of the artists in that family · a row counts every artist tagged with it, in the family or not</span>
+        <span style={{ textTransform: "none", letterSpacing: ".02em", marginLeft: 10 }}>each number is the plays of the artists that card or row selects · a subgenre reaches past its family, so a row can outweigh its card</span>
       </div>
       <div className="xp-famgrid" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "var(--gap)" }}>
         {order.map((g, gi) => {
