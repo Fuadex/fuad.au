@@ -11,20 +11,24 @@
 //      filters the popup's lists;
 //   7. back on Plays the grid is colour-for-colour what it was in step 1;
 //   8. hovering 150 cells costs about the same in a lens as in the default view;
-//   9. on a phone the family, subgenre and theme rows scroll sideways and the page does not.
+//   9. on a phone the family, subgenre and theme rows scroll sideways and the page does not;
+//  10. the Gigs overlay rings show nights without a fetch and without touching a cell colour; the
+//      Culture overlay fetches its file once and dots the days; a kind can be switched off; the
+//      hover line and the popup name what was seen; marks stay on top of a lens; off means gone.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
   const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, dir = process.argv[4] || 'shots/lens';
   fs.mkdirSync(dir, { recursive: true });
   const cdp = await require('./cdp.js')(9333);
-  const errors = [], lensReqs = [], themeReqs = [], songReqs = [], fails = [];
+  const errors = [], lensReqs = [], themeReqs = [], songReqs = [], cultReqs = [], fails = [];
   cdp.on(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value || a.description || '').join(' '));
     if (m.method === 'Network.requestWillBeSent' && /calendar-lens\.js/.test(m.params.request.url)) lensReqs.push(m.params.request.url);
     if (m.method === 'Network.requestWillBeSent' && /calendar-lens-theme\.js/.test(m.params.request.url)) themeReqs.push(m.params.request.url);
     if (m.method === 'Network.requestWillBeSent' && /theme-songs\.js/.test(m.params.request.url)) songReqs.push(m.params.request.url);
+    if (m.method === 'Network.requestWillBeSent' && /calendar-culture\.js/.test(m.params.request.url)) cultReqs.push(m.params.request.url);
   });
   const expect = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); if (!ok) fails.push(what); };
   await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
@@ -50,7 +54,7 @@ const fs = require('fs'), path = require('path');
 
   console.log('== default (' + W + 'px)');
   const base = await fills();
-  expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill').length")) === 3, 'three lens pills at rest');
+  expect((await cdp.eval("document.querySelectorAll('.tl-lens .tl-pill:not(.tl-mark)').length")) === 3, 'three lens pills at rest');
   expect((await cdp.eval("document.querySelector('.tl-lens .tl-pill[data-on=\"true\"]').textContent")) === 'Plays', 'Plays is the lens the page opens on');
   expect(lensReqs.length + themeReqs.length + songReqs.length === 0, 'no lens file fetched in the default view');
   const costBase = await hoverCost();
@@ -159,6 +163,52 @@ const fs = require('fs'), path = require('path');
   const over = await cdp.eval("document.documentElement.scrollWidth - innerWidth");
   expect(over <= 1, 'no sideways page scroll (' + over + 'px)');
   await shot('7-plays-again');
+
+  console.log('== overlays');
+  const n = (sel) => cdp.eval(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
+  expect((await n('.tl-mark')) === 2 && (await n('.tl-m-gig, .tl-m-cult')) === 0, 'two overlay toggles, no marks at rest');
+  await click('.tl-mark', 0);
+  await cdp.sleep(500);
+  const rings = await n('.tl-m-gig');
+  expect(rings >= 20, rings + ' gig nights ringed');
+  expect((await fills()) === base, 'the rings leave every cell colour alone');
+  expect(cultReqs.length === 0, 'calendar-culture.js not fetched for the gigs overlay');
+  // hover, then click, the cell under the last ring (the earliest year on screen)
+  const cellUnderRing = `(() => { const r = [...document.querySelectorAll('.tl-m-gig')].pop(); const x = +r.getAttribute('x') + 0.6, y = +r.getAttribute('y') + 0.6;
+    return [...document.querySelectorAll('.cal-heatleft svg > g > rect')].find(c => !c.firstElementChild && Math.abs(+c.getAttribute('x') - x) < 0.01 && Math.abs(+c.getAttribute('y') - y) < 0.01); })()`;
+  await cdp.eval(`(() => { const c = ${cellUnderRing}; c.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); c.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false })); })()`);
+  await cdp.sleep(300);
+  const gNote = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
+  expect(/ saw /.test(gNote || ''), 'hover readout names the show: "' + (gNote || '').slice(0, 130) + '"');
+  await cdp.eval(`(${cellUnderRing}).dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
+  expect(await cdp.waitFor("!!document.querySelector('.tl-also')", 15000), 'the popup lists what else happened in the period');
+  const also = await cdp.eval("(document.querySelector('.tl-also') || {}).textContent");
+  expect(/gig/.test(also || ''), 'popup: "' + (also || '').slice(0, 130) + '"');
+  await shot('9-gigs');
+  await click('.tl-mark', 1);
+  expect(await cdp.waitFor("document.querySelectorAll('.tl-m-cult').length > 300", 20000), 'Culture days dotted');
+  await cdp.sleep(400);
+  const dots = await n('.tl-m-cult');
+  expect(cultReqs.length === 1, 'calendar-culture.js fetched once');
+  expect((await n('.tl-kinds .tl-pill')) === 4, 'four Culture kinds');
+  await click('.tl-kinds .tl-pill', 0);
+  await cdp.sleep(400);
+  const dotsLess = await n('.tl-m-cult');
+  await click('.tl-kinds .tl-pill', 0);
+  await cdp.sleep(400);
+  expect(dotsLess < dots && (await n('.tl-m-cult')) === dots, dots + ' days dotted; ' + dotsLess + ' with films off; back to ' + dots);
+  if (W < 700) { const k = await scrolls('.tl-kinds'); expect(k !== 'stuck' && k !== 'missing', 'phone: the Culture kinds row ' + k); }
+  await shot('10-gigs-culture');
+  await click('.tl-lens .tl-pill', 1);
+  await cdp.waitFor("document.querySelectorAll('.tl-cats .tl-pill').length > 5", 20000);
+  await cdp.sleep(500);
+  expect((await n('.tl-m-gig')) === rings && (await n('.tl-m-cult')) === dots, 'the marks stay on top of the genre lens');
+  await shot('11-marks-on-genre');
+  await click('.tl-lens .tl-pill', 0);
+  await click('.tl-mark', 0); await click('.tl-mark', 1);
+  await cdp.sleep(500);
+  expect((await n('.tl-m-gig, .tl-m-cult, .tl-also, .tl-kinds')) === 0 && (await fills()) === base, 'switched off, nothing of the overlays is left');
+  expect((await cdp.eval('document.documentElement.scrollWidth - innerWidth')) <= 1, 'still no sideways page scroll');
 
   if (errors.length) { console.log('PAGE ERRORS:'); for (const e of errors.slice(0, 8)) console.log('  ' + String(e).slice(0, 300)); }
   console.log(fails.length || errors.length ? 'FAILED: ' + fails.length + ' expectation(s), ' + errors.length + ' page error(s)' : 'all lens checks passed at ' + W + 'px');

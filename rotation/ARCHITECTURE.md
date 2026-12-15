@@ -92,6 +92,7 @@ library — hash routing (`#view/id`) in `rotation-app.jsx` with `pushState` +
 | `calendar-detail.js` | `ROTATION_CAL_DETAIL` | ~2.1 MB | first day/week/month click |
 | `calendar-lens.js` | `ROTATION_CAL_LENS` | ~310 KB | first time the Time page's Genre lens is picked |
 | `calendar-lens-theme.js` | `ROTATION_CAL_LENS_THEME` | ~420 KB | first time the Time page's Themes lens is picked |
+| `calendar-culture.js` | `ROTATION_CAL_CULTURE` | ~105 KB | first time the Time page's Culture overlay is switched on |
 
 Every routed view is wrapped in a `<Boundary>` (rotation-core) — a crash inside one page renders
 a fallback card instead of blanking the site. Unknown hashes render a not-found card. The
@@ -997,6 +998,30 @@ how my life changes literally", with the default kept exactly as it was.
   lists keep only the artists that belong to it (the plays figure stays the period's true total;
   the strip says "lists filtered to …"). The bottom scrubber does not change with the lens.
 
+**Overlays (2026-12-16, chunk 3: gigs and Culture).** A lens changes what a day's colour means; an
+overlay puts a mark on top of whatever the colour is, so it works over Plays, Genre and Themes
+alike. Two toggles sit on the lens bar after a "mark" label, both off at rest, and each pill's
+swatch is the mark it draws.
+
+- **Gigs** — a ring round each night a show was seen. From `R.GIGS.gigs`, already in the core
+  payload: no fetch. Rows are grouped by date into show nights; a show known only to its month
+  (`date: "2025-05"`) has no day to ring and is left out — `Date.parse` would call it the 1st.
+- **Culture** — a dot on each day Culture logged a film, series, game or book (a larger dot for
+  two or more). A second row lists the four kinds; each can be switched off. From the lazy
+  `calendar-culture.js`, written by the CROSS-REFERENCES block from the same Culture stores as
+  SCREEN: `{ kinds, bulkDays, bulkItems, items: [[date, kindIdx, title, year, id, rating, fav]] }`,
+  from 2010. **A day with more than six entries is not in the file**: those are sittings where a
+  backlog was logged (199 entries on one day in 2021), not days anything was watched. 38 such
+  days hold 997 entries; the page prints the count beside the kinds.
+- **Readout and popup.** The hover line adds "saw …" and "watched / played / read …", and does so
+  outside the plays/quiet split, so a gig night with no scrobbles still reads. With an overlay on,
+  the period popup lists the shows and entries inside it in date order (four at rest, the rest
+  behind a toggle); a gig's acts open their artist pages, a Culture entry opens in Culture
+  (`/culture/#/library?open=<id>`).
+- **Performance.** Marks are a second pass over only the marked days (about a thousand small
+  elements at most, `pointer-events: none`), keyed by year in the memoised `marks`. The cell loop
+  is untouched, so with both overlays off the page renders exactly what it did before.
+
 How it is built, for whoever adds the next lens:
 
 - **Data**: `calendar-lens.js`, written by the calendar block of `build-data.js`.
@@ -1024,7 +1049,7 @@ How it is built, for whoever adds the next lens:
 - **Hooks**: every lens hook sits above the `if (!cal)` early return, like the rest of the file.
 - **The lens colours whole days.** Selecting hours on the Rhythm clock re-weights the default view
   only; a lens ignores the hour selection.
-- **Phones**: the family, subgenre and theme rows are single lines that scroll sideways. The
+- **Phones**: the family, subgenre, theme and Culture-kind rows are single lines that scroll sideways. The
   subgenre row needs its scroll rule written against `.tl-subwrap > .tl-subs` — the unfold's
   `overflow: hidden` on that selector out-ranks a plain `.tl-subs` rule — and `min-width: 0`,
   or the grid item grows to its content and nothing scrolls.

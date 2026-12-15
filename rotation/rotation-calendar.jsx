@@ -859,6 +859,59 @@ function CalendarView({ go, seed }) {
     return out;
   }, [lens, G, TH, cal, gFam, gSub, gTheme]);
 
+  // ════ OVERLAYS (2026-12-16, chunk 3; Fuad: "Gigs overlay and Culture may be good as toggleable
+  // options") ═══════════════════════════════════════════════════════════════════════════════
+  // A lens changes what a day's COLOUR means. An overlay puts a MARK on top of whatever the colour
+  // is — so it works over Plays, Genre or Themes alike — and both are off until asked for.
+  //   Gigs    — a ring round each night a show was seen. From R.GIGS (already in the core payload),
+  //             so it costs no fetch.
+  //   Culture — a dot on each day Culture logged something (film, series, game, book), from the
+  //             lazy calendar-culture.js. Its kinds can be switched off one by one. Days where a
+  //             backlog was logged in one sitting are not in the file (see build-data.js).
+  // Marks are drawn as a second pass over only the marked days (a few hundred elements, no pointer
+  // events), so the 6,000-cell loop is untouched and the default view renders exactly as before.
+  const [markGigs, setMarkGigs] = React.useState(false);
+  const [markCult, setMarkCult] = React.useState(false);
+  const [cultOff, setCultOff] = React.useState([]);      // kind indexes switched off
+  const [alsoAll, setAlsoAll] = React.useState(false);   // the popup's "also that period" list, opened
+  const [cultData, setCultData] = React.useState(window.ROTATION_CAL_CULTURE || null);
+  React.useEffect(() => {
+    if (!markCult || cultData) return;
+    return window.ensureShard("calendar-culture.js", "ROTATION_CAL_CULTURE", () => setCultData(window.ROTATION_CAL_CULTURE || null));
+  }, [markCult]);
+  // show nights: date → { date, venues, acts (most-played first) }. A show known only to its month
+  // (date "2025-05") has no day to ring and is left out — Date.parse would happily call it the 1st.
+  const gigDays = React.useMemo(() => {
+    const m = new Map();
+    for (const g of ((R.GIGS && R.GIGS.gigs) || [])) {
+      if (!g.date || g.date.length !== 10) continue;
+      let e = m.get(g.date); if (!e) m.set(g.date, e = { date: g.date, venues: [], acts: [] });
+      e.acts.push(g);
+      if (g.venue && !e.venues.includes(g.venue)) e.venues.push(g.venue);
+    }
+    for (const e of m.values()) e.acts.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+    return m;
+  }, []);
+  const cultDays = React.useMemo(() => {
+    const m = new Map(); if (!markCult || !cultData) return m;
+    for (const it of cultData.items) { if (cultOff.includes(it[1])) continue; const a = m.get(it[0]); if (a) a.push(it); else m.set(it[0], [it]); }
+    return m;
+  }, [markCult, cultData, cultOff]);
+  // year → [[dayIndex, { g, c }]…] for the marked days only
+  const marks = React.useMemo(() => {
+    if (!cal || (!markGigs && !cultDays.size)) return null;
+    const out = {};
+    const put = (date, k, v) => {
+      const y = +date.slice(0, 4), Y = cal.byYear[y]; if (!Y) return;
+      const d = Math.round((Date.parse(date + "T00:00:00Z") - Date.UTC(y, 0, 1)) / 86400e3); if (!(d >= 0 && d < Y.counts.length)) return;
+      const M = out[y] || (out[y] = new Map()), e = M.get(d) || {}; e[k] = v; M.set(d, e);
+    };
+    if (markGigs) for (const date of gigDays.keys()) put(date, "g", 1);
+    for (const [date, a] of cultDays) put(date, "c", a.length);
+    const res = {}; for (const y in out) res[y] = [...out[y].entries()];
+    return res;
+  }, [cal, markGigs, gigDays, cultDays]);
+
   // audit B2 2026-09-22 (4.4): calendar.js was injected with no onerror, so a 404 left this view
   // on "loading the calendar…" forever. ensureShard settles either way and calGone turns the
   // spinner into an honest empty state.
@@ -995,6 +1048,27 @@ function CalendarView({ go, seed }) {
     const F = famBy.get(f[0]) || {}; const sb = Y.s[d];
     return { hue: F.hue, txt: Math.round(f[1] / tot * 100) + "% " + F.family + (sb && R.SUBS[sb[0]] ? " · " + R.SUBS[sb[0]].name : "") };
   };
+  // ── overlay helpers ──
+  const CULT_VERB = ["watched", "watched", "played", "read"];
+  const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+  // what the overlays have to say about one day — appended to the hover readout
+  const markNote = (y, d) => {
+    if (!markGigs && !markCult) return null;
+    const iso = isoOf(Date.UTC(y, 0, 1) + d * 86400e3), g = markGigs ? gigDays.get(iso) : null, c = markCult ? cultDays.get(iso) : null;
+    if (!g && !c) return null;
+    return <>
+      {g ? <span className="tl-note-gig"> · saw {g.acts.slice(0, 2).map(a => a.artist).join(", ")}{g.acts.length > 2 ? " +" + (g.acts.length - 2) : ""}{g.venues[0] ? " at " + g.venues[0] : ""}</span> : null}
+      {c ? <span className="tl-note-cult"> · {CULT_VERB[c[0][1]]} {c[0][2]}{c.length > 1 ? " +" + (c.length - 1) : ""}</span> : null}
+    </>;
+  };
+  // gigs and Culture entries inside a [startMs, endMs] window, in date order — the popup's list
+  const marksIn = (startMs, endMs) => {
+    const a = isoOf(startMs), b = isoOf(endMs), rows = [];
+    if (markGigs) for (const [date, g] of gigDays) if (date >= a && date <= b) rows.push({ date, gig: g });
+    if (markCult) for (const [date, list] of cultDays) if (date >= a && date <= b) for (const it of list) rows.push({ date, it });
+    return rows.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : (x.gig ? -1 : 1)));
+  };
+  const dayLabel = (iso) => +iso.slice(8, 10) + " " + MON[+iso.slice(5, 7) - 1];
   // the family mix of any [startMs, endMs] window, heaviest first — the popup's strip
   const mixOf = (startMs, endMs) => {
     if (themeOn) {
@@ -1083,7 +1157,16 @@ function CalendarView({ go, seed }) {
               <span className="tl-sq" />{l}
             </button>
           ))}
-          {(lens === "genre" && !lensData) || (lens === "theme" && !themeData) ? <span className="tl-cap">loading…</span> : null}
+          <span className="tl-cap tl-cap-2">mark</span>
+          <button className="tl-pill tl-mark" data-on={markGigs} onClick={() => setMarkGigs(v => !v)} style={{ "--th": 95 }}
+            title="ring the nights a show was seen">
+            <span className="tl-ring" />Gigs<span className="tl-n">{gigDays.size}</span>
+          </button>
+          <button className="tl-pill tl-mark" data-on={markCult} onClick={() => setMarkCult(v => !v)} style={{ "--th": 215 }}
+            title="dot the days Culture logged a film, series, game or book">
+            <span className="tl-dot" />Culture{cultData ? <span className="tl-n">{kfmt(cultData.items.length)}</span> : null}
+          </button>
+          {(lens === "genre" && !lensData) || (lens === "theme" && !themeData) || (markCult && !cultData) ? <span className="tl-cap">loading…</span> : null}
           {lensFilterLabel ? <button className="tl-clear" onClick={() => { setGFam(null); setGSub(null); setGTheme(null); }}>{themeOn ? "show all themes" : "show all genres"}</button> : null}
         </div>
         {themeOn && (
@@ -1120,11 +1203,26 @@ function CalendarView({ go, seed }) {
             </div>
           </>
         )}
+        {markCult && cultData && (
+          <div className="tl-pills tl-kinds">
+            <span className="tl-cap">culture</span>
+            {cultData.kinds.map((k, i) => {
+              const n = cultData.items.reduce((a, it) => a + (it[1] === i ? 1 : 0), 0), on = !cultOff.includes(i);
+              return (
+                <button key={k} className="tl-pill" data-sm="true" data-on={on} data-dim={!on} style={{ "--th": 215 }}
+                  onClick={() => setCultOff(on ? [...cultOff, i] : cultOff.filter(x => x !== i))}>
+                  <span className="tl-dot" />{k === "series" ? "series" : k + "s"}<span className="tl-n">{kfmt(n)}</span>
+                </button>
+              );
+            })}
+            {cultData.bulkDays ? <span className="tl-cap" title={fmt(cultData.bulkItems) + " entries logged on those days"}>{cultData.bulkDays} backlog-logging days left unmarked</span> : null}
+          </div>
+        )}
       </div>
 
       <div className="cal-detail">
         {hov
-          ? <><b style={{ color: "var(--ink)" }}>{hov.date}</b>{hov.count ? <> · {fmt(hov.count)} plays{hov.top ? <> — mostly <span className="cal-art" onClick={() => go("artist", R.slug(hov.top[0]))}>{hov.top[0]}</span> ({hov.top[1]})</> : null}{(() => { const n = hover ? lensNote(hover.y, hover.d) : null; return n ? <span style={{ color: "oklch(0.80 0.12 " + (n.hue != null ? n.hue : 265) + ")" }}> · {n.txt}</span> : null; })()}</> : <span style={{ color: "var(--ink-faint)" }}> · quiet</span>}</>
+          ? <><b style={{ color: "var(--ink)" }}>{hov.date}</b>{hov.count ? <> · {fmt(hov.count)} plays{hov.top ? <> — mostly <span className="cal-art" onClick={() => go("artist", R.slug(hov.top[0]))}>{hov.top[0]}</span> ({hov.top[1]})</> : null}{(() => { const n = hover ? lensNote(hover.y, hover.d) : null; return n ? <span style={{ color: "oklch(0.80 0.12 " + (n.hue != null ? n.hue : 265) + ")" }}> · {n.txt}</span> : null; })()}</> : <span style={{ color: "var(--ink-faint)" }}> · quiet</span>}{hover ? markNote(hover.y, hover.d) : null}</>
           : <span style={{ color: "var(--ink-faint)" }}>
               {/* the gesture this reader actually has (audit B6, 2026-09-22) — on a phone there is
                   no hover, and tapping a day now fills this same line in. */}
@@ -1164,6 +1262,18 @@ function CalendarView({ go, seed }) {
                     onPointerEnter={() => setHover({ y, d, count: cv, top: selArr ? null : (Y.tops[d] || null) })}
                     onClick={() => pick(y, d)} />;
                 })}
+                {/* OVERLAY MARKS — a ring for a gig night, a dot for a Culture day (two or more
+                    entries: a larger dot). Drawn after the cells so they sit on top, with no
+                    pointer events so the cell underneath still takes the hover and the click. */}
+                {marks && marks[y] ? marks[y].map(([d, m]) => {
+                  const x = leftPad + Math.floor((d + jd) / 7) * step, yy = gy + ((d + jd) % 7) * step;
+                  return (
+                    <g key={"mk" + d} pointerEvents="none">
+                      {m.g ? <rect className="tl-m-gig" x={x - 0.6} y={yy - 0.6} width={cell + 1.2} height={cell + 1.2} rx={2.2} fill="none" stroke="oklch(0.92 0.17 95)" strokeWidth={1.4} /> : null}
+                      {m.c ? <circle className="tl-m-cult" cx={x + cell / 2} cy={yy + cell / 2} r={m.c > 1 ? 2.4 : 1.7} fill="oklch(0.97 0.01 90)" stroke="oklch(0.16 0.01 270)" strokeWidth={0.7} /> : null}
+                    </g>
+                  );
+                }) : null}
                 {/* the year's family mix as one column at the row's end (lens only): the change from
                     year to year is readable down this column without hovering a single day */}
                 {mixW && (themeOn ? TH.yearMix[y] : G.yearFam[y]) ? (() => {
@@ -1243,6 +1353,39 @@ function CalendarView({ go, seed }) {
                         {themeOn ? <em>of {fmt(mix.read)} read plays</em> : null}
                         {lensFilterLabel ? <b>lists filtered to {lensFilterLabel}</b> : null}
                       </div>
+                    </div>
+                  );
+                })()}
+
+                {/* OVERLAYS IN THE POPUP — with Gigs or Culture switched on, the period lists the shows
+                    seen and the things logged inside it, in date order: four at rest, the rest
+                    behind a toggle. A gig's leading act opens its artist page; a Culture entry
+                    opens in Culture. */}
+                {(() => {
+                  const pr = rangeCommit || periodRange; if (!pr || (!markGigs && !markCult)) return null;
+                  const rows = marksIn(pr[0], pr[1]); if (!rows.length) return null;
+                  const shown = alsoAll ? rows : rows.slice(0, 4);
+                  return (
+                    <div className="tl-also">
+                      <div className="tl-also-h">also in this period · {rows.filter(r => r.gig).length ? rows.filter(r => r.gig).length + " gig" + (rows.filter(r => r.gig).length > 1 ? "s" : "") : ""}{rows.some(r => r.gig) && rows.some(r => r.it) ? " · " : ""}{rows.filter(r => r.it).length ? rows.filter(r => r.it).length + " in Culture" : ""}</div>
+                      {shown.map((r, i) => r.gig ? (
+                        <div key={"g" + r.date} className="tl-also-row" data-kind="gig">
+                          <span className="tl-also-d">{dayLabel(r.date)}</span><span className="tl-ring" />
+                          <span className="tl-also-t">
+                            {r.gig.acts.slice(0, 3).map((a, j) => (
+                              <React.Fragment key={a.artistId + j}>{j ? ", " : ""}{R.byId[a.artistId] || (R.expById && R.expById[a.artistId])
+                                ? <span className="cal-art" onClick={() => go("artist", a.artistId)}>{a.artist}</span> : a.artist}</React.Fragment>
+                            ))}{r.gig.acts.length > 3 ? " +" + (r.gig.acts.length - 3) : ""}
+                            {r.gig.venues[0] ? <em> — {r.gig.venues[0]}</em> : null}
+                          </span>
+                        </div>
+                      ) : (
+                        <a key={r.it[4] + i} className="tl-also-row" data-kind="cult" href={"/culture/#/library?open=" + encodeURIComponent(r.it[4])}>
+                          <span className="tl-also-d">{dayLabel(r.date)}</span><span className="tl-dot" />
+                          <span className="tl-also-t">{r.it[2]}{r.it[3] ? <em> ({r.it[3]})</em> : null}<em> · {cultData.kinds[r.it[1]]}{r.it[5] ? " · " + r.it[5] + "/10" : ""}</em></span>
+                        </a>
+                      ))}
+                      {rows.length > 4 ? <button className="tl-clear" onClick={() => setAlsoAll(v => !v)}>{alsoAll ? "show fewer" : "show all " + rows.length}</button> : null}
                     </div>
                   );
                 })()}
@@ -1470,6 +1613,20 @@ function CalendarView({ go, seed }) {
         .tl-subwrap > .tl-subs { overflow: hidden; min-height: 0; min-width: 0; }
         .tl-subwrap[data-open] > .tl-subs { margin-top: 7px; }
         .tl-subwrap[aria-hidden="true"] { pointer-events: none; }
+        /* overlays (2026-12-16): the pill's swatch IS the mark it puts on the grid */
+        .tl-cap-2 { margin-left: 10px; }
+        .tl-ring { width: 9px; height: 9px; border-radius: 2.5px; border: 1.5px solid oklch(0.92 0.17 95); box-sizing: border-box; flex: none; }
+        .tl-dot { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.97 0.01 90); box-shadow: 0 0 0 1px oklch(0.16 0.01 270); flex: none; margin: 0 1px; }
+        .tl-kinds { margin-top: 8px; }
+        .tl-note-gig { color: oklch(0.90 0.14 95); }
+        .tl-note-cult { color: oklch(0.86 0.07 215); }
+        .tl-also { margin: 12px 0 2px; padding-top: 10px; border-top: 1px solid var(--rule); }
+        .tl-also-h { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+        .tl-also-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-family: var(--sans, inherit); font-size: 12.5px; color: var(--ink); text-decoration: none; }
+        a.tl-also-row:hover .tl-also-t { color: var(--accent); }
+        .tl-also-d { flex: none; width: 44px; font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); }
+        .tl-also-t { min-width: 0; overflow-wrap: anywhere; transition: color .15s; }
+        .tl-also-t em { font-style: normal; color: var(--ink-faint); font-size: 11px; }
         .tl-mix { margin: 12px 0 2px; }
         .tl-mix-bar { display: flex; height: 9px; gap: 1px; border-radius: 2px; overflow: hidden; }
         .tl-mix-bar i { display: block; min-width: 2px; cursor: pointer; transition: opacity .15s; }
@@ -1478,9 +1635,11 @@ function CalendarView({ go, seed }) {
         .tl-mix-key b { font-weight: 400; color: var(--accent); }
         .tl-mix-key em { font-style: normal; color: var(--ink-faint); }
         @media (max-width: 700px) {
-          .tl-cats, .tl-subwrap > .tl-subs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 2px;
+          .tl-cats, .tl-kinds, .tl-subwrap > .tl-subs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 2px;
             -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-          .tl-cats::-webkit-scrollbar, .tl-subs::-webkit-scrollbar { display: none; }
+          .tl-cats::-webkit-scrollbar, .tl-kinds::-webkit-scrollbar, .tl-subs::-webkit-scrollbar { display: none; }
+          .tl-kinds .tl-cap { flex: none; }
+          .tl-cap-2 { margin-left: 0; flex-basis: 100%; height: 0; overflow: hidden; }
           .tl-pill { flex: none; }
         }
         @media (prefers-reduced-motion: reduce) { .tl-subwrap, .tl-pill, .tl-mix-bar i { transition: none; } }

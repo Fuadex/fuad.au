@@ -96,6 +96,7 @@
         "calendar-detail.js",
         "calendar-lens.js",
         "calendar-lens-theme.js",
+        "calendar-culture.js",
         "geo-detail.js",
         "world-map.js",
         "spotify-insights.js",
