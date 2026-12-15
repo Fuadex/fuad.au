@@ -418,6 +418,12 @@ function useZoom(W, H, opt) {
       const mx = (e.clientX - r.left) / r.width, my = (e.clientY - r.top) / r.height;
       const f = e.deltaY < 0 ? 1 / 1.2 : 1.2, v = vbRef.current;
       const w = Math.min(W, Math.max(W * 0.1, v.w * f)), h = w * AR;
+      // ZOOMED ALL THE WAY OUT = HOME (Fuad 2026-12-16: "when zooming out and we can't go even
+      // further out, it should reset zoom"). The width clamps at W, but the origin did not: zoom in
+      // at one corner, pan, zoom back out, and the plot sat at full size shoved half off its frame,
+      // with no more zoom-out left to fix it. Reaching full width now snaps the origin home too —
+      // for the wheel, the − button and a pinch alike.
+      if (w >= W - 0.5) { commit({ x: 0, y: 0, w: W, h: H }); return; }
       commit({ x: v.x + mx * v.w - mx * w, y: v.y + my * v.h - my * h, w, h });
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -445,6 +451,7 @@ function useZoom(W, H, opt) {
   const reset = () => commit({ x: 0, y: 0, w: W, h: H });
   // button zoom — around the chart centre (the touch-friendly path; pinch handles the rest)
   const zoomBy = (f) => { const v = vbRef.current; const w = Math.min(W, Math.max(W * 0.1, v.w * f)), h = w * AR;
+    if (w >= W - 0.5) { commit({ x: 0, y: 0, w: W, h: H }); return; }   // fully out = home
     commit({ x: v.x + 0.5 * v.w - 0.5 * w, y: v.y + 0.5 * v.h - 0.5 * h, w, h }); };
   // two-finger pinch → zoom + pan around the finger midpoint. Single-finger touch is left to the
   // browser (touch-action: pan-y on the svg) so the page still scrolls over the chart (Fuad 2026-07-18).
@@ -464,6 +471,7 @@ function useZoom(W, H, opt) {
     const w = Math.min(W, Math.max(W * 0.1, p.v.w * f)), h = w * AR;
     let nx = p.v.x + fx * p.v.w - fx * w, ny = p.v.y + fy * p.v.h - fy * h;
     nx -= (mx - p.cx) / r.width * w; ny -= (my - p.cy) / r.height * h;   // pan by midpoint drift
+    if (w >= W - 0.5) { commit({ x: 0, y: 0, w: W, h: H }); return; }   // fully out = home
     commit({ x: nx, y: ny, w, h });
   };
   const onTouchEnd = (e) => { if (e.touches.length < 2) pinch.current = null; };
@@ -1074,7 +1082,13 @@ function SubMoodScatter({ subs, activeSubs, activeFams, onPick, moodZone, setMoo
 // all of them means the compositor tweens thousands of nodes for 450ms while React has already
 // swapped the values — that's the exact node×style-recalc load that spiked earlier maps. A slice of
 // ~1.2k animated transforms is the comfort ceiling; the subgenre grain (~200) is always under it.
-const ATTR_ANIM_MAX = 1200;
+// THE GLIDE HAS NO PRACTICAL CEILING ANY MORE (2026-12-16, Fuad: "is there a way to keep the translation
+// transition without a massive performance kick when changing the attributes?"). It was capped at 1,200
+// visible dots because each dot was an SVG element with its own tweening transform, which janked. On the
+// canvas a glide frame is one redraw: measured with all 6,451 dots moving, 27 frames over the 450 ms at
+// ~18 ms a frame on desktop, and a median of 18 ms (worst under 50) with the CPU slowed 4x at 3x pixel
+// density. The constant stays as a guard against something far larger than this library ever plots.
+const ATTR_ANIM_MAX = 20000;
 const ATTR_ANIM_MS = 450;
 
 const ATTR_AXES = [

@@ -1011,6 +1011,12 @@ The caption counts against the artists in Explore — not `totalAudioArtists` (1
 scrobbled with one featured track, most of them under the play floor).
 **Pointer mapping:** `AttrScatter.toLocal` uses the svg's uniform scale and centring (xMidYMid meet), so
 hover and brush stay on the dot when a max-height letterboxes the plot.
+**Zoomed all the way out is home (2026-12-16):** `useZoom` snaps the origin to 0,0 when the width reaches
+full — wheel, the − button and pinch alike. The width always clamped; the origin did not, so zooming in at
+a corner and back out left the plot at full size shoved off its frame with no zoom-out left to fix it.
+**The axis-change glide is uncapped (2026-12-16):** `ATTR_ANIM_MAX` was 1,200 because each gliding dot was an
+SVG element with its own transform. On the canvas a glide frame is one redraw: all 6,451 dots glide at
+~18 ms a frame (median 18 ms, worst under 50, with the CPU slowed 4x at 3x pixel density).
 **Attributes-lens dot interaction (2026-07-18):** hover shows an overlay ring (a single separate
 element outside the memoised dot layer — no per-mousemove full layer rebuild); dots are
 **click-to-pick** artists (click again to remove). **Subgenre single-click filter fixed

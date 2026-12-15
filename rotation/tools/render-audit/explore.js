@@ -232,6 +232,26 @@ const fs = require('fs'), path = require('path');
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await settle(1200);
   }
 
+  if (W >= 700) {
+    console.log('== zoom');
+    // zoom in at a corner with the real wheel, then all the way back out: the view must be home
+    for (const [lens, grain] of [['attributes', 'artists'], ['mood', 'artists'], ['texture', 'subgenres']]) {
+      await x("window.__xp.lens('" + lens + "')"); await x("window.__xp.lens('" + grain + "')"); await settle(2200);
+      const bx = await x("(() => { const r = document.querySelector('.xp-chartwrap svg').getBoundingClientRect(); return { x: r.left + r.width * 0.8, y: r.top + r.height * 0.25 }; })()");
+      const vb = () => x("[...document.querySelectorAll('.xp-chartwrap svg')].map(q => q.getAttribute('viewBox')).filter(Boolean).map(v => v.split(' ').map(n => Math.round(+n * 10) / 10).join(' '))[0]");
+      const home = await vb();
+      for (let i = 0; i < 5; i++) { await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: bx.x, y: bx.y, deltaX: 0, deltaY: -120 }); await settle(90); }
+      const inV = await vb();
+      // back out from the OPPOSITE corner, two steps more than it took to get in
+      for (let i = 0; i < 7; i++) { await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: bx.x - 300, y: bx.y + 120, deltaX: 0, deltaY: 120 }); await settle(90); }
+      await settle(300);
+      const out = await vb();
+      check(inV !== home && out === home, lens + ' × ' + grain + ' — zooming all the way out returns to the home view', 'home ' + home + ' · zoomed in ' + inV + ' · back out ' + out);
+    }
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, pointerType: 'mouse' });
+    await x("window.__xp.lens('attributes')"); await x("window.__xp.lens('artists')"); await settle(1500);
+  }
+
   console.log('== sort');
   await x('window.scrollTo(0, 0)');
   for (const [lab, key] of [['energy', 'energy'], ['mood', 'valence'], ['tempo', 'tempo'], ['loud', 'loud'], ['popularity', 'pop'], ['most mine', 'mine'], ['discovered', 'disc'], ['span', 'span'], ['vintage', 'vintage']]) {

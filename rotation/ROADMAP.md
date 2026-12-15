@@ -124,6 +124,9 @@ I'd also like to explore the performance"):
   "include artists that have sound data at artist level") the chart now plots **6,451** — 3,646 placed by
   the sound of your own tracks, 2,805 by the artist's catalogue (`R.AUDIO`), flagged `approx` and named as
   such in the readout — so the three charts show the same people.
+- **Zoom and glide** (Fuad, after trying the canvas charts): zooming all the way out now returns the chart to
+  its home view instead of leaving it at full size but off-centre; and the glide when an axis changes runs
+  for every dot, not only for slices under 1,200 — measured at full frame rate with all 6,451 moving.
 - **Hover under a letterboxed chart** (found by the subagent, pre-existing): `AttrScatter` mapped the pointer
   across the whole svg box; when a max-height letterboxes the plot the hover landed up to ~30 px (more at
   the edges) from the dot. It now uses the svg's own uniform-scale mapping. `explore.js` checks fourteen
