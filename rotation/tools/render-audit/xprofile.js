@@ -21,7 +21,7 @@
   await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 700 });
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8765/rotation/#explore' });
-  await cdp.waitFor("document.querySelectorAll('.xp-row').length >= 8 && !!window.ROTATION_FILTER && !!window.ROTATION_MEDIA", 120000);
+  await cdp.waitFor("document.querySelectorAll('.xp-row').length >= 8 && typeof window.__xpDots === 'function' && window.__xpDots({ all: true }).length > 1000", 120000);
   await cdp.sleep(3000);
   const press = (label) => cdp.eval(`(() => { const e = [...document.querySelectorAll('.xp-lens .r-seg button')].find(q => q.textContent.trim() === ${JSON.stringify(label)}); if (e) e.click(); return !!e; })()`);
   // dots = svg <circle>s plus the canvas dot layer's dots (texture/mood artists and both attribute

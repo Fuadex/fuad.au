@@ -14,8 +14,9 @@ const fs = require('fs'), path = require('path');
   const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, dir = process.argv[4] || 'shots/explore';
   fs.mkdirSync(dir, { recursive: true });
   const cdp = await require('./cdp.js')(9333);
-  const errors = [], findings = [];
+  const errors = [], findings = [], fetched = [];
   cdp.on(m => {
+    if (m.method === 'Network.requestWillBeSent' && /(media-index|filter-index|track-audio)\.js/.test(m.params.request.url)) fetched.push(m.params.request.url.split('/').pop().split('?')[0]);
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { const t = m.params.args.map(a => a.value || a.description || '').join(' '); if (!/in-browser Babel transformer/.test(t)) errors.push(t); }
   });
@@ -24,11 +25,19 @@ const fs = require('fs'), path = require('path');
   const x = (js) => cdp.eval(js);
   const settle = (ms = 450) => cdp.sleep(ms);
   const shot = async (name) => { const r = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(dir, name + '.png'), Buffer.from(r.data, 'base64')); };
-  const load = async (hash) => {
+  // The media and filter indexes load when the Sort / Era / Themes module nears the viewport. Bring
+  // it there, wait for both, go back to the top.
+  const idx = async () => {
+    await x("(() => { const e = document.querySelector('.xp-td'); if (e) e.scrollIntoView({ block: 'center' }); })()");
+    await cdp.waitFor('!!window.ROTATION_FILTER && !!window.ROTATION_MEDIA', 120000);
+    await settle(900); await x('window.scrollTo(0, 0)'); await settle(400);
+  };
+  const load = async (hash, opt) => {
     await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8765/rotation/#' + hash });
-    await cdp.waitFor("document.querySelectorAll('.xp-row').length >= 8 && !!window.ROTATION_FILTER && !!window.ROTATION_MEDIA && !!(window.ROTATION.expById)", 120000);
+    await cdp.waitFor("document.querySelectorAll('.xp-row').length >= 8 && !!(window.ROTATION.expById)", 120000);
     await settle(2500);
     await x(BOOT);
+    if (opt !== 'lazy') await idx();
   };
   // helpers living in the page
   const BOOT = `(() => { const R = window.ROTATION; window.__xp = {
@@ -49,9 +58,15 @@ const fs = require('fs'), path = require('path');
 
   await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 700 });
-  const t0 = Date.now(); await load('explore'); const tLoad = Date.now() - t0;
+  const t0 = Date.now(); await load('explore', 'lazy'); const tLoad = Date.now() - t0;
   console.log('== Explore at ' + W + 'px');
-  say('info', 'ready (rows, filter index, media index) ' + tLoad + ' ms after navigation');
+  say('info', 'ready (rows and chart) ' + tLoad + ' ms after navigation');
+  // the first screen must not have fetched the two big indexes; reaching the filter module must
+  { const before = fetched.slice(), had = await x('({ m: !!window.ROTATION_MEDIA, f: !!window.ROTATION_FILTER })');
+    check(!had.m && !had.f && !before.some(n => /media-index|filter-index/.test(n)), 'opening Explore does not fetch the media and filter indexes', 'fetched on open: ' + (before.join(', ') || 'neither') + ' · the chart\'s sound data (track-audio.js) is expected');
+    await idx();
+    const after = await x('({ m: !!window.ROTATION_MEDIA, f: !!window.ROTATION_FILTER, era: document.querySelectorAll(".xp-decseg").length, themes: document.querySelectorAll(".xp-td-themes .xp-chip").length })');
+    check(after.m && after.f && after.era >= 4 && after.themes >= 20, 'they arrive when the Sort / Era / Themes module comes into reach', after.era + ' era blocks, ' + after.themes + ' theme and register chips'); }
   const base = await x('window.__xp.names(16)');
   const uni = await x(`(() => { const R = window.ROTATION; return { explore: R.EXPLORE.length, audio: R.EXPLORE.filter(a => R.AUDIO[a.id]).length, vx: R.EXPLORE.filter(a => a.vx !== undefined).length, rg: R.EXPLORE.filter(a => a.rg != null).length, scrobbles: R.TOTALS.scrobbles }; })()`);
   say('info', uni.explore + ' artists in the pool · ' + uni.audio + ' with sound features · ' + uni.vx + ' with vocals data (' + Math.round(uni.vx / uni.explore * 100) + '%) · ' + uni.rg + ' with a register (' + Math.round(uni.rg / uni.explore * 100) + '%)');
@@ -72,8 +87,20 @@ const fs = require('fs'), path = require('path');
     const r = await x('window.__xp.rows().slice(0, 3)');
     const dupe = await x(`(() => { const r = window.__xp.rows(); const s = new Set(r.map(q => q.name + '~' + q.sub)); return r.length - s.size; })()`);
     check(r.length === 3 && r[0].name && dupe === 0, k + ' tab lists ' + k, r.map(q => q.name + ' — ' + q.sub + ' (' + q.val + ')').join(' | ') + ' · ' + ms + ' ms' + (dupe ? ' · ' + dupe + ' duplicate rows' : ''));
-    const sortRow = await x("!!document.querySelector('.xp-td-sort')");
-    say('info', 'the Sort row is ' + (sortRow ? 'shown' : 'hidden') + ' on the ' + k + ' tab');
+    const chipsOn = await x("[...document.querySelectorAll('.xp-td-sort .xp-chip')].map(q => q.textContent.trim())");
+    check(chipsOn.includes('energy') && chipsOn.includes('released') && !chipsOn.includes('most mine'), 'the ' + k + ' tab has its own sort row', chipsOn.join(' · '));
+    for (const [lab, col] of [['energy', 4], ['tempo', 7], ['released', -1]]) {
+      await x("window.__xp.chip('" + lab + "', '.xp-td-sort')"); await settle(900);
+      const r = await x(`(() => { const R = window.ROTATION, M = window.ROTATION_MEDIA, TA = window.ROTATION_TRACKAUDIO, F = window.ROTATION_FILTER.t, rows = window.__xp.rows(), kind = ${JSON.stringify(k)}, col = ${col};
+        const key = (q) => R.slug(q.sub) + '~' + R.slug(q.name);
+        let alb = null; if (kind === 'albums') { alb = new Map(); M.albums.forEach((a, i) => alb.set(R.slug(M.artists[a[1]]) + '~' + R.slug(a[0]), i)); }
+        const val = (q) => { if (col < 0) return kind === 'albums' ? ((M.albums[alb.get(key(q))] || [])[7] || [])[0] : (F[key(q)] || [])[1]; if (kind === 'tracks') { const td = TA[key(q)]; return td ? td[col] : null; } const ai = alb.get(key(q)); let s = 0, w = 0; for (const t of M.tracks) if (t[3] === ai) { const td = TA[R.slug(M.artists[t[1]]) + '~' + R.slug(t[0])]; if (td && td.length >= 10) { s += td[col] * (t[2] || 1); w += (t[2] || 1); } } return w ? s / w : null; };
+        const vs = rows.map(val); let ok = vs.every(v => v != null && v === v); for (let i = 1; i < vs.length && ok; i++) if (vs[i] > vs[i - 1] + 1e-9) ok = false;
+        const shown = rows.map(q => window.__xp.num(q.val)); const agree = vs.every((v, i) => v != null && Math.abs(Math.round(v) - shown[i]) <= 1);
+        return { ok, agree, n: rows.length, top: rows.slice(0, 3).map(q => q.name + ' ' + q.val).join(' · '), note: window.__xp.notes().join(' · ').slice(0, 120) }; })()`);
+      check(r.ok && r.agree && r.n === 16, k + ' sorted by ' + lab + ' are in order by the data, and show it', r.top + ' · "' + r.note + '"');
+    }
+    await x("window.__xp.chip('plays', '.xp-td-sort')"); await settle(500);
   }
   await x("window.__xp.tab('grid')"); await settle(700);
   check((await x("document.querySelectorAll('.xp-carditem').length")) === 16, 'grid view shows 16 cards');
@@ -95,6 +122,13 @@ const fs = require('fs'), path = require('path');
   check((await x('window.__xp.names(16)')) === base && (await x('location.hash')) === '#explore', 'clear all returns the page and the URL to rest');
 
   console.log('== vocals');
+  { // nothing in the filter bar may move when a vocals filter turns on: not the Vocals chips, not the bar's height
+    const snap = () => x("(() => { const q = (e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); }; return { chips: [...document.querySelectorAll('.xp-vocals .xp-chip')].map(q).join(' '), barH: Math.round(document.querySelector('.xp-filters').getBoundingClientRect().height), timeH: Math.round(document.querySelector('.xp-chiprow-time').getBoundingClientRect().height) }; })()");
+    const p0 = await snap(); await x("window.__xp.chip('Female', '.xp-vocals')"); await settle(600);
+    const p1 = await snap(), note = await x("(() => { const vis = [...document.querySelectorAll('.xp-nodata')].filter(e => e.getBoundingClientRect().width > 0); if (vis.length !== 1) return { n: vis.length }; const e = vis[0], a = document.querySelector('.xp-active .xp-flabel').getBoundingClientRect(), r = e.getBoundingClientRect(); return { n: 1, text: e.textContent, inActive: !!e.closest('.xp-active'), leftOfLabel: r.right <= a.left + 1 }; })()");
+    check(p0.chips === p1.chips && (W <= 760 || p0.barH === p1.barH) && p1.timeH < 40, W <= 760 ? 'turning a vocals filter on leaves the Vocals chips under the finger (the Active line opens below them)' : 'turning a vocals filter on moves nothing in the filter bar', (p0.chips === p1.chips ? 'Vocals chips stayed put' : 'VOCALS CHIPS MOVED ' + p0.chips.slice(0, 40) + ' → ' + p1.chips.slice(0, 40)) + ' · bar ' + p0.barH + ' → ' + p1.barH + 'px · year chips ' + p1.timeH + 'px tall');
+    check(note.n === 1 && (W > 1600 ? (note.inActive && note.leftOfLabel) : !note.inActive), 'the "without data" note shows once, ' + (W > 1600 ? 'at the left of Active' : 'at the end of the Vocals line'), note.n === 1 ? '"' + note.text + '" · ' + (note.inActive ? 'in the Active group' : 'on the Vocals line') : note.n + ' visible');
+    await x("window.__xp.chip('Any', '.xp-vocals')"); await settle(); }
   for (const [lab, rule] of [['Female', "vx !== '' && new Set(vx).size === 1 && vx[0] === 'f'"], ['Instrumental', "vx === ''"], ['Mixed', 'new Set(vx).size >= 2']]) {
     await x(`window.__xp.chip('${lab}', '.xp-vocals')`); await settle();
     v = await x(`(() => { const rows = window.__xp.rows(); const bad = rows.filter(r => { const a = window.__xp.rec(r.name); const vx = a && a.vx; return vx === undefined || vx === null || !(${rule}); }).map(r => r.name + ' [' + JSON.stringify((window.__xp.rec(r.name) || {}).vx) + ']'); return { n: rows.length, bad, note: window.__xp.notes().join(' · '), hash: location.hash, top: window.__xp.names(4) }; })()`);

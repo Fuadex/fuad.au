@@ -152,6 +152,7 @@ const SND_FLIP = {
   span:    ["longest", "shortest"],       vintage: ["oldest", "newest"],
   loud:    ["loudest", "quietest"],       instr: ["most instr.", "least instr."],
   pop:     ["most popular", "most obscure"],
+  rel:     ["newest", "oldest"],
 };
 // one-line hint under the Sort row per sort (falls back to the audio-trait wording).
 const SND_HINT = {
@@ -355,6 +356,28 @@ function _mediaKeys(M, R) {
   return (M.__keys = { t, a });
 }
 
+// SORTING ALBUMS AND TRACKS (2026-12-16, Fuad: "we won't be able to employ any sorting methods to
+// Albums and Tracks without a big impact whatsoever?"). We can, cheaply: every track row in
+// track-audio.js carries its own features, so a track sorts on its own numbers, and an album on the
+// play-weighted mean of its tracks' (built once per index). "released" reads the album's release
+// year — the album row's own for albums, the filter index's for tracks. A sort is one pass over the
+// index plus a sort of what survives; it runs when the sort or the slice changes, never on hover.
+// Same floor as the artist sorts: three plays in the slice.
+const MEDIA_SORT = { energy: 4, valence: 5, acoustic: 6, tempo: 7, dance: 8, instr: 9 };   // column of a track-audio row
+const _sortOk = (kind, k) => !k || (kind === "artists" ? k !== "rel" : (k === "rel" || MEDIA_SORT[k] !== undefined));
+function _albumFeat(M, TA, R) {
+  if (M.__albFeat && M.__albFeatOf === TA) return M.__albFeat;
+  const K = _mediaKeys(M, R), n = M.albums.length, sum = new Float64Array(n * 6), w = new Float64Array(n);
+  for (let ti = 0; ti < M.tracks.length; ti++) {
+    const row = M.tracks[ti], ai = row[3]; if (!(ai >= 0) || ai >= n) continue;
+    const td = TA[K.t[ti]]; if (!td || td.length < 10) continue;
+    const p = row[2] || 1; w[ai] += p;
+    for (let j = 0; j < 6; j++) sum[ai * 6 + j] += td[4 + j] * p;
+  }
+  M.__albFeatOf = TA;
+  return (M.__albFeat = { sum, w });
+}
+
 // mediaRank — rank albums/tracks from the lazy media-index at FULL depth, applying the same filter
 // set as the inline ranking. `meta` is the precomputed per-artist resolution (id/record/hue). Returns
 // the top `limit` rows + whether more exist. Genre/mood/clock reach as far as the artist data does;
@@ -369,11 +392,24 @@ function mediaRank(M, R, meta, kind, f, limit) {
   const hasCells = cells && cells.size > 0, noYear = !(years && years.size > 0);
   // albums under a theme/era filter count their matching tracks' plays, so the pre-sorted order no
   // longer holds and the rows are sorted like the year path
-  const albHit = (pass && pass.albHit && kind === "albums" && noYear) ? pass.albHit : null, resort = !noYear || !!albHit;
+  const albHit = (pass && pass.albHit && kind === "albums" && noYear) ? pass.albHit : null;
   const playsInYear = (row, y) => { const t = row[tailIdx]; if (t == null) return 0; if (typeof t === "number") return t === y ? row[2] : 0; for (let i = 0; i < t.length; i += 2) if (t[i] === y) return t[i + 1]; return 0; };
   const playsInYears = (row) => { let s = 0; for (const y of years) s += playsInYear(row, y); return s; };   // union of selected years
   const out = []; let more = false, total = 0;
-  const keys = pass ? _mediaKeys(M, R)[kind === "albums" ? "a" : "t"] : null;
+  // sort by sound or release year (see MEDIA_SORT). An audio sort waits for track-audio.js; until it
+  // is in, the list stays in plays order rather than coming back empty.
+  let snd = f.sound && _sortOk(kind, f.sound) ? f.sound : null;
+  const sIdx = snd ? MEDIA_SORT[snd] : undefined;
+  const TA = sIdx !== undefined ? window.ROTATION_TRACKAUDIO : null;
+  if (sIdx !== undefined && !TA) snd = null;
+  const FT = snd === "rel" && kind === "tracks" && window.ROTATION_FILTER ? window.ROTATION_FILTER.t : null;
+  if (snd === "rel" && kind === "tracks" && !FT) snd = null;
+  const AF = (snd && TA && kind === "albums") ? _albumFeat(M, TA, R) : null;
+  const keys = (pass || snd) ? _mediaKeys(M, R)[kind === "albums" ? "a" : "t"] : null;
+  // decided HERE, after snd is final. It was first written a few lines up, before `let snd`: the dev
+  // build turns let into var, so it read undefined and the list showed each row's energy in plays
+  // order; a build that keeps let would have thrown instead. Found by the rendered audit.
+  const resort = !noYear || !!albHit || !!snd;
   for (let ri = 0; ri < rows.length; ri++) {
     const row = rows[ri];
     const m = meta[row[1]]; if (!m) continue;   // guard: a media row whose artist idx has no meta (index desync) — skip, don't throw
@@ -395,12 +431,20 @@ function mediaRank(M, R, meta, kind, f, limit) {
     // count everything that passes; all-time rows are pre-sorted, so once the top `limit` are in the
     // walk goes on only to count (it used to stop there, which is why no total could be shown)
     if (albHit) value = albHit.get(keys[ri]) || 0;
+    let sortV = null, disp, bar = true;
+    if (snd) {
+      if (value < 3) continue;
+      if (snd === "rel") { sortV = kind === "albums" ? ((row[7] && row[7][0]) || 0) : ((FT[keys[ri]] && FT[keys[ri]][1]) || 0); if (!sortV) continue; disp = String(sortV); bar = false; }
+      else if (kind === "albums") { if (!(AF.w[ri] > 0)) continue; sortV = AF.sum[ri * 6 + (sIdx - 4)] / AF.w[ri]; }
+      else { const td = TA[keys[ri]]; if (!td || td.length < 10) continue; sortV = td[sIdx]; }
+      if (disp === undefined) disp = snd === "tempo" ? Math.round(sortV) + " bpm" : Math.round(sortV) + "%";
+    }
     total++;
     if (!resort && more) continue;
-    out.push({ id: (kind === "albums" ? "ma" : "mt") + row[1], aid: m.aid, label: row[0], sub: M.artists[row[1]], value, hue: m.hue, kept: kind === "albums" ? true : !!rec, cover: kind === "albums" ? (row[6] || "") : "" });
+    out.push({ id: (kind === "albums" ? "ma" : "mt") + row[1], aid: m.aid, label: row[0], sub: M.artists[row[1]], value: sortV != null ? sortV : value, disp, bar, plays: value, hue: m.hue, kept: kind === "albums" ? true : !!rec, cover: kind === "albums" ? (row[6] || "") : "" });
     if (!resort && out.length > limit) more = true;   // pre-sorted → top `limit` already
   }
-  if (resort) { out.sort((a, b) => b.value - a.value); more = out.length > limit; }
+  if (resort) { const dirn = snd ? (f.dir || 1) : 1; out.sort((a, b) => (b.value - a.value) * dirn); more = out.length > limit; }
   return { items: out.slice(0, limit), more, total };
 }
 
@@ -2061,7 +2105,40 @@ function ExploreView({ t, go, setPop, seed }) {
   // tab, so lazy-load it on the first Explore visit via the shared loadScript idiom (fail-open).
   // Also pull media-index on mount: the theme/decade aggregation (track→artist/album ≥20% rule) and
   // the decades-bar play weights both read it, even on the artists tab (which otherwise skips it).
+  // WHEN, NOT WHETHER (2026-12-16, Explore audit item 14; Fuad: "Item 14 we can enforce"). Both used
+  // to load on mount: 3.7 MB over the wire (media-index 2.95, filter-index 0.77) for a module that
+  // sits below the first screen, on top of the 1.5 MB of sound data the chart needs at once. They
+  // now load when something needs them: the reader scrolling, the Sort / Era / Themes module being on
+  // screen, the albums or tracks tab, or a link that arrives carrying a theme, an era, a tab or
+  // a sort. Until then the module shows its own "loading…" — off screen. A visitor who looks at
+  // the chart and the artist list and leaves never pays for them.
+  const [wantIdx, setWantIdx] = React.useState(() => !!(window.ROTATION_FILTER && window.ROTATION_MEDIA) || (!!seed && /(?:^|;)(t|rd|ry|k)=/.test(seed)));
+  const tdRef = React.useRef(null);
+  // Two signals, either one enough: the reader SCROLLS (they are heading down the page, and a 3.7 MB
+  // fetch wants the head start), or the module is actually on screen once the page has its shape.
+  // "Has its shape" matters: before the chart and the list have rendered, the page is short and the
+  // module sits inside the first screen — an observer started at mount fired at once, every time,
+  // and loaded everything on open exactly as before (caught by the rendered audit).
   React.useEffect(() => {
+    if (wantIdx) return;
+    const go = () => setWantIdx(true);
+    const onScroll = () => { if (window.scrollY > 40) go(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    let io = null, tries = 0;
+    const settle = setInterval(() => {
+      const el = tdRef.current, cw = document.querySelector(".xp-chartwrap");
+      const shaped = document.querySelectorAll(".xp-rows .xp-row, .xp-carditem").length >= 8 && cw && cw.getBoundingClientRect().height >= 200;
+      if (!shaped && ++tries < 25) return;            // ~10 s at most, then observe whatever is there
+      clearInterval(settle);
+      if (!el || typeof IntersectionObserver === "undefined") { go(); return; }
+      io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) go(); });
+      io.observe(el);
+    }, 400);
+    return () => { window.removeEventListener("scroll", onScroll); clearInterval(settle); if (io) io.disconnect(); };
+  }, [wantIdx]);
+  React.useEffect(() => { if (kind !== "artists" || themeSel.size || relDec != null) setWantIdx(true); }, [kind, themeSel, relDec]);
+  React.useEffect(() => {
+    if (!wantIdx) return;
     // audit B2 2026-09-22 — ensureShard for both; the global-guard rung replaces the hand-rolled
     // "already here?" branches, and both settle on a 404 so the chips/decades simply stay empty.
     const offs = [
@@ -2069,7 +2146,15 @@ function ExploreView({ t, go, setPop, seed }) {
       window.ensureShard("media-index.js", "ROTATION_MEDIA", () => setMediaReady(true)),
     ];
     return () => offs.forEach(off => off());
-  }, []);
+  }, [wantIdx]);
+  // sound data for sorting albums and tracks (the attributes chart usually has it in already)
+  const [taTick, setTaTick] = React.useState(0);
+  React.useEffect(() => {
+    if (kind === "artists" || !sound || MEDIA_SORT[sound] === undefined || window.ROTATION_TRACKAUDIO) return;
+    return window.ensureShard("track-audio.js", "ROTATION_TRACKAUDIO", () => setTaTick(n => n + 1));
+  }, [kind, sound]);
+  // a sort that does not exist for the tab you move to falls back to plays
+  React.useEffect(() => { if (sound && !_sortOk(kind, sound)) setSound(null); }, [kind]);
 
   // deep-link: arriving via #explore/<tag> (e.g. from an artist-page genre chip) preselects that
   // subgenre, or its family if the tag names a family rather than a leaf subgenre. A seed with
@@ -2107,7 +2192,7 @@ function ExploreView({ t, go, setPop, seed }) {
       // (","-joined ids) · as = a chart selection (read at first render, see attrInit). All four were
       // missing: a refresh or a shared link silently dropped them (Explore audit, 2026-12-16).
       if (p.v && ["male", "female", "mixed", "nb", "instrumental"].includes(p.v)) setVocals(p.v);
-      if (p.so && SND_SPECS[p.so]) { setSound(p.so); if (p.sd === "-1") setSndDir(-1); }
+      if (p.so && (SND_SPECS[p.so] || p.so === "rel")) { setSound(p.so); if (p.sd === "-1") setSndDir(-1); }
       if (p.p) { const ids = p.p.split(",").filter(x => /^[a-z0-9-]+$/.test(x)); if (ids.length) setPicks(new Set(ids)); }
       // attributes-lens axis pair (ax=X, ay=Y). Validated against ATTR_AXES; unknown/absent keeps
       // the Energy × Popularity default set above (backward compat with links that predate this).
@@ -2387,8 +2472,8 @@ function ExploreView({ t, go, setPop, seed }) {
   const mediaItems = React.useMemo(() => {
     if (kind === "artists" || !mediaReady || !mediaArtMeta) return null;
     // fetch a lookahead past what's visible so "load more" has rows ready and `more` is detectable
-    return mediaRank(window.ROTATION_MEDIA, R, mediaArtMeta, kind, { years, fams, subIdxs, cells, moodZone, vocals, reg: regSel, pass, picks, attrSel: (lens === "attributes" && attrSel && attrSel.keys.size) ? attrSel : null }, visN + 40);
-  }, [kind, mediaReady, mediaArtMeta, years, fams, subIdxs, cells, moodZone, vocals, regSel, pass, visN, R, attrSel, lens, picks]);
+    return mediaRank(window.ROTATION_MEDIA, R, mediaArtMeta, kind, { years, fams, subIdxs, cells, moodZone, vocals, reg: regSel, pass, picks, sound, dir: sndDir, attrSel: (lens === "attributes" && attrSel && attrSel.keys.size) ? attrSel : null }, visN + 40);
+  }, [kind, mediaReady, mediaArtMeta, years, fams, subIdxs, cells, moodZone, vocals, regSel, pass, visN, R, attrSel, lens, picks, sound, sndDir, taTick, filtReady]);
   // the attributes-lens selection now filters INSIDE the rank functions (full universe,
   // pre-slice) — the old post-filter ran on the top-40 and starved the list (Fuad 2026-07-14)
   const items = (kind !== "artists" && mediaItems) ? mediaItems.items
@@ -2401,7 +2486,7 @@ function ExploreView({ t, go, setPop, seed }) {
   // how many artists / albums / tracks are in the slice — not how many are shown
   const total = (kind !== "artists" && mediaItems) ? mediaItems.total : (items.total != null ? items.total : items.length);
   // a new slice resets the load-more expansion (the chosen 16/32/64 base stays)
-  React.useEffect(() => { setExtra(0); }, [kind, years, fams, subIdxs, cells, moodZone, vocals, regSel, attrSel, themeMask, relLo, relHi, picks]);
+  React.useEffect(() => { setExtra(0); }, [kind, years, fams, subIdxs, cells, moodZone, vocals, regSel, attrSel, themeMask, relLo, relHi, picks, sound, sndDir]);
   // how many artists the ACTIVE vocals filter drops purely for lacking vocals data — same "N without
   // data" honesty as the Liked audio sliders. Counts artists that pass every OTHER filter but have no
   // vx (kind === "artists" only; the note is about artists either way).
@@ -2527,6 +2612,12 @@ function ExploreView({ t, go, setPop, seed }) {
           </div>
           {chips.length > 0 && (
             <div className="xp-active">
+              {/* "N without data" lives HERE, at the left edge of the Active group (Fuad 2026-12-16). It
+                  used to trail the Vocals chips, and since that group hugs the right, the note appearing
+                  shoved every Vocals chip sideways just as one was being pressed. The Active group is
+                  already appearing at that moment (the vocals chip), so nothing else has to move. */}
+              {vocals !== "any" && vocalsNoData > 0 &&
+                <span className="r-mono xp-note xp-nodata xp-nodata-a" title="artists hidden because nothing on record says who sings">{fmt(vocalsNoData)} without data</span>}
               <span className="xp-flabel">Active</span>
               <div className="xp-chiprow">
                 {/* key carries the value: several chips now share a kind (genre, subgenre, artist) */}
@@ -2542,8 +2633,11 @@ function ExploreView({ t, go, setPop, seed }) {
             <div className="xp-chiprow">
               {[["any", "Any"], ["male", "Male"], ["female", "Female"], ["mixed", "Mixed"], ["nb", "Non-binary"], ["instrumental", "Instrumental"]].map(([k, l]) =>
                 <button key={k} className="xp-chip" data-on={vocals === k} onClick={() => setVocals(vocals === k ? "any" : k)}>{l}</button>)}
+              {/* the same note for layouts where Vocals has a line of its own (see .xp-nodata-v): at the
+                  END of that left-aligned line it moves nothing either */}
               {vocals !== "any" && vocalsNoData > 0 &&
-                <span className="r-mono xp-note" style={{ margin: 0, alignSelf: "center" }}>{vocalsNoData} without data</span>}
+                <span className="r-mono xp-note xp-nodata xp-nodata-v" title="artists hidden because nothing on record says who sings">{fmt(vocalsNoData)} without data</span>}
+
             </div>
           </div>
         </div>
@@ -2611,13 +2705,13 @@ function ExploreView({ t, go, setPop, seed }) {
       {/* Filter module (Fuad's layout spec): the Sort buttons and the Era bar share one top row
           (Sort left, Era pinned right), and the Themes chips span the full module width beneath —
           so the themes can spread across the whole page instead of a narrow left column. */}
-      <div className="r-card xp-td">
+      <div className="r-card xp-td" ref={tdRef}>
         <div className="xp-td-top">
-          {kind === "artists" && (
+          {(
             <div className="xp-frow xp-td-sort" style={{ marginBottom: 0 }}>
               <span className="xp-flabel">Sort</span>
               <div className="xp-chiprow">
-                {[["", "plays"], ["energy", "energy"], ["valence", "mood"], ["dance", "dance"], ["acoustic", "acoustic"], ["tempo", "tempo"], ["loud", "loud"], ["instr", "instrumental"], ["pop", "popularity"], ["mine", "most mine"], ["disc", "discovered"], ["span", "span"], ["vintage", "vintage"]].map(([k, l]) =>
+                {[["", "plays"], ["energy", "energy"], ["valence", "mood"], ["dance", "dance"], ["acoustic", "acoustic"], ["tempo", "tempo"], ["loud", "loud"], ["instr", "instrumental"], ["pop", "popularity"], ["mine", "most mine"], ["disc", "discovered"], ["span", "span"], ["vintage", "vintage"], ["rel", "released"]].filter(([k]) => _sortOk(kind, k)).map(([k, l]) =>
                   <button key={k || "p"} className="xp-chip" data-on={(sound || "") === k} onClick={() => setSound(k || null)}>{l}</button>)}
                 {sound && (() => { const [hi, lo] = SND_FLIP[sound] || ["high→low", "low→high"]; return (
                   <button className="xp-chip" onClick={() => setSndDir(d => -d)} title="flip direction">{sndDir === 1 ? "▼ " + hi : "▲ " + lo}</button>); })()}
@@ -2668,7 +2762,8 @@ function ExploreView({ t, go, setPop, seed }) {
             </div>
           </div>
         </div>
-        {kind === "artists" && sound && <div className="r-mono xp-note" style={{ marginTop: 8, marginBottom: 0 }}>{SND_HINT[sound] || "share of that trait, 0–100%"} · artists with 3+ plays{hasYears ? " in the selected years" : ""}</div>}
+        {sound && <div className="r-mono xp-note" style={{ marginTop: 8, marginBottom: 0 }}>{kind === "artists" ? (SND_HINT[sound] || "share of that trait, 0–100%")
+          : (sound === "rel" ? "release year of the album" + (kind === "tracks" ? " it is on" : "") + " · newest first" : sound === "tempo" ? "tempo in beats per minute" : "that trait, 0–100%") + (kind === "albums" && sound !== "rel" ? " · an album's sound is the play-weighted mean of its tracks'" : "")} · {kind} with 3+ plays{hasYears ? " in the selected years" : ""}</div>}
         <div className="xp-frow xp-td-themes" style={{ marginBottom: 0, marginTop: 12 }}>
           <span className="xp-flabel">Themes</span>
           <div className="xp-chiprow">
@@ -2727,6 +2822,15 @@ function ExploreView({ t, go, setPop, seed }) {
         .xp-chip[data-on="true"] .xp-chip-n { color: inherit; opacity: .75; }
         .xp-row:focus-visible, .xp-carditem:focus-visible, .xp-fam-head:focus-visible, .xp-sub-row:focus-visible, .xp-decseg:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 1px; }
         @media (pointer: coarse) { .xp-sub-row { min-height: 30px; } .xp-fam-resize { padding: 14px 6px; } }
+        /* WHERE THE "N without data" NOTE GOES (Fuad 2026-12-16: it "should hug to the left of Active,
+           otherwise the entire row moves"). The rule is: wherever it moves nothing.
+           · wide (Vocals on the Time line, pinned right): inside the Active group, at its left edge —
+             that group is appearing anyway, and the year chips beside it give way.
+           · 1600px and under (Vocals on a line of its own, left-aligned): at the end of that line.
+           Both are in the markup; the width decides which one is shown. */
+        .xp-nodata { margin: 0 6px 0 0; align-self: center; white-space: nowrap; }
+        .xp-nodata-v { display: none; margin: 0 0 0 4px; }
+        @media (max-width: 1600px) { .xp-nodata-a { display: none; } .xp-nodata-v { display: inline; } }
         .xp-count { margin-left: auto; font-size: 10.5px; letter-spacing: .06em; color: var(--ink-faint); white-space: nowrap; }
         .xp-count b { font-weight: 400; color: var(--ink); }
         .xp-head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
@@ -2746,7 +2850,11 @@ function ExploreView({ t, go, setPop, seed }) {
         .xp-frow { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: start; }
         /* Time + Active share one flex row; Active pins right and the bar stays a fixed height,
            so filtering never reflows the page below it. */
-        .xp-frow-main { display: flex; align-items: center; gap: 12px; }
+        /* min-width:0 because this row is a GRID ITEM of .xp-filters: with the year chips on one line
+           its smallest content width is all of them side by side (~950px), and a grid item will not go
+           under that on its own. Between 760 and 1000px the row then ran wider than its card and the
+           Active group fell off the right edge (2026-12-16, seen in the rendered probe). */
+        .xp-frow-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
         .xp-chiprow-time { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
         .xp-chiprow-time::-webkit-scrollbar { display: none; }
         /* The "Time" label sat 7px low against its own chip row (Fuad 2026-08-20). .xp-flabel
@@ -2766,8 +2874,18 @@ function ExploreView({ t, go, setPop, seed }) {
            16" laptops instead of Vocals sitting inline while year segments fold below it.
            Time chips scroll (overflow-x:auto) so they never force the break; this is a
            deliberate, edge-aligned wrap, not a reflow. */
+        /* THE YEAR CHIPS STAY ON ONE LINE (2026-12-16). .xp-chiprow-time says nowrap, but the generic
+           .xp-chiprow rule further down says wrap and, at equal weight, won — so whenever the Active
+           group squeezed the chips they folded onto a second line and the whole bar grew by a row,
+           shoving Vocals and everything under it down. This selector outranks the generic one. */
+        .xp-frow-main > .xp-chiprow-time { flex-wrap: nowrap; }
         @media (max-width: 1600px) {
           .xp-frow-main { flex-wrap: wrap; }
+          /* The year chips give way instead of the row re-wrapping (2026-12-16). With wrapping on, a
+             chip row sized to its content plus a growing Active group could overflow the line, and
+             the Active group then dropped to a line of its own — pushing Vocals down a row at the
+             moment a filter was pressed. From a zero basis the chips take what is left and scroll. */
+          .xp-frow-main > .xp-chiprow-time { flex: 1 1 0; }
           /* once Vocals collapses to its own full-width line, align it LEFT (Fuad 2026-08-17) —
              a stacked group reads as a fresh left-edge row, not a right-pinned tail. */
           .xp-vocals { margin-left: 0; width: 100%; order: 2; justify-content: flex-start; }
@@ -2981,9 +3099,12 @@ function ExploreView({ t, go, setPop, seed }) {
         @media (max-width: 860px) { .xp-left { position: static; } }
         @media (max-width: 760px) {
           .xp-frow { grid-template-columns: 1fr; gap: 6px; }
-          /* stack Active under Time on narrow screens */
+          /* Active gets a line of its own on narrow screens — the LAST line (2026-12-16). It used to
+             sit between Time and Vocals, so tapping a vocals chip slid the whole Vocals line down a
+             row under the finger. Below Vocals, the bar still grows by that line, but nothing the
+             reader is touching moves. */
           .xp-frow-main { flex-wrap: wrap; }
-          .xp-active { margin-left: 0; width: 100%; gap: 6px; }
+          .xp-active { margin-left: 0; width: 100%; gap: 6px; order: 3; }
           /* vocals drops below the time row, full-width and left-aligned (Fuad 2026-08-17) —
              same collapsed-state left alignment as the ≤1600px break */
           .xp-vocals { margin-left: 0; width: 100%; gap: 6px; justify-content: flex-start; }

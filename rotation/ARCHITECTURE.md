@@ -81,8 +81,8 @@ library — hash routing (`#view/id`) in `rotation-app.jsx` with `pushState` +
 |---|---|---|---|
 | `day-series.js` | `ROTATION_DAYS` | ~18 KB / 7 KB gz | Overview mount — flat per-day play counts; powers the filter-reactive stat strip |
 | `search-index.js` | `ROTATION_SEARCH` | ~360 KB | search overlay opens (`/`) |
-| `media-index.js` | `ROTATION_MEDIA` | ~6.8 MB | Explore albums/tracks tab, Album/Track view, song search |
-| `track-audio.js` | `ROTATION_TRACKAUDIO` | ~2.7 MB | TrackView |
+| `media-index.js` | `ROTATION_MEDIA` | ~6.8 MB | Explore albums/tracks tab or its Sort / Era / Themes module coming into use (see "Explore loads its indexes on intent"), Album/Track view, song search |
+| `track-audio.js` | `ROTATION_TRACKAUDIO` | ~2.7 MB | TrackView; Explore mount (the default chart plots it) |
 | `track-previews.js` | `ROTATION_PREVIEWS` | ~2.4 MB | TrackView (30-s Spotify preview hashes; `PreviewBtn` rebuilds `p.scdn.co/mp3-preview/<hash>?cid=…`, constant cid) |
 | `artist-flow.js` | `ROTATION_FLOW` | ~2.8 MB | first artist page ("How they played out") |
 | `artist-detail.js` | `ROTATION_ADETAIL` | ~1.9 MB | long-tail mini artist page, Map lists |
@@ -1024,6 +1024,30 @@ uses, so a chip's number is the tracks that would remain in the current slice; i
 **Words:** chart axes say mood / dance / acoustic / listeners (keys stay `valence` / `dance` / `acoustic` /
 `popularity`); "popularity" on the page means Spotify's 0–100 only.
 **Keyboard:** click-only rows spread `_kb(fn)` — role, tabIndex and Enter / Space.
+**Explore loads its indexes on intent (2026-12-16):** `media-index.js` and `filter-index.js` are fetched when
+`wantIdx` turns true, not at mount. It starts true if either global is already there or the URL carries
+`t`, `rd`, `ry` or `k`; otherwise it flips on the first of: a scroll past 40px, the `.xp-td` module
+intersecting the viewport, a tab other than artists, a theme or era being set. The observer is only started
+once the page has its shape (8+ rows and a chart at least 200px tall, polled every 400 ms for at most ~10 s)
+— before that the page is short, the module sits in the first screen, and an observer started at mount
+fires at once. `track-audio.js` still loads at mount: the default attribute chart needs it.
+**Albums and tracks sort by sound and release (2026-12-16):** `MEDIA_SORT` maps a sort key to its column in
+a `track-audio.js` row; `_sortOk(kind, key)` says which sorts a tab offers (artists: everything but
+`rel`; albums and tracks: `rel` plus the `MEDIA_SORT` keys) and a tab switch clears one the new tab lacks.
+`mediaRank` takes `sound` and `dir`: tracks read their own row, albums read `_albumFeat(M, TA, R)` — the
+play-weighted mean of the album's tracks, summed once and cached on `M.__albFeat` — and `rel` reads the
+album's release year (`row[7][0]`) or the track's from the filter index. Rows under 3 plays are left out
+of a sorted list. Each item carries `value` (what it is ordered by), `disp` (how that reads: "172 bpm",
+"84%", a year) and `plays`. `resort` must be computed after `snd` is final — written above its `let`, the
+dev build (which turns `let` into `var`) read undefined and listed values in plays order.
+**The filter bar does not move (2026-12-16):** `.xp-frow-main > .xp-chiprow-time { flex-wrap: nowrap }`
+outranks the generic `.xp-chiprow { flex-wrap: wrap }` that had been winning at equal specificity, and
+under 1600px the year chips take `flex: 1 1 0` so they give way and scroll when the Active group grows.
+The "N without data" note is in the markup twice and shown once: `.xp-nodata-a` at the left edge of the
+Active group above 1600px, `.xp-nodata-v` at the end of the Vocals line at 1600px and under. At 760px and
+under `.xp-active` takes `order: 3`, so its line opens below Vocals.
+`.xp-frow-main` carries `min-width: 0`: it is a grid item of `.xp-filters`, and with the chips on one line
+its content minimum (~950px) otherwise held it wider than the card between 760 and 1000px.
 **Zoomed all the way out is home (2026-12-16):** `useZoom` snaps the origin to 0,0 when the width reaches
 full — wheel, the − button and pinch alike. The width always clamped; the origin did not, so zooming in at
 a corner and back out left the plot at full size shoved off its frame with no zoom-out left to fix it.
