@@ -1333,4 +1333,17 @@ window.ROTATION_absorbAlbum = (key) =>
     single.set(ck, p);
     return p;
   };
+
+  // itunesAlbumPreview — a needle drop for a record with NO track of ours to name (the sealed wall:
+  // nothing on it has been played, so there is no "top track"). Resolves the collection exactly as
+  // path A does — same title on `full`, same artist guard — and answers with the first track on it
+  // that has a preview, plus that track's name so the caller can say what is playing.
+  // Promise<{ url, track } | null>. Never throws.
+  window.itunesAlbumPreview = function (o) {
+    const artist = o && o.artist, album = o && o.album;
+    if (!artist || !album) return Promise.resolve(null);
+    return tracklist(artist, album)
+      .then(m => { for (const [name, url] of m) return { url, track: name }; return null; })
+      .catch(() => null);
+  };
 })();

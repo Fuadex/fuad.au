@@ -30,7 +30,12 @@ const shBig = (url) => !url ? "" :
 // Unplayed (shrinkwrapped) records have no track in our library → fall back to the keyless
 // iTunes Search API (guarded: normalized album title must match exactly + artist must match).
 const _shItCache = new Map();   // "artist~album~track" → previewUrl | null
-function ShNeedle({ trackKey, artist, album, track, hue, onState }) {
+const _shItName = new Map();    // same key → the track that url plays, when the record chose it (anyTrack)
+// anyTrack (2026-12-16): a sealed record has no track of ours to name — nothing on it was played —
+// so until now it never got a needle at all, though the page's own notes promised one. With
+// anyTrack the record itself is resolved (exact title + artist guard, window.itunesAlbumPreview)
+// and its first previewable track plays; the button's tooltip names it.
+function ShNeedle({ trackKey, artist, album, track, hue, onState, anyTrack }) {
   const [playing, setPlaying] = React.useState(false);
   // The cache key includes the TRACK now. It used to be artist+album only, so every track on a
   // record shared one cached url and whichever resolved first answered for all of them.
@@ -60,7 +65,12 @@ function ShNeedle({ trackKey, artist, album, track, hue, onState }) {
   // real tracklist instead of to bias a search — which also means one lookup serves every track on
   // the shelf rather than one request per needle.
   React.useEffect(() => {
-    if (hash || vetted || !artist || !track || _shItCache.has(ck)) return;
+    if (hash || vetted || !artist || _shItCache.has(ck)) return;
+    if (!track) {
+      if (!anyTrack || !album || !window.itunesAlbumPreview) return;
+      window.itunesAlbumPreview({ artist, album }).then(r => { _shItCache.set(ck, r ? r.url : null); if (r) _shItName.set(ck, r.track); setItUrl(r ? r.url : null); });
+      return;
+    }
     window.itunesPreview({ artist, album, track }).then(url => { _shItCache.set(ck, url); setItUrl(url); });
   }, [ck, hash, vetted]);
   const src = hash ? `https://p.scdn.co/mp3-preview/${hash}?cid=65b708073fc0480ea92a077233ca87bd` : (vetted || itUrl);
@@ -77,14 +87,15 @@ function ShNeedle({ trackKey, artist, album, track, hue, onState }) {
     set(true);
   };
   return (
-    <button className="sh-needle" data-on={playing} onClick={toggle} style={{ "--h": hue }}>
+    <button className="sh-needle" data-on={playing} onClick={toggle} style={{ "--h": hue }}
+      title={!track && _shItName.has(ck) ? "plays “" + _shItName.get(ck) + "”" : undefined}>
       {playing ? "❚❚ lift needle" : "▶ needle drop"}
     </button>
   );
 }
 
 // — the Reader: bottom sheet with cover + spinning vinyl + your stats —
-function ShReader({ al, onClose, go }) {
+function ShReader({ al, onClose, go, label }) {
   const R = window.ROTATION;
   const [spin, setSpin] = React.useState(false);
   React.useEffect(() => {
@@ -110,7 +121,9 @@ function ShReader({ al, onClose, go }) {
             : <GenCover hue={al.hue} name={al.title} size={168} radius={4} />}
         </div>
         <div className="sh-reader-body">
-          <div className="r-kicker">{typeName}{meta && meta[0] ? ` · ${meta[0]}` : ""}{meta && meta[2] ? ` · ${meta[2]}` : ""}</div>
+          {/* `label` is the name the label lens shelved this record under; shown instead of the raw
+              index string there, so the Reader and the shelf it was pulled from say the same thing */}
+          <div className="r-kicker">{typeName}{meta && meta[0] ? ` · ${meta[0]}` : ""}{label || (meta && meta[2]) ? ` · ${label || meta[2]}` : ""}</div>
           <div className={"sh-reader-title" + (openPage ? " sh-reader-title-link" : "")}
             onClick={openPage || undefined} title={openPage ? "open full page" : undefined}>{al.title}{openPage ? <span className="sh-title-arrow"> →</span> : null}</div>
           <div className="sh-reader-artist" onClick={() => { onClose(); go("artist", al.artistId); }}>{al.artist} →</div>
@@ -118,7 +131,8 @@ function ShReader({ al, onClose, go }) {
             <div className="sh-reader-stats">
               <span style={{ color: "var(--accent)" }}><b>still in shrinkwrap</b></span>
               {al.year ? <span>released <b>{al.year}</b></span> : null}
-              {al.artistPlays ? <span>you've played {al.artist.split(" ")[0]} <b>{fmt(al.artistPlays)}</b>×</span> : null}
+              {/* the whole name: the first word alone gave "you've played The 817×" */}
+              {al.artistPlays ? <span>you've played {al.artist} <b>{fmt(al.artistPlays)}</b>×</span> : null}
             </div>
           ) : (
             <div className="sh-reader-stats">
@@ -129,7 +143,7 @@ function ShReader({ al, onClose, go }) {
             </div>
           )}
           <div className="sh-reader-actions">
-            <ShNeedle trackKey={al.topTrackKey} artist={al.artist} album={al.title} track={al.topTrackTitle} hue={al.hue} onState={setSpin} />
+            <ShNeedle trackKey={al.topTrackKey} artist={al.artist} album={al.title} track={al.topTrackTitle} hue={al.hue} onState={setSpin} anyTrack={!!al.unplayed} />
             {!al.unplayed && <button className="sh-open" onClick={() => { onClose(); go("album", key); }}>full page →</button>}
             <a className="r-extlink r-extlink-lf" target="_blank" rel="noopener noreferrer"
               href={`https://www.last.fm/music/${encodeURIComponent(al.artist)}/${encodeURIComponent(al.title)}`}>last.fm ↗</a>
@@ -164,13 +178,16 @@ function ShFanCover({ cover }) {
 
 // — one spine. Collapsed: a colored slab. Expanded: the cover slides out. —
 function ShSpine({ al, expanded, onExpand, onOpen }) {
-  const worn = al.plays >= 300 ? 3 : al.plays >= 100 ? 2 : al.plays >= 25 ? 1 : 0;
+  // A sealed record has no wear and no plays of its own (2026-12-16). Its `plays` is the ARTIST's
+  // total, kept only to order the sealed wall — it used to light the spine as a 300-play favourite
+  // and print "· 6814 plays" on a record never played.
+  const worn = al.unplayed ? 0 : al.plays >= 300 ? 3 : al.plays >= 100 ? 2 : al.plays >= 25 ? 1 : 0;
   return (
     <div className={"sh-spine" + (expanded ? " on" : "")} data-worn={worn} data-wrap={al.unplayed ? 1 : 0}
       style={{ "--h": al.hue }}
       onMouseEnter={() => onExpand(al.key)}
       onClick={(e) => { e.stopPropagation(); expanded ? onOpen(al) : onExpand(al.key); }}
-      title={`${al.title} — ${al.artist} · ${al.plays} plays`}>
+      title={al.unplayed ? `${al.title} — ${al.artist} · sealed` : `${al.title} — ${al.artist} · ${al.plays} plays`}>
       {expanded
         ? (al.cover
           ? <ShFanCover cover={al.cover} />
@@ -182,6 +199,8 @@ function ShSpine({ al, expanded, onExpand, onOpen }) {
 
 // ── RE-SHELVING LENSES — same records, different walls ──
 const SH_LENSES = [["genre", "genre"], ["decade", "decade"], ["found", "when you found them"], ["mood", "mood"], ["done", "completeness"], ["labels", "label"]];
+// how the line under the title finishes "racked by …" for each lens
+const SH_LEDE_BY = { genre: "genre", decade: "the decade they came out", found: "the year you found them", mood: "mood", done: "how much of each you have heard", labels: "label" };
 function shGroupBy(lens, albums, R, labelGrouped, gWindow) {
   if (lens === "genre" || !lens) return shGroupShelves(albums, R, gWindow);
   if (lens === "labels") return shGroupLabels(albums, labelGrouped);
@@ -212,7 +231,11 @@ function shGroupBy(lens, albums, R, labelGrouped, gWindow) {
       if (!al.tt) put("zz", "length unknown", 260, -1, al);
       else {
         const pct = Math.min(1, (al.played || 0) / al.tt);
-        const z = pct >= 0.9 ? ["a", "finished — every track", 150, 3] : pct >= 0.34 ? ["b", "half-heard", 60, 2] : ["c", "barely opened", 8, 1];
+        // "finished" names its own bar (2026-12-16). It read "finished — every track" while starting
+        // at 90%: 135 of its 3,335 records had a track unplayed. The 90% stays — track counts in the
+        // index are not exact (315 records count more played tracks than the album lists), so a
+        // strict 100% would drop records that were in fact played through.
+        const z = pct >= 0.9 ? ["a", "finished — nine tracks in ten, or more", 150, 3] : pct >= 0.34 ? ["b", "half-heard", 60, 2] : ["c", "barely opened", 8, 1];
         put(z[0], z[1], z[2], z[3], al);
       }
     }
@@ -220,20 +243,101 @@ function shGroupBy(lens, albums, R, labelGrouped, gWindow) {
   return [...groups.values()].sort((a, b) => b.order - a.order);
 }
 
+// ── LABEL NAMES ───────────────────────────────────────────────────────────────────────────────
+// Until 2026-12-16 the label lens read one source: mb-album-labels.js, a MusicBrainz pull of 1,137
+// albums. The wall holds 11,696 records, so 10,606 of them (91%) stood on a shelf called "no label
+// on record" — while the Reader, opened on any of them, printed a label, because the media index
+// carries one for 9,595 (a[7][2], the release's own label string). The lens now reads both:
+// MusicBrainz where it has the album (its names are the ones label-parents.js was written against),
+// the index everywhere else.
+// The index's strings are a distributor's free text, so they are cleaned before they are shelved:
+//   · tail words that do not tell two labels apart are ignored when comparing ("Atlantic Records",
+//     "Atlantic", "Atlantic Recording Corporation" are one label), and a known spelling wins;
+//   · "X under exclusive license to Y" is X; "American/Columbia" goes to whichever half a parent
+//     company is known for;
+//   · the artist's own name, the word "Independent", a distributor's default ("1315893 Records
+//     DK2") or a bare number is nobody's label: those records share one shelf, "self-released";
+//   · a label with a single record on the wall does not get a shelf to itself (there are ~1,500);
+//     they share one, "labels with one record here".
+const SH_LBL_TAIL = new Set("records record recordings recording music label labels inc llc ltd limited pty gmbh co corp corporation entertainment group company uk us usa ca australia japan germany france poland sweden finland norway denmark netherlands italy spain russia brazil mexico canada europe america asia nz international intl worldwide catalog catalogue".split(" "));
+// what may be left over when an artist's own name is taken out of a label string and the string is
+// still the artist's own imprint: "Berried Alive Productions", "Bloodywood Media Private Limited"
+const SH_LBL_OWN = new Set("productions production media private official studios studio pd p d and ab".split(" "));
+// A major's name at the front of a longer one is that major ("Sony Music Direct (Japan) Inc.",
+// "Universal Music Australia Pty. Ltd.", "Warner Records"). Only these, and only before a word they
+// are actually followed by: a general first-word rule would file Rise Against under Rise Records.
+const SH_LBL_MAJOR = { sony: "Sony Music", universal: "Universal Music Group", umc: "Universal Music Group", warner: "Warner Music Group", wm: "Warner Music Group", bmg: "BMG" };
+const SH_LBL_MAJOR_NEXT = new Set("music records bros rights classics republic strategic uk us australia japan germany france poland sweden finland italy spain brazil mexico canada".split(" "));
+const SH_LBL_SELF = /^(independent|self ?released?|unsigned|diy|none|not on label|no label|distrokid( records)?|tunecore|cd ?baby|routenote|\d+( records dk\d?)?)$/;
+function shLabelToks(s) {
+  let t = String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  t = t.replace(/\((p|c)\)|[℗©]/g, " ").replace(/\(.*?\)/g, " ").replace(/&/g, " and ")
+    .replace(/[^a-z0-9぀-ヿ一-鿿]+/g, " ").trim();
+  const toks = t.split(" ").filter(Boolean);
+  if (toks[0] === "the" && toks.length > 1) toks.shift();
+  return toks;
+}
+function shLabelNorm(s) {
+  const toks = shLabelToks(s);
+  while (toks.length > 1 && SH_LBL_TAIL.has(toks[toks.length - 1])) toks.pop();
+  return toks.join(" ");
+}
+function shLabelResolver() {
+  const PARENTS = window.ROTATION_LABEL_PARENTS || {}, CANON = window.ROTATION_LABEL_CANON || {};
+  // normalized name → { name, parent }: first the spellings the hand-kept maps know, then every
+  // label met on the way, so later variants of one fold onto the first (most-played) spelling
+  const known = new Map();
+  const learn = (name, parent) => { const n = shLabelNorm(name); if (n && !known.has(n)) known.set(n, { name, parent: parent || null }); };
+  for (const k of Object.keys(PARENTS)) learn(CANON[k] || k, PARENTS[k]);
+  for (const v of new Set(Object.values(PARENTS))) learn(v, v);
+  for (const k of Object.keys(CANON)) learn(CANON[k], PARENTS[CANON[k]] || PARENTS[k]);
+  const one = (raw) => {
+    const exact = CANON[raw] || raw;
+    if (PARENTS[raw] || PARENTS[exact]) return { name: exact, parent: PARENTS[raw] || PARENTS[exact] };
+    const n = shLabelNorm(raw), hit = known.get(n);
+    if (hit) return hit;
+    const t = shLabelToks(raw);
+    const major = SH_LBL_MAJOR[t[0]] && (t.length === 1 || SH_LBL_MAJOR_NEXT.has(t[1])) ? SH_LBL_MAJOR[t[0]] : null;
+    const made = { name: exact, parent: major };
+    if (n) known.set(n, made);
+    return made;
+  };
+  // the names the hand-kept maps know, before anything is learned from the wall: a string that is
+  // one of these is a label even when it is also the artist's name (Monstercat on Monstercat)
+  const curated = new Set(known.keys());
+  // Is this string the artist's own imprint? Their name, with nothing left over but the words an
+  // imprint is dressed in: "Pink Floyd Records", "Attila Music LLC", "2022 Pezet". Judged on whole
+  // words — "Marilyn Manson / Interscope" leaves "interscope" over and is not.
+  const ownImprint = (toks, artistToks) => {
+    if (!artistToks.length || !artistToks.every(t => toks.includes(t))) return false;
+    return toks.every(t => artistToks.includes(t) || SH_LBL_TAIL.has(t) || SH_LBL_OWN.has(t) || /^\d+$/.test(t));
+  };
+  const fromIndex = (raw, artist) => {
+    const s = String(raw).replace(/\s+under (exclusive )?licen[cs]e.*$/i, "").replace(/\s+licen[cs]ed (by|to).*$/i, "").replace(/[,;]\s*$/, "").trim();
+    const toks = shLabelToks(s), flat = toks.join(" "), at = shLabelToks(artist);
+    if (!flat || SH_LBL_SELF.test(flat)) return { self: true };
+    if (curated.has(shLabelNorm(s))) return one(s);
+    if (ownImprint(toks, at)) return { self: true };
+    // "American/Columbia", "Rhino/Elektra", "Limp Bizkit / Interscope": the artist's own name is
+    // not one of the labels; of the rest, the one a parent company is known for decides, else the first
+    const parts = s.split(/\s*\/\s*/).filter(p => p && !ownImprint(shLabelToks(p), at) && shLabelToks(p).length).map(one);
+    return parts.find(q => q.parent) || parts[0] || { self: true };
+  };
+  return { one, fromIndex };
+}
+
 // group albums by record label. Two modes:
 //   grouped=true  → cluster labels under their PARENT COMPANY (label-parents.js);
 //                   every imprint's albums merge into ONE shelf titled with the company,
 //                   its 2+ constituent labels listed in a subtitle caption.
 //   grouped=false → SPLIT into the specific labels themselves (variants still folded).
-// Trivial name variants (Records/GmbH/Inc. suffixes, casing) are normalised via
-// ROTATION_LABEL_CANON before either bucketing, so "Nuclear Blast" / "Nuclear Blast
-// Records" land on the same shelf.
-// Returns a flat list ordered by album count DESC, "no label" last. Each group:
-//   { key, name, hue, albums, sublabels: Map<labelName, al[]>|null, labelNames: string[] }
+// Returns a flat list ordered by album count DESC, then three shelves that are not a label:
+// "labels with one record here", "self-released", "no label on record" (each marked special).
+// Each group: { key, name, hue, albums, sublabels: Map<labelName, al[]>|null, labelNames, special }
+// The list also carries .labelOf — Map<album key, label name> — so the Reader can print the name
+// the record was shelved under.
 function shGroupLabels(albums, grouped) {
-  const ALB     = window.ROTATION_ALB_LABELS;   // { "artistSlug~albumSlug": [labelName, parentName|null] }
-  const PARENTS = window.ROTATION_LABEL_PARENTS || {};
-  const CANON   = window.ROTATION_LABEL_CANON || {};
+  const ALB = window.ROTATION_ALB_LABELS;   // { "artistSlug~albumSlug": [labelName, parentName|null] }
   const R   = window.ROTATION;
   const _slugFn = (s) => {
     const t = (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -243,57 +347,55 @@ function shGroupLabels(albums, grouped) {
     return "a-" + h.toString(36).slice(0, 7);
   };
   const slugFn = (R && R.slug) ? R.slug : _slugFn;
-
   // hue by group-name hash (stable, varied)
   const lhue = (s) => {
     let h = 0; for (let i = 0; i < s.length; i++) h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0;
     return Math.round(h % 360);
   };
-  // fold trivial variants onto a canonical label name
-  const canon  = (name) => CANON[name] || name;
-  // the parent-company shelf for a (canonical) label, falling back to the label itself
-  const parent = (name) => PARENTS[name] || PARENTS[canon(name)] || canon(name);
+  const res = shLabelResolver();
+  // Two passes, MusicBrainz first: its spelling of a label is then the one the index's variants
+  // of the same label fold onto.
+  const mb = albums.map(al => { const row = ALB ? ALB[al.artistId + "~" + slugFn(al.title)] : undefined; return row && row[0] ? row[0] : null; });
+  const lab = new Array(albums.length);
+  albums.forEach((al, i) => { if (mb[i]) lab[i] = res.one(mb[i]); });
+  albums.forEach((al, i) => {
+    const raw = al.meta && al.meta[2];
+    if (!mb[i]) { lab[i] = raw ? res.fromIndex(raw, al.artist) : null; return; }
+    // MusicBrainz sometimes names the imprint of one pressing (The Downward Spiral: "Chronicles")
+    // where the index names the label everyone knows (Interscope). When MusicBrainz's label leads
+    // to no parent company and the index's does, the index's is the more useful shelf.
+    if (!lab[i].parent && raw) { const li = res.fromIndex(raw, al.artist); if (li && !li.self && li.parent) lab[i] = li; }
+  });
 
-  // bucket by group key: parent company (grouped) or the label itself (split)
-  const byGroup = new Map(); // groupKey → { name, hue, sublabels: Map<label, al[]>, albums }
-  for (const al of albums) {
-    // reconstruct the canonical albumId: "artistSlug~albumSlug"
-    const albumId = al.artistId + "~" + slugFn(al.title);
-    const row = ALB ? ALB[albumId] : undefined;
-    const rawLabel = row ? row[0] : null;
-
-    if (!rawLabel) {
-      if (!byGroup.has("__nolabel__")) byGroup.set("__nolabel__", { name: "no label on record", hue: 260, sublabels: new Map(), albums: [] });
-      byGroup.get("__nolabel__").albums.push(al);
-      continue;
-    }
-
-    const labelName = canon(rawLabel);
-    const groupKey  = grouped ? parent(labelName) : labelName;
-
+  const byGroup = new Map(), labelOf = new Map(), self = [], none = [];
+  albums.forEach((al, i) => {
+    const l = lab[i];
+    if (!l) { none.push(al); return; }
+    if (l.self) { self.push(al); labelOf.set(al.key, "self-released"); return; }
+    const groupKey = grouped ? (l.parent || l.name) : l.name;
     if (!byGroup.has(groupKey)) byGroup.set(groupKey, { name: groupKey, hue: lhue(groupKey), sublabels: new Map(), albums: [] });
     const g = byGroup.get(groupKey);
-    g.albums.push(al);
-    // track constituent labels within the group (only meaningful when grouped)
-    if (!g.sublabels.has(labelName)) g.sublabels.set(labelName, []);
-    g.sublabels.get(labelName).push(al);
-  }
+    g.albums.push(al); labelOf.set(al.key, l.name);
+    if (!g.sublabels.has(l.name)) g.sublabels.set(l.name, []);
+    g.sublabels.get(l.name).push(al);
+  });
 
-  // Build output, ordered by album count DESC, "no label" always last
-  const out = [];
+  const out = [], lone = [];
   for (const [key, g] of byGroup) {
-    if (key === "__nolabel__") continue;
+    if (g.albums.length === 1) { lone.push(g.albums[0]); continue; }
     // constituent label names by album count DESC (for the subtitle)
-    const labelNames = [...g.sublabels.entries()].sort((a, b) => b[1].length - a[1].length).map(e => e[0]);
+    const labelNames = [...g.sublabels.entries()].sort((x, y) => y[1].length - x[1].length).map(e => e[0]);
     // only surface sublabels when grouping actually merged 2+ distinct labels
     const showSubs = grouped && g.sublabels.size >= 2;
     out.push({ key, name: g.name, hue: g.hue, albums: g.albums, sublabels: showSubs ? g.sublabels : null, labelNames });
   }
-  out.sort((a, b) => b.albums.length - a.albums.length);
-  if (byGroup.has("__nolabel__")) {
-    const nl = byGroup.get("__nolabel__");
-    out.push({ key: "__nolabel__", name: nl.name, hue: nl.hue, albums: nl.albums, sublabels: null, labelNames: [] });
-  }
+  out.sort((x, y) => y.albums.length - x.albums.length);
+  lone.sort((x, y) => y.plays - x.plays);
+  const special = (key, name, hue, list) => { if (list.length) out.push({ key, name, hue, albums: list, sublabels: null, labelNames: [], special: true }); };
+  special("__one__", "labels with one record here", 205, lone);
+  special("__self__", "self-released", 300, self);
+  special("__nolabel__", "no label on record", 260, none);
+  out.labelOf = labelOf;
   return out;
 }
 
@@ -331,7 +433,11 @@ function shGroupShelves(albums, R, window) {
 // mobile "position jumps back" bug). Stable identity = React keeps the DOM (and scrollLeft).
 // Desktop rows drag-to-pan (Culture-style); the scrollbar is replaced by a progress line + %.
 // Progress updates go straight to the DOM (refs) — a 500-spine row must not re-render per frame.
-function ShShelf({ id, name, hue, albums, depth, cap, onMore, splittable, splitLabel, splitOn, onSplit, splitPill, expanded, setExpanded, setReader }) {
+// `sealed` — the shelf holds unplayed records: its header counts artists, not plays (the records'
+//   `plays` is their artist's total, which summed to "880 records · 321,324 plays").
+// `note`   — a figure the shelf was ORDERED by that the header would not otherwise show (the genre
+//   shelves sort by a period's plays while printing all-time ones).
+function ShShelf({ id, name, hue, albums, depth, cap, onMore, splittable, splitLabel, splitOn, onSplit, splitPill, expanded, setExpanded, setReader, sealed, note }) {
   const visible = albums.slice(0, cap);
   const rowRef = React.useRef(null), barRef = React.useRef(null), pctRef = React.useRef(null), progRef = React.useRef(null), trackRef = React.useRef(null);
   const drag = React.useRef({ down: false, moved: false });
@@ -421,7 +527,9 @@ function ShShelf({ id, name, hue, albums, depth, cap, onMore, splittable, splitL
     <section className="sh-shelf" data-depth={depth || 0}>
       <div className="sh-shelf-h">
         <span className="sh-shelf-name" style={{ "--h": hue }}>{name}</span>
-        <span className="sh-shelf-n">{fmt(albums.length)} records · {fmt(albums.reduce((s, a) => s + a.plays, 0))} plays</span>
+        <span className="sh-shelf-n">{fmt(albums.length)} records · {sealed
+          ? fmt(new Set(albums.map(a => a.artistId)).size) + " artists"
+          : fmt(albums.reduce((s, a) => s + a.plays, 0)) + " plays"}{note ? <span className="sh-shelf-w"> · {note}</span> : null}</span>
         {splittable && (
           splitPill
             ? <button className="r-seg-sm sh-groupsplit" onClick={onSplit}>{splitOn ? "merge ▴" : `${splitLabel || "split"} ▸`}</button>
@@ -473,7 +581,10 @@ function ShelvesView({ go, seed }) {
   // "all". Only meaningful under the genre lens; the other lenses have their own natural order.
   const [gWindow, setGWindow] = React.useState("r12");
   const [labelsReady, setLabelsReady] = React.useState(!!(window.ROTATION_ALB_LABELS && window.ROTATION_LABEL_PARENTS));
-  const [labelsExpanded, setLabelsExpanded] = React.useState(false); // clamp expand/collapse
+  // label shelves shown beyond the first eight. A number, not a flag (2026-12-16): with the index's
+  // labels read in there are ~900 label shelves, and "expand — all" in one press is a wall of them.
+  const [labelsMore, setLabelsMore] = React.useState(0);
+  const setLabelsExpanded = (on) => setLabelsMore(on ? Infinity : 0);
   const [labelGrouped, setLabelGrouped] = React.useState(_seed.labelGrouped); // labels lens: cluster by parent company vs split into specific labels
   // per-group inline split: conglomerate names currently unravelled into per-label shelves.
   // session-local only (never mirrored to the hash) and reset whenever the global grouping
@@ -580,18 +691,37 @@ function ShelvesView({ go, seed }) {
       });
     }
     albums.sort((x, y) => y.plays - x.plays);
-    return { albums };
+    // what kind of release each one is, for the line under the title: the wall is every RELEASE
+    // with three plays, and four in ten of them are singles and EPs
+    const kinds = { a: 0, s: 0, c: 0, u: 0 };
+    for (const al of albums) { const k = al.meta && al.meta[1]; kinds[k === "a" || k === "s" || k === "c" ? k : "u"]++; }
+    return { albums, kinds };
   }, [ready, R]);
   const rackShelves = React.useMemo(() => data ? shGroupBy(lens, data.albums, R, labelGrouped, gWindow === "all" ? null : gWindow) : null, [data, lens, labelsReady, labelGrouped, R, gWindow]);
 
   // the shrinkwrap wall — LPs by well-played artists that were never pressed play on
   const unData = React.useMemo(() => {
     const UN = window.ROTATION_UNPLAYED; if (!UN) return null;
+    // THE SNAPSHOT IS RE-TESTED AGAINST TODAY (2026-12-16). spotify-unplayed.json is a diff taken
+    // once, in July. The wall went on calling a record "never pressed play on" after it had plays
+    // (46 of them by December, one with 8), and kept artists who are under the 20 plays its own
+    // lede states (42 records). Both tests now run here, against the index as it is, each time the
+    // wall is built — so the wall cannot drift from the sentence above it, whatever the file's age.
+    // Titles are compared exactly (case and spacing aside): R.matchKey would reduce every title in
+    // a non-Latin script to one key and call an artist's whole sealed catalogue played.
+    const M = window.ROTATION_MEDIA, playedKey = new Set();
+    const tkey = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+    if (M) {
+      const aid = M.artists.map(n => (R.idForName && R.idForName(n)) || R.slug(n));
+      for (const a of M.albums) if (a[0] && a[2] > 0) playedKey.add(aid[a[1]] + "\x00" + tkey(a[0]));
+    }
     const albums = [];
     let i = 0;
-    for (const [artist, list] of Object.entries(UN)) {
+    for (const [artist, list0] of Object.entries(UN)) {
       const id = (R.idForName && R.idForName(artist)) || R.slug(artist);
       const rec = (R.expById && R.expById[id]) || R.byId[id];
+      if (!rec || rec.plays < 20) continue;
+      const list = list0.filter(q => !playedKey.has(id + "\x00" + tkey(q[0])));
       const hue = rec ? rec.hue : 210;
       const fam = rec && rec.fam != null ? rec.fam : (rec && rec.s && rec.s.length ? (R.SUBS[rec.s[0]] || {}).fam : null);
       const sub = rec && rec.s && rec.s.length ? rec.s[0] : null;
@@ -603,7 +733,7 @@ function ShelvesView({ go, seed }) {
     }
     albums.sort((x, y) => y.artistPlays - x.artistPlays || (y.year || 0) - (x.year || 0));
     return { albums, shelves: shGroupShelves(albums, R) };
-  }, [unReady, R]);
+  }, [unReady, R, ready]);
 
   if (!ready) return <div className="r-view"><div className="r-mono" style={{ color: "var(--ink-faint)", padding: 40 }}>stocking the shelves…</div></div>;
   // audit B2 2026-09-22 (4.4): `ready` can now settle with media-index.js absent, so say so
@@ -637,6 +767,12 @@ function ShelvesView({ go, seed }) {
       b[1].reduce((s2, x) => s2 + x.plays, 0) - a[1].reduce((s2, x) => s2 + x.plays, 0));
   };
 
+  // The genre shelves are ordered by a period's plays (last 12 months by default) while each header
+  // printed only all-time figures, so seven shelves sat above one with a bigger number and nothing
+  // said why (2026-12-16). The figure that ordered them now rides in the header.
+  const winNote = (g) => (mode === "racks" && lens === "genre" && g.windowPlays != null)
+    ? fmt(g.windowPlays) + (gWindow === "r12" ? " in the last 12 months" : " in " + gWindow) : null;
+
   const dig = () => {
     const pool = mode === "wrap" && unData ? unData.albums : data.albums.filter(a => a.plays >= 20);
     const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -649,7 +785,7 @@ function ShelvesView({ go, seed }) {
         <div>
           <div className="r-kicker">Records · {mode === "wrap"
             ? (unData ? `${fmt(unData.albums.length)} LPs still in shrinkwrap` : "…")
-            : `${fmt(data.albums.length)} records racked`}</div>
+            : `${fmt(data.albums.length)} records racked · 3+ plays each`}</div>
           {/* "The record shop." retired (Fuad 2026-09-13) — the kicker above already names the page.
               The wrap view keeps its own title: it is a separate sub-page and dropping that was not asked. */}
           {mode === "wrap" && <h1 className="r-title">Still <em>sealed</em><span className="dot">.</span></h1>}
@@ -668,7 +804,14 @@ function ShelvesView({ go, seed }) {
       <p className="r-lede" style={{ marginTop: 0, marginBottom: 22 }}>
         {mode === "wrap"
           ? <>Records by artists you love (20+ plays) that you've <b>never pressed play on</b>. The blind-spot wall.</>
-          : <>Every album you've played, racked by genre. Brush a spine to fan it open{" "}
+          : <>{/* The line says what the wall holds (2026-12-16). It read "Every album you've played,
+                 racked by genre": the wall is every RELEASE with three plays or more — 4,474 of its
+                 11,696 are singles and EPs — and it said "by genre" under every lens. Overview's
+                 "albums" figure links here and counts differently (LPs with any plays), which is
+                 why the two numbers were never going to match; this line now says its own rule. */}
+            Every release you've played three times or more, racked by {SH_LEDE_BY[lens] || "genre"}:{" "}
+            {fmt(data.kinds.a)} albums, {fmt(data.kinds.s)} singles and EPs{data.kinds.c ? <>, {fmt(data.kinds.c)} compilations</> : null}
+            {data.kinds.u ? <> and {fmt(data.kinds.u)} with no type on record</> : null}. Brush a spine to fan it open{" "}
             <span className="r-mono" style={{ fontSize: 10 }}>(tap once on touch)</span> — click the cover for the counter.</>}
       </p>
 
@@ -712,12 +855,28 @@ function ShelvesView({ go, seed }) {
           a caption), split = one shelf per label */}
       {mode === "racks" && lens === "labels" && (() => {
         if (!labelsReady) return <div className="r-mono" style={{ color: "var(--ink-faint)", padding: 30 }}>loading label data…</div>;
-        const SH_LABEL_CLAMP = 8;
+        const SH_LABEL_CLAMP = 8, SH_LABEL_STEP = 40;
         const groups = rackShelves || [];
-        const visible = labelsExpanded ? groups : groups.slice(0, SH_LABEL_CLAMP);
+        // the three shelves that are not a label (one-record labels, self-released, no label) are
+        // always on the page, after the list: between them they hold close to half the wall, and
+        // behind an "expand" they read as records the lens had lost
+        const named = groups.filter(g => !g.special), specials = groups.filter(g => g.special);
+        const shown = Math.min(named.length, SH_LABEL_CLAMP + labelsMore);
+        const moreBar = named.length > SH_LABEL_CLAMP ? (
+          <div key="__more__" className="sh-expand-row">
+            {shown < named.length && <button className="sh-expand-btn" data-act="more" onClick={() => setLabelsMore(m => m + SH_LABEL_STEP)}>
+              {fmt(Math.min(SH_LABEL_STEP, named.length - shown))} more {labelGrouped ? "companies" : "labels"} ↓</button>}
+            {shown < named.length && <button className="sh-expand-btn" data-act="all" onClick={() => setLabelsMore(Infinity)}>all {fmt(named.length)} ↓</button>}
+            {shown > SH_LABEL_CLAMP && <button className="sh-expand-btn" data-act="collapse" onClick={() => setLabelsMore(0)}>collapse ↑</button>}
+            <span className="r-mono sh-expand-n">{fmt(shown)} of {fmt(named.length)} shown</span>
+          </div>
+        ) : null;
+        // the "more" row sits between the named shelves and the three special ones
+        const visible = named.slice(0, shown).concat(moreBar ? [{ __more: true }] : [], specials);
         return (
           <>
             {visible.map((g) => {
+              if (g.__more) return moreBar;
               const shelfId = "labels:" + g.key;
               // A conglomerate is splittable when grouping actually merged 2+ imprints
               // (shGroupBy only fills g.sublabels in that case).
@@ -778,13 +937,6 @@ function ShelvesView({ go, seed }) {
                 ? <div key={shelfId} className="sh-labelgroup">{shelf}{subtitle}</div>
                 : React.cloneElement(shelf, { key: shelfId });
             })}
-            {groups.length > SH_LABEL_CLAMP && (
-              <div style={{ textAlign: "center", margin: "8px 0 24px" }}>
-                <button className="sh-expand-btn" onClick={() => setLabelsExpanded(e => !e)}>
-                  {labelsExpanded ? "collapse ↑" : `expand — all ${fmt(groups.length)} ${labelGrouped ? "companies" : "labels"} ↓`}
-                </button>
-              </div>
-            )}
           </>
         );
       })()}
@@ -795,6 +947,7 @@ function ShelvesView({ go, seed }) {
           <div key={g.fam} className="sh-famgroup">
             <div className="sh-shelf-h" style={{ marginBottom: 2 }}>
               <span className="sh-shelf-name" style={{ "--h": g.hue, fontSize: 17 }}>{g.name}</span>
+              <span className="sh-shelf-n">{fmt(g.albums.length)} records · {fmt(g.plays)} plays{winNote(g) ? <span className="sh-shelf-w"> · {winNote(g)}</span> : null}</span>
               <button className="sh-split" onClick={() => mergeFam(g.fam)}>merge ▴</button>
             </div>
             {subRows(g).map(([sname, arr], si) => (
@@ -814,10 +967,12 @@ function ShelvesView({ go, seed }) {
               splittable={mode === "racks" && !!SPLIT_LABELS[lens] && g.albums.length > 6 && g.fam !== "Lzz"}
               splitLabel={SPLIT_LABELS[lens]} splitOn={!!split[g.fam]}
               onSplit={() => split[g.fam] ? mergeFam(g.fam) : setSplit(p => ({ ...p, [g.fam]: true }))}
+              sealed={mode === "wrap"} note={winNote(g)}
               expanded={expanded} setExpanded={setExpanded} setReader={setReader} />
           </div>)}
 
-      {reader && <ShReader al={reader} onClose={() => setReader(null)} go={go} />}
+      {reader && <ShReader al={reader} onClose={() => setReader(null)} go={go}
+        label={mode === "racks" && lens === "labels" && rackShelves && rackShelves.labelOf ? rackShelves.labelOf.get(reader.key) : null} />}
 
       <style>{`
         .sh-lensbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: -6px 0 20px; }
@@ -954,6 +1109,10 @@ function ShelvesView({ go, seed }) {
           color: var(--ink-faint); cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
           transition: color .15s, border-color .15s; }
         .sh-expand-btn:hover { color: var(--accent); border-color: var(--accent-dim); }
+        .sh-expand-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 28px; }
+        .sh-expand-n { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+        /* the figure a shelf was ordered by, when it is not the one beside it */
+        .sh-shelf-w { color: var(--ink-soft); }
 
         /* Reader — bottom sheet */
         .sh-veil { position: fixed; inset: 0; background: rgba(5,4,8,.6); backdrop-filter: blur(3px); z-index: 80;

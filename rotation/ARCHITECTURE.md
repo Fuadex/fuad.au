@@ -1326,20 +1326,37 @@ Recently-played rows.
 
 ### Shelves (the record shop — V1+V2+V3 all live, rotation-shelves.jsx)
 Positioning: **Explore is the database, Shelves is the record shop.**
-- **Spines**: every album ≥3 plays (~11.5k) as flat single-tone spines (deeper/richer palette
+- **Spines**: every release ≥3 plays (11,696: 4,989 albums, 4,474 singles and EPs, 141 compilations,
+  2,092 untyped — the line under the title counts them) as flat single-tone spines (deeper/richer palette
   after the pastel round was rejected); wear = lighter tone + glow at 25/100/300 plays.
   Collapsed spines are pure divs; hover/first-tap fans open a **progressive cover** (64px CDN
   variant instantly → 300px swap). Rows **drag-to-pan** (Culture-style, hidden scrollbar) with
   a progress line + % underneath; caps 540/+720 per dig; `content-visibility` on rows.
 - **Reader** bottom-sheet: big cover, stats (incl. n/N completeness), **needle drop** (vinyl
   slides out *behind* the text and spins while playing; guarded **iTunes fallback** covers
-  unplayed/preview-less records), last.fm/Spotify links, → AlbumView.
+  preview-less records by track, and sealed records by record — `ShNeedle anyTrack` asks
+  `window.itunesAlbumPreview` (rotation-core) for the first previewable track of the exact
+  title + artist, and names it in the button's tooltip), last.fm/Spotify links, → AlbumView.
 - **Lenses** ("shelve by"): genre (subgenre split) · decade (**5-year split**) · when-you-found
-  -them · mood quadrant (**depth split**: deepest vs on-the-edge) · completeness. Splits
-  animate (staggered reveal).
-- **Shrinkwrapped mode**: 6,565 unplayed LPs by 20+-play artists (archive diff,
+  -them · mood quadrant (**depth split**: deepest vs on-the-edge) · completeness ("finished" is
+  90%+ of the tracks and says so) · label. Splits animate (staggered reveal). Genre shelves are
+  ordered by a period's plays and print that figure in the header (`winNote`, ShShelf `note`).
+- **Label lens** (`shGroupLabels`): MusicBrainz (`mb-album-labels.js`, 1,137 albums) first, else the
+  media index's label string (`a[7][2]`, 9,595 racked records), cleaned by `shLabelResolver`:
+  `shLabelNorm` drops tail words (Records, Music, Inc., a country…) to compare names, the
+  spellings in `label-parents.js` win, later variants fold onto the first seen, a major's name
+  at the front (`SH_LBL_MAJOR`) is that major, "/"-joined names go to the half with a known
+  parent. `SH_LBL_SELF` or the artist's own name → the **self-released** shelf; a label with one
+  record → **labels with one record here**; neither source → **no label on record**. Those three
+  are `special` and always rendered after the named shelves, which open 8 → +40 → all
+  (`labelsMore`). The list carries `.labelOf` (album key → label) for the Reader.
+- **Shrinkwrapped mode**: unplayed LPs by 20+-play artists (archive diff of July 2026, 6,565 in
   `spotify-unplayed.json` → lazy `shelves-unplayed.js`), sheen on spines, adapted Reader,
-  crate-dig digs the sealed wall.
+  crate-dig digs the sealed wall. The snapshot is re-tested when the wall is built: a record
+  whose exact title now has plays in the media index, or whose artist is under 20 plays, is left
+  off (6,477 in December). Sealed spines carry no wear and no play count; a sealed shelf's
+  header counts artists (ShShelf `sealed`). Titles are compared exactly — `R.matchKey` reduces
+  every non-Latin title to one key.
 - Mobile grammar: tap=fan, tap again=Reader. Still open: deep links, tag-source filter, dust
   (REVISIT), artist-page shrinkwrap strip, comp-noise flag.
 

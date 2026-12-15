@@ -177,7 +177,7 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
-**Records audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+**Records audit (2026-12-16) — 1–8 FIXED (Fuad: "Let's fix 1 to 8, afterwards we can look at 9 to 14"); 9–14 open.** Run with
 `tools/render-audit/survey.js shelves` and `records.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests or overflow); the head count, every lens's shelves, the genre order for each
 period, spine order and wear, dig deeper, drag / arrows / progress line, the Reader's figures, crate dig,
@@ -185,14 +185,14 @@ links and the touch grammar (first tap fans, second opens) all agree with the da
 
 | # | What | The evidence |
 |---|---|---|
-| 1 | the label lens files 91% of the wall under "no label on record" | 10,606 of 11,696. The lens reads `mb-album-labels.js` (1,137 albums, July); the media index now carries a label for 9,595 racked records, and the Reader prints it — 8,544 records show a label in the Reader and sit on the no-label shelf |
-| 2 | the sealed wall is a July snapshot | 46 of its 6,565 "never pressed play on" records have plays now (one has 8); 42 are by artists under the 20 plays the page states |
-| 3 | sealed records claim plays and wear | spine tooltip "From Zero: A Cappellas — Linkin Park · 6814 plays"; shelf header "880 records · 321,324 plays" (the artist's plays, once per record); 143 of the first 400 sealed spines drawn in the 300+-play tone with its glow |
-| 4 | the sealed Reader names half an artist | "you've played The 817×" for The Dillinger Escape Plan (first word of the name) |
-| 5 | no needle drop on any sealed record | the docs promise an iTunes fallback; the Reader passes no track to look up, so the button never appears |
-| 6 | "finished — every track" starts at 90% | 135 of its 3,335 records have a track unplayed; 315 records count more played tracks than the album has |
-| 7 | what the wall holds is not what the page says | "Every album you've played": it is every release with 3+ plays — 4,989 albums, 141 compilations, 4,474 singles, 2,092 of unknown type. Overview's "7,800 albums" links here and lands on "11,696 records" |
-| 8 | genre shelves are ordered by a number the page does not show | default order is plays in the last 12 months; each shelf prints all-time records and plays, so 7 shelves sit above one with a bigger figure |
+| 1 ✅ | the label lens files 91% of the wall under "no label on record" | 10,606 of 11,696. The lens reads `mb-album-labels.js` (1,137 albums, July); the media index now carries a label for 9,595 racked records, and the Reader prints it — 8,544 records show a label in the Reader and sit on the no-label shelf |
+| 2 ✅ | the sealed wall is a July snapshot | 46 of its 6,565 "never pressed play on" records have plays now (one has 8); 42 are by artists under the 20 plays the page states |
+| 3 ✅ | sealed records claim plays and wear | spine tooltip "From Zero: A Cappellas — Linkin Park · 6814 plays"; shelf header "880 records · 321,324 plays" (the artist's plays, once per record); 143 of the first 400 sealed spines drawn in the 300+-play tone with its glow |
+| 4 ✅ | the sealed Reader names half an artist | "you've played The 817×" for The Dillinger Escape Plan (first word of the name) |
+| 5 ✅ | no needle drop on any sealed record | the docs promise an iTunes fallback; the Reader passes no track to look up, so the button never appears |
+| 6 ✅ | "finished — every track" starts at 90% | 135 of its 3,335 records have a track unplayed; 315 records count more played tracks than the album has |
+| 7 ✅ | what the wall holds is not what the page says | "Every album you've played": it is every release with 3+ plays — 4,989 albums, 141 compilations, 4,474 singles, 2,092 of unknown type. Overview's "7,800 albums" links here and lands on "11,696 records" |
+| 8 ✅ | genre shelves are ordered by a number the page does not show | default order is plays in the last 12 months; each shelf prints all-time records and plays, so 7 shelves sit above one with a bigger figure |
 | 9 | state lost | the "sorted by" period and open splits are not in the URL (a reload returns to last 12 months); Back from an album page restores the lens and the page position but the shelf's sideways scroll returns to the start |
 | 10 | brushing a shelf re-renders the whole wall | no component is memoised, so each hover re-renders all 6,463 spines: ~13 ms of script and ~46 ms of main thread per pointer move on an unthrottled desktop |
 | 11 | weight | opening fetches `track-previews.js` (2.4 MB raw) beside the media index; only the needle drop reads it |
@@ -202,6 +202,37 @@ links and the touch grammar (first tap fans, second opens) all agree with the da
 
 Coverage facts for the lenses: no release year for 2,092 records, no sound measurement for 1,848, track
 count unknown for 2,573, no cover art for 884.
+
+What the first round did:
+
+- **1** — the label lens reads the media index's label where MusicBrainz has none. "no label on record"
+  went from 10,606 records (91%) to 2,062 (18%), and holds exactly the records neither source names.
+  Index strings are cleaned first: tail words ignored when comparing, known spellings win, "X under
+  exclusive license to Y" is X, a major's name at the front is that major. The artist's own name,
+  "Independent", a distributor default or a bare number is **self-released** (1,769 records, one shelf).
+  A label with a single record shares **labels with one record here** (1,213). Those two and "no label"
+  are always on the page; the named shelves (796 companies / 882 labels) open eight, then forty at a
+  time, or all. The Reader, opened from a label shelf, prints the label that shelf filed the record under.
+  Where MusicBrainz names an imprint with no known parent and the index names one that has, the index wins
+  (The Downward Spiral: "Chronicles" → Interscope).
+- **2** — the sealed wall re-tests the snapshot each time it is built: a record with any plays today, or
+  by an artist under 20 plays, is left off. 6,565 → 6,477. The file itself is still the July diff (rebuilding
+  it needs the local Spotify archive); records released since then are not on the wall.
+- **3** — a sealed spine has no wear tone and its tooltip reads "· sealed"; a sealed shelf's header counts
+  artists ("863 records · 213 artists"). The wall is still ordered by the artist's plays.
+- **4** — "you've played The Dillinger Escape Plan 817×".
+- **5** — a sealed record gets a needle when iTunes has the record under the same title and artist
+  (`window.itunesAlbumPreview`): it plays the first track with a preview and the button's tooltip names it.
+  Not found means no button, as before. In the rendered run 7 of 16 sealed records sampled across the wall resolved.
+- **6** — the shelf is named for its rule: "finished — nine tracks in ten, or more". The 90% stays, because
+  track counts are not exact (315 records count more played tracks than the album lists).
+- **7** — the line under the title says what the wall is and counts it: "Every release you've played three
+  times or more, racked by genre: 4,989 albums, 4,474 singles and EPs, 141 compilations and 2,092 with no
+  type on record", and names the lens in use; the kicker adds "3+ plays each". Overview's "7,800
+  albums" still links here and still counts differently (LPs with any plays) — a type filter here, or a
+  link that lands on albums only, would close that gap and has not been asked for.
+- **8** — each genre shelf prints the figure it was ordered by ("· 4,093 in the last 12 months", "· 3,746
+  in 2015"); a split shelf's header keeps its counts too (that part of 14).
 
 **Stories touch-ups asked for during the Time work (2026-12-16), both shipped:** the rail's
 freshness dots are gone (they were permanent and unexplained), and *Themes through the years*

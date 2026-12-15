@@ -47,7 +47,7 @@ const fs = require('fs'), path = require('path');
         if (lens === 'decade') { const y = (a.meta && a.meta[0]) || 0; put(y ? (Math.floor(y / 10) * 10) + 's' : 'year unknown'); }
         else if (lens === 'found') put(a.first ? a.first + ' — when you found them' : 'undated');
         else if (lens === 'mood') { const d = a.dna; if (!d || !d.length) put('unmeasured'); else put((d[1] < 50 ? 'dark' : 'bright') + ' · ' + (d[0] >= 50 ? 'intense' : 'calm')); }
-        else if (lens === 'done') { if (!a.tt) put('length unknown'); else { const p = Math.min(1, a.played / a.tt); put(p >= 0.9 ? 'finished — every track' : p >= 0.34 ? 'half-heard' : 'barely opened'); } }
+        else if (lens === 'done') { if (!a.tt) put('length unknown'); else { const p = Math.min(1, a.played / a.tt); put(p >= 0.9 ? 'finished — nine tracks in ten, or more' : p >= 0.34 ? 'half-heard' : 'barely opened'); } }
       } return g; },
     spineInfo: (e) => { const t = e.getAttribute('title') || ''; const i = t.lastIndexOf(' · '), j = t.lastIndexOf(' — ', i); return { title: t.slice(0, j), artist: t.slice(j + 3, i), plays: rc.num(t.slice(i + 3)), worn: +e.dataset.worn, wrap: +e.dataset.wrap }; },
     find: (title, artist) => rc.albums().find(a => a.title === title && a.artist === artist) || null,
@@ -78,6 +78,8 @@ const fs = require('fs'), path = require('path');
   check(base.kn === base.n && base.sumRec === base.n && base.sumPlays === base.plays, 'the head count, and the shelves added up, are the albums with 3+ plays', '"' + base.kicker.trim() + '" · ' + base.shelves + ' shelves hold ' + base.sumRec + ' records, ' + base.sumPlays + ' plays (data: ' + base.n + ', ' + base.plays + ')');
   say('info', 'what is racked, by release type: ' + Object.entries(base.types).map(([k, v]) => (({ a: 'albums', s: 'singles', c: 'compilations', e: 'EPs', '?': 'type unknown' })[k] || k) + ' ' + v).join(' · ') + ' · no cover art: ' + base.noCover);
   say('info', 'Overview links here from its "albums" figure: ' + base.albumsLP + ' albums (+' + base.eps + ' EPs and singles) there, ' + base.n + ' records here');
+  { const lede = await x("document.querySelector('.r-lede').textContent.replace(/,/g, '')");
+    check(/three times or more/.test(lede) && lede.includes((base.types.a || 0) + ' albums') && lede.includes((base.types.s || 0) + ' singles'), 'the line under the title says what the wall holds, with the counts the data gives', '"' + lede.trim().slice(0, 170) + '…"'); }
   check(base.dup === 0, 'no record is racked twice', base.dup ? base.dup + ' share an artist and a title with another record, e.g. ' + base.dups.join(' ; ') : 'every artist + title pair appears once');
   say('info', 'page: ' + base.nodes + ' nodes, ' + base.spines + ' spines drawn, document ' + base.docH + 'px tall');
 
@@ -211,7 +213,8 @@ const fs = require('fs'), path = require('path');
     if (k === 'decade') { check(!/racked by genre/.test(r.lede), 'the line under the title describes the wall as it is shelved', '"' + r.lede.trim().slice(0, 48) + '…" while shelved by decade'); check(r.hash === '#shelves/l=decade', 'the lens is in the URL', r.hash);
       const f = await x('(() => { const A = __rc.albums(); return { un: A.filter(a => !(a.meta && a.meta[0])).length, n: A.length }; })()'); say('info', 'no release year for ' + f.un + ' of ' + f.n + ' records'); }
     if (k === 'done') { const f = await x('(() => { const A = __rc.albums().filter(a => a.tt); const fin = A.filter(a => Math.min(1, a.played / a.tt) >= 0.9); return { fin: fin.length, notAll: fin.filter(a => a.played < a.tt).length, over: A.filter(a => a.played > a.tt).length, unknown: __rc.albums().filter(a => !a.tt).length, n: __rc.albums().length }; })()');
-      check(f.notAll === 0, '"finished — every track" holds only records with every track played', f.notAll + ' of its ' + f.fin + ' have a track unplayed (the shelf starts at 90%)');
+      const fname = await x("(__rc.shelves().find(s => s.name.startsWith('finished')) || {}).name || ''");
+      check(f.notAll === 0 || !/every track/.test(fname), 'the "finished" shelf does not claim more than its rule', '"' + fname + '" · ' + f.notAll + ' of its ' + f.fin + ' have a track unplayed (the shelf starts at 90%)');
       say('info', f.over + ' records count more played tracks than the album has (the Reader caps them at n/n) · length unknown for ' + f.unknown + ' of ' + f.n); }
     if (k === 'mood') { const f = await x('(() => { const A = __rc.albums(); return { un: A.filter(a => !a.dna || !a.dna.length).length, n: A.length }; })()'); say('info', 'no sound measurement for ' + f.un + ' of ' + f.n + ' records'); }
     await shot('04-lens-' + k);
@@ -233,21 +236,33 @@ const fs = require('fs'), path = require('path');
   // ── H. labels ──
   console.log('== shelve by label');
   { const tL = Date.now(); await x("__rc.lens('label')"); const okL = await cdp.waitFor("!!window.ROTATION_ALB_LABELS && document.querySelectorAll('.sh-shelf').length >= 3", 60000); await settle(900);
-    const l = await x(`(() => { const sh = __rc.shelves(), b = document.querySelector('.sh-expand-btn'); return { n: sh.length, names: sh.map(s => s.name + ' ' + s.records).join(' · '), btn: b ? b.textContent : '', hash: location.hash }; })()`);
-    check(okL && l.n === 8 && /expand/.test(l.btn), 'label lens loads and shows the eight largest companies with a way to the rest', l.names.slice(0, 220) + ' · "' + l.btn.trim() + '" · ' + (Date.now() - tL) + ' ms · ' + ['mb-album-labels.js', 'label-parents.js'].map(f => f + ' ' + kb(files.get(f))).join(', '));
-    const msE = await timed("document.querySelector('.sh-expand-btn').click()"); await settle(1500);
+    const SPECIAL = ['labels with one record here', 'self-released', 'no label on record'];
+    const l = await x(`(() => { const sh = __rc.shelves(), b = [...document.querySelectorAll('.sh-expand-btn')].map(q => q.textContent.trim()); const sp = ${JSON.stringify(SPECIAL)}; return { n: sh.filter(s => !sp.includes(s.name)).length, special: sh.filter(s => sp.includes(s.name)).map(s => s.name + ' ' + s.records), names: sh.map(s => s.name + ' ' + s.records).join(' · '), btn: b.join(' | '), shown: (document.querySelector('.sh-expand-n') || {}).textContent || '', hash: location.hash }; })()`);
+    check(okL && l.n === 8 && /more/.test(l.btn) && /all/.test(l.btn), 'label lens loads and shows the eight largest companies with a way to the rest', l.names.slice(0, 260) + ' · "' + l.btn + '" · ' + l.shown + ' · ' + (Date.now() - tL) + ' ms · ' + ['mb-album-labels.js', 'label-parents.js'].map(f => f + ' ' + kb(files.get(f))).join(', '));
+    check(l.special.length === 3, 'the shelves that are not a label are on the page without expanding', l.special.join(' · '));
+    await x("document.querySelector('.sh-expand-btn[data-act=\"more\"]').click()"); await settle(900);
+    const more = await x("__rc.shelves().length"); check(more === 8 + 40 + l.special.length, '"more" adds forty shelves', more + ' shelves');
+    const msE = await timed("document.querySelector('.sh-expand-btn[data-act=\"all\"]').click()"); await settle(2000);
     const e = await x(`(() => { const sh = __rc.shelves(), A = __rc.albums(), R = window.ROTATION, ALB = window.ROTATION_ALB_LABELS; const no = sh.find(s => s.name === 'no label on record');
-      let both = 0, onlyReader = 0, onlyLens = 0, differ = 0; const ex = [], ex2 = []; for (const a of A) { const id = __rc.aid(a.artist) + '~' + R.slug(a.title); const row = ALB[id]; const lens = row && row[0], rd = a.meta && a.meta[2]; if (lens && rd) { both++; if (String(lens).toLowerCase() !== String(rd).toLowerCase()) { differ++; if (ex.length < 3) ex.push(a.title + ': Reader "' + rd + '", shelf "' + lens + '"'); } } else if (rd) { onlyReader++; if (ex2.length < 3) ex2.push(a.artist + ' — ' + a.title + ' ("' + rd + '")'); } else if (lens) onlyLens++; }
-      return { n: sh.length, sum: sh.reduce((s, q) => s + q.records, 0), total: A.length, no: no ? no.records : 0, both, onlyReader, onlyLens, differ, ex, ex2, nodes: document.querySelectorAll('*').length, one: sh.filter(s => s.records === 1).length, docH: document.documentElement.scrollHeight }; })()`);
-    check(e.sum === e.total, 'expanded, the label shelves hold every record once', e.n + ' shelves, ' + e.sum + ' of ' + e.total + ' · ' + e.one + ' shelves hold a single record · expanding took ' + msE + ' ms · page now ' + e.nodes + ' nodes, ' + e.docH + 'px tall');
+      let noExp = 0; for (const a of A) { const row = ALB[__rc.aid(a.artist) + '~' + R.slug(a.title)]; if (!(row && row[0]) && !(a.meta && a.meta[2])) noExp++; }
+      const sp = ${JSON.stringify(SPECIAL)};
+      return { n: sh.length, sum: sh.reduce((s, q) => s + q.records, 0), total: A.length, no: no ? no.records : 0, noExp, nodes: document.querySelectorAll('*').length, one: sh.filter(s => s.records === 1).length, docH: document.documentElement.scrollHeight, top: sh.slice(0, 14).map(s => s.name + ' ' + s.records).join(' · '), big: sh.filter(s => !sp.includes(s.name)).slice(0, 1).map(s => s.records)[0] }; })()`);
+    check(e.sum === e.total && e.one === 0, 'with all of them shown, the label shelves hold every record once and none holds a single record', e.n + ' shelves, ' + e.sum + ' of ' + e.total + ' · showing all took ' + msE + ' ms · page now ' + e.nodes + ' nodes, ' + e.docH + 'px tall');
+    say('info', 'largest label shelves: ' + e.top);
     check(e.no / e.total < 0.25, 'most records have a label to be shelved under', '"no label on record" holds ' + e.no + ' of ' + e.total + ' (' + Math.round(100 * e.no / e.total) + '%)');
-    check(e.onlyReader === 0, 'a record whose Reader names a label is not shelved under "no label on record"', e.onlyReader + ' records show a label in the Reader and sit on the no-label shelf' + (e.ex2.length ? ' (' + e.ex2.join(' ; ') + ')' : '') + ' · ' + e.differ + ' of the ' + e.both + ' with a label in both places show a different one in each' + (e.ex.length ? ' (' + e.ex.join(' ; ') + ')' : ''));
-    await x("document.querySelector('.sh-expand-btn').click()"); await settle(900);
+    check(e.no === e.noExp, 'a record is on "no label on record" only when neither source names one', e.no + ' on the shelf, ' + e.noExp + ' records with no label in MusicBrainz or the index');
+    await x("document.querySelector('.sh-expand-btn[data-act=\"collapse\"]').click()"); await settle(900);
+    // the Reader, opened from a label shelf, names a label that shelf holds
+    { await x("document.querySelector('.sh-shelf .sh-spine').click()"); await settle(350); await x("(() => { const sp = document.querySelector('.sh-spine.on'); if (sp) sp.click(); })()"); await settle(600);
+      const rl = await x("(() => { const r = __rc.reader(); const sh = document.querySelector('.sh-shelf'); const sub = sh.parentElement.querySelector('.sh-labelsub'); return r ? { kicker: r.kicker, shelf: sh.querySelector('.sh-shelf-name').textContent, labels: sub ? sub.getAttribute('title') : '' } : null; })()");
+      const lab = rl ? rl.kicker.split('·').pop().trim() : '';
+      check(!!rl && lab.length > 0 && (rl.labels ? rl.labels.split(' · ').includes(lab) : lab === rl.shelf), 'the Reader names the label its shelf filed the record under', rl ? '"' + rl.kicker + '" on the ' + rl.shelf + ' shelf' : 'no Reader');
+      await x('__rc.closeReader()'); await settle(300); }
     const pill = await x(`(() => { const b = document.querySelector('.sh-groupsplit'); if (!b) return null; const sh = b.closest('.sh-shelf'); const o = { name: sh.querySelector('.sh-shelf-name').textContent, tot: __rc.num(sh.querySelector('.sh-shelf-n').textContent.split('·')[0]), label: b.textContent }; b.click(); return o; })()`); await settle(900);
     if (pill) { const g = await x(`(() => { const g = document.querySelector('.sh-famgroup'); if (!g) return null; const rows = [...g.querySelectorAll('.sh-shelf')].map(s => __rc.num(s.querySelector('.sh-shelf-n').textContent.split('·')[0])); return { rows: rows.length, sum: rows.reduce((a, b) => a + b, 0) }; })()`);
       check(!!g && g.sum === pill.tot, 'splitting one company into its labels keeps every record', pill.name + ' "' + pill.label + '" → ' + (g ? g.rows + ' shelves, ' + g.sum + ' of ' + pill.tot : 'nothing')); await shot('06-label-split'); }
     await x("__rc.btn('every label', '.sh-labelseg button')"); await settle(1200);
-    const ev = await x("({ hash: location.hash, n: __rc.shelves().length, btn: (document.querySelector('.sh-expand-btn') || {}).textContent || '' })");
+    const ev = await x("({ hash: location.hash, n: __rc.shelves().length, btn: [...document.querySelectorAll('.sh-expand-btn')].map(q => q.textContent.trim()).join(' | ') })");
     check(ev.hash === '#shelves/l=labels;g=split' && /labels/.test(ev.btn), '"every label" splits them all and is in the URL', ev.hash + ' · "' + ev.btn.trim() + '"');
     await x("__rc.btn('parent company', '.sh-labelseg button')"); await settle(600); }
 
@@ -256,24 +271,35 @@ const fs = require('fs'), path = require('path');
   { const tU = Date.now(); await x("__rc.btn('shrinkwrapped', '.r-seg button')"); const okU = await cdp.waitFor("document.querySelectorAll('.sh-spine[data-wrap=\"1\"]').length > 20", 60000); await settle(900);
     const u = await x(`(() => { const UN = window.ROTATION_UNPLAYED, R = window.ROTATION, sh = __rc.shelves(); let n = 0, overlap = 0; const ex = [];
       const M = window.ROTATION_MEDIA, anyPlay = new Map(); M.albums.forEach(a => { anyPlay.set(__rc.aid(M.artists[a[1]]) + '|' + __rc.mk(a[0]), a[2]); }); let low = 0; const lowEx = [];
-      for (const [artist, list] of Object.entries(UN)) { const id = __rc.aid(artist); const rec = (R.expById && R.expById[id]) || R.byId[id]; if (!rec || rec.plays < 20) { low += list.length; if (lowEx.length < 3) lowEx.push(artist + ' ' + (rec ? rec.plays : 'no record')); } for (const q of list) { n++; const k = id + '|' + __rc.mk(q[0]); if (anyPlay.has(k)) { overlap++; if (ex.length < 4) ex.push(artist + ' — ' + q[0] + ' (' + anyPlay.get(k) + ' plays)'); } } }
-      const sp = [...document.querySelectorAll('.sh-spine')].slice(0, 400).map(__rc.spineInfo); const k = document.querySelector('.r-kicker').textContent;
-      return { n, kn: __rc.num(k.split('·')[1] || ''), kicker: k, sum: sh.reduce((s, q) => s + q.records, 0), overlap, ex, low, lowEx, worn3: sp.filter(q => q.worn === 3).length, sampled: sp.length, tip: document.querySelector('.sh-spine').getAttribute('title'), head: sh[0].name + ' — ' + sh[0].records + ' records · ' + sh[0].plays + ' plays', hash: location.hash }; })()`);
-    check(okU && u.kn === u.n && u.sum === u.n, 'the sealed wall holds every unplayed LP the data lists', '"' + u.kicker.trim() + '" · ' + u.sum + ' on shelves · ' + (Date.now() - tU) + ' ms · shelves-unplayed.js ' + kb(files.get('shelves-unplayed.js')) + ' · ' + u.hash);
-    check(u.overlap === 0, 'nothing on the sealed wall has been played', u.overlap + ' of ' + u.n + ' have the same artist and exact title as an album with plays' + (u.ex.length ? ', e.g. ' + u.ex.join(' ; ') : ''));
-    check(u.low === 0, 'every sealed record is by an artist with 20+ plays, as the page says', u.low + ' are not' + (u.lowEx.length ? ' (' + u.lowEx.join(', ') + ')' : ''));
-    check(!/ [1-9][0-9,]* plays/.test(u.tip) && !/[1-9]/.test(u.head.split('·')[1] || ''), 'a sealed record does not claim plays', 'spine tooltip: "' + u.tip + '" · shelf header: "' + u.head + '" (the figure is the ARTIST\'s plays, counted once per sealed record)');
-    check(u.worn3 === 0, 'a sealed record is not drawn as worn', u.worn3 + ' of the first ' + u.sampled + ' sealed spines carry the brightest, 300+-play tone and glow');
+      // the file is a snapshot; what belongs on the wall today is re-derived here from its two rules
+      let keep = 0; for (const [artist, list] of Object.entries(UN)) { const id = __rc.aid(artist); const rec = (R.expById && R.expById[id]) || R.byId[id]; const lowA = !rec || rec.plays < 20; if (lowA) { low += list.length; if (lowEx.length < 3) lowEx.push(artist + ' ' + (rec ? rec.plays : 'no record')); } for (const q of list) { n++; const k = id + '|' + __rc.mk(q[0]); const pl = anyPlay.get(k) > 0; if (pl) { overlap++; if (ex.length < 4) ex.push(artist + ' — ' + q[0] + ' (' + anyPlay.get(k) + ' plays)'); } if (!lowA && !pl) keep++; } }
+      const sp = [...document.querySelectorAll('.sh-spine')].slice(0, 400).map(e => ({ worn: +e.dataset.worn, tip: e.getAttribute('title') })); const k = document.querySelector('.r-kicker').textContent;
+      return { n, keep, kn: __rc.num(k.split('·')[1] || ''), kicker: k, sum: sh.reduce((s, q) => s + q.records, 0), overlap, ex, low, lowEx, wornN: sp.filter(q => q.worn > 0).length, claims: sp.filter(q => /[0-9] plays/.test(q.tip)).length, sampled: sp.length, tip: sp[0].tip, head: document.querySelector('.sh-shelf .sh-shelf-h').textContent.replace(/split.*$/, '').trim(), hash: location.hash }; })()`);
+    check(okU && u.kn === u.keep && u.sum === u.keep, 'the sealed wall holds the unplayed LPs that are still unplayed, by artists with 20+ plays', '"' + u.kicker.trim() + '" · ' + u.sum + ' on shelves · rule applied to the file today: ' + u.keep + ' of its ' + u.n + ' (' + u.overlap + ' played since, ' + u.low + ' by artists under 20 plays) · ' + (Date.now() - tU) + ' ms · shelves-unplayed.js ' + kb(files.get('shelves-unplayed.js')) + ' · ' + u.hash);
+    check(u.claims === 0 && !/plays/.test(u.head), 'a sealed record does not claim plays', 'spine tooltip: "' + u.tip + '" · shelf header: "' + u.head + '"' + (u.claims ? ' · ' + u.claims + ' of ' + u.sampled + ' tooltips state plays' : ''));
+    check(u.wornN === 0, 'a sealed record is not drawn as worn', u.wornN + ' of the first ' + u.sampled + ' sealed spines carry a wear tone');
     await shot('07-wrap');
     // the Reader for a sealed record, preferring a "The …" artist
     const pick = await x(`(() => { const sps = [...document.querySelectorAll('.sh-spine')]; const i = sps.findIndex(e => __rc.spineInfo(e).artist.startsWith('The ')); const e = sps[i >= 0 ? i : 0]; e.click(); return __rc.spineInfo(e); })()`); await settle(400);
-    await x("(() => { const sp = document.querySelector('.sh-spine.on'); if (sp) sp.click(); })()"); await settle(4500);
+    await x("(() => { const sp = document.querySelector('.sh-spine.on'); if (sp) sp.click(); })()"); await settle(600);
     const r = await x('__rc.reader()');
-    if (r) { check(!/you've played The [0-9]/i.test(r.stats.replace(/ +/g, ' ')), 'the sealed Reader names the artist it counts', '"' + r.stats.replace(/ +/g, ' ').trim() + '" for ' + pick.artist);
-      check(r.needle, 'a sealed record has a needle drop (ARCHITECTURE says an iTunes fallback covers unplayed records)', r.needle ? 'present' : 'none after 4.5 s · actions: ' + r.actions.join(' | '));
+    if (r) { check(r.stats.includes(pick.artist), 'the sealed Reader names the artist it counts', '"' + r.stats.replace(/ +/g, ' ').trim() + '" for ' + pick.artist);
       await shot('08-wrap-reader'); }
     else say('FINDING', 'a sealed spine did not open the Reader');
     await x('__rc.closeReader()'); await settle(300);
+    // The needle on a sealed record is looked up over the network (iTunes), by exact album title,
+    // and is hidden when the record is not found — so one record without it proves nothing. Ask
+    // for sixteen from across the wall; then open one that answered and look for the button.
+    { const nd = await x(`(async () => { const sps = [...document.querySelectorAll('.sh-spine')].map(__rc.spineInfo); const out = []; for (let i = 0; i < 16; i++) { const q = sps[Math.floor((i + 0.5) * sps.length / 16)]; const h = await window.itunesAlbumPreview({ artist: q.artist, album: q.title }); out.push({ title: q.title, artist: q.artist, hit: !!h, track: h ? h.track : '' }); await new Promise(z => setTimeout(z, 300)); } return out; })()`);
+      const hits = nd.filter(q => q.hit);
+      if (hits.length) {
+        await x(`(() => { const e = [...document.querySelectorAll('.sh-spine')].find(q => { const s = __rc.spineInfo(q); return s.title === ${JSON.stringify(hits[0].title)} && s.artist === ${JSON.stringify(hits[0].artist)}; }); e.click(); })()`); await settle(400);
+        await x("(() => { const sp = document.querySelector('.sh-spine.on'); if (sp) sp.click(); })()"); await settle(600);
+        await cdp.waitFor("!!document.querySelector('.sh-reader .sh-needle')", 8000);
+        const nt = await x("(() => { const b = document.querySelector('.sh-reader .sh-needle'); return b ? { text: b.textContent, title: b.getAttribute('title') || '' } : null; })()");
+        check(!!nt && nt.title.includes(hits[0].track), 'a sealed record that can be found has a needle drop, and says which track it plays', hits[0].artist + ' — ' + hits[0].title + ': ' + (nt ? '"' + nt.text + '" · ' + nt.title : 'no button') + ' · ' + hits.length + ' of 16 sealed records across the wall resolved');
+        await shot('09-wrap-needle'); await x('__rc.closeReader()'); await settle(300);
+      } else say('FINDING', 'no sealed record out of 16 resolved to a preview — the needle never shows on the sealed wall'); }
     await x("__rc.btn('the racks', '.r-seg button')"); await settle(900); }
 
   // ── J. crate dig ──
