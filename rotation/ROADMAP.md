@@ -177,6 +177,56 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
+**Gigs audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+`tools/render-audit/gigs.js` at 1440px and 344px. No page errors. What agrees with the data: the opening
+sentence recounted from the shows; the tour list's order, its "not seen", "soonest", countdown, market,
+genre and month filters and the +40 pager; ticket links (https, new tab, noopener); the route drawn for a
+ticked artist; "Still to catch" and its year slider; the ledger's four figures (they add up to the 1,075
+rotation artists); "Seen & loved", "Before you were a fan", "Passed through"; the city bars; the timeline's
+grouping by night and its compact / everything toggle; Back; and an idle page paints nothing. What it found:
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | a "show" is an act's set, not a night out | "235 shows" are 235 sets by individual acts on 53 nights (35 of them multi-act: festivals, bills). The opening sentence, the SHOWS tile and the city bars all count sets — a festival city reads 43 |
+| 2 | songs and hours are floors shown as totals | 131 of the 235 sets have a setlist; "1,488 songs played to you live" and "≈ 104 h in crowds" count those only |
+| 3 | the market chips' numbers cannot be reproduced | Sydney 298 · Tokyo 553 · Berlin 1665 are the scan's "matched" figure. The file holds 168 / 117 / 585 artists and 396 / 552 / 2,132 dates for them; pressing Tokyo lists 117 |
+| 4 | 199 of 3,080 dates have no venue | the row then starts with a comma: ", København S (DK)" |
+| 5 | the map's biggest dot cannot be clicked | Tokyo (144 events) is 25px across and 80% of its area answers for one of 19 smaller dots inside it; its centre selects Kawagoe (1 event). On a phone the map is 286×90px and 194 of its dots are about 2px |
+| 6 | none of the tour filters is in the URL | market, genre, month, city, not-seen and the sort all reset on reload; the hash stays "#gigs" |
+| 7 | two counts include what they should not | the headline's 789 artists include 3 whose only date has passed; the ledger's "gone for good" includes an act that has dates in the tour file (a false match in one of the two) |
+| 8 | the footer is dated before the newest show | "setlist.fm profile · 2026-11-04"; the newest show listed is 2026-12-12 |
+| 9 | text cut off; phone | venue + event strings end in an ellipsis with no tooltip (7 rows at 1440px, 41 at 344px). On a phone the page is 17,411px tall; date links are 16px tall, the route checkboxes 15px, calendar columns 18×17px |
+| 10 | keyboard | 0 of 938 elements marked clickable take focus (tour artists, rows, tiles, ledger chips, night heads, calendar bars) |
+
+Worth knowing, not defects: "Seen & loved" is drawn from the 60 most-played seen acts (173 have been
+seen); 5 of the first 12 "Still to catch" rows are artists with dates in "On tour now", and the row does not
+say so; city rows and "Passed through" tiles are not clickable; the map opens on one region (74 of 299
+dots) by design.
+
+**Liked audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+`tools/render-audit/liked.js` at 1440px and 344px (written by an Opus subagent to the same contract; re-run
+and confirmed line for line). No page errors. What agrees with the data: the header count; every bucket and
+family chip with nothing else on; the rows left by every bucket, family, subgenre, vocals option and search;
+every sort and its invert; the slider scales, the band / key / mode filters, the "475 hidden" note, the
+radar-shape filter and its "closest" order; and an idle page paints nothing. What it found:
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | "newest" is not newest-first | it orders by the year of the first scrobble, then by plays, while the column shows the month the song was saved: the first rows read 2026.08, 2026.04, 2026.06, 2026.01… (26 steps go back up in the first 60). None of the 28 songs saved in 2026.11 is in the first 60 rows, and all 123 never-played saves sit at the very end |
+| 2 | nothing is kept | bucket, sort, search and the tuner are not in the URL (the hash stays "#liked"); a reload shows all 3,747; Back from a song opened at row 30 of 82 returns to all 3,747 at the top |
+| 3 | a range slider sticks when its two handles meet | at 70–70 a drag right to 90 leaves "70 – 70"; at 20–20 a drag left to 5 leaves "20 – 20" — the handle on top can only move inward, so the band never widens again |
+| 4 | on a phone, tapping the "DNA" pill collapses the tuner | the pill is 50×23px; a tap on the word lands on the 6×13px collapse arrow beside it instead of jumping to the tuner |
+| 5 | 20 rows show a code for a name | "A 1gqi13s" by "A 1sbo74w": saves in a non-Latin script that are missing from the media index, their names rebuilt from the key |
+| 6 | chip numbers disagree with what pressing them shows | with Female vocals on, "Punk/Hardcore 461" shows 94; with Punk/Hardcore on, "Canon 400" shows 14 (family numbers ignore vocals, bucket numbers ignore everything) |
+| 7 | "neglect" cannot order the never-played | all 123 have no first year, so they tie and fall back to nothing |
+| 8 | keyboard | all 60 rows on screen open on click; none takes focus |
+| 9 | phone tap targets | 21 slider handles are 15×15px; key and family chips are 23px tall |
+
+Coverage: 475 saves (13%) have no tempo, energy or mood; 943 (25%) no vocals data; 956 no genre family, so no
+chip reaches them; 123 are not in the media index (the never-played ones) and cannot be opened. Weight:
+opening fetches 13.4 MB — media-index 7.6 (names, covers and links for 3,624 rows) and track-audio 3.6, which
+adds audio data for only 131 saves that `liked-meta.js` does not already carry.
+
 **Overview audit (2026-12-16) — 2–14 FIXED; 1 left by Fuad's word (the data is coming back).** Run with
 `tools/render-audit/survey.js overview` and `overview.js` at 1440px and 344px. No page errors, failed
 requests or sideways scroll. What agrees with the data: the library totals in the stat strip; the Results
@@ -331,7 +381,7 @@ The rest of the feed stays on hold.
 |---|---|
 | Phone length | ~36,900px at 344px. Row lists now fold to four on phones too (the expand option, 2026-12-16), so what is left is the charts and the prose. Whether that is a problem is a matter of taste |
 | Expanding past what the build ships | every list now opens to all the rows the payload carries (15 first contacts, 12 blind spots…). Going further — the 50th first contact — means raising the caps in `build-data.js` and weighing the payload |
-| Rendered audit of the other views | Gigs, the artist page, Liked; then Culture and Canvas. Stories, Explore, Records and Overview have had theirs (findings listed above); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
+| Rendered audit of the other views | the artist, album and track pages; then Culture and Canvas. Stories, Explore, Records, Overview, Gigs and Liked have had theirs (findings listed above); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
 | Port the interaction harness | the toggle test is in (`toggles.js`). The hover-every-label / click-to-stack test that verified the theme web still lives in a session scratchpad and belongs beside it |
 | The Reading's digests | written 2026-09 from the reads of the time; each era now prints today's read share beside its margin, but the prose has not been re-read against the larger read half |
 | Offset double-scrobbles | kept out of the record books only. Folding them corpus-wide (~3,100 plays by the strict test) would lower real play counts and needs a ruling |
