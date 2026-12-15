@@ -314,11 +314,34 @@ const fs = require('fs'), path = require('path');
     const t2 = await x("window.__added.filter(a => a.w > 0 && a.text && !/click a country/.test(a.text))"); const title1 = await x("__ov.t(document.querySelector('.mp-flow .r-card > div'))");
     // the chart answers a hover by lighting the band and its legend entry: does it also give a year or a figure?
     const lit = await x("(() => { const items = [...document.querySelectorAll('.mp-flow .r-card > div:last-child > *')]; const op = items.map(e => +getComputedStyle(e).opacity); const full = items.filter((e, i) => op[i] > 0.9); return { n: items.length, lit: full.length, name: full.length === 1 ? __ov.t(full[0]) : '' }; })()");
-    const figure = t2.find(a => /[0-9]/.test(a.text)) || (title1 !== title0 && /[0-9]/.test(title1) ? { text: title1 } : null);
-    check(!!figure, 'hovering the taste-flow chart gives the year and the figure under the pointer', figure ? '"' + figure.text.slice(0, 60) + '"' : (lit.lit === 1 ? 'it lights the band and its legend entry ("' + lit.name + '") but shows no year, plays or share anywhere' : 'nothing appears') + ' · head still reads "' + title1.slice(0, 24) + '"');
+    // Fuad 2026-12-16: "we can disable the hover popup on the genres, that's not the point". The hover
+    // lights the band and its legend entry and that is all of it: a popup here is now the defect.
+    check(lit.lit === 1 && t2.length === 0, 'hovering the taste-flow chart lights the band and its legend entry, with no popup', (lit.lit === 1 ? '"' + lit.name + '" lit' : lit.lit + ' legend entries lit') + (t2.length ? ' · A POPUP APPEARED: "' + t2[0].text.slice(0, 50) + '"' : ' · nothing pops up'));
     const fs = await x("(() => { const out = {}; for (const [k, sel] of [['taste-flow', '.mp-flow svg text']]) { const hs = [...document.querySelectorAll(sel)].filter(e => e.textContent.trim()).map(e => e.getBoundingClientRect().height).filter(h => h > 0).sort((a, b) => a - b); out[k] = hs.length ? { n: hs.length, min: +hs[0].toFixed(1), med: +hs[Math.floor(hs.length / 2)].toFixed(1), eg: ([...document.querySelectorAll(sel)].find(e => e.textContent.trim()) || {}).textContent } : null; } return out; })()");
-    for (const k of Object.keys(fs)) if (fs[k]) check(fs[k].med >= 9, 'labels drawn inside the ' + k + ' are large enough to read', fs[k].n + ' labels, typical height ' + fs[k].med + 'px, smallest ' + fs[k].min + 'px (e.g. "' + String(fs[k].eg).slice(0, 20) + '")');
+    // "a bit larger than before on laptop-size but not as large as it is now" (same message): the text was
+    // 5px tall, then 12-13px; it is drawn at a 7px font, which measures about 8-9px tall.
+    for (const k of Object.keys(fs)) if (fs[k]) check(fs[k].med >= 7 && fs[k].med <= 10.5, 'labels inside the ' + k + ' are readable without being large', fs[k].n + ' labels, typical height ' + fs[k].med + 'px, smallest ' + fs[k].min + 'px (e.g. "' + String(fs[k].eg).slice(0, 20) + '")');
     await shot('08-hover-flow'); await mv(5, 5);
+  });
+
+  // ── H2. a finger on the map ──
+  if (PHONE) await section('tapping the map', async () => {
+    const tapAt = async (px, py) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: px, y: py }] }); await cdp.sleep(70); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    await load(''); await x("document.querySelector('.mp-map').scrollIntoView({ block: 'center' })"); await settle(500);
+    const sizes = await x("[...document.querySelectorAll('.mp-bub')].map(e => e.getBoundingClientRect().width).filter(w => w > 0).sort((a, b) => a - b)");
+    say('info', sizes.length + ' places drawn, ' + sizes.filter(w => w < 12).length + ' under 12px across (median ' + sizes[Math.floor(sizes.length / 2)].toFixed(1) + 'px): a tap is taken to the nearest one within reach');
+    const b = await x("(() => { const e = document.querySelector('.mp-bub[data-key=\"country:AU\"]'); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width }; })()");
+    await tapAt(Math.round(b.x + 14), Math.round(b.y + 10)); await settle(900);
+    const r1 = await x("(() => { const el = [...document.querySelectorAll('.ov-mapslot *')].find(e => e.children.length <= 4 && /tap again to zoom in/.test(__ov.t(e)) && __ov.t(e).length < 160); return { readout: el ? __ov.t(el) : '', scope: __ov.scope().parts }; })()");
+    check(/Australia/.test(r1.readout) && !/Australia/.test(r1.scope), 'a tap beside a country reads it, without picking it yet', 'tapped 17px from the centre of a ' + b.d.toFixed(1) + 'px bubble → "' + r1.readout.slice(0, 70) + '"');
+    await tapAt(Math.round(b.x - 12), Math.round(b.y + 8)); await settle(1600);
+    const r2 = await x('({ scope: __ov.scope().parts, hash: decodeURIComponent(location.hash) })');
+    check(/Australia/.test(r2.scope) && /c=AU/.test(r2.hash), 'a second tap near it picks the country', '"' + r2.scope + '" · ' + r2.hash);
+    await load(''); await x("document.querySelector('.mp-map').scrollIntoView({ block: 'center' })"); await settle(500);
+    const m = await x("(() => { const q = document.querySelector('.mp-map svg').getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, h: q.height }; })()");
+    await tapAt(Math.round(m.l + m.w * 0.03), Math.round(m.t + m.h * 0.92)); await settle(800);
+    const w = await x('__ov.scope().parts'); check(/everywhere/.test(w), 'a tap on open water picks nothing', '"' + w + '"');
+    await load('');
   });
 
   // ── I. layout ──

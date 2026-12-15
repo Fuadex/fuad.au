@@ -225,12 +225,21 @@ What was done (Fuad: "1. we can chill on this, I'll get data back · 2-7 we do, 
 - **7** — the insight providers are handed the reader's wall clock (`_localNow`), so "On this day", "In
   season", the anniversary countdown and the story of the day turn over at the reader's midnight.
 - **8** — a picked country and city are in the hash (`c=US`, `ci=US|Los Angeles`), reported by the map through `onFilter({ mode, filt, place })` and seeded back through `initFilter.place`; a reload restores the header, the list and the map's focus, alone or combined with genre, year and period.
-- **9** — hovering the taste-flow chart answers at the pointer: name · year, that year's plays and its share of the year (in bands mode, of the slice), in all four modes; on touch the first tap reads and the second drills. Text inside the chart is sized from its measured on-screen width (`labelPx`): 12–13px at both 1440 and 344 (was 5px), with labels that would collide dropped and the year axis thinned. Both are opt-in props on `StreamGraph` (rotation-journey), so the artist page draws as before.
+- **9** — text inside the taste-flow chart is sized from its measured on-screen width (`labelPx` on
+  `StreamGraph`, opt-in, so the artist page draws as before): a 7px font at every width — it was about 4px
+  on a laptop and 3px on a phone. Labels that would collide are dropped and the year axis thinned. A hover
+  popup with the year's figures was built and removed the same day (Fuad: "we can disable the hover popup
+  on the genres, that's not the point"); so was a first size of 9.5px ("not as large as it is now"). The
+  hover lights the band and its legend entry, and that is all of it.
 - **10** — "On this day" prints "851 plays" (the header could not hold "… all-time"); on a phone the pace line
   wraps. The Results header wraps on a phone instead of ending in an ellipsis, and the taste-flow card's head wraps under its title.
 - **11** — below 760px the four "right now" cards (Scrobbles, Streak, Last 72 hours, This week) open the page;
   the map band follows. Desktop order is unchanged. Calendar day cells are 34px tall on a phone, and the
-  Decades blocks have a floor (12px, 28px once a block holds a real share, which also gets its label). The year slider and the calendar rail's selects, toggle and title have thumb-sized hit areas. What stays small by nature: 31 day cells across a 310px row (7px each; the default week mode makes the target a week) and the decade blocks that hold under 1% of plays. Inside the map band the order is unchanged (map, flow, results, calendar, places, stats — Fuad 2026-07-18).
+  Decades blocks have a floor (12px, 28px once a block holds a real share, which also gets its label). **A finger can pick a country** (Fuad:
+  "there were some issues clicking on a country on mobile"): at 344px the map's 80 bubbles are 2.6–19.8px
+  across, 78 of them under 12px, and only an exact hit counted. A tap that misses now goes to the bubble
+  whose edge is nearest within 26px; the one already read keeps first claim on the second tap. Open water
+  still picks nothing and a swipe still scrolls the page. The year slider and the calendar rail's selects, toggle and title have thumb-sized hit areas. What stays small by nature: 31 day cells across a 310px row (7px each; the default week mode makes the target a week) and the decade blocks that hold under 1% of plays. Inside the map band the order is unchanged (map, flow, results, calendar, places, stats — Fuad 2026-07-18).
 - **12** — opening Overview no longer requests media-index (7.6 MB), artist-detail (3.9 MB) or calendar-detail (3.5 MB): 1.4 MB of lazy files on open, down from 16.4. media-index loads with the albums / songs pane; artist-detail with a place, genre or year filter or that pane; calendar-detail with a day, week or month pick ("loading that week…" until it lands). While artist-detail is pending the albums and songs tiles show the library totals.
 - **13** — `window.rKb(fn)` (rotation-core) gives a click-only element the button role, a tab stop and Enter /
   Space, with one focus-ring rule for the whole app. On Overview: stat tiles, card rows, decade and year

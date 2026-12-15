@@ -16,23 +16,10 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
   const [view, setView] = React.useState("genre");   // genre | artist
   const { fam, sub } = filt;
   React.useEffect(() => { setHi(-1); }, [fam, sub, view]);
-  // THE HOVER ANSWERS AT THE POINTER (2026-12-16, the owner's standing rule). Lighting the band and
-  // its legend entry said WHICH band but never the year, the plays or the share — the only figure
-  // was a native <title> peak line. pt = the year under the pointer and where the pointer is inside
-  // the chart well; the tip renders from it while a band is lit. A finger gets the same answer on
-  // its first tap (tapRead), and opens/drills on a second tap of the same band, like the map.
-  const [pt, setPt] = React.useState(null);   // { yi, x, y, w } — x/y/w in px inside the well
-  const wellRef = React.useRef(null);
-  const ptrKind = React.useRef("mouse");
-  const tapRead = React.useRef(null);
-  const onPoint = React.useCallback((yi, e) => {
-    if (e && e.pointerType) ptrKind.current = e.pointerType;
-    const el = wellRef.current;
-    if (yi == null || !el) { setPt(null); return; }
-    const r = el.getBoundingClientRect();
-    setPt({ yi, x: e.clientX - r.left, y: e.clientY - r.top, w: r.width });
-  }, []);
-  React.useEffect(() => { setPt(null); tapRead.current = null; }, [fam, sub, view]);
+  // NO HOVER POPUP HERE (Fuad 2026-12-16: "we can disable the hover popup on the genres, that's not
+  // the point"). One was added the same day to give the year and the figure under the pointer;
+  // the chart is for the shape of the years, and lighting the band with its legend entry is the
+  // whole of its hover. The native title on each band still carries its peak.
 
   // ─── SHAPE: volume ⇄ share (Fuad 2026-09-01) ────────────────────────────────────────────────
   // Same data, two readings. VOLUME is the flow as it has always drawn — one scale for every year,
@@ -80,9 +67,6 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
       const inSlice = artists.filter(a => a.yp && fn(a));
       const out = inSlice.slice().sort((a, b) => b.plays - a.plays).slice(0, 12)
         .map(a => ({ key: a.id, name: a.name, hue: a.hue, id: a.id, vals: years.map(y => a.yp[y] || 0) })).filter(s => s.vals.some(v => v > 0));
-      // the year's plays across the WHOLE slice, not just the twelve bands drawn — the tooltip's
-      // share for a band is of everything the slice played that year
-      out.sliceTotals = years.map(y => inSlice.reduce((t, a) => t + (a.yp[y] || 0), 0));
       return out;
     }
     if (fam != null) {
@@ -103,24 +87,12 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
   // families → their subgenres → the bands within (drilling a subgenre also scopes the map to it);
   // artist ribbons open the artist
   const onPick = (s, i) => {
-    // a finger's first tap on a band reads it (lit + tip), the second acts — see tapRead above
-    if (ptrKind.current !== "mouse" && i != null && tapRead.current !== s.key) { tapRead.current = s.key; setHi(i); return; }
-    tapRead.current = null;
     if (view === "artist") { go && go("artist", s.id); return; }
     if (fam == null) setFilt({ fam: s.fam, sub: null });        // family → its subgenres
     else { setFilt({ fam, sub: s.sub }); setView("artist"); }   // subgenre → its bands (+ scope the map)
   };
   const famName = fam != null ? (R.FAMILIES.find(f => f.i === fam) || {}).family : null;
   const hasFlow = artists.filter(a => a.yp).length >= 2 && series.length >= 1;
-  // the tip's figures: the lit band at the pointer's year, and its share of that year — of the
-  // drawn stack for genres/subgenres (what the share view shows), of the whole slice for bands
-  const tip = (() => {
-    if (!pt || hi < 0 || !series[hi] || pt.yi == null) return null;
-    const s = series[hi], yi = pt.yi, v = s.vals[yi] || 0;
-    const tot = view === "artist" && series.sliceTotals ? series.sliceTotals[yi] : series.reduce((t, q) => t + (q.vals[yi] || 0), 0);
-    const of = view === "artist" ? "of this slice’s plays" : fam != null ? "of " + famShort(famName || "") + " plays" : "of the year’s plays";
-    return { name: s.name, year: years[yi], v, pct: tot ? Math.round(v / tot * 1000) / 10 : 0, of };
-  })();
 
   return (
     <div className="r-card" style={{ padding: "13px 16px 11px", background: "var(--bg-2)" }}>
@@ -143,14 +115,8 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
         </div>
       </div>
       {hasFlow
-        ? <div ref={wellRef} className="mpf-well" style={{ position: "relative" }}>
-            <StreamGraph series={series} years={years} hi={hi} setHi={setHi} onPick={onPick} clickable={true} markYi={markYi} fixedH={FLOW_H} faint normT={normT} labelPx={9.5} onPoint={onPoint} />
-            {/* the tip shifts left by the pointer's share of the width, so it can never leave the
-                well on either side; it sits above the pointer, or below it near the top edge */}
-            {tip && <div className="mpf-tip" style={{ left: pt.x, top: pt.y,
-              transform: `translate(${-Math.round(pt.x / Math.max(1, pt.w) * 100)}%, ${pt.y < 70 ? "16px" : "calc(-100% - 12px)"})` }}>
-              <b>{tip.name}</b> · {tip.year}<br />{fmt(tip.v)} plays · {tip.pct}% {tip.of}
-            </div>}
+        ? <div className="mpf-well">
+            <StreamGraph series={series} years={years} hi={hi} setHi={setHi} onPick={onPick} clickable={true} markYi={markYi} fixedH={FLOW_H} faint normT={normT} labelPx={7} />
           </div>
         : <div style={{ padding: 18, minHeight: 224, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ink-faint)", fontFamily: "var(--mono)", fontSize: 11 }}>not enough placed artists here for a flow.</div>}
       {hasFlow && <>
@@ -493,7 +459,40 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     // 2026-09-22 (audit B6) — a finger that lands on open water releases the pinned readout and the
     // "already read" arming with it, so the next tap on a bubble reads it rather than flying to it.
     // Guarded on the target: a bubble's own pointerup bubbles through here too.
-    if (ptrKind.current === "touch" && !moved.current && e && e.target && !(e.target.classList && e.target.classList.contains("mp-bub"))) { tapRead.current = null; setHi(null); }
+    // (the release of the pinned readout that lived here moved to onMapTap, which runs on the click
+    // that follows — see there)
+  };
+  // A FINGER PICKS THE NEAREST PLACE (2026-12-16, Fuad: "there were some issues clicking on a country
+  // on mobile"). At phone width the map is 310px wide and its 80 country bubbles are, measured, 2.6
+  // to 19.8px across — 78 of them under 12px, the median 2.8px. Only a tap landing exactly on a
+  // bubble counted; anything else fell on the land, which is one shape with no country in it, and
+  // did nothing. A tap that misses now goes to the bubble whose edge is nearest, within a thumb's
+  // reach (TAP_REACH px); the bubble already read keeps first claim on the second tap, so "tap
+  // again to zoom in" does not jump to a neighbour in a cluster. The same two steps as a direct
+  // hit: first tap reads, second opens. Mouse is untouched — a click on open water is still a no-op.
+  // This runs on CLICK, not pointerup: a finger's pointerleave fires between the two and clears the
+  // readout (see onLeave), so anything pinned on pointerup would be wiped a moment later.
+  const TAP_REACH = 26;
+  const tapBubble = (b) => {
+    if (ptrKind.current === "touch" && tapRead.current !== b.key) { tapRead.current = b.key; setHi(b.key); return; }
+    tapRead.current = null;
+    openBubble(b);
+  };
+  const onMapTap = (e) => {
+    if (ptrKind.current !== "touch" || moved.current) return;
+    const el = svgRef.current; if (!el) return;
+    let best = null, held = null;
+    for (const c of el.querySelectorAll(".mp-bub")) {
+      const r = c.getBoundingClientRect(); if (!r.width) continue;
+      const edge = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) - r.width / 2;
+      if (edge > TAP_REACH) continue;
+      const key = c.getAttribute("data-key");
+      if (key === tapRead.current) held = key;
+      if (!best || edge < best.edge) best = { key, edge };
+    }
+    const key = held || (best && best.key);
+    const b = key != null ? bubbles.find(q => String(q.key) === key) : null;
+    if (b) tapBubble(b); else { tapRead.current = null; setHi(null); }   // open water: let go of the readout
   };
   // only clear hover on leave — never drop an active drag/pinch (pointer capture keeps the gesture
   // alive past the edge; the window pointerup/cancel handler below does the real cleanup on release)
@@ -1055,7 +1054,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
             gesture over, the pan is free in both axes. Two-finger pinch/pan is unaffected, and it
             matches what the Explore clouds and the gigs map settled on in the same pass. */}
         <svg ref={svgRef} viewBox={`0 0 ${world.w} ${world.h}`} style={{ width: "100%", height: "auto", display: "block", cursor: "grab", touchAction: "pan-y" }}
-          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave}>
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave} onClick={onMapTap}>
           <g ref={gRef} transform={`translate(${view.x} ${view.y}) scale(${view.s})`}>
             {world.land.map((d, i) => <path key={i} d={d} fill="var(--bg-3)" stroke="var(--rule-2)" strokeWidth={0.4 / view.s} strokeOpacity={coastFade(view.s)} />)}
             {bubbles.slice().sort((a, b) => b.c.plays - a.c.plays).map(b => {
@@ -1081,7 +1080,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
               // radius; the fisheye writes r from it each frame. `r` IS in the CSS transition
               // (the smooth year-morph Fuad missed — 2026-07-14); the fisheye suppresses the
               // transition inline while the cursor is engaged and restores it on reset.
-              return <circle key={b.key} className="mp-bub" data-cx={b.x} data-cy={b.y} data-r0={b.r}
+              return <circle key={b.key} className="mp-bub" data-key={b.key} data-cx={b.x} data-cy={b.y} data-r0={b.r}
                 cx={b.x} cy={b.y} r={b.r / Math.pow(view.s, mpRadExp(view.s))} fill={col} fillOpacity={on ? 0.72 : 0.34}
                 stroke={inPeriod ? "var(--accent)" : col} strokeWidth={((inPeriod ? 1.8 : on ? 1.6 : 0.7)) / view.s}
                 style={{ cursor: "pointer", pointerEvents: b.r ? "auto" : "none",   // the shrunk-away lens must not eat clicks
@@ -1089,10 +1088,8 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
                 onPointerEnter={() => setHi(b.key)} onClick={(e) => {
                   e.stopPropagation();
                   if (moved.current) return;
-                  // audit B6 2026-09-22 — first tap reads, second opens (see ptrKind/tapRead above)
-                  if (ptrKind.current === "touch" && tapRead.current !== b.key) { tapRead.current = b.key; setHi(b.key); return; }
-                  tapRead.current = null;
-                  openBubble(b);
+                  // audit B6 2026-09-22 — first tap reads, second opens (see ptrKind/tapRead and tapBubble)
+                  tapBubble(b);
                 }} />;
             })}
           </g>
@@ -1380,11 +1377,6 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
           .mp-scope-parts { white-space: normal; overflow: visible; }
           .map-slider { box-sizing: content-box; padding: 13px 0; background-clip: content-box; }
         }
-        /* taste-flow hover tip (2026-12-16) — answers at the pointer, never takes the pointer */
-        .mpf-tip { position: absolute; z-index: 3; pointer-events: none; width: max-content; max-width: min(240px, 100%);
-          padding: 5px 8px; border-radius: 6px; font: 11px/1.45 var(--mono);
-          color: var(--ink-soft); background: var(--bg); border: 1px solid var(--rule-2); box-shadow: 0 4px 14px rgba(0,0,0,.28); }
-        .mpf-tip b { color: var(--ink); font-weight: 600; }
         /* phone: the breadcrumb gets its own row, the two segments share the next one */
         @media (max-width: 560px) { .mpf-head .mpf-crumb { flex-basis: 100% !important; } }   /* !important: the crumb's flex is inline */
         .mp-covergrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }

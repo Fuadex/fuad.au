@@ -55,16 +55,17 @@ const SG_BANDS = {
 // rectangle and you read proportion instead of amount). Fractional values are the morph between
 // them — the two shapes share their points, so interpolating the SCALE alone slides every band
 // from one reading to the other without any path re-matching (Fuad 2026-09-01).
-// labelPx / onPoint (2026-12-16, both opt-in — the Overview map band passes them, the artist page
-// does not, so it draws exactly as before):
+// labelPx (2026-12-16, opt-in — the Overview map band passes it, the artist page does not, so it
+// draws exactly as before):
 //   labelPx — the smallest ON-SCREEN size, in px, for the text drawn inside the chart. The viewBox
 //     is 1000 wide and the band shows it at ~500px, so the fixed 10.5-unit labels rendered 5px
 //     tall. The svg's rendered width is measured and the font sized in viewBox units to hit the
 //     floor; labels that no longer fit (band too thin, two labels colliding, years too close)
 //     are dropped rather than overlapped.
-//   onPoint(yi) — the year index under the pointer, or null when it leaves, so the caller can
-//     answer a hover with the year's figures at the pointer.
-function StreamGraph({ series, years, hi, setHi, onPick, clickable, markYi, fixedH, faint, normT = 0, labelPx, onPoint }) {
+//   (An onPoint hook for a hover tip came and went the same day — Fuad: the popup "is not the
+//   point" of this chart. The floor is 7px on the map band: 9.5 read too large, the original 4 too
+//   small.)
+function StreamGraph({ series, years, hi, setHi, onPick, clickable, markYi, fixedH, faint, normT = 0, labelPx }) {
   const BO = faint ? SG_BANDS.faint : SG_BANDS.solid;
   const svgRef = React.useRef(null);
   const [rw, setRw] = React.useState(0);   // rendered width in px (only tracked when labelPx is set)
@@ -130,16 +131,9 @@ function StreamGraph({ series, years, hi, setHi, onPick, clickable, markYi, fixe
   const yStep = upx ? Math.max(2, Math.ceil(("'00".length * yearFs * 0.62 * 1.5) / Math.max(1, (L.W - 2 * L.padX) / Math.max(1, years.length - 1)))) : 2;
   const showYear = (yi) => markYi === yi || (yi % yStep === 0 && !(markYi != null && markYi >= 0 && markYi !== yi && Math.abs(markYi - yi) < yStep))
     || (!upx && yi === years.length - 1);
-  const ptYi = (e) => {
-    const el = svgRef.current; if (!el) return null; const r = el.getBoundingClientRect(); if (!r.width) return null;
-    const x = (e.clientX - r.left) / r.width * L.W;
-    return Math.max(0, Math.min(years.length - 1, Math.round((x - L.padX) / Math.max(1, L.W - 2 * L.padX) * (years.length - 1))));
-  };
 
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${L.W} ${L.H}`} style={{ width: "100%", height: "auto", display: "block" }} onMouseLeave={() => setHi(-1)}
-      onPointerMove={onPoint ? (e) => onPoint(ptYi(e), e) : undefined} onPointerDown={onPoint ? (e) => onPoint(ptYi(e), e) : undefined}
-      onPointerLeave={onPoint ? (e) => { if (e.pointerType === "mouse") onPoint(null, e); } : undefined}>
+    <svg ref={svgRef} viewBox={`0 0 ${L.W} ${L.H}`} style={{ width: "100%", height: "auto", display: "block" }} onMouseLeave={() => setHi(-1)}>
       {L.order.map(i => {
         const on = hi < 0 || hi === i, s = series[i];
         const lit = hi === i;
@@ -153,7 +147,7 @@ function StreamGraph({ series, years, hi, setHi, onPick, clickable, markYi, fixe
             style={{ cursor: clickable ? "pointer" : "default",
               transition: "fill-opacity .15s, stroke-opacity .15s, stroke-width .15s ease-out, stroke .15s" }}
             onMouseEnter={() => setHi(i)} onClick={() => onPick && onPick(s, i)}>
-            {!onPoint && <title>{s.name} · peak {L.peak[i].year} ({Math.round(L.peak[i].share * 100)}%)</title>}
+            <title>{s.name} · peak {L.peak[i].year} ({Math.round(L.peak[i].share * 100)}%)</title>
           </path>
         );
       })}
