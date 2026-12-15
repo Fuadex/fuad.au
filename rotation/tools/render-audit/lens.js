@@ -14,7 +14,10 @@
 //   9. on a phone the family, subgenre and theme rows scroll sideways and the page does not;
 //  10. the Gigs overlay rings show nights without a fetch and without touching a cell colour; the
 //      Culture overlay fetches its file once and dots the days; a kind can be switched off; the
-//      hover line and the popup name what was seen; marks stay on top of a lens; off means gone.
+//      hover line and the popup name what was seen; marks stay on top of a lens; off means gone;
+//  11. hovering a year's mix column opens the breakdown box, inside the viewport, with a row per
+//      block; the overlays state what they found (one sentence each), the popup rows carry the
+//      soundtrack and what played after, and the soundtrack filter narrows the dots.
 // A PNG is written at each step. Exits non-zero on a failed expectation or a page error.
 const fs = require('fs'), path = require('path');
 (async () => {
@@ -69,7 +72,19 @@ const fs = require('fs'), path = require('path');
   const hues = await hueCount(), litAll = await lit();
   expect(hues >= 6, hues + ' distinct hues on the grid, ' + nFam + ' families, ' + litAll + ' days lit');
   expect((await fills()) !== base, 'the grid recoloured');
-  expect((await cdp.eval("document.querySelectorAll('.cal-heatleft svg > g > rect > title').length")) > 20, 'year-mix column drawn');
+  expect((await cdp.eval("document.querySelectorAll('.tl-yr-seg').length")) > 20, 'year-mix column drawn');
+  // hover a year's column: the breakdown box opens beside it, inside the viewport
+  const yearBox = async (label) => {
+    await cdp.eval(`(() => { const g = document.querySelectorAll('.tl-yr')[3]; g.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); g.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false, pointerType: 'mouse' })); })()`);
+    await cdp.sleep(350);
+    const b = await cdp.eval(`(() => { const e = document.querySelector('.tl-yrbox'); if (!e) return null; const r = e.getBoundingClientRect(); return { rows: e.querySelectorAll('.tl-yrbox-r').length, claim: e.querySelector('.tl-yrbox-c').textContent, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+    expect(b && b.rows >= 5 && b.inside, label + ' year box: ' + (b ? b.rows + ' rows, ' + b.w + 'x' + b.h + (b.inside ? '' : ' OUTSIDE THE VIEWPORT') + ' — "' + b.claim.trim().slice(0, 110) + '"' : 'did not open'));
+    await shot('box-' + label);
+    await cdp.eval(`(() => { const g = document.querySelectorAll('.tl-yr')[3]; g.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: document.body })); g.dispatchEvent(new PointerEvent('pointerleave', { bubbles: false, pointerType: 'mouse' })); })()`);
+    await cdp.sleep(250);
+    expect((await cdp.eval("document.querySelectorAll('.tl-yrbox').length")) === 0, label + ' year box closes when the pointer leaves');
+  };
+  await yearBox('genre');
   const costLens = await hoverCost();
   expect(costLens < costBase * 1.6 + 4, 'hover cost per cell: default ' + costBase + 'ms, genre ' + costLens + 'ms');
   const note = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
@@ -135,6 +150,7 @@ const fs = require('fs'), path = require('path');
   const tKey = await cdp.eval("(document.querySelector('.tl-mix-key') || {}).textContent");
   expect(/read plays/.test(tKey || ''), 'the popup strip is of read plays: "' + (tKey || '').slice(0, 130) + '"');
   if (W < 700) expect((await scrolls('.tl-cats')) === 'scrolls', 'phone: the theme row scrolls sideways');
+  await yearBox('themes');
   await shot('7-themes');
   await click('.tl-cats .tl-pill', 0);
   await cdp.sleep(600);
@@ -179,18 +195,41 @@ const fs = require('fs'), path = require('path');
   await cdp.eval(`(() => { const c = ${cellUnderRing}; c.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); c.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false })); })()`);
   await cdp.sleep(300);
   const gNote = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
-  expect(/ saw /.test(gNote || ''), 'hover readout names the show: "' + (gNote || '').slice(0, 130) + '"');
+  expect(/ saw /.test(gNote || ''), 'hover readout names the show: "' + (gNote || '').slice(0, 170) + '"');
+  const gClaim = await cdp.eval("[...document.querySelectorAll('.tl-claim')].map(e => e.textContent).join(' | ')");
+  expect(/shows where the plays/.test(gClaim), 'the gigs overlay states what it found: "' + gClaim.slice(0, 190) + '"');
   await cdp.eval(`(${cellUnderRing}).dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
   expect(await cdp.waitFor("!!document.querySelector('.tl-also')", 15000), 'the popup lists what else happened in the period');
   const also = await cdp.eval("(document.querySelector('.tl-also') || {}).textContent");
   expect(/gig/.test(also || ''), 'popup: "' + (also || '').slice(0, 130) + '"');
+  const gx = await cdp.eval("[...document.querySelectorAll('.tl-also-row[data-kind=gig] .tl-also-x')].map(e => e.textContent)[0] || ''");
+  expect(/month before/.test(gx), 'popup gig row carries the show\'s effect: "' + gx.slice(0, 120) + '"');
   await shot('9-gigs');
   await click('.tl-mark', 1);
   expect(await cdp.waitFor("document.querySelectorAll('.tl-m-cult').length > 300", 20000), 'Culture days dotted');
   await cdp.sleep(400);
   const dots = await n('.tl-m-cult');
   expect(cultReqs.length === 1, 'calendar-culture.js fetched once');
-  expect((await n('.tl-kinds .tl-pill')) === 4, 'four Culture kinds');
+  expect((await n('.tl-kinds .tl-pill')) === 5, 'four Culture kinds and the soundtrack filter');
+  const cClaim = await cdp.eval("[...document.querySelectorAll('.tl-claim')].map(e => e.textContent).pop() || ''");
+  expect(/soundtrack you have played/.test(cClaim), 'the Culture overlay states what it found: "' + cClaim.slice(0, 200) + '"');
+  const sDots = await n('.tl-m-cult[data-s]');
+  expect(sDots > 10 && sDots < dots, sDots + ' of ' + dots + ' dotted days carry a played soundtrack (accent dots)');
+  const cx = await cdp.eval("[...document.querySelectorAll('.tl-also-row[data-kind=cult] .tl-also-x')].map(e => e.textContent).join(' | ')");
+  expect(/that day and the two after/.test(cx), 'popup Culture rows carry what played after: "' + cx.slice(0, 170) + '"');
+  await click('.tl-kinds .tl-pill', 4);
+  await cdp.sleep(400);
+  expect((await n('.tl-m-cult')) === sDots, 'the soundtrack filter leaves only those ' + sDots + ' days');
+  // hover one of them: the readout says when the soundtrack was played against the watch date
+  await cdp.eval(`(() => { const c = [...document.querySelectorAll('.tl-m-cult[data-s]')].pop(); const x = +c.getAttribute('cx') - 4.5, y = +c.getAttribute('cy') - 4.5;
+    const cell = [...document.querySelectorAll('.cal-heatleft svg > g > rect')].find(r => Math.abs(+r.getAttribute('x') - x) < 0.01 && Math.abs(+r.getAttribute('y') - y) < 0.01);
+    cell.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); cell.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false })); })()`);
+  await cdp.sleep(300);
+  const sNote = await cdp.eval("(document.querySelector('.cal-detail') || {}).textContent");
+  expect(/its soundtrack/.test(sNote || ''), 'hover readout ties the entry to its soundtrack: "' + (sNote || '').slice(0, 220) + '"');
+  await shot('10b-soundtrack-only');
+  await click('.tl-kinds .tl-pill', 4);
+  await cdp.sleep(400);
   await click('.tl-kinds .tl-pill', 0);
   await cdp.sleep(400);
   const dotsLess = await n('.tl-m-cult');
@@ -207,7 +246,7 @@ const fs = require('fs'), path = require('path');
   await click('.tl-lens .tl-pill', 0);
   await click('.tl-mark', 0); await click('.tl-mark', 1);
   await cdp.sleep(500);
-  expect((await n('.tl-m-gig, .tl-m-cult, .tl-also, .tl-kinds')) === 0 && (await fills()) === base, 'switched off, nothing of the overlays is left');
+  expect((await n('.tl-m-gig, .tl-m-cult, .tl-also, .tl-kinds, .tl-claim')) === 0 && (await fills()) === base, 'switched off, nothing of the overlays is left');
   expect((await cdp.eval('document.documentElement.scrollWidth - innerWidth')) <= 1, 'still no sideways page scroll');
 
   if (errors.length) { console.log('PAGE ERRORS:'); for (const e of errors.slice(0, 8)) console.log('  ' + String(e).slice(0, 300)); }

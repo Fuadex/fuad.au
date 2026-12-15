@@ -799,23 +799,23 @@ function CalendarView({ go, seed }) {
     if (!cal || !themeData) return null;
     const names = themeData.names, T = names.length;
     const hueOf = (i) => (typeof ST_THEME_HUE === "function" ? ST_THEME_HUE(names[i]) : (i * 47) % 360);
-    const tot = new Array(T).fill(0), vals = names.map(() => []), readVals = [], yearMix = {}, yearRead = {};
+    const tot = new Array(T).fill(0), vals = names.map(() => []), readVals = [], yearMix = {}, yearRead = {}, yearAll = {};
     let read = 0, all = 0;
     for (const y of cal.years) {
       const Y = themeData.byYear[y], C = cal.byYear[y].counts; if (!Y) continue;
-      const yt = new Array(T).fill(0); let yr = 0;
+      const yt = new Array(T).fill(0); let yr = 0, ya = 0;
       for (let d = 0; d < Y.t.length; d++) {
-        all += C[d] || 0;
+        all += C[d] || 0; ya += C[d] || 0;
         const t = Y.t[d]; if (!t) continue;
         yr += Y.r[d]; readVals.push(Y.r[d]);
         for (let i = 0; i < t.length; i += 2) { tot[t[i]] += t[i + 1]; yt[t[i]] += t[i + 1]; if (Y.r[d] >= 8) vals[t[i]].push(t[i + 1] / Y.r[d]); }
       }
-      read += yr; yearRead[y] = yr;
+      read += yr; yearRead[y] = yr; yearAll[y] = ya;
       yearMix[y] = yt.map((n, i) => [i, n]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
     }
     const p95 = (a, floor) => { if (!a.length) return floor; a.sort((x, y) => x - y); return Math.max(floor, a[Math.min(a.length - 1, Math.floor(a.length * 0.95))]); };
     const themes = names.map((name, i) => ({ i, name, n: tot[i], hue: hueOf(i) })).sort((a, b) => b.n - a.n);
-    return { D: themeData, names, hueOf, themes, shareRef: vals.map(a => p95(a, 0.05)), readRef: p95(readVals, 1), yearMix, yearRead, cov: all ? Math.round(read / all * 100) : 0 };
+    return { D: themeData, names, hueOf, themes, shareRef: vals.map(a => p95(a, 0.05)), readRef: p95(readVals, 1), yearMix, yearRead, yearAll, cov: all ? Math.round(read / all * 100) : 0 };
   }, [cal, themeData]);
   // which songs, and which artists, carry the isolated theme — for the popup's lists
   const themeKeep = React.useMemo(() => {
@@ -874,6 +874,8 @@ function CalendarView({ go, seed }) {
   const [markCult, setMarkCult] = React.useState(false);
   const [cultOff, setCultOff] = React.useState([]);      // kind indexes switched off
   const [alsoAll, setAlsoAll] = React.useState(false);   // the popup's "also that period" list, opened
+  const [cultScore, setCultScore] = React.useState(false); // Culture: only entries whose soundtrack has been played
+  const [mixHover, setMixHover] = React.useState(null);  // the year column under the pointer: { y, left, top }
   const [cultData, setCultData] = React.useState(window.ROTATION_CAL_CULTURE || null);
   React.useEffect(() => {
     if (!markCult || cultData) return;
@@ -894,9 +896,13 @@ function CalendarView({ go, seed }) {
   }, []);
   const cultDays = React.useMemo(() => {
     const m = new Map(); if (!markCult || !cultData) return m;
-    for (const it of cultData.items) { if (cultOff.includes(it[1])) continue; const a = m.get(it[0]); if (a) a.push(it); else m.set(it[0], [it]); }
+    const sc = cultData.sc || {};
+    for (const it of cultData.items) {
+      if (cultOff.includes(it[1]) || (cultScore && !(sc[it[4]] && sc[it[4]].p))) continue;
+      const a = m.get(it[0]); if (a) a.push(it); else m.set(it[0], [it]);
+    }
     return m;
-  }, [markCult, cultData, cultOff]);
+  }, [markCult, cultData, cultOff, cultScore]);
   // year → [[dayIndex, { g, c }]…] for the marked days only
   const marks = React.useMemo(() => {
     if (!cal || (!markGigs && !cultDays.size)) return null;
@@ -907,10 +913,51 @@ function CalendarView({ go, seed }) {
       const M = out[y] || (out[y] = new Map()), e = M.get(d) || {}; e[k] = v; M.set(d, e);
     };
     if (markGigs) for (const date of gigDays.keys()) put(date, "g", 1);
-    for (const [date, a] of cultDays) put(date, "c", a.length);
+    const sc = (cultData && cultData.sc) || {};
+    for (const [date, a] of cultDays) { put(date, "c", a.length); if (a.some(it => sc[it[4]] && sc[it[4]].p)) put(date, "s", 1); }
     const res = {}; for (const y in out) res[y] = [...out[y].entries()];
     return res;
-  }, [cal, markGigs, gigDays, cultDays]);
+  }, [cal, markGigs, gigDays, cultDays, cultData]);
+  // WHAT THE OVERLAYS FOUND (2026-12-16, Fuad: "it's deprived of insights… soundtracks linked, or
+  // what I was listening to after I watched or played something"). A mark says something happened;
+  // these say what it did to the listening. One sentence per overlay, counted from the same rows
+  // the marks are drawn from, so a claim can never outrun what is on the grid.
+  //   gigs    — acts with enough plays either side of the show to tell (10+, window closed): how
+  //             many got more plays the month after than the month before; how many were seen
+  //             before they were ever played.
+  //   culture — entries with a soundtrack that has been played: first played after watching, or
+  //             already in rotation; and how many more were scored by someone in the library.
+  const overlayFacts = React.useMemo(() => {
+    const out = {};
+    if (markGigs) {
+      let m = 0, up = 0, pre = 0;
+      for (const g of gigDays.values()) for (const a of g.acts) {
+        if (a.preFan) pre++;
+        if (a.b30 === undefined || a.wo || a.b30 + a.a30 < 10) continue;
+        m++; if (a.a30 > a.b30) up++;
+      }
+      out.gig = { m, up, pre };
+    }
+    if (markCult && cultData && cultData.sc) {
+      let n = 0, after = 0, soon = 0, before = 0, un = 0;
+      for (const it of cultData.items) {
+        const e = cultData.sc[it[4]]; if (!e) continue;
+        if (!e.p) { un++; continue; }
+        n++; if (e.g === undefined) continue;
+        if (e.g >= 0) { after++; if (e.g <= 30) soon++; } else before++;
+      }
+      out.cult = { n, after, soon, before, un };
+    }
+    return out;
+  }, [markGigs, markCult, gigDays, cultData]);
+  // the year box follows the pointer's column and must not outlive it: a scroll, or a tap anywhere
+  // off the column on a touch screen (where nothing ever "leaves"), puts it away
+  React.useEffect(() => {
+    if (!mixHover) return;
+    const off = (e) => { if (e.type === "pointerdown" && e.target && e.target.closest && e.target.closest(".tl-yr")) return; setMixHover(null); };
+    window.addEventListener("scroll", off, true); window.addEventListener("pointerdown", off, true);
+    return () => { window.removeEventListener("scroll", off, true); window.removeEventListener("pointerdown", off, true); };
+  }, [!!mixHover]);
 
   // audit B2 2026-09-22 (4.4): calendar.js was injected with no onerror, so a 404 left this view
   // on "loading the calendar…" forever. ensureShard settles either way and calGone turns the
@@ -1051,14 +1098,43 @@ function CalendarView({ go, seed }) {
   // ── overlay helpers ──
   const CULT_VERB = ["watched", "watched", "played", "read"];
   const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const span3 = (days) => { const n = Math.abs(days); return n < 60 ? n + " days" : n < 730 ? Math.round(n / 30.4) + " months" : (n / 365.25).toFixed(n < 3650 ? 1 : 0).replace(/\.0$/, "") + " years"; };
+  // an entry's soundtrack, as one clause: who, how much, and WHEN against the day it was watched
+  const scLine = (e, verb) => {
+    if (!e) return null;
+    if (!e.p) return "scored by " + e.a + ", " + fmt(e.ap) + " plays in your library — this soundtrack " + (e.sp ? "only " + (e.sp === 1 ? "once" : "twice") : "never") + " among them";
+    const head = "its soundtrack, " + e.a + ": " + fmt(e.p) + " plays";
+    if (e.g === undefined) return head;
+    if (e.g < -30) return head + " — first played " + span3(e.g) + " before you " + verb + " it";
+    if (e.g < 0) return head + " — already playing it the month before (" + e.b + ")";
+    if (e.g <= 30) return head + " — first played " + (e.g === 0 ? "the same day" : e.g === 1 ? "the next day" : e.g + " days later") + ", " + e.f + " in the month after";
+    return head + " — first played " + span3(e.g) + " later";
+  };
+  // what was playing that day and the two after: [total, artist, plays, firstHeard, …]
+  const thenRows = (iso) => { const t = cultData && cultData.then && cultData.then[iso]; if (!t) return null; const r = []; for (let i = 1; i < t.length; i += 3) r.push({ name: t[i], n: t[i + 1], fresh: !!t[i + 2] }); return r; };
+  // one act's show, as a clause: plays the month before → after, and what of the set was known
+  const gigLine = (a) => {
+    const bits = [];
+    if (a.b30 !== undefined && (a.b30 + a.a30 > 0 || a.plays > 0)) bits.push(a.wo ? a.b30 + " plays the month before, " + a.a30 + " since" : a.b30 + " plays the month before → " + a.a30 + " the month after");
+    if (a.songCount && a.knownCount) bits.push("knew " + a.knownCount + " of the " + a.songCount + " songs played");
+    if (a.preFan) bits.push("seen before you ever played them");
+    return bits.length ? bits.join(" · ") : null;
+  };
   // what the overlays have to say about one day — appended to the hover readout
   const markNote = (y, d) => {
     if (!markGigs && !markCult) return null;
     const iso = isoOf(Date.UTC(y, 0, 1) + d * 86400e3), g = markGigs ? gigDays.get(iso) : null, c = markCult ? cultDays.get(iso) : null;
     if (!g && !c) return null;
     return <>
-      {g ? <span className="tl-note-gig"> · saw {g.acts.slice(0, 2).map(a => a.artist).join(", ")}{g.acts.length > 2 ? " +" + (g.acts.length - 2) : ""}{g.venues[0] ? " at " + g.venues[0] : ""}</span> : null}
-      {c ? <span className="tl-note-cult"> · {CULT_VERB[c[0][1]]} {c[0][2]}{c.length > 1 ? " +" + (c.length - 1) : ""}</span> : null}
+      {g ? <span className="tl-note-gig"> · saw {g.acts.slice(0, 2).map(a => a.artist).join(", ")}{g.acts.length > 2 ? " +" + (g.acts.length - 2) : ""}{g.venues[0] ? " at " + g.venues[0] : ""}
+        {(() => { const a = g.acts.find(x => x.b30 !== undefined && x.b30 + x.a30 >= 5); return a ? <i> — {a.artist}: {a.b30} plays the month before, {a.a30} {a.wo ? "since" : "after"}</i> : null; })()}</span> : null}
+      {c ? <span className="tl-note-cult"> · {CULT_VERB[c[0][1]]} {c[0][2]}{c.length > 1 ? " +" + (c.length - 1) : ""}
+        {(() => {
+          const hit = c.find(it => cultData.sc && cultData.sc[it[4]] && cultData.sc[it[4]].p);
+          if (hit) return <i> — {c.length > 1 ? hit[2] + ": " : ""}{scLine(cultData.sc[hit[4]], CULT_VERB[hit[1]])}</i>;
+          const t = thenRows(iso);
+          return t ? <i> — then mostly {t.slice(0, 2).map(r => r.name + (r.fresh ? " (first heard)" : "")).join(", ")}</i> : null;
+        })()}</span> : null}
     </>;
   };
   // gigs and Culture entries inside a [startMs, endMs] window, in date order — the popup's list
@@ -1215,9 +1291,30 @@ function CalendarView({ go, seed }) {
                 </button>
               );
             })}
+            {overlayFacts.cult && overlayFacts.cult.n ? (
+              <button className="tl-pill" data-sm="true" data-on={cultScore} style={{ "--th": "var(--acc-h)" }} onClick={() => setCultScore(v => !v)}
+                title="only the entries whose soundtrack you have played">
+                <span className="tl-dot tl-dot-s" />soundtrack played<span className="tl-n">{overlayFacts.cult.n}</span>
+              </button>
+            ) : null}
             {cultData.bulkDays ? <span className="tl-cap" title={fmt(cultData.bulkItems) + " entries logged on those days"}>{cultData.bulkDays} backlog-logging days left unmarked</span> : null}
           </div>
         )}
+        {/* what the overlays found — one sentence each, counted from the rows the marks are drawn from */}
+        {overlayFacts.gig && overlayFacts.gig.m >= 5 ? (
+          <p className="tl-claim"><span className="tl-ring" />
+            After <b>{overlayFacts.gig.up}</b> of the <b>{overlayFacts.gig.m}</b> shows where the plays are there to tell, the act got more of them in the month after than the month before
+            {overlayFacts.gig.pre ? <> — and <b>{overlayFacts.gig.pre}</b> {overlayFacts.gig.pre === 1 ? "act was" : "acts were"} seen before you had ever played them</> : null}.
+          </p>
+        ) : null}
+        {overlayFacts.cult && overlayFacts.cult.n ? (
+          <p className="tl-claim"><span className="tl-dot tl-dot-s" />
+            <b>{overlayFacts.cult.n}</b> of these have a soundtrack you have played: <b>{overlayFacts.cult.after}</b> you first played after watching
+            {overlayFacts.cult.soon ? <> (<b>{overlayFacts.cult.soon}</b> within a month)</> : null}, <b>{overlayFacts.cult.before}</b> were already in rotation
+            {overlayFacts.cult.un ? <>. Another <b>{overlayFacts.cult.un}</b> were scored by someone in your library, the soundtrack itself barely or never played</> : null}.
+            <span className="tl-claim-x"> Hover a dot for what you played in the days after.</span>
+          </p>
+        ) : null}
       </div>
 
       <div className="cal-detail">
@@ -1230,6 +1327,53 @@ function CalendarView({ go, seed }) {
               <span className="r-coarse">tap a day to read it — and to open the {gran} overview below…</span>
             </span>}
       </div>
+
+      {/* THE YEAR BOX (2026-12-16, Fuad: "a hover popup when hovered over the vertical bar showing
+          the breakdown of genres or themes"). The column says a year's mix in 77 pixels; the box
+          says it in words and numbers: who led, who moved most against the year before, then every
+          block with its share and its change. Fixed-positioned beside the column, pointer-events
+          none, so it can never sit between the pointer and the thing it describes. */}
+      {mixHover && mixW ? (() => {
+        const y = mixHover.y, src = themeOn ? TH.yearMix : G.yearFam, rows = src[y]; if (!rows) return null;
+        const prev = src[y - 1], sum = (a) => a.reduce((t, r) => t + r[1], 0) || 1;
+        const den = themeOn ? (TH.yearRead[y] || 1) : sum(rows), pden = prev ? (themeOn ? (TH.yearRead[y - 1] || 1) : sum(prev)) : 0, pm = new Map(prev || []);
+        const list = rows.map(([i, n]) => {
+          const F = themeOn ? { family: TH.names[i], hue: TH.hueOf(i) } : (famBy.get(i) || {});
+          return { i, n, pct: n / den * 100, d: prev ? n / den * 100 - (pm.get(i) || 0) / pden * 100 : null, name: F.family || "?", hue: F.hue != null ? F.hue : 265, grey: !!F.grey };
+        });
+        const lead = list[0], moved = prev ? list.slice().sort((a, b) => b.d - a.d) : [], up = moved[0], dn = moved[moved.length - 1];
+        const vw = window.innerWidth, vh = window.innerHeight, small = vw < 700, BW = Math.min(344, vw - 16);
+        const cur = themeOn ? gTheme : gFam, top = list.slice(0, small ? 7 : 10), mx = top[0].pct || 1;
+        // the box is about 170px of text plus 21 per row; the bottom dock (scrubber, and on a phone the
+        // peeked popup) takes the last 110 / 200px of the screen
+        const left = Math.max(8, Math.min(mixHover.left - BW - 14, vw - BW - 8)), topPx = Math.max(64, Math.min(mixHover.top - 24, vh - (small ? 200 : 110) - 170 - top.length * 21));
+        const pt = (v) => (v >= 10 ? Math.round(v) : v.toFixed(1));
+        return (
+          <div className="tl-yrbox" style={{ left, top: topPx, width: BW }}>
+            <div className="tl-yrbox-h">{y} · {themeOn ? "themes" : "genres"}</div>
+            <p className="tl-yrbox-c">
+              <em style={{ color: "oklch(0.84 0.12 " + lead.hue + ")" }}>{lead.name}</em> {themeOn ? "ran through" : "led with"} {pt(lead.pct)}%{themeOn ? " of the read plays" : ""}.
+              {up && up.d >= 1 ? <> <em style={{ color: "oklch(0.84 0.12 " + up.hue + ")" }}>{up.name}</em> rose most on {y - 1}, +{pt(up.d)} pts</> : null}
+              {dn && dn.d <= -1 ? <>{up && up.d >= 1 ? ";" : ""} <em style={{ color: "oklch(0.84 0.12 " + dn.hue + ")" }}>{dn.name}</em> fell {pt(-dn.d)}</> : null}
+              {(up && up.d >= 1) || (dn && dn.d <= -1) ? "." : null}
+            </p>
+            {top.map(r => (
+              <div key={r.i} className="tl-yrbox-r" data-on={cur === r.i || undefined}>
+                <span className="tl-sq" style={{ background: r.grey ? "var(--ink-faint)" : "oklch(0.70 0.14 " + r.hue + ")" }} />
+                <span className="tl-yrbox-n">{r.name}</span>
+                <span className="tl-yrbox-b"><i style={{ width: Math.max(2, r.pct / mx * 100) + "%", borderColor: "oklch(0.70 0.14 " + r.hue + ")", background: "oklch(0.70 0.14 " + r.hue + " / .12)" }} /></span>
+                <span className="tl-yrbox-p">{pt(r.pct)}%</span>
+                <span className="tl-yrbox-d" data-dir={r.d == null || Math.abs(r.d) < 0.5 ? "flat" : r.d > 0 ? "up" : "down"}>{r.d == null ? "" : Math.abs(r.d) < 0.5 ? "·" : (r.d > 0 ? "+" : "−") + pt(Math.abs(r.d))}</span>
+              </div>
+            ))}
+            <div className="tl-yrbox-f">
+              {list.length > top.length ? (list.length - top.length) + " smaller ones not listed · " : ""}
+              {themeOn ? "share of " + fmt(den) + " read plays (" + Math.round(den / (TH.yearAll[y] || 1) * 100) + "% of the year has a read) · a song carries several themes, so shares overlap"
+                : "share of " + fmt(den) + " tagged plays"}{prev ? " · change is in points on " + (y - 1) : ""}
+            </div>
+          </div>
+        );
+      })() : null}
 
       <div className="cal-heatwrap">
       <div className="cal-heatleft" style={{ minWidth: 0 }}>
@@ -1270,7 +1414,7 @@ function CalendarView({ go, seed }) {
                   return (
                     <g key={"mk" + d} pointerEvents="none">
                       {m.g ? <rect className="tl-m-gig" x={x - 0.6} y={yy - 0.6} width={cell + 1.2} height={cell + 1.2} rx={2.2} fill="none" stroke="oklch(0.92 0.17 95)" strokeWidth={1.4} /> : null}
-                      {m.c ? <circle className="tl-m-cult" cx={x + cell / 2} cy={yy + cell / 2} r={m.c > 1 ? 2.4 : 1.7} fill="oklch(0.97 0.01 90)" stroke="oklch(0.16 0.01 270)" strokeWidth={0.7} /> : null}
+                      {m.c ? <circle className="tl-m-cult" data-s={m.s ? "1" : undefined} cx={x + cell / 2} cy={yy + cell / 2} r={m.s ? 2.6 : m.c > 1 ? 2.4 : 1.7} fill={m.s ? "var(--accent)" : "oklch(0.97 0.01 90)"} stroke="oklch(0.16 0.01 270)" strokeWidth={0.7} /> : null}
                     </g>
                   );
                 }) : null}
@@ -1279,15 +1423,20 @@ function CalendarView({ go, seed }) {
                 {mixW && (themeOn ? TH.yearMix[y] : G.yearFam[y]) ? (() => {
                   const rows = themeOn ? TH.yearMix[y] : G.yearFam[y], tot = rows.reduce((a, r) => a + r[1], 0) || 1;
                   let acc = 0; const x0 = leftPad + 53 * step + 6;
-                  return rows.map(([fi, n]) => {
+                  /* the column is one hover target (a 9px strip is no target at all, so a clear
+                     rect widens it); the breakdown box reads from mixHover. Each block still
+                     takes its own click. */
+                  return <g className="tl-yr" onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMixHover({ y, left: r.left, top: r.top }); }}
+                    onPointerLeave={(e) => { if (e.pointerType !== "touch") setMixHover(null); }}>
+                    <rect className="tl-yr-hit" x={x0 - 4} y={gy} width={17} height={rowH} fill="transparent" />
+                    {rows.map(([fi, n]) => {
                     const F = themeOn ? { family: TH.names[fi], hue: TH.hueOf(fi) } : (famBy.get(fi) || {}), h = n / tot * rowH, y0 = gy + acc; acc += h;
                     const cur = themeOn ? gTheme : gFam, dim = cur != null && cur !== fi;
-                    return <rect key={fi} x={x0} y={y0} width={9} height={Math.max(0.5, h - 0.6)} rx={1}
+                    return <rect key={fi} className="tl-yr-seg" x={x0} y={y0} width={9} height={Math.max(0.5, h - 0.6)} rx={1}
                       fill={F.grey ? "var(--ink-faint)" : "oklch(0.68 0.15 " + (F.hue != null ? F.hue : 265) + ")"} opacity={dim ? 0.18 : 0.9}
-                      style={{ cursor: "pointer" }} onClick={() => { if (themeOn) setGTheme(gTheme === fi ? null : fi); else { setGSub(null); setGFam(gFam === fi ? null : fi); } }}>
-                      <title>{y + " · " + (F.family || "?") + " — " + (themeOn ? "on " + Math.round(n / (TH.yearRead[y] || 1) * 100) + "% of read plays" : Math.round(n / tot * 100) + "% of tagged plays")}</title>
-                    </rect>;
-                  });
+                      style={{ cursor: "pointer" }} onClick={() => { if (themeOn) setGTheme(gTheme === fi ? null : fi); else { setGSub(null); setGFam(gFam === fi ? null : fi); } }} />;
+                    })}
+                  </g>;
                 })() : null}
               </g>
             );
@@ -1377,12 +1526,16 @@ function CalendarView({ go, seed }) {
                                 ? <span className="cal-art" onClick={() => go("artist", a.artistId)}>{a.artist}</span> : a.artist}</React.Fragment>
                             ))}{r.gig.acts.length > 3 ? " +" + (r.gig.acts.length - 3) : ""}
                             {r.gig.venues[0] ? <em> — {r.gig.venues[0]}</em> : null}
+                            {r.gig.acts.filter(a => gigLine(a)).slice(0, 3).map(a => <span key={"x" + a.artistId} className="tl-also-x"><b>{a.artist}</b> — {gigLine(a)}</span>)}
                           </span>
                         </div>
                       ) : (
                         <a key={r.it[4] + i} className="tl-also-row" data-kind="cult" href={"/culture/#/library?open=" + encodeURIComponent(r.it[4])}>
                           <span className="tl-also-d">{dayLabel(r.date)}</span><span className="tl-dot" />
-                          <span className="tl-also-t">{r.it[2]}{r.it[3] ? <em> ({r.it[3]})</em> : null}<em> · {cultData.kinds[r.it[1]]}{r.it[5] ? " · " + r.it[5] + "/10" : ""}</em></span>
+                          <span className="tl-also-t">{r.it[2]}{r.it[3] ? <em> ({r.it[3]})</em> : null}<em> · {cultData.kinds[r.it[1]]}{r.it[5] ? " · " + r.it[5] + "/10" : ""}</em>
+                            {cultData.sc && cultData.sc[r.it[4]] ? <span className="tl-also-x" data-s={cultData.sc[r.it[4]].p ? "1" : undefined}>{scLine(cultData.sc[r.it[4]], CULT_VERB[r.it[1]])}</span> : null}
+                            {(() => { const t = thenRows(r.date); return t ? <span className="tl-also-x">that day and the two after: {t.map((x, j) => (j ? ", " : "") + x.name + " (" + x.n + (x.fresh ? ", first heard" : "") + ")").join("")}</span> : null; })()}
+                          </span>
                         </a>
                       ))}
                       {rows.length > 4 ? <button className="tl-clear" onClick={() => setAlsoAll(v => !v)}>{alsoAll ? "show fewer" : "show all " + rows.length}</button> : null}
@@ -1618,6 +1771,36 @@ function CalendarView({ go, seed }) {
         .tl-ring { width: 9px; height: 9px; border-radius: 2.5px; border: 1.5px solid oklch(0.92 0.17 95); box-sizing: border-box; flex: none; }
         .tl-dot { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.97 0.01 90); box-shadow: 0 0 0 1px oklch(0.16 0.01 270); flex: none; margin: 0 1px; }
         .tl-kinds { margin-top: 8px; }
+        .tl-dot-s { background: var(--accent); }
+        .tl-claim { margin: 10px 0 0; max-width: 760px; font-family: var(--serif); font-style: italic; font-size: 14.5px; line-height: 1.45; color: var(--ink-soft); }
+        .tl-claim b { font-style: normal; font-weight: 500; color: var(--ink); }
+        .tl-claim > .tl-ring, .tl-claim > .tl-dot { display: inline-block; vertical-align: 1px; margin-right: 8px; }
+        .tl-claim-x { font-family: var(--mono); font-style: normal; font-size: 9.5px; letter-spacing: .04em; color: var(--ink-faint); white-space: nowrap; }
+        .tl-note-gig i, .tl-note-cult i { font-style: italic; opacity: .82; }
+        .tl-also-x { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9.5px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-faint); }
+        .tl-also-x b { font-weight: 400; color: var(--ink-soft); }
+        .tl-also-x[data-s] { color: var(--accent); }
+        .tl-also-row { align-items: flex-start; }
+        .tl-also-row > .tl-ring, .tl-also-row > .tl-dot { margin-top: 5px; }
+        .tl-also-d { padding-top: 3px; }
+        /* the year box */
+        .tl-yr-seg { transition: opacity .15s; }
+        .tl-yrbox { position: fixed; z-index: 60; pointer-events: none; box-sizing: border-box; padding: 12px 14px 11px; background: var(--bg-2, var(--bg)); border: 1px solid var(--rule-2, var(--rule));
+          border-radius: 10px; box-shadow: 0 14px 40px oklch(0 0 0 / .5); }
+        .tl-yrbox-h { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+        .tl-yrbox-c { margin: 6px 0 10px; font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
+        .tl-yrbox-c em { font-style: italic; }
+        .tl-yrbox-r { display: grid; grid-template-columns: 9px minmax(0, 1.9fr) minmax(0, 1fr) 38px 34px; align-items: center; gap: 7px; height: 21px;
+          font-family: var(--mono); font-size: 10px; color: var(--ink-soft); }
+        .tl-yrbox-r[data-on] { color: var(--ink); }
+        .tl-yrbox-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tl-yrbox-b { display: block; height: 9px; }
+        .tl-yrbox-b i { display: block; height: 100%; box-sizing: border-box; border: 1px solid; border-radius: 2px; }
+        .tl-yrbox-p { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .tl-yrbox-d { text-align: right; font-size: 9px; font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+        .tl-yrbox-d[data-dir="up"] { color: oklch(0.82 0.14 150); }
+        .tl-yrbox-d[data-dir="down"] { color: oklch(0.76 0.13 25); }
+        .tl-yrbox-f { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 8.5px; line-height: 1.5; letter-spacing: .03em; color: var(--ink-faint); }
         .tl-note-gig { color: oklch(0.90 0.14 95); }
         .tl-note-cult { color: oklch(0.86 0.07 215); }
         .tl-also { margin: 12px 0 2px; padding-top: 10px; border-top: 1px solid var(--rule); }

@@ -92,7 +92,7 @@ library — hash routing (`#view/id`) in `rotation-app.jsx` with `pushState` +
 | `calendar-detail.js` | `ROTATION_CAL_DETAIL` | ~2.1 MB | first day/week/month click |
 | `calendar-lens.js` | `ROTATION_CAL_LENS` | ~310 KB | first time the Time page's Genre lens is picked |
 | `calendar-lens-theme.js` | `ROTATION_CAL_LENS_THEME` | ~420 KB | first time the Time page's Themes lens is picked |
-| `calendar-culture.js` | `ROTATION_CAL_CULTURE` | ~105 KB | first time the Time page's Culture overlay is switched on |
+| `calendar-culture.js` | `ROTATION_CAL_CULTURE` | ~195 KB | first time the Time page's Culture overlay is switched on |
 
 Every routed view is wrapped in a `<Boundary>` (rotation-core) — a crash inside one page renders
 a fallback card instead of blanking the site. Unknown hashes render a not-found card. The
@@ -1009,8 +1009,8 @@ swatch is the mark it draws.
 - **Culture** — a dot on each day Culture logged a film, series, game or book (a larger dot for
   two or more). A second row lists the four kinds; each can be switched off. From the lazy
   `calendar-culture.js`, written by the CROSS-REFERENCES block from the same Culture stores as
-  SCREEN: `{ kinds, bulkDays, bulkItems, items: [[date, kindIdx, title, year, id, rating, fav]] }`,
-  from 2010. **A day with more than six entries is not in the file**: those are sittings where a
+  SCREEN: `{ kinds, bulkDays, bulkItems, items: [[date, kindIdx, title, year, id, rating, fav]], sc, then }`,
+  from 2010. An entry with no day in its date (`2021-00-00`) is left out, like the month-only gig. **A day with more than six entries is not in the file**: those are sittings where a
   backlog was logged (199 entries on one day in 2021), not days anything was watched. 38 such
   days hold 997 entries; the page prints the count beside the kinds.
 - **Readout and popup.** The hover line adds "saw …" and "watched / played / read …", and does so
@@ -1018,9 +1018,40 @@ swatch is the mark it draws.
   the period popup lists the shows and entries inside it in date order (four at rest, the rest
   behind a toggle); a gig's acts open their artist pages, a Culture entry opens in Culture
   (`/culture/#/library?open=<id>`).
+- **What the overlays found (same day, Fuad: "it's deprived of insights… the soundtracks linked or
+  what I was listening to after I watched or played something").** A mark says something
+  happened; these say what it did to the listening.
+  - *The soundtrack of an entry* — `sc[<culture id>]`, from the SCREEN join. Played
+    (`{a, s, al, p, b, f, g}`): plays, plays in the 30 days before / after the watch date, and `g`,
+    the days from watching to the **first** soundtrack play (negative when the music came first).
+    Three plays is the line for "played" — one stray play years earlier is not a soundtrack in
+    rotation. Otherwise `{a, s, ap, sp?}`: scored by someone in the library, the soundtrack itself
+    never played, or once or twice. A day with a played soundtrack takes an **accent dot**, and
+    the kinds row has a "soundtrack played" filter.
+  - *What played after* — `then[<date>] = [plays, artist, plays, firstHeard, …]`: the three
+    most-played artists on the day of an entry and the two after; `firstHeard` marks an artist
+    whose first scrobble ever falls in that window.
+  - *The show's effect* — each `GIGS.gigs` row carries `b30` / `a30`, the act's plays in the 30
+    days either side of the show, and `wo: 1` while the after-window is still running at build
+    time. The popup adds how much of the set was already known and whether the act was seen
+    before it was ever played (fields the Gigs page already had).
+  - *One sentence per overlay* (`overlayFacts`, serif under the bar), counted from the rows the
+    marks are drawn from: how many acts got more plays the month after the show; how many
+    soundtracks were first played after watching and how many were already in rotation.
+  These appear in the hover line, as a second line under each popup row, and in the sentence.
 - **Performance.** Marks are a second pass over only the marked days (about a thousand small
   elements at most, `pointer-events: none`), keyed by year in the memoised `marks`. The cell loop
   is untouched, so with both overlays off the page renders exactly what it did before.
+
+**The year box (2026-12-16, Fuad: "a hover popup when hovered over the vertical bar showing the
+breakdown of genres or themes").** Hovering a year's mix column (tapping it, on a phone) opens a
+card beside it: one sentence — who led, who rose and who fell most against the year before — then
+up to ten blocks (seven on a phone) with a hollow bar, the share, and the change in points on the
+previous year. Themes say their share is of read plays and print that year's read coverage.
+`mixHover` holds the column's screen position; the card is `position: fixed` (the heat card
+scrolls sideways and would clip it) and `pointer-events: none`, so it cannot sit between the
+pointer and its column. It closes on leave, on scroll, and on a tap anywhere off a column. The
+column's blocks keep their click (isolate that family or theme).
 
 How it is built, for whoever adds the next lens:
 
