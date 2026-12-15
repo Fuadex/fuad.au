@@ -177,6 +177,31 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
+**Overview audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+`tools/render-audit/survey.js overview` and `overview.js` at 1440px and 344px. No page errors, failed
+requests or sideways scroll. What agrees with the data: the library totals in the stat strip; the Results
+list and its albums and songs tabs; the country, genre and year filters (rows, header and strip, row by
+row); the play button; every card against its own source (scrobbles, streak, last 72 hours, this week, on
+repeat, on this day, in season, gathering dust); every click-through; and an idle page paints nothing.
+What it found:
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | the page presents two-week-old data as now | the play data and the live sync both end 2026-12-01 (15 days before the audit) and nothing on the page carries a date. "Last 72 hours … now", "This week", "On repeat · this week" and "Streak · 51 days" are worded as the present; the live dot pulses beside the last track although nothing is playing; the calendar rail opens on December, which has one day of data; the pace line divides this year's plays by today's day-of-year (18.8k a year) instead of the days the data covers (19.6k) |
+| 2 | the Decades card is not what its caption says | "share of plays by release decade" — it is plays by the decade the ARTIST debuted (its own drill-in says "by artist debut year"). Card: 80s 15% · 90s 26% · 00s 27% · 10s 26% · 20s 5%. By album release year: 80s 2% · 90s 11% · 00s 25% · 10s 33% · 20s 29% |
+| 3 | a day, week or month pick undercounts | November 2026: header "847 plays", the month had 1,543. Week of 9 Nov: 88 against 203. Under the pick the stat strip mixes the two: avg/day 51.4 comes from the full 1,543 while plays/artist and "of plays" come from the 847 |
+| 4 | three play totals on one screen | 326,920 (Scrobbles card) · 310,899 (Results header: artists with 3+ plays) · 319,637 (dated plays — what "of plays" divides by, shown nowhere). With no filter on the strip reads "97.3% of plays"; the peak-year tooltip says 22,591 plays in 2011, the year had 22,855 |
+| 5 | "since 2006" and the Anniversary card rest on an assumed date | the first dated play is 2010-04-10; 2006-01-01 is where the build places 3,134 plays that lost their timestamps. The card reads "21 yrs in 17 days · scrobbling since 1 Jan 2006 · 21 years of this, almost to the day", and avg/day divides by the days since 2010 beside a tile that says 2006 |
+| 6 | "Blind spots" are mostly not blind | 11 of the 12 in the data have plays (up to 14); shown on the card: Primer 55, 9 plays. A listener count shows on one row of four |
+| 7 | day-based cards run on the UTC date | "On this day", "In season" and the anniversary countdown key on UTC; for a reader ahead of UTC they show the previous day until UTC catches up |
+| 8 | the place filter is not in the URL | a country pick leaves "#overview/md=country": a reload or a shared link drops it (genre, year and period survive) |
+| 9 | the taste-flow chart cannot be read closely | hovering lights the band and its legend entry but gives no year, plays or share; the 29 labels drawn inside it (band names, year axis) are 5px tall |
+| 10 | text cut off | "697 plays all-time" on the On this day card (126px of text in 92px). On a phone also the Results header ("everywhere · all genres · all years"), the pace line and a name in This week; the taste-flow card's title wraps over its buttons |
+| 11 | phone | the first screen is controls and a 310×155 map; the stat strip starts 1,900px down and the "right now" cards 2,150px down (document 3,784px). Calendar day cells are 7×22px, the year slider 4px tall, decade slivers 2–13px wide |
+| 12 | weight | opening pulls 16.4 MB of lazy files uncompressed beyond the app: media-index 7.6 (the albums and songs tabs and two strip tiles), artist-detail 3.9, calendar-detail 3.5 (read only after a day, week or month is clicked) |
+| 13 | keyboard | nothing takes focus: result rows, card rows, stat tiles, decade blocks, calendar days, map bubbles |
+| 14 | small | Back from an artist page keeps the filter but lands at the top of the page in two runs of three (the map band mounts late); the Blind spots row itself is not clickable though the "via" names in it are |
+
 **Records audit (2026-12-16) — 1–8 FIXED (Fuad: "Let's fix 1 to 8, afterwards we can look at 9 to 14"), then 10 and 12; 9, 11, 13, 14 open.** Run with
 `tools/render-audit/survey.js shelves` and `records.js` at 1440px and 344px. The page loads clean (no
 errors, failed requests or overflow); the head count, every lens's shelves, the genre order for each
@@ -259,7 +284,7 @@ The rest of the feed stays on hold.
 |---|---|
 | Phone length | ~36,900px at 344px. Row lists now fold to four on phones too (the expand option, 2026-12-16), so what is left is the charts and the prose. Whether that is a problem is a matter of taste |
 | Expanding past what the build ships | every list now opens to all the rows the payload carries (15 first contacts, 12 blind spots…). Going further — the 50th first contact — means raising the caps in `build-data.js` and weighing the payload |
-| Rendered audit of the other views | Overview, Gigs, the artist page; then Culture and Canvas. Stories, Explore and Records have had theirs (findings listed above); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
+| Rendered audit of the other views | Gigs, the artist page, Liked; then Culture and Canvas. Stories, Explore, Records and Overview have had theirs (findings listed above); the Time page has a lens walk-through (`lens.js`). `survey.js <route>` is the first pass for any of the rest |
 | Port the interaction harness | the toggle test is in (`toggles.js`). The hover-every-label / click-to-stack test that verified the theme web still lives in a session scratchpad and belongs beside it |
 | The Reading's digests | written 2026-09 from the reads of the time; each era now prints today's read share beside its margin, but the prose has not been re-read against the larger read half |
 | Offset double-scrobbles | kept out of the record books only. Folding them corpus-wide (~3,100 plays by the strict test) would lower real play counts and needs a ruling |
