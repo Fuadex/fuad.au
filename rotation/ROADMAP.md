@@ -177,7 +177,7 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
-**Overview audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+**Overview audit (2026-12-16) — 2–14 FIXED; 1 left by Fuad's word (the data is coming back).** Run with
 `tools/render-audit/survey.js overview` and `overview.js` at 1440px and 344px. No page errors, failed
 requests or sideways scroll. What agrees with the data: the library totals in the stat strip; the Results
 list and its albums and songs tabs; the country, genre and year filters (rows, header and strip, row by
@@ -187,20 +187,58 @@ What it found:
 
 | # | What | The evidence |
 |---|---|---|
-| 1 | the page presents two-week-old data as now | the play data and the live sync both end 2026-12-01 (15 days before the audit) and nothing on the page carries a date. "Last 72 hours … now", "This week", "On repeat · this week" and "Streak · 51 days" are worded as the present; the live dot pulses beside the last track although nothing is playing; the calendar rail opens on December, which has one day of data; the pace line divides this year's plays by today's day-of-year (18.8k a year) instead of the days the data covers (19.6k) |
-| 2 | the Decades card is not what its caption says | "share of plays by release decade" — it is plays by the decade the ARTIST debuted (its own drill-in says "by artist debut year"). Card: 80s 15% · 90s 26% · 00s 27% · 10s 26% · 20s 5%. By album release year: 80s 2% · 90s 11% · 00s 25% · 10s 33% · 20s 29% |
-| 3 | a day, week or month pick undercounts | November 2026: header "847 plays", the month had 1,543. Week of 9 Nov: 88 against 203. Under the pick the stat strip mixes the two: avg/day 51.4 comes from the full 1,543 while plays/artist and "of plays" come from the 847 |
-| 4 | three play totals on one screen | 326,920 (Scrobbles card) · 310,899 (Results header: artists with 3+ plays) · 319,637 (dated plays — what "of plays" divides by, shown nowhere). With no filter on the strip reads "97.3% of plays"; the peak-year tooltip says 22,591 plays in 2011, the year had 22,855 |
-| 5 | "since 2006" and the Anniversary card rest on an assumed date | the first dated play is 2010-04-10; 2006-01-01 is where the build places 3,134 plays that lost their timestamps. The card reads "21 yrs in 17 days · scrobbling since 1 Jan 2006 · 21 years of this, almost to the day", and avg/day divides by the days since 2010 beside a tile that says 2006 |
-| 6 | "Blind spots" are mostly not blind | 11 of the 12 in the data have plays (up to 14); shown on the card: Primer 55, 9 plays. A listener count shows on one row of four |
-| 7 | day-based cards run on the UTC date | "On this day", "In season" and the anniversary countdown key on UTC; for a reader ahead of UTC they show the previous day until UTC catches up |
-| 8 | the place filter is not in the URL | a country pick leaves "#overview/md=country": a reload or a shared link drops it (genre, year and period survive) |
-| 9 | the taste-flow chart cannot be read closely | hovering lights the band and its legend entry but gives no year, plays or share; the 29 labels drawn inside it (band names, year axis) are 5px tall |
-| 10 | text cut off | "697 plays all-time" on the On this day card (126px of text in 92px). On a phone also the Results header ("everywhere · all genres · all years"), the pace line and a name in This week; the taste-flow card's title wraps over its buttons |
-| 11 | phone | the first screen is controls and a 310×155 map; the stat strip starts 1,900px down and the "right now" cards 2,150px down (document 3,784px). Calendar day cells are 7×22px, the year slider 4px tall, decade slivers 2–13px wide |
-| 12 | weight | opening pulls 16.4 MB of lazy files uncompressed beyond the app: media-index 7.6 (the albums and songs tabs and two strip tiles), artist-detail 3.9, calendar-detail 3.5 (read only after a day, week or month is clicked) |
-| 13 | keyboard | nothing takes focus: result rows, card rows, stat tiles, decade blocks, calendar days, map bubbles |
-| 14 | small | Back from an artist page keeps the filter but lands at the top of the page in two runs of three (the map band mounts late); the Blind spots row itself is not clickable though the "via" names in it are |
+| 1 — left | the page presents two-week-old data as now | the play data and the live sync both end 2026-12-01 (15 days before the audit) and nothing on the page carries a date. "Last 72 hours … now", "This week", "On repeat · this week" and "Streak · 51 days" are worded as the present; the live dot pulses beside the last track although nothing is playing; the calendar rail opens on December, which has one day of data; the pace line divides this year's plays by today's day-of-year (18.8k a year) instead of the days the data covers (19.6k) |
+| 2 ✅ | the Decades card is not what its caption says | "share of plays by release decade" — it is plays by the decade the ARTIST debuted (its own drill-in says "by artist debut year"). Card: 80s 15% · 90s 26% · 00s 27% · 10s 26% · 20s 5%. By album release year: 80s 2% · 90s 11% · 00s 25% · 10s 33% · 20s 29% |
+| 3 ✅ | a day, week or month pick undercounts | November 2026: header "847 plays", the month had 1,543. Week of 9 Nov: 88 against 203. Under the pick the stat strip mixes the two: avg/day 51.4 comes from the full 1,543 while plays/artist and "of plays" come from the 847 |
+| 4 ✅ | three play totals on one screen | 326,920 (Scrobbles card) · 310,899 (Results header: artists with 3+ plays) · 319,637 (dated plays — what "of plays" divides by, shown nowhere). With no filter on the strip reads "97.3% of plays"; the peak-year tooltip says 22,591 plays in 2011, the year had 22,855 |
+| 5 ✅ | "since 2006" and the Anniversary card rest on an assumed date | the first dated play is 2010-04-10; 2006-01-01 is where the build places 3,134 plays that lost their timestamps. The card reads "21 yrs in 17 days · scrobbling since 1 Jan 2006 · 21 years of this, almost to the day", and avg/day divides by the days since 2010 beside a tile that says 2006 |
+| 6 ✅ | "Blind spots" are mostly not blind | 11 of the 12 in the data have plays (up to 14); shown on the card: Primer 55, 9 plays. A listener count shows on one row of four |
+| 7 ✅ | day-based cards run on the UTC date | "On this day", "In season" and the anniversary countdown key on UTC; for a reader ahead of UTC they show the previous day until UTC catches up |
+| 8 ✅ | the place filter is not in the URL | a country pick leaves "#overview/md=country": a reload or a shared link drops it (genre, year and period survive) |
+| 9 ✅ | the taste-flow chart cannot be read closely | hovering lights the band and its legend entry but gives no year, plays or share; the 29 labels drawn inside it (band names, year axis) are 5px tall |
+| 10 ✅ | text cut off | "697 plays all-time" on the On this day card (126px of text in 92px). On a phone also the Results header ("everywhere · all genres · all years"), the pace line and a name in This week; the taste-flow card's title wraps over its buttons |
+| 11 ✅ | phone | the first screen is controls and a 310×155 map; the stat strip starts 1,900px down and the "right now" cards 2,150px down (document 3,784px). Calendar day cells are 7×22px, the year slider 4px tall, decade slivers 2–13px wide |
+| 12 ✅ | weight | opening pulls 16.4 MB of lazy files uncompressed beyond the app: media-index 7.6 (the albums and songs tabs and two strip tiles), artist-detail 3.9, calendar-detail 3.5 (read only after a day, week or month is clicked) |
+| 13 ✅ | keyboard | nothing takes focus: result rows, card rows, stat tiles, decade blocks, calendar days, map bubbles |
+| 14 ✅ | small | Back from an artist page keeps the filter but lands at the top of the page in two runs of three (the map band mounts late); the Blind spots row itself is not clickable though the "via" names in it are |
+
+What was done (Fuad: "1. we can chill on this, I'll get data back · 2-7 we do, let's also do 8-14"):
+
+- **1, left** — the frozen sync is the cause and the data is coming back; nothing on the page was changed
+  for it. `overview.js` keeps printing its three freshness lines until the data is current.
+- **2** — the Decades card says what it counts: "share of plays by the decade each artist debuted", in the
+  caption, the drill-in ("26% of plays go to artists who debuted in the 1990s") and every tooltip. The
+  derivation is unchanged — it is the one the map can also publish for a filtered slice. A year in the
+  drill-in still opens Explore's release-year filter and now says so. A true release-decade card would need
+  a build-side table plus a per-slice one from the media index; not built.
+- **3** — a day, week or month pick reports the period's true plays (from the day series): November 2026 reads 1,543 (was 847), the week of 9 November 203 (was 88), and `fStats.plays` is that figure. The list still holds only the artists the calendar file keeps — each day's top few, and a few days are missing from it — so it says so under its tabs ("top 67 artists of the month listed · 847 of its 1,543 plays"), the artists tile wears a "+" (`fStats.artistsExact === false`) and plays / artist is taken over the listed artists' own plays (`fStats.listedPlays`). True per-period artist, album and song counts are not in the data; adding them is a build change.
+- **4** — "of plays" is measured against what the numerator can be: a place, genre or year slice against the
+  plays Results can hold (artists with 3+ plays), a day / week / month against all dated plays. Unfiltered
+  it reads 100%, and its tooltip gives both totals ("310,899 plays the list can hold … the library total is
+  326,920"). Unfiltered, the peak-year tile is the library's heaviest year (`R.YEARS`), not the heaviest among
+  the artists Results can list — the two named different years.
+- **5** — "since" and the Anniversary card use the first dated play (2010-04-10), not the assumed start of
+  the span the undated plays are spread across. The tile reads 2010; the card will next appear within 50
+  days of 10 April and reads "first play on record: 10 Apr 2010".
+- **6** — each Blind spots row carries your own plays ("9 plays", "never played") instead of a listener count
+  that one row in four had; the listener count moved to the tooltip.
+- **7** — the insight providers are handed the reader's wall clock (`_localNow`), so "On this day", "In
+  season", the anniversary countdown and the story of the day turn over at the reader's midnight.
+- **8** — a picked country and city are in the hash (`c=US`, `ci=US|Los Angeles`), reported by the map through `onFilter({ mode, filt, place })` and seeded back through `initFilter.place`; a reload restores the header, the list and the map's focus, alone or combined with genre, year and period.
+- **9** — hovering the taste-flow chart answers at the pointer: name · year, that year's plays and its share of the year (in bands mode, of the slice), in all four modes; on touch the first tap reads and the second drills. Text inside the chart is sized from its measured on-screen width (`labelPx`): 12–13px at both 1440 and 344 (was 5px), with labels that would collide dropped and the year axis thinned. Both are opt-in props on `StreamGraph` (rotation-journey), so the artist page draws as before.
+- **10** — "On this day" prints "851 plays" (the header could not hold "… all-time"); on a phone the pace line
+  wraps. The Results header wraps on a phone instead of ending in an ellipsis, and the taste-flow card's head wraps under its title.
+- **11** — below 760px the four "right now" cards (Scrobbles, Streak, Last 72 hours, This week) open the page;
+  the map band follows. Desktop order is unchanged. Calendar day cells are 34px tall on a phone, and the
+  Decades blocks have a floor (12px, 28px once a block holds a real share, which also gets its label). The year slider and the calendar rail's selects, toggle and title have thumb-sized hit areas. What stays small by nature: 31 day cells across a 310px row (7px each; the default week mode makes the target a week) and the decade blocks that hold under 1% of plays. Inside the map band the order is unchanged (map, flow, results, calendar, places, stats — Fuad 2026-07-18).
+- **12** — opening Overview no longer requests media-index (7.6 MB), artist-detail (3.9 MB) or calendar-detail (3.5 MB): 1.4 MB of lazy files on open, down from 16.4. media-index loads with the albums / songs pane; artist-detail with a place, genre or year filter or that pane; calendar-detail with a day, week or month pick ("loading that week…" until it lands). While artist-detail is pending the albums and songs tiles show the library totals.
+- **13** — `window.rKb(fn)` (rotation-core) gives a click-only element the button role, a tab stop and Enter /
+  Space, with one focus-ring rule for the whole app. On Overview: stat tiles, card rows, decade and year
+  blocks, the dust and blind-spot rows, "read the story", clickable insight cards, Results rows and the
+  deepest-places rows. Map bubbles and calendar days are left out on purpose (hundreds of tab stops).
+- **14** — Back returns to where the page was left: the app remembers the scroll offset per page and, on Back,
+  keeps asking for it until the page is tall enough to give it (`_restoreScroll`, rotation-app) — the
+  browser's own restoration ran before the page had rendered. This holds for every view, not only Overview.
 
 **Records audit (2026-12-16) — 1–8 FIXED (Fuad: "Let's fix 1 to 8, afterwards we can look at 9 to 14"), then 10 and 12; 9, 11, 13, 14 open.** Run with
 `tools/render-audit/survey.js shelves` and `records.js` at 1440px and 344px. The page loads clean (no

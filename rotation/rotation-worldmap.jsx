@@ -16,6 +16,23 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
   const [view, setView] = React.useState("genre");   // genre | artist
   const { fam, sub } = filt;
   React.useEffect(() => { setHi(-1); }, [fam, sub, view]);
+  // THE HOVER ANSWERS AT THE POINTER (2026-12-16, the owner's standing rule). Lighting the band and
+  // its legend entry said WHICH band but never the year, the plays or the share — the only figure
+  // was a native <title> peak line. pt = the year under the pointer and where the pointer is inside
+  // the chart well; the tip renders from it while a band is lit. A finger gets the same answer on
+  // its first tap (tapRead), and opens/drills on a second tap of the same band, like the map.
+  const [pt, setPt] = React.useState(null);   // { yi, x, y, w } — x/y/w in px inside the well
+  const wellRef = React.useRef(null);
+  const ptrKind = React.useRef("mouse");
+  const tapRead = React.useRef(null);
+  const onPoint = React.useCallback((yi, e) => {
+    if (e && e.pointerType) ptrKind.current = e.pointerType;
+    const el = wellRef.current;
+    if (yi == null || !el) { setPt(null); return; }
+    const r = el.getBoundingClientRect();
+    setPt({ yi, x: e.clientX - r.left, y: e.clientY - r.top, w: r.width });
+  }, []);
+  React.useEffect(() => { setPt(null); tapRead.current = null; }, [fam, sub, view]);
 
   // ─── SHAPE: volume ⇄ share (Fuad 2026-09-01) ────────────────────────────────────────────────
   // Same data, two readings. VOLUME is the flow as it has always drawn — one scale for every year,
@@ -60,8 +77,13 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
     };
     if (view === "artist") {   // the bands behind the current place ∩ genre slice
       const fn = sub != null ? (a => (a.sq || a.s).indexOf(sub) >= 0) : fam != null ? (a => a.fm ? a.fm.includes(fam) : a.s.some(si => R.SUBS[si] && R.SUBS[si].fam === fam)) : (() => true);
-      return artists.filter(a => a.yp && fn(a)).sort((a, b) => b.plays - a.plays).slice(0, 12)
+      const inSlice = artists.filter(a => a.yp && fn(a));
+      const out = inSlice.slice().sort((a, b) => b.plays - a.plays).slice(0, 12)
         .map(a => ({ key: a.id, name: a.name, hue: a.hue, id: a.id, vals: years.map(y => a.yp[y] || 0) })).filter(s => s.vals.some(v => v > 0));
+      // the year's plays across the WHOLE slice, not just the twelve bands drawn — the tooltip's
+      // share for a band is of everything the slice played that year
+      out.sliceTotals = years.map(y => inSlice.reduce((t, a) => t + (a.yp[y] || 0), 0));
+      return out;
     }
     if (fam != null) {
       const m = sumBy(a => (a.s.length && R.SUBS[a.s[0]] && R.SUBS[a.s[0]].fam === fam) ? a.s[0] : null);
@@ -80,18 +102,32 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
 
   // families → their subgenres → the bands within (drilling a subgenre also scopes the map to it);
   // artist ribbons open the artist
-  const onPick = (s) => {
+  const onPick = (s, i) => {
+    // a finger's first tap on a band reads it (lit + tip), the second acts — see tapRead above
+    if (ptrKind.current !== "mouse" && i != null && tapRead.current !== s.key) { tapRead.current = s.key; setHi(i); return; }
+    tapRead.current = null;
     if (view === "artist") { go && go("artist", s.id); return; }
     if (fam == null) setFilt({ fam: s.fam, sub: null });        // family → its subgenres
     else { setFilt({ fam, sub: s.sub }); setView("artist"); }   // subgenre → its bands (+ scope the map)
   };
   const famName = fam != null ? (R.FAMILIES.find(f => f.i === fam) || {}).family : null;
   const hasFlow = artists.filter(a => a.yp).length >= 2 && series.length >= 1;
+  // the tip's figures: the lit band at the pointer's year, and its share of that year — of the
+  // drawn stack for genres/subgenres (what the share view shows), of the whole slice for bands
+  const tip = (() => {
+    if (!pt || hi < 0 || !series[hi] || pt.yi == null) return null;
+    const s = series[hi], yi = pt.yi, v = s.vals[yi] || 0;
+    const tot = view === "artist" && series.sliceTotals ? series.sliceTotals[yi] : series.reduce((t, q) => t + (q.vals[yi] || 0), 0);
+    const of = view === "artist" ? "of this slice’s plays" : fam != null ? "of " + famShort(famName || "") + " plays" : "of the year’s plays";
+    return { name: s.name, year: years[yi], v, pct: tot ? Math.round(v / tot * 1000) / 10 : 0, of };
+  })();
 
   return (
     <div className="r-card" style={{ padding: "13px 16px 11px", background: "var(--bg-2)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, flexWrap: "wrap" }}>
-        <div className="r-mono" style={{ fontSize: 11, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, flex: 1, minWidth: 0 }}>
+      {/* mpf-head: at phone width the breadcrumb takes a row of its own and the two segments share
+          the next, instead of the title wrapping over the buttons (2026-12-16) */}
+      <div className="mpf-head" style={{ display: "flex", alignItems: "center", gap: "6px 10px", marginBottom: 6, flexWrap: "wrap" }}>
+        <div className="r-mono mpf-crumb" style={{ fontSize: 11, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, flex: "1 1 120px", minWidth: 0 }}>
           <span style={{ cursor: "pointer", color: fam == null ? "var(--ink)" : "var(--accent)" }} onClick={() => { setFilt({ fam: null, sub: null }); setView("genre"); }}>all genres</span>
           {fam != null && <><span style={{ margin: "0 7px", color: "var(--ink-faint)" }}>›</span><span style={{ cursor: "pointer", color: sub == null && view === "genre" ? "var(--ink)" : "var(--accent)" }} onClick={() => { setFilt({ fam, sub: null }); setView("genre"); }}>{famName}</span></>}
           {sub != null && <><span style={{ margin: "0 7px", color: "var(--ink-faint)" }}>›</span><span style={{ cursor: "pointer", color: view === "genre" ? "var(--ink)" : "var(--accent)" }} onClick={() => setView("genre")}>{R.SUBS[sub].name}</span></>}
@@ -107,7 +143,15 @@ function MapFlow({ artists, filt, setFilt, years, markYi, go }) {
         </div>
       </div>
       {hasFlow
-        ? <StreamGraph series={series} years={years} hi={hi} setHi={setHi} onPick={onPick} clickable={true} markYi={markYi} fixedH={FLOW_H} faint normT={normT} />
+        ? <div ref={wellRef} className="mpf-well" style={{ position: "relative" }}>
+            <StreamGraph series={series} years={years} hi={hi} setHi={setHi} onPick={onPick} clickable={true} markYi={markYi} fixedH={FLOW_H} faint normT={normT} labelPx={9.5} onPoint={onPoint} />
+            {/* the tip shifts left by the pointer's share of the width, so it can never leave the
+                well on either side; it sits above the pointer, or below it near the top edge */}
+            {tip && <div className="mpf-tip" style={{ left: pt.x, top: pt.y,
+              transform: `translate(${-Math.round(pt.x / Math.max(1, pt.w) * 100)}%, ${pt.y < 70 ? "16px" : "calc(-100% - 12px)"})` }}>
+              <b>{tip.name}</b> · {tip.year}<br />{fmt(tip.v)} plays · {tip.pct}% {tip.of}
+            </div>}
+          </div>
         : <div style={{ padding: 18, minHeight: 224, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ink-faint)", fontFamily: "var(--mono)", fontSize: 11 }}>not enough placed artists here for a flow.</div>}
       {hasFlow && <>
         {/* Legend well. The FLOOR (46px) is the 2026-07-05 rule: fewer series must not shrink the
@@ -148,13 +192,17 @@ function MapView({ go, embedded, extYear, onYear, calPeriod, onStats, calSlot, s
   const cityPts = G.cityPoints || [];
   const geoYears = G.geoYears || [];
   const FAMHUE = React.useMemo(() => { const m = {}; R.FAMILIES.forEach(f => m[f.i] = f.hue); return m; }, [R]);
-  const _if = initFilter || {};   // seeded from the Overview hash (genre + mode); place-select is transient
+  const _if = initFilter || {};   // seeded from the Overview hash (genre + mode + place)
+  // THE PLACE ROUND-TRIPS TOO (2026-12-16): a picked country or city used to be transient, so a
+  // reload or a shared link silently dropped it while keeping the genre. _ip = {c, ci} from the
+  // hash: c = the focused country's code, ci = "CODE|City" for a picked city.
+  const _ip = _if.place || {};
 
   const [world, setWorld] = React.useState(window.ROTATION_WORLD || null);
   const [worldGone, setWorldGone] = React.useState(false);   // world-map.js settled with no data (audit B2 2026-09-22)
   const [mode, setMode] = React.useState(_if.mode || "country");   // countries are the default lens (Fuad, 2026-07-16)
   const [colorBy, setColorBy] = React.useState("dominant"); // dominant | top
-  const [focus, setFocus] = React.useState(null);
+  const [focus, setFocus] = React.useState(_ip.c || null);
   const [yearIdx, setYearIdx] = React.useState(null);       // null = all-time
   // the Overview calendar rail scrubs the map's year from outside. Deliberately does NOT call
   // onYear: this is the inbound half of the sync, and echoing it back would loop.
@@ -173,11 +221,13 @@ function MapView({ go, embedded, extYear, onYear, calPeriod, onStats, calSlot, s
   }, [onYear, geoYears]);
   const [playing, setPlaying] = React.useState(false);
   const [hi, setHi] = React.useState(null);
-  const [sel, setSel] = React.useState(null);
+  const [sel, setSel] = React.useState(_ip.ci ? { kind: "city", key: _ip.ci } : _ip.c ? { kind: "country", key: _ip.c } : null);
   const [pane, setPane] = React.useState("artists");
   const [filt, setFilt] = React.useState(_if.filt || { fam: null, sub: null }); // genre pivot: size every place by this genre
-  // report the serializable filter (genre + mode) up so the Overview can put it in the URL
-  React.useEffect(() => { if (onFilter) onFilter({ mode, filt }); }, [mode, filt]);
+  // report the serializable filter (genre + mode + place) up so the Overview can put it in the URL
+  React.useEffect(() => {
+    if (onFilter) onFilter({ mode, filt, place: (focus || (sel && sel.kind === "city")) ? { c: focus || null, ci: sel && sel.kind === "city" ? sel.key : null } : null });
+  }, [mode, filt, focus, sel]);
   // The results count is no longer chosen by hand (Fuad 2026-09-13: the 10/50 segment is gone). It
   // is set once from the viewport, because the right number is a function of how much room the page
   // has: a phone buries everything under the results, a 2k display leaves the band looking empty.
@@ -224,7 +274,13 @@ function MapView({ go, embedded, extYear, onYear, calPeriod, onStats, calSlot, s
   // media index loaded here explicitly (covers were hit-or-miss before) + an ALBUM cover map —
   // album tiles had no cover source at all (Fuad 2026-07-14)
   const [mediaReady2, setMediaReady2] = React.useState(!!window.ROTATION_MEDIA);
-  React.useEffect(() => window.ensureShard("media-index.js", "ROTATION_MEDIA", () => setMediaReady2(true)), []);   // audit B2 2026-09-22 — one tag, shared with every other media-index site
+  // ON THE ALBUMS/SONGS PANE, NOT AT MOUNT (2026-12-16): the only thing this 7.6 MB file feeds in
+  // the band is cover art on the albums and songs rows — the artists list the page opens on never
+  // reads it, yet it was fetched on every visit to Overview. The pane buttons call ensureMediaHere;
+  // rows render on generated covers for the moment it takes to land, then pick up the real ones.
+  const ensureMediaHere = React.useCallback(() => {
+    if (!window.ROTATION_MEDIA) window.ensureShard("media-index.js", "ROTATION_MEDIA", () => setMediaReady2(true));   // audit B2 2026-09-22 — one tag, shared with every other media-index site
+  }, []);
   const songAlbumCover = React.useMemo(() => {
     const M = window.ROTATION_MEDIA; if (!M || !M.tracks || !M.albums || !M.artists) return {};
     const out = {};
@@ -322,22 +378,38 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
   // long-tail tracks/albums, so the results work without picking a place. audit B2 2026-09-22:
   // ensureShard also closes the hole where an EXISTING tag got no listener at all — the second
   // caller (the pane button after the idle prefetch) then waited on an event already fired.
-  const ensureADetail = () => { window.ensureShard("artist-detail.js", "ROTATION_ADETAIL", () => setADetail(window.ROTATION_ADETAIL || null)); };
-  // AT IDLE, NOT AT MOUNT (2026-09-21, audit A3, amended at QC): the audit prescribed deleting
-  // this fetch outright, but resultMedia reads adetail for TAIL artists' albums/songs — without
-  // it the strip's filtered media counts silently undercount until the pane button loads the
-  // file. So the 1.71 MB gz leaves the landing critical path instead of the wire: idle-deferred,
-  // pane button still ensures on demand, SW prime covers repeat visits.
-  React.useEffect(() => { const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500)); idle(() => ensureADetail()); }, []);
+  // adSettled = artist-detail.js has landed OR failed. While it has not, a slice's album/song
+  // counts are missing every tail artist, so onStats reports them as null (pending) rather than
+  // as a short number.
+  const [adSettled, setAdSettled] = React.useState(() => !!window.ROTATION_ADETAIL);
+  const ensureADetail = () => { window.ensureShard("artist-detail.js", "ROTATION_ADETAIL", () => { setADetail(window.ROTATION_ADETAIL || null); setAdSettled(true); }); };
+  // ON DEMAND, NOT AT IDLE (2026-12-16): the 2026-09-21 idle prefetch still pulled 3.9 MB on every
+  // open of Overview, though unfiltered nothing on screen reads it — the strip shows lifetime
+  // totals while `active` is false. What it feeds is resultMedia's tail-artist albums/songs, which
+  // surface only on the albums/songs pane or as a slice's album/song tiles. So it now loads on the
+  // same trigger as artist-x below (any slice going active) and from the pane buttons.
   // artist-x on demand (audit 2026-09-22, B1): the moment a place/genre/year/period slice goes
   // active, resultMedia's albums/songs counts start being SHOWN (the Overview tiles switch off
   // their lifetime fallback) and periodPlaces starts ringing origins — both of which need the
   // kept artists' heavy fields. Until then nothing on screen depends on them, so nothing is
   // fetched. The albums/songs pane buttons ensure it too, beside ensureADetail.
   React.useEffect(() => {
-    if (axReady) return;
-    if (sel || focus || filt.fam != null || filt.sub != null || yearIdx != null || calPeriod) ensureArtistXHere();
-  }, [axReady, sel, focus, filt.fam, filt.sub, yearIdx, calPeriod, ensureArtistXHere]);
+    if (axReady && adSettled) return;
+    if (sel || focus || filt.fam != null || filt.sub != null || yearIdx != null) { if (!axReady) ensureArtistXHere(); if (!adSettled) ensureADetail(); }
+    else if (calPeriod && !axReady) ensureArtistXHere();   // a period's albums/songs come from calendar-detail, so it needs no artist-detail
+  }, [axReady, adSettled, sel, focus, filt.fam, filt.sub, yearIdx, calPeriod, ensureArtistXHere]);
+  // calendar-detail.js (3.5 MB) — read only when a day/week/month is picked. It used to be warmed
+  // at idle by the calendar rail on every visit; since 2026-12-16 it loads on the pick itself (or
+  // on a seeded period from the URL), and cdState tells the Results to say it is fetching rather
+  // than show the unfiltered list under a period header. "gone" = the file failed to load.
+  const [cdState, setCdState] = React.useState(() => window.ROTATION_CAL_DETAIL ? "ready" : "idle");
+  // The ensureShard unsubscribe is deliberately not returned as the cleanup: setCdState("loading")
+  // re-runs this effect, and unsubscribing then would drop the very listener that ends the wait.
+  React.useEffect(() => {
+    if (!calPeriod || cdState !== "idle") return;
+    setCdState("loading");
+    window.ensureShard("calendar-detail.js", "ROTATION_CAL_DETAIL", () => setCdState(window.ROTATION_CAL_DETAIL ? "ready" : "gone"));
+  }, [calPeriod, cdState]);
   const avg = React.useMemo(() => { const ks = ["energy", "valence", "acoustic", "tempo", "dance", "instr"]; return ks.map(k => R.ARTISTS.reduce((s, x) => s + x.audio[k], 0) / R.ARTISTS.length); }, []);
   React.useEffect(() => {
     if (!playing) return;
@@ -442,6 +514,13 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
   const setViewAnim = (on) => { const g = gRef.current; if (g) g.style.transition = on ? "transform .6s cubic-bezier(.3,.8,.3,1)" : "none"; };
   const frame = (bb) => { if (!bb) return; const [x0, y0, x1, y1] = bb, bw = Math.max(8, x1 - x0), bh = Math.max(8, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; const s = clamp(Math.min(W / (bw * 1.6), Hh / (bh * 1.6)), 1, FRAME_MAXZ); setViewAnim(true); setView(clampView({ s, x: W / 2 - cx * s, y: Hh / 2 - cy * s })); };
   const reset = () => { setFocus(null); setSel(null); setViewAnim(true); setView({ s: 1, x: 0, y: 0 }); };
+  // a country seeded from the URL flies in once the geometry lands, as a click on it would
+  const _seedFramed = React.useRef(false);
+  React.useEffect(() => {
+    if (_seedFramed.current || !world || !_ip.c) return;
+    _seedFramed.current = true;
+    if (world.bbox && world.bbox[_ip.c]) frame(world.bbox[_ip.c]);
+  }, [world]);
 
   // genre pivot — sum every place's plays for the selected family/subgenre (membership-based, like Explore).
   // year-aware: when a year is active we sum that year's plays (a.yp) so genre × year combine.
@@ -507,7 +586,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     if (!sel) return R.EXPLORE;
     if (sel.kind === "country") return R.EXPLORE.filter(a => a.co === sel.key);
     const [iso, city] = sel.key.split("|"); return R.EXPLORE.filter(a => a.co === iso && a.ci === city);
-  }, [sel, R, calPeriod]);
+  }, [sel, R, calPeriod, cdState]);
   const filteredArtists = React.useMemo(() => {
     let set = flowArtists;
     if (filt.fam != null || filt.sub != null) set = set.filter(matchGenre);
@@ -529,7 +608,14 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     // it costs nothing — the per-day rows were already shipping.
     const daysIn = () => {
       const k = calPeriod.key, out = [];
-      const push = (iso) => { const p = CD.day && CD.day[iso]; if (p) out.push(p); };
+      const push = (iso) => {
+        const p = CD.day && CD.day[iso]; if (p) out.push(p);
+        // per-year plays off day-series where it is loaded: calendar-detail has no record at all for
+        // some light days (four of November 2026's), so summing records alone came up short
+        const ds = DS ? DS.counts[Math.round((Date.parse(iso + "T00:00:00Z") - dsStart) / 86400e3)] : null;
+        const v = ds != null ? ds : (p ? p.t || 0 : 0);
+        if (v) { const y = +iso.slice(0, 4); byYear[y] = (byYear[y] || 0) + v; }
+      };
       if (calPeriod.gran === "day") { push(k); return out; }
       const startMs = Date.parse(k + "T00:00:00Z");
       if (calPeriod.gran === "week") { for (let i = 0; i < 7; i++) push(new Date(startMs + i * 86400e3).toISOString().slice(0, 10)); return out; }
@@ -537,6 +623,8 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
       for (let d = 1; d <= dim; d++) push(`${k}-${String(d).padStart(2, "0")}`);
       return out;
     };
+    const byYear = {};   // year -> plays of the period's days in it (the true day totals, not the listed rows)
+    const DS = window.ROTATION_DAYS, dsStart = DS ? Date.parse(DS.start + "T00:00:00Z") : 0;
     const entries = daysIn();
     const P = entries.length ? mergeBreakdowns(entries)
       : (CD[calPeriod.gran] && CD[calPeriod.gran][calPeriod.key]);   // fall back to the stored record
@@ -551,8 +639,17 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     const arts = (P.a || []).map(([ni, p]) => { const name = NM[ni]; const id = (R.idForName && R.idForName(name)) || R.slug(name); const rec = R.byId[id] || (R.expById && R.expById[id]); return { a: { ...(rec || {}), id, name, hue: rec ? rec.hue : 210 }, p }; });
     const albums = (P.al || []).map(([ti, ai, p]) => { const artist = NM[ai]; const id = (R.idForName && R.idForName(artist)) || R.slug(artist); return { title: NM[ti], artist, aid: id, plays: p }; });
     const songs = (P.s || []).map(([ti, ai, p]) => { const artist = NM[ai]; const id = (R.idForName && R.idForName(artist)) || R.slug(artist); return { title: NM[ti], artist, aid: id, plays: p }; });
-    return { arts, albums, songs, label: calPeriod.key + (calPeriod.gran === "week" ? " (week)" : "") };
-  }, [calPeriod, R]);
+    // t = the period's TRUE play count (2026-12-16). Each day record stores its full total `t` but
+    // only its top ~6 artists, so summing the listed rows gave 847 for a month of 1,543 plays and
+    // every tile built on that sum undercounted. The listed rows stay a sample of the period, said
+    // as such beside the list; t is what the header and the strip report.
+    const listedPlays = arts.reduce((s, e) => s + e.p, 0);
+    const stored = CD[calPeriod.gran] && CD[calPeriod.gran][calPeriod.key];
+    const yrSum = Object.values(byYear).reduce((a, b) => a + b, 0);
+    const t = (DS && yrSum) || (stored && stored.t) || P.t || listedPlays;   // day-series first: it is what avg/day divides
+    if (!yrSum && t) byYear[+calPeriod.key.slice(0, 4)] = t;
+    return { arts, albums, songs, t, listedPlays, byYear, label: calPeriod.key + (calPeriod.gran === "week" ? " (week)" : "") };
+  }, [calPeriod, R, cdState]);   // cdState: the detail file now loads on the pick, so the memo must re-run when it lands
   // period rows filtered through whatever ELSE is active (Fuad 2026-08-22: "not possible to
   // filter by both calendar and country or subgenre" — the period used to REPLACE the other
   // filters). calendar-detail rows are just artist names, so membership is proven against the
@@ -623,21 +720,37 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     // than being re-derived from filteredArtists alongside it. They used to be computed twice,
     // which was fine only for as long as the two derivations agreed. This also lets the strip
     // show a share stat that is honestly "the artists you are looking at right now".
-    const plays = resultArtists.reduce((s, e) => s + e.p, 0);
+    // Still waiting for calendar-detail under a period pick: report nothing rather than the
+    // unfiltered totals for a beat, which made the strip jump lifetime -> period (2026-12-16).
+    if (calPeriod && !periodData && cdState !== "gone") return;
+    const listedPlays = resultArtists.reduce((s, e) => s + e.p, 0);
+    // A WHOLE PERIOD (no place/genre on top) reports its true day totals, not the listed rows'
+    // sum (2026-12-16) — see periodData.t. Under period + place/genre the true count is not in
+    // the data (calendar-detail keeps each day's top artists only), so the listed sum stands and
+    // the payload says so through artistsExact:false.
+    const periodWhole = !!(periodData && !sel && filt.fam == null && filt.sub == null);
+    const plays = periodWhole ? periodData.t : listedPlays;
     const artists = resultArtists.length;
+    const artistsExact = !periodData;   // under a period the artist (and album/song) counts are the listed top rows only
     // ALBUMS AND SONGS RIDE ALONG (Fuad 2026-09-21: "Overall it'd be better if we had numbers
     // updating with filters"). The Overview's catalogue tiles were lifetime-frozen because nothing
     // handed them a filtered count — but resultMedia is exactly that count, already built for the
     // Results pane's own "N of M" footer, so this is two array lengths rather than new plumbing.
     // They are the rows RESULTS SHOWS, not a distinct-media recount of the slice: off a period
     // they come from calendar-detail, otherwise from each of the top 160 artists' own top lists.
-    const albums = resultMedia.albums.length, songs = resultMedia.songs.length;
+    // null while artist-detail.js is still on its way under a slice: the tail artists' albums and
+    // songs are not in resultMedia yet, and a short number would read as the answer (2026-12-16).
+    const mediaPending = !periodData && !adSettled;
+    const albums = mediaPending ? null : resultMedia.albums.length, songs = mediaPending ? null : resultMedia.songs.length;
     // Seen-live plays inside the same rows (Fuad 2026-08-22: the Overview % should follow the
     // filter). Resolved through R.byId — seenLive ships only on kept core records, so rest rows
     // count 0 exactly as the lifetime stat counts them.
-    const livePlays = resultArtists.reduce((s, e) => {
+    const liveListed = resultArtists.reduce((s, e) => {
       const core = e.a && R.byId[e.a.id]; return s + (core && core.seenLive ? e.p : 0);
     }, 0);
+    // Over a whole period the listed rows are a sample of `plays`, so their seen-live share is
+    // carried onto the true total; otherwise seen-live % would shrink by the unlisted plays.
+    const livePlays = periodWhole && listedPlays ? Math.round(liveListed / listedPlays * plays) : liveListed;
     // Debut-year histogram over the same rows, so the Decades card can follow the filter. A year
     // histogram rather than a decade one because Decades drills down to single years when you click
     // a bar, and ~120 year buckets is small enough to hand over on every filter change where the
@@ -699,6 +812,8 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
       if (timeWindow) { for (const y of timeWindow) { const v = yp[y]; if (v) yrAgg[y] = (yrAgg[y] || 0) + v; } }
       else { for (const y in yp) yrAgg[y] = (yrAgg[y] || 0) + yp[y]; }
     }
+    // a whole period knows its exact per-year plays from the day records themselves
+    if (periodWhole) { for (const y in yrAgg) delete yrAgg[y]; for (const y in periodData.byYear) yrAgg[y] = periodData.byYear[y]; }
     let peakYear = null, sinceYear = null;
     for (const y in yrAgg) {
       const v = yrAgg[y], yn = +y;
@@ -708,16 +823,16 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     const active = !!(sel || focus || filt.fam != null || filt.sub != null || yearIdx != null || periodData);
     // Report even when nothing is filtered: `active:false` keeps every existing consumer on its
     // lifetime branch (they all gate on .active), while still publishing the Results totals.
-    if (!active) { onStats({ active: false, plays, artists, albums, songs, debutYears, livePlays, sndValence, sndPlays, rdsValence, rdsPlays, peakYear, sinceYear }); return; }
+    if (!active) { onStats({ active: false, plays, artists, artistsExact, listedPlays, albums, songs, debutYears, livePlays, sndValence, sndPlays, rdsValence, rdsPlays, peakYear, sinceYear }); return; }
     const avgSec = (R.TOTALS && R.TOTALS.avgTrackSec) || 216;
     // `slice` = a place/genre filter is active (not just a year/period). The Overview stat strip uses
     // it to decide whether to size avg/day from this (EXPLORE-scoped) count or from the exact day-series
     // total (which is right for a pure time filter). periodData is a time filter → slice:false.
-    if (periodData) { onStats({ active: true, slice: false, plays, artists, albums, songs, debutYears, livePlays, sndValence, sndPlays, rdsValence, rdsPlays, peakYear, sinceYear, hours: Math.round(plays * avgSec / 3600), label: [periodData.label, sel ? selName : null, filt.sub != null ? R.SUBS[filt.sub].name : filt.fam != null ? famShort(R.FAMILIES[filt.fam].family) : null].filter(Boolean).join(" · ") }); return; }
+    if (periodData) { onStats({ active: true, slice: false, plays, artists, artistsExact, listedPlays, albums, songs, debutYears, livePlays, sndValence, sndPlays, rdsValence, rdsPlays, peakYear, sinceYear, hours: Math.round(plays * avgSec / 3600), label: [periodData.label, sel ? selName : null, filt.sub != null ? R.SUBS[filt.sub].name : filt.fam != null ? famShort(R.FAMILIES[filt.fam].family) : null].filter(Boolean).join(" · ") }); return; }
     const yr = yearIdx != null ? geoYears[yearIdx] : null;
     const slice = !!(sel || focus || filt.fam != null || filt.sub != null);
-    onStats({ active: true, slice, plays, artists, albums, songs, debutYears, livePlays, sndValence, sndPlays, rdsValence, rdsPlays, peakYear, sinceYear, hours: Math.round(plays * avgSec / 3600), label: [sel ? selName : null, filt.sub != null ? R.SUBS[filt.sub].name : filt.fam != null ? famShort(R.FAMILIES[filt.fam].family) : null, yr].filter(Boolean).join(" · ") || "filtered" });
-  }, [resultArtists, resultMedia, filteredArtists, yearIdx, periodData, sel, focus, filt, onStats]);
+    onStats({ active: true, slice, plays, artists, artistsExact, listedPlays, albums, songs, debutYears, livePlays, sndValence, sndPlays, rdsValence, rdsPlays, peakYear, sinceYear, hours: Math.round(plays * avgSec / 3600), label: [sel ? selName : null, filt.sub != null ? R.SUBS[filt.sub].name : filt.fam != null ? famShort(R.FAMILIES[filt.fam].family) : null, yr].filter(Boolean).join(" · ") || "filtered" });
+  }, [resultArtists, resultMedia, filteredArtists, yearIdx, periodData, sel, focus, filt, onStats, adSettled, cdState, calPeriod]);
   // calendar-period → the places its top artists come from. calendar-detail only stores the
   // top 5-6 artists per day/week, so a full dot re-weight would be dishonest — instead we
   // RING those artists' origins and dim the rest ("where that day's music came from").
@@ -846,7 +961,10 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
   const resParts = periodData   // a period COMPOSES with place/genre, so the caption names every active axis
     ? ["on " + periodData.label, sel ? (selFlag + " " + selName) : null, resGName].filter(Boolean)
     : [sel ? (selFlag + " " + selName) : "everywhere", resGName || "all genres", yearIdx != null ? geoYears[yearIdx] : "all years"];
-  const resTotalPlays = resultArtists.reduce((s, e) => s + e.p, 0);
+  const resListedPlays = resultArtists.reduce((s, e) => s + e.p, 0);
+  // a whole day/week/month pick shows its true plays (periodData.t), the same figure onStats reports
+  const resPeriodWhole = !!(periodData && !sel && filt.fam == null && filt.sub == null);
+  const resTotalPlays = resPeriodWhole ? periodData.t : resListedPlays;
   const resEyebrow = periodData ? "on this " + calPeriod.gran : "results";
 
   return (
@@ -1008,7 +1126,8 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
             <div key={(t.code || t.city) + i} className="map-listrow"
               data-on={(sel && sel.key === (t.code ? t.code : t.country + "|" + t.city)) || undefined}
               onMouseEnter={() => setHi(t.code ? t.code : "c" + cityPts.filter(c => !focus || c.country === focus).indexOf(t))} onMouseLeave={() => setHi(null)}
-              onClick={() => { if (t.code) openBubble({ kind: "country", c: t }); else { setSel({ kind: "city", key: t.country + "|" + t.city }); setPane("artists"); } }}>
+              onClick={() => { if (t.code) openBubble({ kind: "country", c: t }); else { setSel({ kind: "city", key: t.country + "|" + t.city }); setPane("artists"); } }}
+              {...window.rKb(() => { if (t.code) openBubble({ kind: "country", c: t }); else { setSel({ kind: "city", key: t.country + "|" + t.city }); setPane("artists"); } })}>
               <span className="map-sw" style={{ width: 11, height: 11, borderRadius: 3, "--sw": placeHue(t), flex: "none" }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.flag} {t.code ? t.name : t.city} <span className="r-mono" style={{ fontSize: 9, color: "var(--ink-faint)" }}>· {t.artists}a</span></div>
@@ -1037,7 +1156,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
                 local pixel copy of its numbers (that copy is what kept drifting; Fuad 2026-08-24:
                 make them match by construction). */}
             <div className="r-seg r-seg-sm">
-              {[["artists", "artists"], ["albums", "albums"], ["songs", "songs"], ["dna", "dna"]].map(([k, l]) => <button key={k} data-on={pane === k} onClick={() => { setPane(k); if (k === "albums" || k === "songs") { ensureADetail(); ensureArtistXHere(); } }}>{l}</button>)}
+              {[["artists", "artists"], ["albums", "albums"], ["songs", "songs"], ["dna", "dna"]].map(([k, l]) => <button key={k} data-on={pane === k} onClick={() => { setPane(k); if (k === "albums" || k === "songs") { ensureADetail(); ensureArtistXHere(); ensureMediaHere(); } }}>{l}</button>)}
             </div>
             {/* artists list/grid: word buttons replaced with the calendar's icon toggle (Fuad 2026-08-24) */}
             {pane === "artists" && <div className="r-seg r-seg-sm cal-view-seg" title="list / grid view">
@@ -1075,7 +1194,19 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
           {/* year-slice note = footnote-grade (Fuad 2026-08-24: eyebrow collapse, two sizes only) */}
           {!periodData && yearIdx != null && (pane === "albums" || pane === "songs") && <div className="r-mono" style={{ fontSize: 8.5, color: "var(--ink-faint)", marginBottom: 8 }}>albums &amp; songs aren't split by year — showing all-time for this slice.</div>}
           <div className="mp-resbody">
-          {pane === "artists" && (resultArtists.length
+          {/* a period was picked but its detail file is still on the way (it loads on the pick
+              since 2026-12-16): say so instead of showing the unfiltered list under its header */}
+          {calPeriod && !periodData && <div style={{ color: "var(--ink-soft)", fontFamily: "var(--mono)", fontSize: 12 }}>{cdState === "gone" ? "this " + calPeriod.gran + "’s detail isn’t available right now." : "loading that " + calPeriod.gran + "…"}</div>}
+          {/* THE LIST IS A SAMPLE UNDER A PERIOD (2026-12-16): calendar-detail keeps each day's top
+              artists, albums and songs only, so the rows cannot add up to the period. The header
+              carries the true total; this line says in words how much of it the list holds. */}
+          {periodData && pane !== "dna" && (() => {
+            const n = pane === "artists" ? resultArtists.length : pane === "songs" ? resultMedia.songs.length : resultMedia.albums.length;
+            if (!n) return null;
+            return <div className="r-mono mp-listednote" style={{ fontSize: 9.5, color: "var(--ink-faint)", marginBottom: 8 }}>
+              top {fmt(n)} {pane} of the {calPeriod.gran} listed{pane === "artists" ? <> · {fmt(resListedPlays)} of {resPeriodWhole ? "its " + fmt(periodData.t) : "the " + calPeriod.gran + "’s"} plays</> : null} — the calendar keeps each day’s top {pane} only</div>;
+          })()}
+          {!(calPeriod && !periodData) && pane === "artists" && (resultArtists.length
             ? (disp === "grid"
               // r-hovgrid / r-hovtile / -art / -lbl: the accent ring the artist page puts on its
               // albums and sounds-like tiles. r-hovgrid pads top and left so the ring, drawn
@@ -1086,14 +1217,14 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
                       <span className="r-mono" style={{ position: "absolute", top: 4, left: 5, fontSize: 8.5, color: "rgba(255,255,255,.85)", textShadow: "0 1px 2px #000" }}>{String(i + 1).padStart(2, "0")}</span></div>
                     <div className="mp-covernm r-hovtile-lbl">{a.name}</div><div className="r-mono" style={{ fontSize: 8.5, color: "var(--ink-faint)" }}>{fmt(e.p)}</div></div>); })}</div>
               : <div className="cal-rows">{resultArtists.slice(0, shownN).map((e, i) => { const a = e.a, kept = !!R.byId[a.id] || !!(R.expById && R.expById[a.id]); return (
-                  <div key={a.id} className="cal-row" data-link={kept} onClick={() => kept && go("artist", a.id)}>
+                  <div key={a.id} className="cal-row" data-link={kept} onClick={() => kept && go("artist", a.id)} {...(kept ? window.rKb(() => go("artist", a.id)) : {})}>
                     <span className="cal-rk">{String(i + 1).padStart(2, "0")}</span><GenCover hue={a.hue || 210} name={a.name} size={34} radius={3} />
                     <span className="cal-nm">{a.name}</span><span className="cal-pl">{fmt(e.p)}</span></div>); })}</div>)
             : <div style={{ color: "var(--ink-soft)" }}>Nothing matches this filter.</div>)}
-          {(pane === "albums" || pane === "songs") && (() => {
+          {!(calPeriod && !periodData) && (pane === "albums" || pane === "songs") && (() => {
             const isSongs = pane === "songs";
             const rows = isSongs ? resultMedia.songs : resultMedia.albums;
-            if (!rows.length) return <div style={{ color: "var(--ink-soft)", fontFamily: "var(--mono)", fontSize: 12 }}>{adetail ? "Nothing here." : "loading…"}</div>;
+            if (!rows.length) return <div style={{ color: "var(--ink-soft)", fontFamily: "var(--mono)", fontSize: 12 }}>{(adSettled || periodData) ? "Nothing here." : "loading…"}</div>;
             const shown = rows.slice(0, shownN);
             if (resView === "grid") return (
               <div className="mp-medgrid">{shown.map((r, i) => {
@@ -1116,7 +1247,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
               const albumCover = isSongs ? (songAlbumCover[ck3] || "") : (albumCoverMap2[ck3] || "");
               const mid = R.slug(r.artist) + "~" + R.slug(r.title);
               return (
-                <div key={r.aid + "|" + r.title + i} className="cal-row" data-link={true} onClick={() => go(isSongs ? "track" : "album", mid)} title={`${r.title} →`}>
+                <div key={r.aid + "|" + r.title + i} className="cal-row" data-link={true} onClick={() => go(isSongs ? "track" : "album", mid)} {...window.rKb(() => go(isSongs ? "track" : "album", mid))} title={`${r.title} →`}>
                   <span className="cal-rk">{String(i + 1).padStart(2, "0")}</span>
                   <GenCover hue={hue} name={r.title} image={albumCover} thumb={albumCover} size={34} radius={3} />
                   <div style={{ minWidth: 0, flex: 1 }}><div className="cal-nm" style={{ fontStyle: "italic" }}>{r.title}</div><div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)" }}>{r.artist}</div></div>
@@ -1240,6 +1371,22 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
         .mp-scope-parts { font-size: 11px; color: var(--ink-soft); min-width: 0; flex: 0 1 auto;
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .mp-scope-plays { font-size: 11px; color: var(--ink-soft); flex: 0 0 auto; }
+        /* PHONE (2026-12-16 audit). The scope line is the only place the page says what is filtered,
+           and at 344px it read "everywhere · all genre…": it wraps there instead of being cut. The
+           year slider was a 4px line to hit with a thumb; the line stays 4px and the padding around
+           it is the hit area (content-box, so the track is still only the line). */
+        @media (max-width: 760px) {
+          .mp-scope { flex-wrap: wrap; row-gap: 2px; }
+          .mp-scope-parts { white-space: normal; overflow: visible; }
+          .map-slider { box-sizing: content-box; padding: 13px 0; background-clip: content-box; }
+        }
+        /* taste-flow hover tip (2026-12-16) — answers at the pointer, never takes the pointer */
+        .mpf-tip { position: absolute; z-index: 3; pointer-events: none; width: max-content; max-width: min(240px, 100%);
+          padding: 5px 8px; border-radius: 6px; font: 11px/1.45 var(--mono);
+          color: var(--ink-soft); background: var(--bg); border: 1px solid var(--rule-2); box-shadow: 0 4px 14px rgba(0,0,0,.28); }
+        .mpf-tip b { color: var(--ink); font-weight: 600; }
+        /* phone: the breadcrumb gets its own row, the two segments share the next one */
+        @media (max-width: 560px) { .mpf-head .mpf-crumb { flex-basis: 100% !important; } }   /* !important: the crumb's flex is inline */
         .mp-covergrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
         .mp-coveritem { cursor: pointer; min-width: 0; }
         .mp-coveritem[data-link="false"] { cursor: default; }

@@ -62,6 +62,31 @@ function parseHash() {
   const id = i < 0 ? null : decodeURIComponent(h.slice(i + 1));
   return { view: LEGACY[view] || view, id: id || null };
 }
+// WHERE EACH PAGE WAS LEFT (2026-12-16). The browser restores scroll on Back by itself, but it does
+// it once, at the moment of the navigation — before this app has rendered the page it is going
+// back to, and long before a page that mounts in stages (Overview's map band) has its full height.
+// Back from an artist page landed at the top two times in three. So: remember the offset when a
+// page is left (keyed by its hash), and on Back keep asking for it until the document is tall
+// enough to give it — or the reader scrolls, taps or types, in which case it is theirs.
+const _scrollMemo = new Map();
+try { if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch (e) {}
+const _restoreScroll = () => {
+  const y = _scrollMemo.get(window.location.hash || "");
+  if (y == null) return;
+  let tries = 0, stop = false;
+  const cancel = () => { stop = true; };
+  window.addEventListener("wheel", cancel, { once: true, passive: true });
+  window.addEventListener("touchstart", cancel, { once: true, passive: true });
+  window.addEventListener("keydown", cancel, { once: true });
+  const tick = () => {
+    if (stop) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, Math.min(y, Math.max(0, max)));
+    if (max >= y - 2 || ++tries > 40) return;     // there, or 3 s have gone by
+    setTimeout(tick, 80);
+  };
+  requestAnimationFrame(tick);
+};
 const routeHash = (v, id) => (v === "overview" && !id) ? "" : "#" + v + (id ? "/" + encodeURIComponent(id) : "");
 
 function RotationApp() {
@@ -109,6 +134,7 @@ function RotationApp() {
   }, []);
 
   const go = React.useCallback((view, id) => {
+    _scrollMemo.set(window.location.hash || "", window.scrollY);   // where this page is being left
     setPop(null);
     const v = LEGACY[view] || view;
     setRoute({ view: v, id: id || null });
@@ -121,7 +147,7 @@ function RotationApp() {
 
   // back/forward + manual hash edits → sync the in-memory route (pushState above doesn't fire these)
   React.useEffect(() => {
-    const onPop = () => { setPop(null); setRoute(parseHash()); };
+    const onPop = () => { setPop(null); setRoute(parseHash()); _restoreScroll(); };
     window.addEventListener("popstate", onPop);
     window.addEventListener("hashchange", onPop);
     return () => { window.removeEventListener("popstate", onPop); window.removeEventListener("hashchange", onPop); };

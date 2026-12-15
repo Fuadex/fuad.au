@@ -590,6 +590,19 @@ popover layer; tweaks drawer.
   still needs a per-day geography export.
 - **"Where to dig"** chip strip · **"Your portrait"** prose verdict.
 
+**What the 2026-12-16 audit changed on this page.** *Decades* counts plays by the decade each artist
+debuted (`INSIGHTS.ADOPTION` unfiltered, `fStats.debutYears` under a filter) and now says so everywhere;
+it never was a release-decade card. *Of plays* (`resShare`) divides a place / genre / year slice by
+`resUniverse` (the plays of `R.EXPLORE`, artists with 3+) and a calendar pick by the day series total,
+so it is 100% unfiltered. *Since* and the anniversary provider read `TOTALS.fdAnchor` (first dated
+play), never `TOTALS.since` (the assumed start of the undated span); the tile is also clamped to it,
+because the map's year aggregate includes the undated years. *Blind spots* rows print the reader's own
+plays. The insight providers get `_localNow()` — the local wall clock re-expressed as a UTC instant, so
+their `getUTC*` reads are the reader's date. Below 760px `.ov-pulseslot` takes `order: -1` and leads the
+page. Click-only rows and tiles spread `window.rKb(fn)`. `rotation-app` restores scroll on Back itself
+(`_scrollMemo`, `_restoreScroll`; `history.scrollRestoration = "manual"`).
+*Map band:* `periodData` carries the period's true plays `t` and `byYear`; `fStats` gained `artistsExact`, `listedPlays`, and `albums` / `songs` are null until artist-detail has loaded. Place rides the URL as `c` / `ci`. The three heavy shards load on first need through `ensureShard`. `StreamGraph` takes `labelPx` (minimum on-screen text size, measured) and `onPoint(yi)` (year under the pointer) — both optional.
+
 **THE STAT STRIP — every tile follows every filter (2026-09-21).** The strip is `statSlot`,
 passed into `OvMapBand` from `rotation-views1.jsx:786-866`. Ten tiles in source order: hours ·
 artists · albums · **since** · songs · seen live · avg/day · **plays / artist** · **peak year** ·

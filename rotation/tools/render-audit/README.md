@@ -36,6 +36,7 @@ node xprofile.js                           # Explore charts: hover / zoom / drag
 node records.js 1440 900 shots/rec         # Records: every control pressed, every shelf re-counted from the data
 node rprofile.js                           # Records: brush / scroll / pan / lens-switch cost; a 3rd argument injects CSS to try
 node overview.js 1440 900 shots/ov         # Overview: every filter pressed, every tile and card re-derived from the data
+                                           # (CDP_PORT=9334 node overview.js … runs it against a second browser)
 ```
 
 Stop the two background processes by the PID listening on each port — never by image name,

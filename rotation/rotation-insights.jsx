@@ -17,6 +17,13 @@ const _liveTotal = () => (window.ROTATION_LIVE && window.ROTATION_LIVE.total) ||
 // card, which now lives on the artist page (rotation-artist.jsx) and computes its own next round.
 // stable per-day jitter so evergreen cards rotate across days without flickering within a day
 const _hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0; return h; };
+// THE READER'S DATE (2026-12-16). Every provider below reads the date through getUTC*: "on this
+// day", the month "in season" stands in, the anniversary countdown, the story of the day. For a
+// reader ahead of UTC that is yesterday until UTC catches up — the card said "on this day" about
+// the day before. Rather than touch thirty getUTC* calls, the clock handed to the providers is the
+// local wall clock re-expressed as a UTC instant: its getUTC* parts ARE the local date and time.
+// It is a calendar, not a timestamp — nothing below compares it with a real instant.
+const _localNow = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds())); };
 const _dayKey = (now) => `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}`;
 const _jitter = (id, now) => (_hash(id + _dayKey(now)) % 1000) / 1000 * 0.06;
 const _id = (name) => { const R = window.ROTATION; return (name && R.idForName(name)) || R.slug(name || ""); };
@@ -33,7 +40,10 @@ const _hue = (name) => { const R = window.ROTATION, e = R.byId[_id(name)] || (R.
 const PROVIDERS = [
   // ── anniversary of your first scrobble — climbs as it nears, hidden the rest of the year ──
   (ctx) => {
-    const since = ctx.R.TOTALS.since; if (!since) return null;
+    // fdAnchor, the first DATED play — not TOTALS.since, which is the assumed start of the span the
+    // undated plays are spread over (2006-01-01). The card counted down to "21 years, almost to the
+    // day" of a day nothing is known to have happened on (2026-12-16).
+    const since = ctx.R.TOTALS.fdAnchor || ctx.R.TOTALS.since; if (!since) return null;
     const start = new Date(since + "T00:00:00Z");
     const m = start.getUTCMonth(), d = start.getUTCDate(), y0 = start.getUTCFullYear();
     const today = Date.UTC(ctx.now.getUTCFullYear(), ctx.now.getUTCMonth(), ctx.now.getUTCDate());
@@ -47,7 +57,7 @@ const PROVIDERS = [
       id: "anniv", category: "anniversary", score: 0.6 + 0.38 * (1 - days / 50), accent: true,
       label: "Anniversary", big: years + " yr" + (years !== 1 ? "s" : ""),
       bigUnit: days === 0 ? "— today" : `in ${days} day${days !== 1 ? "s" : ""}`,
-      sub: `scrobbling since ${d} ${MON[m]} ${y0}`,
+      sub: `first play on record: ${d} ${MON[m]} ${y0}`,
       note: days === 0 ? "Happy listening-day." : `${years} years of this, almost to the day.`,
     };
   },
@@ -94,7 +104,7 @@ const PROVIDERS = [
       render: (
         <div style={{ display: "grid", gap: 6, gridTemplateColumns: "minmax(0, 1fr)" }}>
           {rows.map(t => (
-            <div key={t.id} className="ov-hovrow" onClick={(e) => { e.stopPropagation(); ctx.go("artist", t.id); }}
+            <div key={t.id} className="ov-hovrow" {...window.rKb(() => ctx.go("artist", t.id))} onClick={(e) => { e.stopPropagation(); ctx.go("artist", t.id); }}
               title={`${t.name} — ${t.share}% of their plays fall in ${t.window} →`}
               style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", padding: "3px 0", borderRadius: 4, minWidth: 0 }}>
               <GenCover hue={t.hue} name={t.name} size={22} radius={2} style={{ flex: "none" }} />
@@ -182,7 +192,7 @@ const PROVIDERS = [
             // same padding/radius + bg-3 swap, so the two pulse cards read as one family.
             // .ov-hovrow (rotation-views1.jsx) IS that swap now (2026-09-19) — four rows across
             // two files were each doing it by hand in JS, which no transition could ever reach.
-            <div key={t.name + t.artist} className="ov-hovrow" onClick={(e) => { e.stopPropagation(); ctx.go("track", R.slug(t.artist) + "~" + R.slug(t.name)); }}
+            <div key={t.name + t.artist} className="ov-hovrow" {...window.rKb(() => ctx.go("track", R.slug(t.artist) + "~" + R.slug(t.name)))} onClick={(e) => { e.stopPropagation(); ctx.go("track", R.slug(t.artist) + "~" + R.slug(t.name)); }}
               style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", padding: "3px 0", borderRadius: 4, minWidth: 0 }}>
               <GenCover hue={_hue(t.artist)} name={t.artist} size={22} radius={2} style={{ flex: "none" }} />
               <div className="ov-rep-txt" style={{ flex: "1 1 0", minWidth: 0 }}>
@@ -270,7 +280,7 @@ const PROVIDERS = [
               are left, so a future third tag has to be added here deliberately rather than
               arriving and quietly growing the card again. */}
           {lines.slice(0, 2).map(l => (
-            <div key={l.tag + l.id} className="ov-hovrow" title={l.title} onClick={(e) => { e.stopPropagation(); ctx.go("artist", l.id); }}
+            <div key={l.tag + l.id} className="ov-hovrow" title={l.title} {...window.rKb(() => ctx.go("artist", l.id))} onClick={(e) => { e.stopPropagation(); ctx.go("artist", l.id); }}
               style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", padding: "2px 0", borderRadius: 4, minWidth: 0 }}>
               {/* 8px, half a step under .ov-eb: BACK at .12em has to clear a 23px column, and the
                   footnote grade puts it over. The column is what is fixed here, not the type. */}
@@ -359,7 +369,7 @@ const PROVIDERS = [
       render: (
         <div style={{ display: "grid", gap: 6, gridTemplateColumns: "minmax(0, 1fr)" }}>
           {rows.map(r => (
-            <div key={r.k} className="ov-hovrow" title={r.title} onClick={(e) => { e.stopPropagation(); r.hit(); }}
+            <div key={r.k} className="ov-hovrow" title={r.title} {...window.rKb(() => r.hit())} onClick={(e) => { e.stopPropagation(); r.hit(); }}
               style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", padding: "3px 0", borderRadius: 4, minWidth: 0 }}>
               <GenCover hue={r.hue} name={r.cover} size={22} radius={2} style={{ flex: "none" }} />
               <div style={{ flex: "1 1 0", minWidth: 0 }}>
@@ -411,7 +421,9 @@ const PROVIDERS = [
     // "Remove 'Biggest: 2024, 148 plays — Four Year Strong.' ... it blows up the height of the
     // entire row"). It was a fourth line restating a row already printed two lines above it.
     return {
-      id: "otd", category: "on-this-day", score: 0.68, label, meta: `${_fmtN(entry.total)} plays all-time`,
+      // "697 plays all-time" needed 126px in a 92px header and was cut off mid-word; the count is
+      // what matters, and the card's own title says which day it is counting (2026-12-16)
+      id: "otd", category: "on-this-day", score: 0.68, label, meta: `${_fmtN(entry.total)} plays`,
       render: (
         <div>
           {/* THREE YEARS, NOT FOUR (2026-09-19). This card won its pulse seat in wave 1 and
@@ -433,7 +445,7 @@ const PROVIDERS = [
             {/* .ov-hovrow (2026-09-19… see above): these rows were the one clickable rank on the
                 pulse row with no hover at all — every sibling module's rows ease to --bg-3. */}
             {rows.slice(0, 2).map(r => (
-              <div key={r.y} className="ov-hovrow" onClick={(e) => { e.stopPropagation(); ctx.go("artist", r.artistId); }}
+              <div key={r.y} className="ov-hovrow" {...window.rKb(() => ctx.go("artist", r.artistId))} onClick={(e) => { e.stopPropagation(); ctx.go("artist", r.artistId); }}
                 title={`${r.artist} — ${r.y}, ${_fmtN(r.plays)} plays →`}
                 style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", padding: "3px 0", borderRadius: 4, minWidth: 0 }}>
                 <GenCover hue={r.hue} name={r.artist} size={22} radius={2} style={{ flex: "none" }} />
@@ -579,7 +591,7 @@ function InsightCard({ ins, span }) {
     <div className={"r-card ov-inscard" + (ins.onClick ? " ov-stat-link" : "")}
       style={{ gridColumn: span || "span 4", padding: "8px 12px", cursor: ins.onClick ? "pointer" : "default",
         display: "flex", flexDirection: "column", minWidth: 0 }}
-      onClick={ins.onClick || undefined}>
+      onClick={ins.onClick || undefined} {...(ins.onClick ? window.rKb(ins.onClick) : {})}>
       {/* The LABEL holds the line, the meta gives way (2026-09-19). The meta already ellipsised,
           but nothing stopped it claiming its full 130px first, so in a ~185px pulse-row card a
           three-word label ("On this day") broke across two lines to make room for a footnote.
@@ -612,7 +624,7 @@ function InsightCard({ ins, span }) {
 function InsightRow({ go, n = 6, only, omit, last, span }) {
   const oKey = (only || []).join(",") + "|" + (omit || []).join(",") + "|" + (last || []).join(",");
   const picks = React.useMemo(
-    () => runInsights({ R: window.ROTATION, go, now: new Date() }, n, { only, omit, last }),
+    () => runInsights({ R: window.ROTATION, go, now: _localNow() }, n, { only, omit, last }),
     [go, n, oKey]);  // eslint-disable-line react-hooks/exhaustive-deps
   return picks.map(ins => <InsightCard key={ins.id} ins={ins} span={span} />);
 }
@@ -620,7 +632,7 @@ function InsightRow({ go, n = 6, only, omit, last, span }) {
 // storyOfDay(go) → the day's story descriptor (or null if no story data), for Overview's dedicated
 // "Story of the day" slot. Deterministic per UTC day (same _dayKey seed as the rest of the engine).
 function storyOfDay(go) {
-  try { return storyOfDayProvider({ R: window.ROTATION, go, now: new Date() }); } catch (e) { return null; }
+  try { return storyOfDayProvider({ R: window.ROTATION, go, now: _localNow() }); } catch (e) { return null; }
 }
 
 Object.assign(window, { InsightRow, runInsights, storyOfDay });

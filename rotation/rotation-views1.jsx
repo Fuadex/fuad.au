@@ -33,21 +33,9 @@ function OvCalRail({ go, onYear, onPeriod, init, extYear }) {
   // init = {year, period} restored from the URL — preselect the cell/year so the rail's highlight
   // matches the filtered map on a deep-link/refresh.
   const [selDay, setSelDay] = React.useState((init && init.period && init.period.key) || null);
-  const [detReady, setDetReady] = React.useState(!!window.ROTATION_CAL_DETAIL);
-  React.useEffect(() => {   // period → results filtering needs the detail file; fetch it lazily
-    if (window.ROTATION_CAL_DETAIL) return;
-    // AT IDLE, NOT AT MOUNT (2026-09-21, audit A3): this 1.02 MB gz fetch sat on the landing
-    // page's critical path for a file only a period pick reads. A seeded deep-link period still
-    // fetches immediately (the seed needs it to filter at all); everyone else pays after first
-    // paint. The SW prime warms it for repeat visits, so idle here is a cold-visit-only cost.
-    // audit B2 2026-09-22: ensureShard — the same canonical tag the Calendar view's ensureDetail
-    // uses, and it settles on a 404 (a period pick then simply has no detail to filter by). WHEN
-    // it fires is untouched: seeded deep-link immediately, everyone else at idle.
-    const inject = () => { window.ensureShard("calendar-detail.js", "ROTATION_CAL_DETAIL", () => setDetReady(true)); };
-    if (init && init.period) { inject(); return; }
-    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
-    idle(inject);
-  }, []);
+  // calendar-detail.js is no longer fetched here (2026-12-16). The rail warmed it at idle on every
+  // visit, 3.5 MB for a file only a period pick reads; MapView (rotation-worldmap.jsx) now ensures
+  // it when a period is actually picked or seeded from the URL, and says it is loading meanwhile.
   const [cal, setCal] = React.useState(window.ROTATION_CAL || null);
   const [calGone, setCalGone] = React.useState(false);   // calendar.js settled with no data (audit B2 2026-09-22)
   const now = new Date();
@@ -182,7 +170,7 @@ function parseOvSeed(seed) {
   const out = { year: null, period: null, filter: null };
   if (!seed) return out;
   const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  let famName = null, subName = null, mode = null;
+  let famName = null, subName = null, mode = null, pc = null, pci = null;
   for (const kv of seed.split(";")) {
     const i = kv.indexOf("="); if (i < 0) continue;
     const k = kv.slice(0, i), v = kv.slice(i + 1);
@@ -191,12 +179,16 @@ function parseOvSeed(seed) {
     else if (k === "f") famName = v;
     else if (k === "s") subName = v;
     else if (k === "md") mode = v;
+    // the picked place (2026-12-16): c = country code, ci = "CODE|City", both URL-encoded
+    else if (k === "c") { try { pc = decodeURIComponent(v) || null; } catch (e) { pc = v || null; } }
+    else if (k === "ci") { try { pci = decodeURIComponent(v) || null; } catch (e) { pci = v || null; } if (pci && pci.indexOf("|") < 1) pci = null; }
   }
   const R = window.ROTATION;
   let fam = null, sub = null;
   if (R && subName) { const si = R.SUBS.findIndex(x => norm(x.name) === norm(subName)); if (si >= 0) { sub = si; if (R.SUBS[si].fam != null) fam = R.SUBS[si].fam; } }
   if (R && famName && fam == null) { const fm = R.FAMILIES.find(f => norm(f.family) === norm(famName)); if (fm) fam = fm.i; }
-  if (fam != null || sub != null || mode) out.filter = { mode: mode || "city", filt: { fam, sub } };
+  const place = (pc || pci) ? { c: pc, ci: pci } : null;
+  if (fam != null || sub != null || mode || place) out.filter = { mode: mode || "city", filt: { fam, sub }, place };
   return out;
 }
 
@@ -292,6 +284,14 @@ function OvWeatherCard({ R, go, fStats }) {
 // so it needs the rest bundle → gated on restReady). Lifted out of OvWeatherCard into its own
 // module so it can ride the Story-of-the-day row at the Emotional-weather width (Fuad 2026-08-17).
 // The zoom state (clicked decade) lives here now, alongside the "← all decades" return chip.
+// WHAT THIS CARD COUNTS (2026-12-16). Plays by the decade each ARTIST debuted — not by the decade
+// the music came out. Its caption said "share of plays by release decade" for months while its own
+// drill-in said "by artist debut year", and the two readings are far apart: Metallica debuted in
+// 1981, so all their plays sit in the 80s here, whatever year the record is from (card: 80s 15%,
+// 2020s 5%; by album release year: 80s 2%, 2020s 29%). The derivation is deliberate and stays —
+// it is the only one the map can also publish for a filtered slice (fStats.debutYears) — so the
+// words now say exactly that, on the front, in the drill-in and in every tooltip. A release-year
+// version would need a build-side table and a per-slice one from the media index.
 function OvDecadesCard({ R, go, restReady, fStats }) {
   const [zoom, setZoom] = React.useState(null);   // clicked decade (per-year drill-down) or null
   const ad = R.INSIGHTS && R.INSIGHTS.ADOPTION;
@@ -352,10 +352,11 @@ function OvDecadesCard({ R, go, restReady, fStats }) {
               const pct = tot ? Math.round(r.plays / tot * 100) : 0;
               const hue = 60 + ((r.year - zoom) * 20);
               return (
-                <div key={r.year} title={`${r.year} · ${r.plays.toLocaleString("en-US")} plays · ${pct}% of the ${zoom}s — open in Explore`}
+                <div key={r.year} title={`${r.year} · ${r.plays.toLocaleString("en-US")} plays · ${pct}% of the ${zoom}s — artists who debuted that year · opens ${r.year}'s releases in Explore`}
                   onClick={(e) => { e.stopPropagation(); go && go("explore", "rd=" + zoom + ";ry=" + r.year); }}
+                  {...window.rKb(() => go && go("explore", "rd=" + zoom + ";ry=" + r.year))}
                   className="ov-decseg"
-                  style={{ width: w + "%", minWidth: 2, cursor: "pointer",
+                  style={{ width: w + "%", minWidth: 10, cursor: "pointer",
                     background: `oklch(${0.34 + (i % 5) * 0.05} 0.13 ${hue % 360} / 0.34)`,
                     "--sk": `oklch(${0.58 + (i % 5) * 0.04} 0.08 ${hue % 360} / 0.42)`,
                     "--skh": `oklch(${0.66 + (i % 5) * 0.04} 0.17 ${hue % 360} / 0.78)`,
@@ -367,7 +368,7 @@ function OvDecadesCard({ R, go, restReady, fStats }) {
           </div>
           {/* strip caption (footnote-grade eyebrow — Fuad 2026-08-24: eyebrow collapse, two sizes only) */}
           <div className="ov-eb" style={{ marginTop: 8, lineHeight: 1.5 }}>
-            {dec ? Math.round(dec.share * 100) + "% of plays are " + zoom + "s music" : ""} — by artist debut year · click a year to open it in Explore
+            {dec ? Math.round(dec.share * 100) + "% of plays go to artists who debuted in the " + zoom + "s" : ""} · click a year for that year's releases in Explore
           </div>
         </div>
       );
@@ -382,15 +383,18 @@ function OvDecadesCard({ R, go, restReady, fStats }) {
             const pct = Math.round(d.share * 100);
             const hue = 60 + i * 28;
             return (
-              <div key={d.decade} title={`${d.decade}s · ${d.plays.toLocaleString("en-US")} plays · ${pct}% — click to drill in`}
+              <div key={d.decade} title={`${d.decade}s · ${d.plays.toLocaleString("en-US")} plays · ${pct}% — artists who debuted then · click to drill in`}
                 onClick={(e) => { e.stopPropagation(); setZoom(d.decade); }}
+                {...window.rKb(() => setZoom(d.decade))}
                 className="ov-decseg"
-                style={{ width: w + "%", minWidth: 2, cursor: "pointer",
+                /* a floor wide enough to hit, and wide enough for its label once the block is a real share:
+                   the 2020s held 5% of plays in a 19px block with nothing written on it */
+                style={{ width: w + "%", minWidth: w > 4.5 ? 28 : 12, cursor: "pointer",
                   background: `oklch(${0.32 + i * 0.055} 0.14 ${hue % 360} / 0.34)`,
                   "--sk": `oklch(${0.56 + i * 0.04} 0.08 ${hue % 360} / 0.42)`,
                   "--skh": `oklch(${0.64 + i * 0.04} 0.18 ${hue % 360} / 0.78)`,
                   display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                {w > 9 && <span className="ov-nr" style={{ fontWeight: 600, color: "rgba(255,255,255,.92)", whiteSpace: "nowrap" }}>{String(d.decade).slice(2)}s</span>}
+                {w > 4.5 && <span className="ov-nr" style={{ fontWeight: 600, color: "rgba(255,255,255,.92)", whiteSpace: "nowrap" }}>{String(d.decade).slice(2)}s</span>}
                 {w > 9 && <span className="ov-eb" style={{ color: "rgba(255,255,255,.62)", whiteSpace: "nowrap" }}>{pct}%</span>}
               </div>
             );
@@ -398,7 +402,7 @@ function OvDecadesCard({ R, go, restReady, fStats }) {
         </div>
         {/* strip caption (footnote-grade eyebrow — Fuad 2026-08-24: eyebrow collapse, two sizes only) */}
         <div className="ov-eb" style={{ marginTop: 8 }}>
-          area = share of plays by release decade · click a decade to drill in
+          area = share of plays by the decade each artist debuted · click a decade to drill in
         </div>
       </div>
     );
@@ -448,7 +452,8 @@ function OvDustCard({ go }) {
       <div className="ov-pd-rows">
         {rows.map(a => (
           <div key={a.artistId || a.name} className="ov-hovrow ov-pd-row" style={{ cursor: "pointer" }}
-            title={`${a.name} →`} onClick={() => go("artist", a.artistId || R.slug(a.name))}>
+            title={`${a.name} →`} onClick={() => go("artist", a.artistId || R.slug(a.name))}
+            {...window.rKb(() => go("artist", a.artistId || R.slug(a.name)))}>
             <GenCover hue={a.hue} name={a.name} size={28} radius={3} style={{ flex: "none" }} />
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="ov-pd-name">{a.name}</div>
@@ -458,7 +463,7 @@ function OvDustCard({ go }) {
           </div>
         ))}
       </div>
-      <div className="r-mono ov-pd-foot" onClick={() => go("stories", "gathering-dust")}>read the story ↗</div>
+      <div className="r-mono ov-pd-foot" onClick={() => go("stories", "gathering-dust")} {...window.rKb(() => go("stories", "gathering-dust"))}>read the story ↗</div>
     </div>
   );
 }
@@ -491,7 +496,7 @@ function OvBlindCard({ go, restReady }) {
           return (
             <div key={r.name} className={"ov-pd-row" + (pid ? " ov-hovrow" : "")}
               style={{ cursor: pid ? "pointer" : "default" }} title={pid ? `${r.name} →` : undefined}
-              onClick={pid ? () => go("artist", pid) : undefined}>
+              onClick={pid ? () => go("artist", pid) : undefined} {...(pid ? window.rKb(() => go("artist", pid)) : {})}>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="ov-pd-name">{r.name}</div>
                 <div className="r-mono ov-pd-sub">via {(r.via || []).map((v, i) => (
@@ -502,12 +507,17 @@ function OvBlindCard({ go, restReady }) {
                   </React.Fragment>
                 ))}</div>
               </div>
-              {r.listeners ? <span className="r-mono ov-pd-fig">{fmtL(r.listeners)} listeners</span> : null}
+              {/* HOW blind (2026-12-16): 11 of the 12 artists this list is drawn from have been played —
+                  a handful of times, up to 14 — and the card called them blind spots without saying
+                  so. The figure here was a last.fm listener count that only one row in four carried;
+                  it is now the one number the title begs: your own plays, or "never played". */}
+              <span className="r-mono ov-pd-fig" title={r.listeners ? fmtL(r.listeners) + " listeners on last.fm" : undefined}>
+                {r.plays > 0 ? fmt(r.plays) + (r.plays === 1 ? " play" : " plays") : "never played"}</span>
             </div>
           );
         })}
       </div>
-      <div className="r-mono ov-pd-foot" onClick={() => go("stories", "blind-spots")}>read the story ↗</div>
+      <div className="r-mono ov-pd-foot" onClick={() => go("stories", "blind-spots")} {...window.rKb(() => go("stories", "blind-spots"))}>read the story ↗</div>
     </div>
   );
 }
@@ -531,7 +541,7 @@ function OvBlindCard({ go, restReady }) {
 // frame before, the ease across ~420ms after. The component closes over nothing but its props, so
 // the hoist is the whole fix.
 const Stat = ({ n, f, sub, big, onClick, from, dur, title }) => (
-  <div onClick={onClick} title={title} style={onClick ? { cursor: "pointer" } : null} className={onClick ? "ov-stat-link" : ""}>
+  <div onClick={onClick} title={title} style={onClick ? { cursor: "pointer" } : null} className={onClick ? "ov-stat-link" : ""} {...(onClick ? window.rKb(onClick) : {})}>
     <div className="r-stat-n" style={{ fontSize: big ? "clamp(28px,3.4vw,40px)" : 20 }}>
       {/* STRING VALUES CROSS-FADE (Fuad 2026-09-21: "years changing need to transition as well").
           A year deliberately never tweens — counting through 1,974 reads as a date glitch — but a
@@ -570,6 +580,9 @@ function OverviewView({ t, go, restReady, seed }) {
     if (mf && mf.fam != null) { const fm = R.FAMILIES.find(f => f.i === mf.fam); if (fm) parts.push("f=" + encodeURIComponent(fm.family)); }
     if (mf && mf.sub != null && R.SUBS[mf.sub]) parts.push("s=" + encodeURIComponent(R.SUBS[mf.sub].name));
     if (mapFilter && mapFilter.mode && mapFilter.mode !== "city") parts.push("md=" + mapFilter.mode);
+    const mpl = mapFilter && mapFilter.place;   // the picked country / city (2026-12-16)
+    if (mpl && mpl.c) parts.push("c=" + encodeURIComponent(mpl.c));
+    if (mpl && mpl.ci) parts.push("ci=" + encodeURIComponent(mpl.ci));
     const target = parts.length ? "#overview/" + parts.join(";") : "";
     if ((window.location.hash || "") !== target) window.history.replaceState(null, "", target || (location.pathname + location.search));
   }, [mapYear, mapPeriod, mapFilter]);
@@ -632,12 +645,24 @@ function OverviewView({ t, go, restReady, seed }) {
   // Share of all-time plays held by the artists currently in the map's Results list. fStats now
   // reports its totals whether or not a filter is on, so this one number is live from the first
   // paint and moves with every place, genre, year and calendar pick.
+  // ONE DENOMINATOR, AND IT IS THE NUMERATOR'S OWN UNIVERSE (2026-12-16). This divided the plays
+  // in Results (artists with 3+ plays: 310,899) by the dated plays in the day series (319,637), a
+  // figure shown nowhere — so with nothing filtered the tile read "97.3% of plays", and the page
+  // carried three totals. A place, genre or year slice is now measured against everything Results
+  // can hold, so no filter reads 100%. A day, week or month pick reports the period's true plays
+  // (every artist, not only those with 3+), so it is measured against all dated plays.
+  const resUniverse = React.useMemo(() => (R.EXPLORE || []).reduce((s, a) => s + (a.plays || 0), 0), [R, restReady]);
   const resShare = React.useMemo(() => {
     if (!fStats || fStats.plays == null) return null;
-    const total = (days && days.total) || T.scrobbles || 0;
+    if (!fStats.active) return 100;
+    const total = mapPeriod ? ((days && days.total) || T.scrobbles || 0) : (resUniverse || (days && days.total) || T.scrobbles || 0);
     if (!total) return null;
-    return Math.round(fStats.plays / total * 1000) / 10;
-  }, [fStats, days, T.scrobbles]);
+    return Math.min(100, Math.round(fStats.plays / total * 1000) / 10);
+  }, [fStats, days, T.scrobbles, resUniverse, mapPeriod]);
+  // tiles that only know part of a calendar pick (see the artists tile)
+  const partial = !!(fStats && fStats.active && fStats.artistsExact === false);
+  const libPeak = React.useMemo(() => { let p = null; for (const y of (R.YEARS || [])) if (!p || y.plays > p.plays) p = y; return p ? { y: p.year, plays: p.plays } : null; }, [R]);
+  const peakShown = (fStats && fStats.active && fStats.peakYear) ? fStats.peakYear : (libPeak || (fStats && fStats.peakYear) || null);
   const liveTotal = (window.ROTATION_LIVE && window.ROTATION_LIVE.total) || T.scrobbles;
   // useCountUp is gone from this view (2026-09-19): it ramps 0→target on mount and then only ever
   // re-ramps from zero, so a figure that MOVED — hours under a filter — restarted from nothing
@@ -675,7 +700,11 @@ function OverviewView({ t, go, restReady, seed }) {
   // Library's first year — flt-independent (Fuad 2026-09-21), so the SINCE tile below has a real
   // number to show before the map band's fStats pass lands (or on a slice with no yp coverage at
   // all). Same source the header kicker used when it was on screen: new Date(T.since).getFullYear().
-  const firstYear = new Date(T.since).getFullYear();
+  // The first DATED play (2026-12-16). T.since is 2006-01-01 — the start of the span the build
+  // spreads 3,134 plays with lost timestamps across, an assumption, not a date anything happened
+  // on. The tile read "2006 since" beside an avg/day that divides by the days since 2010, and
+  // every filtered slice already reported 2010 or later.
+  const firstYear = new Date(T.fdAnchor || T.since).getFullYear();
   // NEXT MILESTONE, FOLDED IN (2026-09-19). It was its own pulse card printing the same live total
   // the Scrobbles card prints one cell along — two of the row's four seats spent on one number.
   // What the card actually added was the DISTANCE to the next round five thousand, so that is what
@@ -787,7 +816,13 @@ function OverviewView({ t, go, restReady, seed }) {
               <div className="r-card ov-strip" style={{ padding: "12px 14px", display: "grid",
                 gridTemplateColumns: "repeat(2,1fr)", gap: "10px 16px", alignContent: "center" }}>
                 <Stat n={fStats && fStats.active ? fStats.hours : hrsLive} f={fmt} from={0} dur={1400} sub="hours" onClick={() => go("calendar")} />
-                <Stat n={fStats && fStats.active ? fStats.artists : T.artists} f={fmt} sub="artists" onClick={() => go("explore")} />
+                {/* Under a day, week or month the map knows the period's true plays but only the artists
+                    the calendar file keeps (each day's top few) — fStats.artistsExact is false then. The
+                    count is a floor, so it wears a "+", and plays / artist below is taken over the
+                    listed artists' own plays rather than dividing the whole period by a partial list
+                    (2026-12-16). */}
+                <Stat n={fStats && fStats.active ? fStats.artists : T.artists} f={partial ? ((x) => fmt(x) + "+") : fmt} sub="artists" onClick={() => go("explore")}
+                  title={partial ? "at least this many: the calendar keeps each day's top artists only" : undefined} />
                 {/* the catalogue row (Fuad 2026-08-12): how much MUSIC that listening covered —
                     LPs / EPs+singles / distinct folded songs.
                     THESE TWO FOLLOW THE FILTER NOW (Fuad 2026-09-21). They were lifetime-only from
@@ -812,7 +847,9 @@ function OverviewView({ t, go, restReady, seed }) {
                     which reads as a date glitch rather than a stat. A string skips both — it falls
                     through Stat's own non-numeric branch (`typeof n === "number" ... : n`), which
                     renders as-is with no formatter and no tween. */}
-                <Stat n={String(fStats && fStats.sinceYear != null ? fStats.sinceYear : firstYear)} sub="since" onClick={() => go("calendar")} />
+                {/* never earlier than the first dated play: the map's year aggregate includes the years the
+                    undated plays are spread across (2006–2009), so its own "earliest year" was 2006 */}
+                <Stat n={String(fStats && fStats.sinceYear != null ? Math.max(firstYear, fStats.sinceYear) : firstYear)} sub="since" onClick={() => go("calendar")} />
                 {T.tracks != null && <Stat f={fmt} sub={<span>songs</span>} onClick={() => go("explore")}
                   n={fStats && fStats.active && fStats.songs != null ? fStats.songs : T.tracks} />}
                 {seenLivePct > 0 && <Stat n={seenLiveShown} f={(x) => x + "%"} sub="seen live" onClick={() => go("gigs")} />}
@@ -834,8 +871,9 @@ function OverviewView({ t, go, restReady, seed }) {
                     old "computable" complaint in a new costume. So: unfiltered reads lifetime over
                     lifetime (T.scrobbles/T.artists, ≈20), filtered reads the slice over the slice's
                     own artist count — each state computes against the ARTISTS tile it sits with. */}
-                <Stat n={fStats && fStats.active ? Math.round(fStats.plays / Math.max(1, fStats.artists) * 10) / 10
+                <Stat n={fStats && fStats.active ? Math.round((partial && fStats.listedPlays != null ? fStats.listedPlays : fStats.plays) / Math.max(1, fStats.artists) * 10) / 10
                     : Math.round(T.scrobbles / Math.max(1, T.artists) * 10) / 10}
+                  title={partial ? "over the artists listed, and their plays" : undefined}
                   sub={<span className="ov-stat-fit">plays / artist</span>} />
                 {/* PEAK YEAR (Fuad 2026-09-21) replaces "peak day" — the pair to SINCE above and
                     the same fault as "days played": R.TOTALS.topDay was a LIFETIME constant with no
@@ -844,14 +882,18 @@ function OverviewView({ t, go, restReady, seed }) {
                     window under a year/calendar pick — see rotation-worldmap.jsx); the exact count
                     rides in the title tooltip, where a comma is correct, rather than in the tile
                     itself. Plain-string year again, same reasoning as SINCE. */}
-                <Stat n={fStats && fStats.peakYear ? String(fStats.peakYear.y) : "–"} sub="peak year" onClick={() => go("calendar")}
-                  title={fStats && fStats.peakYear ? `${fmt(fStats.peakYear.plays)} plays in ${fStats.peakYear.y}` : undefined} />
+                {/* Unfiltered, the peak is the LIBRARY's heaviest year (R.YEARS), not the heaviest among the
+                    artists Results can list: those two disagreed — the tile said 2011 while the year
+                    with the most plays was another (2026-12-16). A slice keeps its own. */}
+                <Stat n={peakShown ? String(peakShown.y) : "–"} sub="peak year" onClick={() => go("calendar")}
+                  title={peakShown ? `${fmt(peakShown.plays)} plays in ${peakShown.y}` : undefined} />
                 {/* Tenth stat (Fuad 2026-08-20): what share of everything I've ever played belongs
                     to the artists standing in the Results list right now — the WHOLE list, not its
                     visible top ten. Unfiltered it reads as the genre map's coverage of my listening;
                     narrow to a city or a genre and it drops to that corner's weight. Distinct from
                     plays/artist beside it, which answers obsession-vs-breadth rather than coverage. */}
-                {resShare != null && <Stat n={resShare} f={(x) => x + "%"} sub="of plays" onClick={() => go("explore")} />}
+                {resShare != null && <Stat n={resShare} f={(x) => x + "%"} sub="of plays" onClick={() => go("explore")}
+                  title={mapPeriod ? "this period's share of all dated plays" : `share of the ${fmt(resUniverse)} plays the list can hold (artists with 3 or more plays; the library total is ${fmt(liveTotal)})`} />}
               </div>
             } />
         </div>
@@ -870,7 +912,7 @@ function OverviewView({ t, go, restReady, seed }) {
           <div className="ov-n" style={{ margin: "1px 0 0" }}>
             <TweenNum v={liveTotal} f={fmt} from={0} dur={1400} /></div>
           {/* pace + ETA line, the Streak best-line's seat on this card — see the paceEta memo */}
-          {paceEta && <div className="ov-eb" style={{ letterSpacing: ".04em", whiteSpace: "nowrap",
+          {paceEta && <div className="ov-eb ov-pace" style={{ letterSpacing: ".04em", whiteSpace: "nowrap",
             overflow: "hidden", textOverflow: "ellipsis", margin: "2px 0 0" }}
             title={`${fmt(paceEta.pace)} plays if this year's rate holds · ${fmt(paceEta.next)} at ~${paceEta.eta} days away`}>
             '{paceEta.yy} pace {kAbbr(paceEta.pace)} · {kAbbr(paceEta.next)} in ~{paceEta.eta}d</div>}
@@ -1186,6 +1228,21 @@ function OverviewView({ t, go, restReady, seed }) {
            free. No backticks anywhere in this block.
         .ov-calrail [data-gran="day"] i:hover { transform: scale(1.45); outline: 1px solid var(--accent); }
         */
+        /* PHONE (2026-12-16 audit). The four "right now" cards open the page: they sat 2,150px down,
+           under a map band that is 2,000px of stacked panels at this width, while the first screen
+           was the map's controls and a 310x155 map. Desktop is unchanged — there the map leads the
+           page, by an earlier decision; this only reorders the stack below 760px. */
+        @media (max-width: 760px) {
+          .ov-pulseslot { order: -1; }
+          /* the pace line wraps instead of being cut off in a 150px card (its tooltip is no use to a thumb) */
+          .ov-pace { white-space: normal !important; }
+          /* day cells were 7px by 22px; height is the one dimension a 31-day row has to give */
+          .ov-daystrip i { height: 34px !important; }
+          /* the rail's own controls: 20px selects, an 18px d/w/m toggle and a 14px title link */
+          .ov-calrail .ov-calsel { min-height: 32px; }
+          .ov-calrail .r-seg-sm button { min-height: 30px; min-width: 30px; }
+          .ov-calrail .ov-caltitle { padding-top: 9px; padding-bottom: 9px; }
+        }
         .ov-daystrip i { transition: filter .12s ease-out, box-shadow .12s ease-out, transform .12s ease-out; }
         .ov-daystrip i:hover { filter: brightness(1.4); box-shadow: 0 0 0 1px var(--accent-dim);
           transform: scaleY(1.14); z-index: 1; position: relative; }

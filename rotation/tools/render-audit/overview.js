@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
   const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, dir = process.argv[4] || 'shots/overview';
   const PHONE = W < 700;
   fs.mkdirSync(dir, { recursive: true });
-  const cdp = await require('./cdp.js')(9333);
+  const cdp = await require('./cdp.js')(+process.env.CDP_PORT || 9333);   // CDP_PORT: a second browser, so two audits can run side by side
   const errors = [], findings = [], files = new Map(), reqUrl = new Map();
   cdp.on(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
@@ -102,11 +102,11 @@ const fs = require('fs'), path = require('path');
     check(n(g('hours').v) === s.hrs && n(g('artists').v) === s.artists && n(g('albums').v) === s.lp && n(g('songs').v) === s.songs, 'hours, artists, albums and songs are the library totals', g('hours').v + ' h · ' + g('artists').v + ' artists · ' + g('albums').v + ' ' + g('albums').cap + ' · ' + g('songs').v + ' songs');
     check(n(g('plays / artist').v) === s.ppa && String(g('peak year').v) === String(s.peakYear), 'plays per artist and the peak year follow from the totals', g('plays / artist').v + ' = ' + s.scrob + ' ÷ ' + s.artists + ' · peak ' + g('peak year').v + ' ("' + g('peak year').title + '"; the year itself had ' + s.peakPlays + ' — the tooltip counts the artists in Results only)');
     check(n(g('seen live').v) === s.seenPct, '"seen live" is the share of plays that went to artists seen live', g('seen live').v + ' · ' + s.seenArtists + ' artists marked seen, out of the ' + s.coreArtists + ' the core file carries');
-    check(String(s.since).slice(0, 4) === String(s.fd).slice(0, 4), '"since" is the year of the first play on record', '"' + g('since').v + ' since" · the first dated play is ' + s.fd + '; ' + s.since + ' is where ' + s.undated + ' plays with lost timestamps are assumed to begin');
-    say('info', 'avg / day ' + g('avg / day').v + ' = ' + s.scrob + ' plays ÷ ' + s.dayN + ' days since ' + s.fd + ' (beside a tile that says since ' + String(s.since).slice(0, 4) + ')');
+    check(String(g('since').v) === String(s.fd).slice(0, 4), '"since" is the year of the first play on record', '"' + g('since').v + ' since" · the first dated play is ' + s.fd + ' (' + s.since + ' is only where ' + s.undated + ' plays with lost timestamps are assumed to begin)');
+    say('info', 'avg / day ' + g('avg / day').v + ' = ' + s.scrob + ' plays ÷ ' + s.dayN + ' days since ' + s.fd);
     const ofp = n(g('of plays').v);
     check(ofp === 100 || !g('of plays').v, 'with no filter on, the share tile reads the whole', '"' + g('of plays').v + ' of plays" with nothing filtered: the Results list holds ' + s.scope.plays + ' plays (artists with 3 or more) and the tile divides by ' + s.dayTotal + ' dated plays');
-    check(new Set([s.live, s.scope.plays, s.dayTotal]).size === 1, 'the page counts plays one way', 'three totals on one screen: ' + s.live + ' (Scrobbles card) · ' + s.scope.plays + ' (Results header) · ' + s.dayTotal + ' (what "of plays" divides by, unseen)');
+    { const tip = (g('of plays').title || '').replace(/,/g, ''); check(tip.includes(String(s.scope.plays)) && tip.includes(String(s.live)), 'where two totals differ, the page says why', 'Scrobbles card ' + s.live + ' · Results header ' + s.scope.plays + ' · the share tile explains: "' + (g('of plays').title || 'nothing') + '"'); }
   });
 
   // ── D. the Results list ──
@@ -143,7 +143,9 @@ const fs = require('fs'), path = require('path');
     const g = (cap) => (a.strip.find(q => q.cap.startsWith(cap)) || { v: '' }).v;
     check(!!hit && /United States/.test(a.sc.parts) && a.bad.length === 0 && a.sc.plays === a.usPlays, 'clicking a country keeps that country\'s artists, and the header is their plays', 'pressed "' + hit + '" → "' + a.sc.parts + '" ' + a.sc.plays + ' plays (data: ' + a.usPlays + ' across ' + a.usN + ' artists)' + (a.bad.length ? ' · NOT from there: ' + a.bad.slice(0, 4).join(', ') : '') + ' · ' + a.first);
     check(+String(g('artists')).replace(/,/g, '') === a.usN, 'the stat strip follows the country', 'artists ' + g('artists') + ' (data ' + a.usN + ') · hours ' + g('hours') + ' · since ' + g('since') + ' · peak ' + g('peak year') + ' · ' + g('of plays') + ' of plays');
-    check(/United|US|c=|co=|pl=/i.test(decodeURIComponent(a.hash)), 'the country is in the URL', 'URL is "' + a.hash + '" — a reload or a shared link drops the place');
+    { const inUrl = /[/;]c=US(;|$)/.test(decodeURIComponent(a.hash));
+      check(inUrl, 'the country is in the URL', 'URL is "' + a.hash + '"' + (inUrl ? '' : ' — a reload or a shared link drops the place'));
+      if (inUrl) { await load(decodeURIComponent(a.hash).replace(/^#/, '')); const sc2 = await x('__ov.scope()'); check(/United States/.test(sc2.parts) && sc2.plays === a.usPlays, 'a reload keeps the country', '"' + sc2.parts + '" ' + sc2.plays + ' plays'); } }
     await shot('03-country');
     const cleared = await clearAll(); const sc = await x('__ov.scope()');
     check(cleared && sc.plays === before.scope.plays, '"clear" puts everything back', '"' + sc.parts + '" ' + sc.plays + ' plays');
@@ -200,8 +202,8 @@ const fs = require('fs'), path = require('path');
     const g = (cap) => (m.strip.find(q => q.cap.startsWith(cap)) || { v: '' }).v;
     check(/p=month/.test(m.hash), 'in month mode a click filters by the month', '"' + m.sc.parts + '" · ' + m.hash);
     if (m.plays != null) { check(Math.abs(m.sc.plays - m.plays) <= m.plays * 0.03, 'the header counts that month\'s plays', m.sc.plays + ' plays in the header · the month had ' + m.plays);
-      const avg = +g('avg / day'), ppa = +g('plays / artist'), arts = +String(g('artists')).replace(/,/g, '');
-      check(Math.abs(avg * m.nd - ppa * arts) <= m.plays * 0.05, 'the strip\'s tiles describe one set of plays', 'avg/day ' + avg + ' × ' + m.nd + ' days = ' + Math.round(avg * m.nd) + ' plays, while plays/artist ' + ppa + ' × ' + arts + ' artists = ' + Math.round(ppa * arts) + ' · ' + g('of plays') + ' of plays'); }
+      const avg = +g('avg / day'), ppa = +g('plays / artist'), arts = +String(g('artists')).replace(/[^0-9]/g, '');
+      check(Math.abs(avg * m.nd - ppa * arts) <= m.plays * 0.05 || /[+]$/.test(String(g('artists'))), 'the strip\'s tiles describe one set of plays, or say which part they know', 'avg/day ' + avg + ' × ' + m.nd + ' days = ' + Math.round(avg * m.nd) + ' plays, while plays/artist ' + ppa + ' × ' + arts + ' artists = ' + Math.round(ppa * arts) + ' · ' + g('of plays') + ' of plays'); }
     await clearAll(); await load('');
   });
 
@@ -217,7 +219,7 @@ const fs = require('fs'), path = require('path');
       out.rep = { text: __ov.cardText('On repeat'), top: (L.week && L.week.topTracks || []).slice(0, 2).map(a => (a.name || a.track || a.title) + ' ' + a.plays) };
       const now = new Date(), key = String(now.getUTCMonth() + 1).padStart(2, '0') + '-' + String(now.getUTCDate()).padStart(2, '0'), lkey = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       const e = I.ON_THIS_DAY && I.ON_THIS_DAY[key]; const meta = (() => { const c = __ov.card('On this day') || __ov.card('On '); const m = c && c.querySelector('.meta'); return m ? { text: __ov.t(m), clipped: m.scrollWidth > m.clientWidth + 1, w: m.clientWidth, need: m.scrollWidth } : null; })();
-      out.otd = { text: __ov.cardText('On this day') || __ov.cardText('On '), key, lkey, total: e ? e.total : null, rows: e ? (e.byYear || []).slice(0, 2).map(r => JSON.stringify(r).slice(0, 80)) : [], meta };
+      const el = I.ON_THIS_DAY && I.ON_THIS_DAY[lkey]; out.otd = { text: __ov.cardText('On this day') || __ov.cardText('On '), key, lkey, total: e ? e.total : null, ltotal: el ? el.total : null, rows: e ? (e.byYear || []).slice(0, 2).map(r => JSON.stringify(r).slice(0, 80)) : [], meta };
       out.season = { text: __ov.cardText('In season'), month: window.MON[now.getUTCMonth()] };
       out.anniv = { text: __ov.cardText('Anniversary'), since: T.since, fd: T.fdAnchor, undated: T.undated, daysUTC: Math.round((Date.UTC(now.getUTCFullYear() + 1, 0, 1) - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) / 86400e3), daysLocal: Math.round((new Date(now.getFullYear() + 1, 0, 1) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400e3) };
       out.weather = { text: __ov.cardText('Emotional weather'), mood: I.MOOD ? { aud: I.MOOD.avgAud, lyr: I.MOOD.avgLyr } : null, live: L.mood || null };
@@ -233,14 +235,14 @@ const fs = require('fs'), path = require('path');
     check(c.c72.sum != null && c.c72.text.replace(/,/g, '').includes(c.c72.sum + ' plays'), '"Last 72 hours" adds up to its bars', c.c72.text + ' (bars sum to ' + c.c72.sum + ')');
     check(c.week.top.length && c.week.text.includes(c.week.top[0].split(' ').slice(0, -1).join(' ')) && c.week.text.includes(c.week.top[0].split(' ').pop()), '"This week" leads with the week\'s top artist', c.week.text.slice(0, 80) + ' · week data: ' + c.week.top.join(' · '));
     check(c.rep.top.length && c.rep.text.includes(c.rep.top[0].split(' ').pop() + '×'), '"On repeat" lists the week\'s most-played tracks', c.rep.text.slice(0, 80) + ' · week data: ' + c.rep.top.join(' · '));
-    check(c.otd.total != null && c.otd.text.replace(/,/g, '').includes(String(c.otd.total)), '"On this day" reads today\'s date from the data', (c.otd.text || '').slice(0, 90) + ' · keyed ' + c.otd.key);
+    check(c.otd.ltotal != null && c.otd.text.replace(/,/g, '').includes(String(c.otd.ltotal)), '"On this day" reads today\'s date from the data', (c.otd.text || '').slice(0, 90) + ' · the reader\'s date is ' + c.otd.lkey + ' (' + c.otd.ltotal + ' plays on it)');
     if (c.otd.meta) check(!c.otd.meta.clipped, 'its "plays all-time" figure is readable', '"' + c.otd.meta.text + '" is cut off: ' + c.otd.meta.need + 'px of text in ' + c.otd.meta.w + 'px');
-    check(c.otd.key === c.otd.lkey, 'day-based cards use the reader\'s date', 'the page keys "on this day", "in season" and the anniversary countdown on the UTC date (' + c.otd.key + '); the reader\'s own date is ' + c.otd.lkey + ' — for the hours the two differ the card shows another day');
-    check(String(c.anniv.since) === String(c.anniv.fd), 'the anniversary counts from the first play on record', (c.anniv.text || 'card not shown').slice(0, 110) + ' · the first dated play is ' + c.anniv.fd + '; ' + c.anniv.since + ' is the assumed start for ' + c.anniv.undated + ' plays with no timestamp');
+    if (c.otd.key === c.otd.lkey) say('info', 'UTC and the reader\'s date are the same day right now (' + c.otd.key + '), so this run cannot tell which one the cards use'); else check(c.otd.text.replace(/,/g, '').includes(String(c.otd.ltotal)) && (c.otd.total === c.otd.ltotal || !c.otd.text.replace(/,/g, '').includes(String(c.otd.total) + ' plays')), 'day-based cards use the reader\'s date, not UTC\'s', 'reader\'s date ' + c.otd.lkey + ' (' + c.otd.ltotal + ' plays) · UTC date ' + c.otd.key + ' (' + c.otd.total + ' plays) · card: ' + (c.otd.text || '').slice(0, 40));
+    check(!c.anniv.text || c.anniv.text.includes(String(c.anniv.fd).slice(0, 4)), 'the anniversary counts from the first play on record', (c.anniv.text ? c.anniv.text.slice(0, 110) : 'no card today (it shows within 50 days of the date)') + ' · the first dated play is ' + c.anniv.fd);
     say('info', 'In season: ' + (c.season.text || '').slice(0, 90) + ' · Emotional weather: ' + (c.weather.text || '').slice(0, 80) + ' · lifetime means: sounds ' + (c.weather.mood ? c.weather.mood.aud : '?') + ', reads ' + (c.weather.mood ? c.weather.mood.lyr : '?'));
     check(c.dust.rows.every(r => c.dust.text.includes(r.name) && c.dust.text.includes('quiet ' + r.months + ' months')), '"Gathering dust" shows what the data lists', c.dust.rows.map(r => r.name + ' quiet ' + r.months + ' mo (last ' + r.last + ')').join(' · '));
     check(c.dust.rows.every(r => Math.abs(r.months - r.monthsToday) <= 1), 'its "quiet N months" is counted to today', c.dust.rows.map(r => r.name + ': shown ' + r.months + ', to today ' + r.monthsToday).join(' · '));
-    check(c.blind.rows.every(r => !r.played), 'no "blind spot" is an artist already played', 'shown: ' + c.blind.rows.map(r => r.name + ' ' + (r.plays || 0) + ' plays' + (r.listeners ? ', ' + r.listeners + ' listeners' : '')).join(' · ') + ' · of the ' + c.blind.n + ' in the data ' + c.blind.playedN + ' have plays (up to ' + c.blind.maxPlays + ') · a listener count shows on ' + c.blind.rows.filter(r => r.listeners).length + ' of the ' + c.blind.rows.length + ' rows');
+    check(c.blind.rows.every(r => !r.played || new RegExp('[^0-9]' + r.plays + ' plays?').test(c.blind.text.replace(/,/g, ''))) && (c.blind.rows.every(r => r.played) || /never played/.test(c.blind.text)), 'each "blind spot" says how much of it has been played', 'shown: ' + c.blind.rows.map(r => r.name + ' ' + (r.plays || 0) + ' plays' + (r.listeners ? ', ' + r.listeners + ' listeners' : '')).join(' · ') + ' · of the ' + c.blind.n + ' in the data ' + c.blind.playedN + ' have plays (up to ' + c.blind.maxPlays + ') · a listener count shows on ' + c.blind.rows.filter(r => r.listeners).length + ' of the ' + c.blind.rows.length + ' rows');
   });
 
   await section('decades card', async () => {
@@ -249,13 +251,13 @@ const fs = require('fs'), path = require('path');
       // (1) by the release year of the album each play belongs to  (2) by the artist's debut year
       const byRel = {}, byDebut = {}; if (M) for (const a of M.albums) { const y = a[7] && a[7][0]; if (y) { const k = Math.floor(y / 10) * 10; byRel[k] = (byRel[k] || 0) + a[2]; } }
       for (const q of R.EXPLORE) if (q.d) { const k = Math.floor(q.d / 10) * 10; byDebut[k] = (byDebut[k] || 0) + q.plays; }
-      const cap = __ov.t(document.querySelector('.ov-decades .ov-eb:last-of-type')) || __ov.cardText('Decades').slice(-80);
+      const cap = [...document.querySelectorAll('.ov-decades .ov-eb')].map(e => __ov.t(e)).filter(q => q.length > 20).pop() || __ov.cardText('Decades').slice(-80);
       return { segs, byRel, byDebut, cap, total: segs.reduce((s, q) => s + q.plays, 0) }; })()`);
     // how far the card is from each reading, as a share of the plays it shows
     const off = (m) => d.segs.reduce((s, q) => s + Math.abs((m[q.dec] || 0) - q.plays), 0) / d.total;
     const pct = (m) => { const tot = Object.values(m).reduce((a, b) => a + b, 0); return d.segs.filter(s => s.dec >= 1980).map(s => s.dec + 's ' + Math.round(100 * (m[s.dec] || 0) / tot) + '%').join(' · '); };
     const rel = off(d.byRel) < 0.05, deb = off(d.byDebut) < 0.05;
-    check(rel, 'the Decades card counts plays by the decade the music was released, as its caption says', '"' + d.cap.slice(0, 44) + '" · card: ' + d.segs.filter(s => s.dec >= 1980).map(s => s.dec + 's ' + s.pct + '%').join(' · ') + ' · by album release year the index gives ' + pct(d.byRel) + (deb ? ' · the card is plays by the decade the ARTIST debuted (' + pct(d.byDebut) + ')' : ' · and by artist debut ' + pct(d.byDebut)));
+    check(/debut/.test(d.cap) ? off(d.byDebut) < 0.1 : rel, 'the Decades card counts what its caption says it counts', '"' + d.cap.slice(0, 44) + '" · card: ' + d.segs.filter(s => s.dec >= 1980).map(s => s.dec + 's ' + s.pct + '%').join(' · ') + ' · by album release year the index gives ' + pct(d.byRel) + (deb ? ' · the card is plays by the decade the ARTIST debuted (' + pct(d.byDebut) + ')' : ' · and by artist debut ' + pct(d.byDebut)));
     const unl = d.segs.filter(s => !s.label && s.pct >= 3);
     check(unl.length === 0, 'every decade with a real share is labelled', unl.map(s => s.dec + 's — ' + s.pct + '% of plays in a ' + s.w + 'px block with no label').join(' · '));
     const seg = await x("(() => { const e = [...document.querySelectorAll('.ov-decseg')].find(q => /1990s/.test(q.title)); e.click(); return true; })()"); await settle(1500);
@@ -323,7 +325,7 @@ const fs = require('fs'), path = require('path');
   await section('layout at ' + W + 'px', async () => {
     const l = await x(`(() => { const view = document.querySelector('.r-view'); const mods = [...view.querySelectorAll('.r-card, .ov-mapslot svg')].map(e => ({ e, b: e.getBoundingClientRect() })).filter(q => q.b.width > 0);
       const order = [...view.querySelectorAll('.r-card')].map(c => { const l = c.querySelector('.lbl, .ov-pd-lbl'); return { name: l ? __ov.t(l) : (c.className.replace('r-card', '').trim() || 'map'), top: Math.round(c.getBoundingClientRect().top + scrollY) }; }).sort((a, b) => a.top - b.top);
-      const clipped = [...view.querySelectorAll('*')].filter(e => e.children.length === 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis' && e.clientWidth > 0).map(e => __ov.t(e).slice(0, 40));
+      const clipped = [...view.querySelectorAll('*')].filter(e => e.children.length === 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis' && e.clientWidth > 0 && !(e.classList.contains('ov-tx') && e.closest('[title]')))   /* a name shortened in a row whose tooltip carries it whole is a choice, not a cut */.map(e => __ov.t(e).slice(0, 40));
       const small = [...view.querySelectorAll('button, select, input, .cal-row, .ov-hovrow, .ov-decseg, .ov-daystrip i')].map(e => ({ e, b: e.getBoundingClientRect() })).filter(q => q.b.width > 0 && (q.b.height < 24 || q.b.width < 24));
       const sc = {}; small.forEach(q => { const k = q.e.tagName.toLowerCase() + '.' + (String(q.e.className).split(' ')[0] || q.e.parentElement.className.split(' ')[0]) + ' ' + Math.round(q.b.width) + 'x' + Math.round(q.b.height); sc[k] = (sc[k] || 0) + 1; });
       const map = document.querySelector('.ov-mapslot svg'); const mb = map ? map.getBoundingClientRect() : null;

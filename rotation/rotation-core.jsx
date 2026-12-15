@@ -123,6 +123,8 @@ body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   will-change: transform, opacity; animation: rpulse 2.4s infinite; }
 @keyframes rpulse { 0%{transform:scale(1);opacity:1} 70%{transform:scale(3);opacity:0} 100%{transform:scale(3);opacity:0} }
 .r-live b { color: var(--ink); font-weight: 600; }
+/* keyboard focus on click-only rows and tiles (window.rKb) */
+.r-app [role="button"]:focus-visible { outline: 1.5px solid var(--accent-dim); outline-offset: 2px; border-radius: 3px; }
 
 /* ───── view scaffolding ───── */
 .r-view { padding: calc(var(--pad) * 1.1) var(--pad) 120px; animation: rViewIn .5s cubic-bezier(.2,.7,.3,1); }
@@ -1353,3 +1355,11 @@ window.ROTATION_absorbAlbum = (key) =>
       .catch(() => null);
   };
 })();
+
+// rKb — make a click-only element reachable from the keyboard: {...window.rKb(fn)} gives it the
+// button role, a tab stop, and Enter / Space. Explore has had this as a local _kb since its audit;
+// the Overview audit (2026-12-16) found every row, tile and block on that page click-only too, so
+// the helper lives here for all views. The focus ring is the one rule in the stylesheet above
+// (.r-app [role="button"]:focus-visible). Use it on rows and tiles, not on things there are
+// hundreds of (map bubbles, calendar cells): a tab stop per dot is a keyboard trap, not access.
+window.rKb = (fn) => ({ role: "button", tabIndex: 0, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } } });
