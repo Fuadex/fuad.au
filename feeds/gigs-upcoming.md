@@ -1,15 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-15 · 551 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-16 · 545 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-15 (Tue) · **A Perfect Circle** — Zepp DiverCity Tokyo, Tokyo area · 1685 plays · not seen live · top · A Perfect Circle, with Puscifer, at Zepp DiverCity · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
-- 2026-12-15 (Tue) · **Puscifer** — Zepp DiverCity Tokyo, Tokyo · 269 plays · not seen live · top · A Perfect Circle · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
-- 2026-12-15 (Tue) · **People In The Box** — 大阪 BananaHall, Osaka · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-15 (Tue) · **Suspended 4th** — 太陽と虎, Kobe · 25 plays · not seen live · top · https://eplus.jp/sf/word/0000082352
-- 2026-12-15 (Tue) · **Reol** — Zepp Shinjuku (TOKYO), Tokyo · 8 plays · not seen live · top · Reol Secret Live 極秘LEGIT #2 〈東の宴〉 · https://fanplus.co.jp/news/detail/792?lang=en
-- 2026-12-15 (Tue) · **Mrs. GREEN APPLE** — 宮城セキスイハイムスーパーアリーナ, Rifu (Miyagi) · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-16 (Wed) · **9mm Parabellum Bullet** — 新宿LOFT, Tokyo · 424 plays · not seen live · top · SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026 · https://9mm.jp/live.php
 - 2026-12-16 (Wed) · **People In The Box** — 名古屋 JAMMIN’, Nagoya · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
 - 2026-12-16 (Wed) · **KANA-BOON** — 新宿LOFT, Tokyo · 11 plays · not seen live · top · SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026 · https://9mm.jp/live.php
