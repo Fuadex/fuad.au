@@ -3,6 +3,51 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "amedeo-modigliani-max-jacob": {
+  "about": "Baptised a Catholic in 1915, Picasso his godfather, the poet Max Jacob took the name Cyprien, and a year or two later sat for his friend Modigliani: dark jacket, white shirt, bow tie, lids seemingly lowered.",
+  "deep": "Under pink lids that seem lowered, the eyes are dark fill alone, and the face is made from paint that never pretends to be skin. Its sitter, the poet Max Jacob, was the painter's friend, and on the essayist Jeffrey Meyers's account Jacob argued, in a preface to his book Le Cornet à dés, that a work exists in its own right, not in relation to reality, and talked such ideas over with Modigliani. The portrait may have taken him at his word. Black lines drawn over flat orange settle the features. The nose's thin bridge line, on our right, stops halfway, leaving the rest to a plane of dull brown.",
+  "by": "Opus 5.5"
+ },
+ "maurice-utrillo-the-red-wall-boulevard-de-la-chapelle": {
+  "about": "Around 1910 Utrillo painted a brick end wall lettered for coal and removals, beside a grocer's green front under a white house, and signed it with the V he had lately begun adding to his name.",
+  "deep": "Utrillo went at walls as a builder does, and this panel's subject is a wall. Nathalie Ernoult records that in these years he worked a thick, creamy paste with plaster, lime and sand stirred in. The critic W. Jos. de Gruyter, in 1929, passes on a story with no source or date: that Utrillo laid up a wall of lime and secret ingredients, as a mason would, and dared his friends to smash it with hammers. No test of this panel's paint, or account of what it holds, is known. The panel does show the wall's corner put together touch by touch, like courses: cream dabs pressed one above another down the gable's left edge.",
+  "by": "Opus 5.5"
+ },
+ "anton-mauve-shepherd-and-sheep": {
+  "about": "About 1880 Mauve lived in The Hague, before heath flocks became his staple at Laren, where dealers urged him to repeat “sheep coming” and “sheep going”. This shepherd and dog drive a flock away: an early going.",
+  "deep": "The sheep are lit edges more than animals, and with the light beyond them the man and his dog go almost flat and dark. A. C. Loffelt, who knew Mauve, wrote an essay in his memory in 1895. Of his work in general, he said the painter was after the light and air around figures, not the figures alone. Collectors, he wrote elsewhere, were not wholly content with the drawing of some shepherds, sheep and dogs, while some Dutch painters preferred earlier figures where form gave way to character. Shepherd, flock and dog stand here, their drawing given up to the light. The dog is a dark mass, its head hardly parted from its shoulders.",
+  "by": "Opus 5.5"
+ },
+ "willem-van-de-velde-the-younger-a-ship-on-the-high-seas-caug": {
+  "about": "When Amsterdam's market for sea painting collapsed, van de Velde, famed for calms, took a salary from Charles II in England, where storm pictures were in demand; about 1680 he painted this warship caught by a squall.",
+  "deep": "Its title names a gust, a single blow of wind, and the canvas is that one instant. One early description read the instant in a sailor's terms: a three-master overtaken by a heavy squall, damaged, and bearing away before the wind, that is, turning to run with the weather at her back. Damaged, then, and turning: by that account a ship still in hand, still being sailed. The gust strikes; the turn, if the description is right, is how the ship meets it. On the canvas a mast stands without its upper part, and a sail has blown up over its yard. High in the rigging, small against the pale sky, are men.",
+  "by": "Opus 5.5"
+ },
+ "jacob-van-ruisdael-landscape-with-waterfall": {
+  "about": "Waterfalls were unknown in the Netherlands; Ruisdael's model for them was the older Allart van Everdingen, who knew Scandinavia. About 1668 he set this torrent before a plain with two windmills and a church tower.",
+  "deep": "The picture's noise comes from one place, the rocks below the ledge where the river breaks; behind them the pool lies flat, the plain out of earshot. In 1721 Arnold Houbraken's lives of Dutch painters described these waterfalls in general by sound as much as look: water falling from rock to rock and spreading with a rushing noise, in Dutch geruis, which the painter's name, he said, seems to allude to, and spray so thin and clear it looked like real water. Here the noise has a starting line. At the lip, long dark streaked strokes fray at both edges into short curled flicks of foam, the first so sparse the dark shows between them.",
+  "by": "Opus 5.5"
+ },
+ "utagawa-kuniyoshi-sixty-nine-stations-of-the-kisokaido-road": {
+  "about": "By allusion and wordplay, Kuniyoshi's road series gives each station a story. Unuma's print of 1852 shows Yoemon raising a sickle over his wife Kasane by water, a killing the tale sets on another river.",
+  "deep": "Here Yoemon kills Kasane with a sickle, though their tale's old written telling, as it is summarised, has him push her into the river. The blade is said to be the stage's, as in an 1823 kabuki play by Tsuruya Nanboku IV. No source ties this design to a particular play. In two descriptions of the print, her spirit leaves her as she dies, to return, one adds, as an avenging ghost; the sheet stops where a killing turns into a haunting. With his arm still up, that leaving seems drawn: a ribbon of colour from her chest, over his back, to a salmon head among the willow strands.",
+  "by": "Opus 5.5"
+ },
+ "suzuki-harunobu-young-man-and-woman-walking-in-the-snow": {
+  "about": "Nicknamed crow and heron, a pairing that means black and white, Harunobu's print of about 1767 puts a young man and woman, hooded in black and in white, under one umbrella in snow largely of bare paper.",
+  "deep": "Kageyama Kōichi writes that the one thing these two share, a single umbrella, was the kabuki stage's standard staging for lovers on their way to a double suicide. A young man and woman walking under one was no everyday sight then, he notes, and so the print can be seen as a picture of lovers charged with that pathos; another source only hedges. Nothing on the sheet says where they are going. It gives the yellow shaft dropping between their bent heads, and one hand closed above another on it; the print does not say whose.",
+  "by": "Opus 5.5"
+ },
+ "tsukioka-yoshitoshi-new-selection-of-eastern-brocade-picture": {
+  "about": "Yoshitoshi drew this scene from the kabuki play Kirare Yosa in 1885: Yosaburō, a hand-towel over his head, standing at night with a companion outside the house where his former lover Otomi now lives.",
+  "deep": "Yosaburō's face is wrapped, leaving a band over the eyes, the house beside him is shut and black, and his companion's pointing finger does the talking. In the kabuki play named for this scarred hero, Kirare Yosa, he and Otomi are former lovers. As one description of the print has it, the two men are about to go inside, where he accosts her with the play's famous line, roughly: well now, Otomi, it has been a long time. The print holds that line back. His mouth stays under the cloth, and his eyes slide toward the finger. A box sign by the black lattice tells the street of nothing but fire.",
+  "by": "Opus 5.5"
+ },
+ "kobayashi-kiyochika-japanese-army-using-electric-lights-in-t": {
+  "about": "Pyongyang was attacked before dawn on 15 September 1894, and before the year was out the Tokyo publisher Inoue Kichijirō had published Kiyochika's three-sheet woodblock print of the attack, its title promising the use of electricity.",
+  "deep": "Nothing was printed to make the surest shape on these sheets: the white wedge crossing all three is the paper where no block touched it. It is also the least vouched for. The print's title makes the use of electricity the event of the attack on Pyongyang, yet no account that has been found confirms a lamp was used there; the statements found that one was used are captions to prints. The historian John W. Dower describes some war prints, his example another artist's, as a stage with a spotlight thrown on it. This sheet's light carries the title, and nothing is drawn more surely: bare paper, straight and sharp above and below, the beam.",
+  "by": "Opus 5.5"
+ },
  "willem-claesz-heda-still-life-with-a-gilt-cup": {
   "about": "In 1635 Heda set a silver-gilt goblet among oysters and pewter, painting the table mostly in greys. Goblets like it usually belonged to towns or guild boards and were evidently made available to painters as models.",
   "deep": "The knife, it seems, was down before the silver tazza fell, for it emerges from under the fallen foot. That overlap makes the table a record of acts done in order by someone never shown. Oysters were opened and their shells tossed aside, the roll pulled apart, the lemon half stripped, a small glass tipped over. A copy of about 1640, on a far wider canvas now unlocated, adds a serving woman at the left and a basket of cheese at the right, as if the table needed a person. Heda's panel leaves the evidence in the woman's place, down to a studded knife handle lying at the cloth's edge.",
@@ -4077,8 +4122,10 @@ about: "Two condemned Christian women sleep naked in the moments before being fe
 by: "Opus 4.8" },
 
 "queen-esther": {
-about: "Melbourne's agent spotted this painting unfinished in Long's studio and commissioned a second version on the spot for £1,600, so Long worked on both canvases simultaneously — making the NGV picture a twin, not a copy. Edwin Long, 1878.",
-by: "Opus 4.8" },
+  "about": "Edwin Long had two Esthers in hand at once in 1878; this is the second. He called it a replica \"of a different proportion\", with attendants from different models and Esther herself painted from life too.",
+  "deep": "All the work in the room is done to the queen, and she alone is still. A veil is held open above her, a bangle lifted over the casket; she sits with head a little bowed, eyes raised to the viewer from under her brows. Henry Blackburn's handbook to the exhibition of Long's first version ties the subject to a verse of the Book of Esther, in which she resolves to go to the king unsummoned, though it may cost her life. The next chapter finds her dressed as queen in his inner court. Between the two, all of this is preparation. Her hands hold only each other, resting at the bench's edge.",
+  "by": "Opus 5.5"
+ },
 
 "october-saison-d-octobre": {
  "about": "Bastien-Lepage painted this potato harvest in his own home village of Damvillers and showed it at the Paris Salon of 1879 as a declaration that peasant labour deserved the same monumental treatment as history painting — a shift that reached the Australian Heidelberg painters through Paris and London. Jules Bastien-Lepage, 1878.",
