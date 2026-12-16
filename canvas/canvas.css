@@ -1682,7 +1682,9 @@ a.cv-show-row:hover .cv-show-name, a.cv-show-row:focus-visible .cv-show-name { c
 .cv-p-ratelist-low .cv-p-bartrack i { background: oklch(0.6 0.02 60 / .55); }
 .cv-p-ratelist-low .cv-p-sublbl { color: var(--ink-faint); }
 /* C. how old they were */
-.cv-p-lead { max-width: 72ch; margin: 0 0 14px; }
+/* the lead runs the width of its section, like the note above it (Fuad 2026-12-17: it "should not be
+   cut-off mid-page") */
+.cv-p-lead { max-width: none; margin: 0 0 14px; }
 .cv-portrait .cv-p-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); padding: 5px 0 2px; }
 .cv-portrait .cv-p-link:hover { border-bottom-color: var(--accent); }
 .cv-p-age { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: 150px auto; column-gap: 6px; }

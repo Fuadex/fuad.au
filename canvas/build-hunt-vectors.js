@@ -87,9 +87,23 @@ for (let r = 0; r < N; r++) {
 fs.writeFileSync(path.join(D, 'hunt_works.bin'), Buffer.from(Q.buffer));
 fs.writeFileSync(path.join(D, 'hunt_works_scales.bin'), Buffer.from(S.buffer));
 fs.writeFileSync(path.join(D, 'hunt_works_ids.json'), JSON.stringify({ works, rowWork, sig }));
-// the per-work rows on their own: N float32 scales, then N x DIMS int8 (N = the ids file's length)
-const off = rows.length;
-fs.writeFileSync(path.join(D, 'hunt_near.bin'), Buffer.concat([Buffer.from(S.buffer, off * 4, works.length * 4), Buffer.from(Q.buffer, off * DIMS, works.length * DIMS)]));
+// MORE LIKE THIS — the per-work rows on their own, CENTRED: the mean of all works is taken out of
+// each before it is brought back to unit length. Every tour is written in the same voice about
+// the same kind of thing, so the raw vectors all point much the same way (a work's nearest
+// neighbour scored 0.87 and its tenth 0.84 - no room to tell close from merely art-shaped).
+// With the shared part removed the same pair of ranks reads 0.55 and 0.43, and the reader can
+// stop the list where the likeness falls away. The search rows above are NOT centred: a query
+// is compared with them as it is.
+// File: N float32 scales, then N x DIMS int8 (N = the ids file's length).
+const off = rows.length, NW = works.length, G = new Float64Array(DIMS);
+for (let w = 0; w < NW; w++) for (let d = 0; d < DIMS; d++) G[d] += ALL[(off + w) * DIMS + d] / NW;
+const NS = new Float32Array(NW), NQ = new Int8Array(NW * DIMS), row = new Float64Array(DIMS);
+for (let w = 0; w < NW; w++) {
+  let n = 0; for (let d = 0; d < DIMS; d++) { row[d] = ALL[(off + w) * DIMS + d] - G[d]; n += row[d] * row[d]; }
+  n = Math.sqrt(n) + 1e-9; let mx = 1e-8; for (let d = 0; d < DIMS; d++) { row[d] /= n; mx = Math.max(mx, Math.abs(row[d])); }
+  NS[w] = mx / 127; for (let d = 0; d < DIMS; d++) NQ[w * DIMS + d] = Math.max(-127, Math.min(127, Math.round(row[d] / NS[w])));
+}
+fs.writeFileSync(path.join(D, 'hunt_near.bin'), Buffer.concat([Buffer.from(NS.buffer), Buffer.from(NQ.buffer)]));
 fs.writeFileSync(path.join(D, 'hunt_near_ids.json'), JSON.stringify(works));
 console.log('hunt_near.bin written — ' + works.length + ' works, ' + ((works.length * (DIMS + 4)) / 1024).toFixed(0) + ' KB');
 console.log('hunt_works.bin written — ' + N + ' rows (' + rows.length + ' passages + ' + works.length + ' works) x ' + DIMS + ' = ' + (Q.length / 1048576).toFixed(2) + ' MB');

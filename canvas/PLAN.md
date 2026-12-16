@@ -489,10 +489,18 @@ the last witness, never the first:
 
 ### More like this, and the vectors behind the meaning tier (2026-12-16)
 
-- **"≈ More like this"** on a work's page (any work with a tour or a read): the ten works whose prose
-  reads closest to this one's, as a reel. Nothing is encoded — each work has one vector, the mean of
-  its passages — so the press fetches 0.35 MB (`hunt_near.bin` + `hunt_near_ids.json`), not the
-  search's 10 MB; if the search has already loaded, nothing is fetched at all.
+- **"≈ More like this"** — first in the links row of a work's page (any work with a tour or a read).
+  Each work has one vector: the mean of its passages, with what all tours share taken out. Two works
+  are alike when those point the same way, that is, when their tours use the same words about the
+  same things. Nothing is encoded in the browser, so the press fetches 0.35 MB (`hunt_near.bin` +
+  `hunt_near_ids.json`), not the search's 10 MB.
+- **The list is as long as the likeness** (Fuad: "the results seem quite wide"). Ten were shown every
+  time, and against an outside witness (Wikidata's subjects) ranks 1–4 were about twice as related as
+  ranks 5–10. Uncentred, a work's best match scored 0.87 and its tenth 0.84, so there was nothing to
+  cut by; centred they read 0.55 and 0.43. The list now holds the works within 0.07 of the best
+  match, 3 at least and 8 at most (5 on average; 520 works show three, 301 show eight). Mixing in the
+  tours' mined terms was measured too and did not beat this at the same length — and the terms are
+  too loose to print as the reason (an interior with a bather shared "bridge" and "field").
 - **The vectors had gone stale.** `hunt_works.bin` and `art_hunt.js` were last built on 2026-08-26:
   807 works had vectors and 631 had tour terms while the tours grew to 984 and were corrected along
   the way (the old text still said three oranges where the tour now says four). 414 tours were

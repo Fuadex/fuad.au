@@ -448,6 +448,8 @@ const fs = require('fs'), path = require('path');
 
   await section('the new modules: layout, targets, keyboard', async () => {
     await load();
+    const leads = await x("[...document.querySelectorAll('.cv-p-lead')].map(p => { const s = p.closest('.cv-p-sec'); return { sec: __cp.t(s.querySelector('.cv-p-lbl')), box: Math.round(p.getBoundingClientRect().width), room: Math.round(s.getBoundingClientRect().width) }; })");
+    check(leads.length > 0 && leads.every(l => l.box >= l.room - 2), 'a lead sentence runs the width of its section, not half of it', leads.map(l => l.sec + ': ' + l.box + ' of ' + l.room + 'px').join(' · '));
     const m = await x(`(() => { const secs = ['The palette', 'What converts', 'How old', 'Lifelines', 'The weather'].map(l => __cp.sec(l)).filter(Boolean);
       const side = document.documentElement.scrollWidth - innerWidth;
       const leafSel = '.cv-p-chip, .cv-p-ratelbl, .cv-p-raten, .cv-p-wxlbl, .cv-p-wxn, .cv-p-agey span, .cv-p-agex span, .cv-p-agemed span, .cv-p-lifename, .cv-p-lifeaxis span, .cv-p-lbl, .cv-p-note, .cv-p-lead';

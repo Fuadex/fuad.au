@@ -128,48 +128,56 @@ function huntSearch(query, k) {
 }
 
 // ── MORE LIKE THIS (Fuad 2026-12-17) — the works whose tours and reads read most like this one's.
-// There is no query to encode, so it needs neither the 6.75 MB query table nor the passage
-// vectors the search uses: a work is compared with the others by ONE vector each, the mean of
-// its passages, which build-hunt-vectors.js writes on their own (hunt_near.bin, ~0.3 MB: N
-// float32 scales, then N x 256 int8). If the search has already loaded its vectors, the same
-// per-work rows sit at the end of those and nothing is fetched.
+// HOW IT WORKS. build-hunt-vectors.js turns every passage of a work's tour and read into a vector
+// (the same word model the Subjects search uses), averages them into ONE vector per work, takes
+// out what all works share, and writes those on their own (hunt_near.bin, ~0.3 MB: N float32
+// scales, then N x 256 int8). Two works are alike when their vectors point the same way - that
+// is, when their tours are written with the same words about the same things: cypress, night
+// sky, impasto, Saint-Rémy. Nothing is encoded in the browser and the 6.75 MB query table is not
+// needed.
+// WHERE THE LIST STOPS (Fuad the same day: "the results seem quite wide"). Ten were shown every
+// time, and measured against an outside witness (Wikidata's subjects) the first three or four
+// were about twice as related as ranks five to ten. So the list is not a fixed length: it holds
+// the works within NEAR_MARGIN of the best match, never fewer than 3 nor more than 8 (4.8 on
+// average). Mixing in the tours' mined terms was tried and did not beat this at the same length.
 // ⛔ Same rule as the hunt: nothing loads until it is asked for - the button on a work's page.
+const NEAR_MARGIN = 0.07, NEAR_MIN = 3, NEAR_MAX = 8;
 let HUNT_NEAR = null, HUNT_NEAR_LOADING = null;
 function ensureHuntNear() {
   if (HUNT_NEAR) return Promise.resolve(HUNT_NEAR);
   if (HUNT_NEAR_LOADING) return HUNT_NEAR_LOADING;
   const DIMS = 256;
-  const rows = HUNT_STATE
-    ? Promise.resolve({ M: HUNT_STATE.works.slice((HUNT_STATE.rowWork.length - HUNT_STATE.workIds.length) * DIMS), works: HUNT_STATE.workIds })
-    : Promise.all([
-        fetch("hunt_near.bin").then(r => { if (!r.ok) throw new Error("hunt_near.bin " + r.status); return r.arrayBuffer(); }),
-        fetch("hunt_near_ids.json").then(r => r.json()),
-      ]).then(([buf, works]) => {
-        const n = works.length, sc = new Float32Array(buf, 0, n), q = new Int8Array(buf, n * 4, n * DIMS), M = new Float32Array(n * DIMS);
-        for (let i = 0; i < n; i++) { const s = sc[i], o = i * DIMS; for (let d = 0; d < DIMS; d++) M[o + d] = q[o + d] * s; }
-        return { M, works };
-      });
-  HUNT_NEAR_LOADING = rows.then(({ M, works }) => {
-    const n = works.length;   // unit length, whatever the rounding to int8 left
-    for (let i = 0; i < n; i++) { let ss = 0; const o = i * DIMS; for (let d = 0; d < DIMS; d++) ss += M[o + d] * M[o + d]; const inv = ss > 0 ? 1 / Math.sqrt(ss) : 0; for (let d = 0; d < DIMS; d++) M[o + d] *= inv; }
+  HUNT_NEAR_LOADING = Promise.all([
+    fetch("hunt_near.bin").then(r => { if (!r.ok) throw new Error("hunt_near.bin " + r.status); return r.arrayBuffer(); }),
+    fetch("hunt_near_ids.json").then(r => r.json()),
+  ]).then(([buf, works]) => {
+    const n = works.length, sc = new Float32Array(buf, 0, n), q = new Int8Array(buf, n * 4, n * DIMS), M = new Float32Array(n * DIMS);
+    for (let i = 0; i < n; i++) {   // back to floats, unit length whatever the rounding to int8 left
+      const s = sc[i], o = i * DIMS; let ss = 0;
+      for (let d = 0; d < DIMS; d++) { const v = q[o + d] * s; M[o + d] = v; ss += v * v; }
+      const inv = ss > 0 ? 1 / Math.sqrt(ss) : 0; for (let d = 0; d < DIMS; d++) M[o + d] *= inv;
+    }
     HUNT_NEAR = { M, works, at: new Map(works.map((id, i) => [id, i])), dims: DIMS };
     return HUNT_NEAR;
   });
   HUNT_NEAR_LOADING.catch(() => { HUNT_NEAR_LOADING = null; });
   return HUNT_NEAR_LOADING;
 }
-// the k works nearest to `id`, nearest first; null when the work has no tour to compare by
-function huntNear(id, k) {
+// the works near `id`, nearest first, cut where the likeness falls away (`all` = every work,
+// uncut - the audit's view); null when the work has no tour or read to compare by
+function huntNear(id, all) {
   const H = HUNT_NEAR; if (!H) return null;
   const i = H.at.get(id); if (i == null) return null;
   const D = H.dims, a = i * D, out = [];
   for (let j = 0; j < H.works.length; j++) {
     if (j === i) continue;
     let dot = 0; const b = j * D; for (let d = 0; d < D; d++) dot += H.M[a + d] * H.M[b + d];
-    out.push([dot, H.works[j]]);
+    out.push({ id: H.works[j], cos: dot });
   }
-  out.sort((x, y) => y[0] - x[0]);
-  return out.slice(0, k).map(([cos, wid]) => ({ id: wid, cos }));
+  out.sort((x, y) => y.cos - x.cos);
+  if (all || !out.length) return out;
+  const close = out.filter(r => r.cos >= out[0].cos - NEAR_MARGIN).length;
+  return out.slice(0, Math.max(NEAR_MIN, Math.min(NEAR_MAX, close)));
 }
 
 // ——— deck queue: unmet majors added from artist pages, held in localStorage until graded.
@@ -3256,7 +3264,7 @@ function Reader({ id, go }) {
     setNear("loading");
     const forId = id;
     ensureHuntNear().then(() => {
-      const hits = huntNear(forId, 10);
+      const hits = huntNear(forId);
       const list = hits ? hits.map(h => WORK_BY_ID[h.id]).filter(Boolean).map(enrich) : null;
       setNear(cur => cur === "loading" ? (list && list.length ? list : "none") : cur);
     }).catch(() => setNear("none"));
@@ -3423,10 +3431,11 @@ function Reader({ id, go }) {
               chip sits with the grade chips at the top of the reader, and deep zoom has its own
               entry in the links row below. */}
           <div className="cv-r-links">
-            {hasDeepZoom && <button type="button" className="cv-r-deep" onClick={() => setDeep(true)}>⤢ Deep zoom</button>}
-            {/* offered where there is a tour or a read to compare by; the vectors load on the click */}
+            {/* offered where there is a tour or a read to compare by; the vectors load on the click.
+                First in the row (Fuad 2026-12-17: "at the far left") */}
             {(read || (window.CANVAS_INSPECT || {})[w.id]) && near !== "none" && !Array.isArray(near) &&
               <button type="button" className="cv-r-deep" onClick={askNear} disabled={near === "loading"}>{near === "loading" ? "≈ looking…" : "≈ More like this"}</button>}
+            {hasDeepZoom && <button type="button" className="cv-r-deep" onClick={() => setDeep(true)}>⤢ Deep zoom</button>}
             {/* pseudo-qid works (met-, nga-, bm- …) have no Wikidata item — the link would 404 */}
             {w.qid && /^Q\d+$/.test(w.qid) && <a href={`https://www.wikidata.org/wiki/${w.qid}`} target="_blank" rel="noopener noreferrer">Wikidata ↗</a>}
             {/* say what the file ACTUALLY is. "Full resolution" was a promise the data could not
