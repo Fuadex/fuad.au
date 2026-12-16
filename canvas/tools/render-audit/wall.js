@@ -490,18 +490,42 @@ const fs = require('fs'), path = require('path');
     await hit("document.querySelector('.cv-nav a[href=\"#/\"]')", 'the nav\'s "The Wall"', 1500);
     const n = await ev(() => ({ hash: decodeURIComponent(location.hash), c: __cw.count(), on: [...document.querySelectorAll('.cv-filters > button[data-on=true], .cv-styles button[data-on=true], .cv-objrow button[data-on=true]')].map(b => __cw.t(b)), yr: __cw.yr().text, hang: __cw.hangBtn().dataset.on }));
     const total = await x('__cw.all.length');
-    const clean = n.hash === '#/' && (n.hang === 'true' || n.c.of === total);
-    const consistent = clean || n.hash !== '#/';
-    check(consistent, 'pressing "The Wall" in the nav on a designed wall leaves URL and wall agreeing', 'hash ' + n.hash + ' · wall "' + n.c.vis + ' of ' + n.c.of + '" of ' + total + ' · still lit: ' + n.on.join(', ') + ' · readout "' + n.yr + '" · hang ' + n.hang);
-    if (!consistent) { await shot('09-nav-wall'); await cdp.send('Page.reload', { ignoreCache: true }); await cdp.waitFor("document.querySelectorAll('.cv-wall .cv-card').length > 0", 90000); await settle(3000); await ev(boot); const rr = await ev(() => ({ c: __cw.count(), hang: __cw.hangBtn().dataset.on })); say('info', 'reloading that URL then gives "' + rr.c.vis + ' of ' + rr.c.of + '" with the hang ' + rr.hang + ': the filters that were on screen are not in the link'); }
+    const hung = await x('homeHang(__cw.all).length');
+    // 2026-12-17: "The Wall" means the plain wall — what a reload of #/ shows: today's hang, nothing
+    // else lit, the readout at all years. (It used to leave the designed wall's filters up under #/.)
+    const plain = (n) => n.hash === '#/' && n.hang === 'true' && n.on.length === 1 && n.c.of === hung && /^all years/.test(n.yr);
+    check(plain(n), 'pressing "The Wall" in the nav on a designed wall gives the plain wall a reload of #/ gives', 'hash ' + n.hash + ' · wall "' + n.c.vis + ' of ' + n.c.of + '" (hang ' + hung + ', collection ' + total + ') · lit: ' + n.on.join(', ') + ' · readout "' + n.yr + '" · hang ' + n.hang);
+    if (!plain(n)) await shot('09-nav-wall');
+    const wallNow = () => ev(() => ({ hash: decodeURIComponent(location.hash), c: __cw.count(), on: [...document.querySelectorAll('.cv-filters > button[data-on=true], .cv-styles button[data-on=true], .cv-objrow button[data-on=true]')].map(b => __cw.t(b)), yr: __cw.yr().text, hang: __cw.hangBtn().dataset.on }));
+    // Back onto #/ from a designed wall reached by pressing chips (2026-12-17)
+    await load('');
+    await hit('__cw.chip("style", ' + J(movs[0].label) + ').b', 'the ' + movs[0].label + ' chip');
+    await hit("__cw.mark('floored')", 'peaked');
+    const designed = await hash();
+    await x('history.back()'); await settle(1800);
+    const bk = await wallNow();
+    check(plain(bk), 'Back from a designed wall onto #/ gives the plain wall too', 'left ' + designed + ' → ' + bk.hash + ' "' + bk.c.vis + ' of ' + bk.c.of + '" · lit: ' + bk.on.join(', ') + ' · hang ' + bk.hang);
+    // a designed wall typed into the address while another one is up shows what it names
+    await x('location.hash = ' + J('#/wall/' + movs[2].slug + '?mk=loved')); await settle(1800);
+    await agree({ sel: [movs[2].label], marks: ['loved'] }, 'a wall address entered over another designed wall shows what it names');
+    // the full wall survives opening and closing a work (the address sync must not undo the hang chip)
+    await load(''); await hit('__cw.hangBtn()', 'the today\'s-wall chip');
+    await ev(() => __cw.cards()[0].setAttribute('data-aud', 'fw'));
+    await hit("document.querySelector('[data-aud=fw]')", 'a tile on the full wall', 1800);
+    await key('Escape', 'Escape', 27); await settle(1500);
+    const fw = await wallNow();
+    check(fw.hang === 'false' && fw.c.of === total, 'closing a work opened off the full wall leaves the full wall', fw.hash + ' "' + fw.c.vis + ' of ' + fw.c.of + '" · hang ' + fw.hang);
     // legacy era link, junk style
     await load('wall?er=e1890');
     r = await ev(() => ({ yr: __cw.yr().text, h: [...document.querySelectorAll('.cv-yr-h')].map(e => e.getAttribute('aria-valuetext')) }));
     check(/1890 – 1899/.test(r.yr), 'an old era link (er=e1890) still opens on the 1890s', 'readout "' + r.yr + '" · handles ' + r.h.join('–'));
     await agree({ span: [1890, 1899] }, 'and filters to them');
     await load('wall/not-a-style');
-    r = await ev(() => ({ c: __cw.count(), lit: __cw.styleChips().filter(c => c.on).length, hang: __cw.hangBtn().dataset.on, note: __cw.t(document.querySelector('.cv-styles-note')) }));
-    say('info', 'a style link that names no style (#/wall/not-a-style) opens "' + r.c.vis + ' of ' + r.c.of + '" with ' + r.lit + ' style lit, hang ' + r.hang + ', and no note saying the style was not found');
+    r = await ev(() => ({ c: __cw.count(), lit: __cw.styleChips().filter(c => c.on).length, hang: __cw.hangBtn().dataset.on, note: __cw.t(document.querySelector('.cv-styles-unknown')) }));
+    check(/not-a-style/.test(r.note), 'a style link that names no style says so rather than pretending', '#/wall/not-a-style → "' + r.c.vis + ' of ' + r.c.of + '", ' + r.lit + ' style lit, hang ' + r.hang + ' · note "' + r.note + '" (2026-12-17)');
+    await load('wall/' + movs[0].slug);
+    const noNote = await x("!document.querySelector('.cv-styles-unknown')");
+    check(noNote, 'a style link that names a real style shows no such note', '#/wall/' + movs[0].slug);
   });
 
   // ── K. the shell ──
@@ -542,7 +566,12 @@ const fs = require('fs'), path = require('path');
     check(codes.every(c => / 200$/.test(c)) && ext.every(f => f.target === '_blank' && /noopener/.test(f.rel)), 'the footer links resolve, and outside links open safely', codes.join(' · ') + ' · outside: ' + ext.map(f => f.t + ' ' + f.target + ' ' + f.rel).join(', '));
     await hit("__cw.hangBtn()", 'the hang chip'); await hit("document.querySelector('.cv-brand')", 'the Canvas brand', 1500);
     const br = await ev(() => ({ hash: location.hash, hang: __cw.hangBtn().dataset.on, c: __cw.count() }));
-    say('info', 'the brand link from the full wall goes to "' + br.hash + '" with the hang ' + br.hang + ' ("' + br.c.vis + ' of ' + br.c.of + '"): it does not return to today\'s wall, because the Wall stays mounted');
+    const hung = await x('homeHang(__cw.all).length');
+    // 2026-12-17: the brand means the plain wall, even pressed while the address already reads #/
+    check(br.hash === '#/' && br.hang === 'true' && br.c.of === hung, 'the brand link from the full wall returns to today\'s wall, as a reload of #/ would', '"' + br.hash + '" · hang ' + br.hang + ' · "' + br.c.vis + ' of ' + br.c.of + '" (hang ' + hung + ')');
+    await hit("__cw.hangBtn()", 'the hang chip'); await hit("document.querySelector('.cv-nav a[href=\"#/\"]')", 'the nav\'s "The Wall"', 1500);
+    const nw = await ev(() => ({ hash: location.hash, hang: __cw.hangBtn().dataset.on, c: __cw.count() }));
+    check(nw.hash === '#/' && nw.hang === 'true' && nw.c.of === hung, '"The Wall" in the nav from the full wall returns to today\'s wall too', '"' + nw.hash + '" · hang ' + nw.hang + ' · "' + nw.c.vis + ' of ' + nw.c.of + '"');
   });
 
   // ── L. keyboard ──
@@ -573,8 +602,10 @@ const fs = require('fs'), path = require('path');
   // ── M. layout ──
   await section('layout at ' + W + 'px', async () => {
     await load('');
-    const l = await ev((PHONE) => {
-      const side = document.documentElement.scrollWidth - innerWidth;
+    const l = await ev((PHONE, W) => {
+      // against the DEVICE width, not innerWidth (2026-12-17): on a mobile viewport the layout
+      // viewport widens to fit overflowing content, so innerWidth read 346 at 344 and hid 2px
+      const side = document.documentElement.scrollWidth - Math.min(innerWidth, W);
       const ctrls = [...document.querySelectorAll('.cv-head a, .cv-head button, .cv-filters button, .cv-filters select, .cv-filters label, .cv-styles button, .cv-objrow button, .cv-yr-h, .cv-more button, .cv-foot a')].map(e => ({ e, r: e.getBoundingClientRect() })).filter(q => q.r.width > 0 && q.r.height > 0 && getComputedStyle(q.e).visibility !== 'hidden');
       const small = {}; ctrls.filter(q => q.r.height < 24 || q.r.width < 24).forEach(q => { const k = q.e.tagName.toLowerCase() + '.' + ((String(q.e.className).split(' ')[0]) || (q.e.parentElement.className || '').split(' ')[0]) + ' ~' + Math.round(q.r.width) + 'x' + Math.round(q.r.height); small[k] = (small[k] || 0) + 1; });
       const clipped = [...document.querySelectorAll('.cv-filters *, .cv-styles *, .cv-card *, .cv-head *')].filter(e => e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => __cw.t(e).slice(0, 30)).filter(Boolean);
@@ -584,7 +615,7 @@ const fs = require('fs'), path = require('path');
       const head = document.querySelector('.cv-head').getBoundingClientRect().height;
       const firstCard = Math.round(__cw.cards()[0].getBoundingClientRect().top);
       return { navCut, navSW: nav.scrollWidth, navCW: nav.clientWidth, side, small: Object.entries(small).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => v + '× ' + k), clipped: [...new Set(clipped)].slice(0, 6), offRight, cols, head: Math.round(head), firstCard };
-    }, PHONE);
+    }, PHONE, W);
     say('info', l.cols + ' columns · header ' + l.head + 'px · the first tile starts ' + l.firstCard + 'px down (viewport ' + H + 'px)');
     check(l.side <= 0, 'no sideways scroll', l.side + 'px');
     check(l.navCut.length === 0, 'every page in the nav is on screen', l.navCut.length ? 'cut off at the right edge: ' + l.navCut.join(', ') + ' (the nav is a ' + l.navCW + 'px rail holding ' + l.navSW + 'px; no cue that it scrolls)' : 'all five');

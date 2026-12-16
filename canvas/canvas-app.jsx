@@ -286,6 +286,45 @@ function linkRefs(text, refs, where) {
   if (cur < text.length) out.push(text.slice(cur));
   return out;
 }
+
+// PROSE AT RENDER TIME (2026-12-17). Five approved texts carry a markdown `*word*` (it showed as raw
+// asterisks) and eight a blank-line paragraph break (run together under white-space: normal). The
+// texts are editorially approved and append-only, so the page renders them instead: a `*word or
+// phrase*` pair becomes <em>, a blank line becomes a paragraph break. A lone asterisk, "Madame ***"
+// or an asterisk touching a letter on its outer side is left alone. Works on linkRefs' output (a
+// string or strings + <a>), so cross-reference links survive; paragraphs are block <span>s because
+// the study's container is a <p>.
+const CV_EM = /(^|[\s(\[“"‘'—–-])\*([^*\s](?:[^*\n]{0,120}?[^*\s])?)\*(?=$|[\s.,;:!?)\]”"’'—–-])/g;
+function cvEmph(s, kp) {
+  if (typeof s !== "string" || s.indexOf("*") < 0) return [s];
+  const out = []; let cur = 0, m, i = 0; CV_EM.lastIndex = 0;
+  while ((m = CV_EM.exec(s))) {
+    const at = m.index + m[1].length;
+    if (at > cur) out.push(s.slice(cur, at));
+    out.push(<em key={kp + "e" + (i++)}>{m[2]}</em>);
+    cur = at + m[2].length + 2;
+  }
+  if (cur < s.length) out.push(s.slice(cur));
+  return out;
+}
+function cvProse(text, refs, where) {
+  const nodes = linkRefs(text, refs, where);
+  const list = Array.isArray(nodes) ? nodes : [nodes];
+  const paras = [[]];
+  list.forEach((n, ni) => {
+    if (typeof n !== "string") { paras[paras.length - 1].push(n); return; }
+    n.split(/\n[ \t]*\n\s*/).forEach((piece, pi) => {
+      if (pi > 0) paras.push([]);
+      if (piece) paras[paras.length - 1].push(...cvEmph(piece, ni + "-" + pi));
+    });
+  });
+  const kept = paras.filter(p => p.length);
+  if (kept.length <= 1) return kept[0] || nodes;
+  // a space between the blocks keeps the text (copy, textContent) worded as the source is
+  const out = [];
+  kept.forEach((p, i) => { if (i) out.push(" "); out.push(<span key={"p" + i} className="cv-para">{p}</span>); });
+  return out;
+}
 // art_artists.js — short reads on the artist page. Absent for most artists BY DESIGN: the
 // coverage gate in READS_SPEC §10 is >=3 works, a floored work, or an existing read, and an
 // artist with nothing to say keeps the bare Wikidata descriptor rather than being padded.
@@ -601,15 +640,16 @@ function HighlightPeek({ item, onClose }) {
   if (!item) return null;
   const big = (item.img || "").replace(/width=\d+/, "width=1400");
   return (
-    <div className="cv-peek" onClick={onClose} role="dialog" aria-modal="true" aria-label={item.title}>
+    <div className="cv-peek" onClick={onClose} role="dialog" aria-modal="true" aria-label={hlTitle(item)}>
       <div className="cv-peek-inner" onClick={e => e.stopPropagation()}>
         <button className="cv-peek-x" onClick={onClose} aria-label="Close">✕</button>
-        {item.img && <img src={proxied(big)} data-orig={big} data-slug={item.id} onError={unproxy} alt={item.title} />}
+        {item.img && <img src={proxied(big)} data-orig={big} data-slug={item.id} onError={unproxy} alt={hlTitle(item)} />}
         <div className="cv-peek-cap">
-          <div className="cv-peek-title">{item.title}</div>
+          {/* hlTitle / hlArtist (2026-12-17): a Wikidata placeholder address is no artist, a Q-number no title */}
+          <div className="cv-peek-title">{hlTitle(item)}</div>
           <div className="cv-peek-sub">
-            {[item.artist, item.year].filter(Boolean).join(" · ")}
-            {item.qid && <> · <a href={`https://www.wikidata.org/wiki/${item.qid}`} target="_blank" rel="noopener noreferrer">Wikidata ↗</a></>}
+            {[hlArtist(item), item.year].filter(Boolean).join(" · ")}
+            {item.qid && <>{(hlArtist(item) || item.year) ? " · " : ""}<a href={`https://www.wikidata.org/wiki/${item.qid}`} target="_blank" rel="noopener noreferrer">Wikidata ↗</a></>}
           </div>
           <div className="cv-peek-note">A highlight of the collection you haven't met.</div>
         </div>
@@ -666,8 +706,12 @@ function PilReel({ works, go }) {
 function RevealChunks({ items, initial = 24, step = 24, render }) {
   const [n, setN] = useState(Math.min(initial, items.length));
   const sentinel = useRef(null);
-  // reset the reveal window when the source list changes (filter/sort/route change)
-  useEffect(() => { setN(Math.min(initial, items.length)); }, [items, initial]);
+  // reset the reveal window when the source list changes (filter/sort/route change).
+  // Keyed on the items' ids, not the array's identity (2026-12-17): the museum page rebuilds its
+  // lists on every render (a lazy file landing, the peek opening), and each new array folded the
+  // wall back to its first 30 works under the reader's eyes. Same members = same window now.
+  const sig = items.map(it => (it && (it.id || it.qid || it.title)) || "").join("|");
+  useEffect(() => { setN(Math.min(initial, items.length)); }, [sig, initial]);
   useEffect(() => {
     if (n >= items.length) return;
     const el = sentinel.current; if (!el) return;
@@ -688,6 +732,43 @@ function RevealChunks({ items, initial = 24, step = 24, render }) {
 
 // true once an in-app navigation has pushed a history entry
 let cvDidNavigate = false;
+
+// CLOSING AN OVERLAY (2026-12-17). The reader and the study used to close with history.back() only
+// when `cvDidNavigate` was set — but wall cards, museum cards, artist cards and the nav are plain
+// <a href> links that never set it, so ✕ / Esc / a click outside fell to `location.hash = "#/"`:
+// the visitor landed on the Wall (its filter and scroll lost), and since that PUSHED an entry,
+// Back reopened the work. Now every history entry this app session makes is numbered in
+// history.state (`cvIdx`, kept on Back/Forward, assigned on each new hash entry), so the question
+// "is the entry beneath this one ours?" no longer depends on every link remembering a flag:
+// cvIdx > 0 → history.back() (the exact page, filter and scroll it was opened from, as Back does);
+// cvIdx 0 (opened cold from its own URL) → the Wall REPLACES this entry, so the work is not left
+// in history ahead of the visitor. Other code that replaceStates must carry history.state over
+// (the wall's ?query rewrite already does).
+let cvHistIdx = 0;
+(function cvTrackHistory() {
+  const st = () => (history.state && typeof history.state === "object") ? history.state : null;
+  const s0 = st();
+  if (s0 && typeof s0.cvIdx === "number") cvHistIdx = s0.cvIdx;
+  else { try { history.replaceState({ ...(s0 || {}), cvIdx: 0 }, ""); } catch (e) {} }
+  window.addEventListener("hashchange", () => {
+    const s = st();
+    if (s && typeof s.cvIdx === "number") { cvHistIdx = s.cvIdx; return; }   // Back / Forward onto a known entry
+    cvHistIdx += 1;                                                            // a new entry: a link or a hash set
+    try { history.replaceState({ ...(s || {}), cvIdx: cvHistIdx }, ""); } catch (e) {}
+  });
+})();
+function cvCloseOverlay() {
+  if (cvHistIdx > 0) { history.back(); return; }
+  cvReplaceWithWall();
+}
+// swap the current entry for the Wall (keeping its cvIdx): a cold overlay's close, and a dead link
+function cvReplaceWithWall() {
+  try { history.replaceState({ ...(history.state || {}), cvIdx: cvHistIdx }, "", "#/"); }
+  catch (e) { location.replace("#/"); return; }
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+// the element that opened the reader (a card, a link), so closing can hand focus back to it
+let cvReaderOpener = null;
 
 function useRoute() {
   const parse = () => {
@@ -711,8 +792,13 @@ function useRoute() {
   return route;
 }
 
+// 2026-12-17: an EMPTY seenConfidence fell through to "seen — unsure", so 1,749 of 1,844 wish-list
+// works said "seen — unsure" beside "pilgrimage — not yet seen". Fuad 2026-12-17: "met" = seen in
+// person at a museum, sure or probably. So: sure / probably say "seen"; a real "unsure" gets an
+// honest chip that claims no sighting (the app counts it unseen: isUnseen); empty → no chip at all.
 function ConfChip({ conf }) {
-  const label = conf === "sure" ? "seen — sure" : conf === "probably" ? "seen — probably" : "seen — unsure";
+  if (conf !== "sure" && conf !== "probably" && conf !== "unsure") return null;
+  const label = conf === "sure" ? "seen — sure" : conf === "probably" ? "seen — probably" : "memory unsure";
   return <span className="cv-chip" data-k={"conf-" + conf}>{label}</span>;
 }
 
@@ -764,6 +850,49 @@ function StableWall({ works, className, go }) {
     </div>
   );
 }
+// ——— MusWall — every wall on a museum page (2026-12-17). The museum walls were the last CSS
+// multi-column walls: each chunk of 30 that mounted on scroll re-balanced every column, so the work
+// at the centre of the screen moved 870px and 1,408px on rijksmuseum and up to 2,514px on met-nyc,
+// and real clicks landed on the wrong work. The owner's ruling for the Wall (2026-09-28: "ideally
+// we'd just populate artworks at the bottom and not shuffle anything that was first chosen") now
+// holds here too: the chunks still reveal 30 at a time, and each work is dealt ONCE to the shortest
+// lane (StableWall's rule and estimates) and keeps that slot. The lead island (heading + filters)
+// sits above the lanes, full width, as it did as the column-span:all first child.
+function MusWall({ works, lead, go }) {
+  return <RevealChunks items={works} initial={30} step={30} render={(slice) => <MusLanes works={slice} lead={lead} go={go} />} />;
+}
+function MusLanes({ works, lead, go }) {
+  const cols = useWallCols();
+  const mem = useRef({ cols: 0, ids: [], at: [], h: [] });
+  const m = mem.current;
+  const prefixOK = m.cols === cols && m.ids.length <= works.length && m.ids.every((id, i) => works[i].id === id);
+  if (!prefixOK) { m.cols = cols; m.ids = []; m.at = []; m.h = new Array(cols).fill(0); }
+  const colW = Math.max(120, (Math.min(window.innerWidth, 2400) - 48 - 8 * (cols - 1)) / cols);
+  for (let i = m.ids.length; i < works.length; i++) {
+    let c = 0;
+    for (let k = 1; k < cols; k++) if (m.h[k] < m.h[c] - 1) c = k;
+    m.ids.push(works[i].id); m.at.push(c); m.h[c] += estCardH(works[i], colW);
+  }
+  const lanes = Array.from({ length: cols }, () => []);
+  for (let i = 0; i < works.length; i++) lanes[m.at[i]].push(works[i]);
+  return (
+    <div className="cv-wall cv-mus-wall cv-mus-stable">
+      {lead && <div className="cv-mus-lead">{lead}</div>}
+      <div className="cv-mus-lanes">
+        {lanes.map((lane, c) => (
+          <div key={c} className="cv-wcol">
+            {lane.map(w => (
+              <div className="cv-mus-cardwrap" key={w.id}>
+                {hasReadPass(w) && <span className="cv-mus-read" title="has a read / study">✦</span>}
+                <Card w={w} go={go} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Card({ w, go }) {
   const img = w.imgGrid;
@@ -798,8 +927,10 @@ function Card({ w, go }) {
         <div className="cv-title">{title}</div>
         {/* the year sits in its own span so phones can drop it (Fuad 2026-09-28) — alt text keeps it */}
         <div className="cv-byline">{w.artist.replace(/\s*\(.*\)$/, "")}{w.year ? <span className="cv-byline-yr">{" · " + w.year}</span> : null}</div>
-        {!img && w.note && <div className="cv-note">{w.note.split(" NOTE:")[0].split(" Attribution")[0]}</div>}
-        {!img && <div className="cv-why">{/TBC/.test(w.title) ? "awaiting the recall deck" : "image withheld — in-copyright artist"}</div>}
+        {/* no cataloguing note on the tile any more (2026-12-17): w.note is the working record
+            (sources, Q-numbers, deck provenance) and printed raw here; the reader is its place.
+            The line below now says the actual reason there is no picture — see noImageWhy. */}
+        {!img && <div className="cv-why">{noImageWhy(w)}</div>}
       </div>
       {/* hover-peek Info was tried and DISABLED the same day (Fuad 2026-08-15: "this
           doesn't look right") — don't re-add without asking. The fused Info lives on the
@@ -1832,6 +1963,17 @@ function Wall({ go, styleIds }) {
     const bySlug = new Map(movs.map(m => [m.slug, m.label]));
     return (styleIds || "").split("+").map(s => bySlug.get(s)).filter(Boolean);
   }, [styleIds, movs]);
+  // UNKNOWN STYLES IN THE ADDRESS (2026-12-17). #/wall/not-a-style used to open the full wall in
+  // silence, as if the link had worked. The slugs that name no style are kept here so the wall can
+  // say so in one quiet line under the chips (see .cv-styles-unknown below).
+  const unknownStyles = useMemo(() => {
+    const known = new Set(movs.map(m => m.slug));
+    return (styleIds || "").split("+").filter(s => s && !known.has(s))
+      .map(s => { try { return decodeURIComponent(s); } catch { return s; } });
+  }, [styleIds, movs]);
+  // set by setSel just before it writes the hash, so the address-sync listener below knows that
+  // hashchange is the wall's own style toggle and not a navigation to reconcile (2026-12-17)
+  const selfNav = useRef(false);
   // setSel changes the hash but does NOT remount Wall — so `hang` state survives the navigation and
   // has to be cleared explicitly like every other filter. It writes the hash directly rather than via
   // go() so it can PRESERVE the permalink ?query: styles live in the path, the rest of the wall lives
@@ -1842,7 +1984,9 @@ function Wall({ go, styleIds }) {
     const raw = location.hash || "";
     const qi = raw.indexOf("?");
     const query = qi === -1 ? "" : raw.slice(qi + 1);
-    location.hash = path + (query ? "?" + query : "");
+    const next = path + (query ? "?" + query : "");
+    if ("#" + next !== raw) selfNav.current = true;   // only when a hashchange will actually follow
+    location.hash = next;
   });
   const toggle = (label) => setSel(sel.includes(label) ? sel.filter(x => x !== label) : [...sel, label]);
   // Reset the "hang N more" count when the RESULT SET changes, never when only its ORDER does
@@ -1878,8 +2022,13 @@ function Wall({ go, styleIds }) {
     // artist + place tokens (OR within type, AND across; museum+city collapse to one place axis).
     // WORK tokens are pins, not filters — they union in at the `shown` stage, not here.
     if (tokens.some(t => t.type !== "work")) list = list.filter(w => tokensPass(w, tokens));
+    // ⤢ TOUR NARROWS THE COUNTS TOO (2026-12-17). It filtered `shown` but no count, so with the tour
+    // chip on the style / medium / quality numbers and the year readout still counted the whole
+    // collection (Impressionism 633 on a wall of 244). The tour chip carries no number of its own,
+    // so it belongs in this shared base; `lazyGen` because it reads the lazy CANVAS_INSPECT.
+    if (tourOnly) list = list.filter(w => !!(window.CANVAS_INSPECT || {})[w.id]);
     return list;
-  }, [all, marks, status, span, tokens]);
+  }, [all, marks, status, span, tokens, tourOnly, lazyGen]);
 
   // Live facet counts. Both rows count against `base` — every filter EXCEPT their own — and each
   // also honours the other, so with Sculpture on, the style numbers are sculpture-only. A chip that
@@ -1906,13 +2055,15 @@ function Wall({ go, styleIds }) {
     let list = base;
     if (sel.length) list = list.filter(w => movsOf(w).some(m => sel.includes(m)));
     if (media.length) list = list.filter(w => { const m = mediumOf(w); return m && m[0] && media.includes(m[0]); });
+    // the MP floor (a permalink-only filter) narrows these too, as it already did styles and media (2026-12-17)
+    if (mp && mpReady()) list = list.filter(w => mpPass(w, mp));
     const c = {};
     for (const w of list) {
       const q = qualityOf(w); if (q) c[q] = (c[q] || 0) + 1;
       if (qualMatch(w, ["iiif"])) c.iiif = (c.iiif || 0) + 1;
     }
     return c;
-  }, [base, sel, media]);
+  }, [base, sel, media, mp]);
   // YEAR HISTOGRAM — the shape drawn behind the slider rail. Follows every other filter but NOT the
   // span itself: the shared facet rule (a facet counted against its own selection reads 0 everywhere
   // except where you already are). One bin per YEAR_STOPS interval; undated works stay in `list`
@@ -1925,6 +2076,10 @@ function Wall({ go, styleIds }) {
     if (sel.length) list = list.filter(w => movsOf(w).some(m => sel.includes(m)));
     if (media.length) list = list.filter(w => { const m = mediumOf(w); return m && m[0] && media.includes(m[0]); });
     if (qual.length) list = list.filter(w => qualMatch(w, qual));
+    // …and the MP floor and ⤢ tour (2026-12-17): without them the readout said "all years · 74"
+    // under a wall of 69, and 3,715 with the tour alone on a wall of 984
+    if (mp && mpReady()) list = list.filter(w => mpPass(w, mp));
+    if (tourOnly) list = list.filter(w => !!(window.CANVAS_INSPECT || {})[w.id]);
     const bins = new Array(YEAR_STOPS.length - 1).fill(0);
     for (const w of list) {
       if (typeof w.year !== "number") continue;
@@ -1933,7 +2088,7 @@ function Wall({ go, styleIds }) {
       bins[Math.min(bins.length - 1, Math.floor(yearToPos(w.year) * bins.length))]++;
     }
     return { bins, list };
-  }, [all, marks, status, tokens, sel, media, qual]);
+  }, [all, marks, status, tokens, sel, media, qual, mp, tourOnly, lazyGen]);
   // THE NUMBER BESIDE THE BAR (Fuad 2026-09-10: "bring back the years information update somehow,
   // perhaps to be next to the bar, to the right (with the filtered amount of artworks)"). It briefly
   // went with the slider's head row earlier the same day; it comes back on the ONE line the control
@@ -2144,6 +2299,61 @@ function Wall({ go, styleIds }) {
       history.replaceState(history.state, "", url);
     }
   }, [tokens, marks, status, span, media, qual, mp, tourOnly, sort, pick, shuffleSeed]);
+  // THE ADDRESS AND THE WALL ALWAYS AGREE (2026-12-17). The Wall is not remounted when the hash moves
+  // between wall routes, and the writer above only runs when a FILTER changes — so pressing "The
+  // Wall" in the nav on a designed wall set the hash to #/ and left peaked / paintings / 1905–now
+  // lit ("36 of 36"), while a reload of #/ gave today's hang. Back to #/ from a designed wall did
+  // the same. Now every hashchange onto a wall route is reconciled here:
+  //   · a navigation (nav link, brand, Back/Forward, a typed or pasted link) re-reads the WHOLE wall
+  //     from the address, hang included — exactly what a reload of that address shows;
+  //   · the wall's own style toggle (setSel, flagged by selfNav) is left alone — it already agrees;
+  //   · closing a work or study back onto the wall only re-reads when the filters in the address
+  //     differ from the wall's, so the full wall (hang off, "#/") survives opening and closing a work.
+  // "The Wall" / the brand pressed while the address already is #/ fires no hashchange, so App sends
+  // "cv-wall-home" from those two links and the plain wall is put back directly. Today's hang is
+  // still not in the URL (the chip turned off leaves "#/"), as before.
+  const syncFromHash = useRef(null);
+  syncFromHash.current = (raw, force) => {
+    const h = (raw || "#/").replace(/^#\/?/, "");
+    const qi = h.indexOf("?");
+    const segs = (qi === -1 ? h : h.slice(0, qi)).split("/");
+    if (segs[0] !== "" && segs[0] !== "wall") return;            // a work, a study or another page
+    const q = wallStateFromQuery(qi === -1 ? "" : h.slice(qi + 1), () => "");
+    const live = wallStateToQuery({ tokens, marks, status, span, media, qual, mp, tourOnly, sort, pick, shuffleSeed });
+    if (!force && wallStateToQuery(q) === live) return;
+    const byId = {
+      artist: new Map(tokenIndex.artists.map(o => [o.id, o.label])),
+      museum: new Map(tokenIndex.museums.map(o => [o.id, o.label])),
+      city: new Map(tokenIndex.cities.map(o => [o.id, o.label])),
+      exhibition: new Map(tokenIndex.exhibitions.map(o => [o.id, o.label])),
+      work: new Map(tokenIndex.works.map(o => [o.id, o.label])),
+    };
+    setTokens((q.tokens || []).map(t => ({ ...t, label: byId[t.type] && byId[t.type].get(t.id) })).filter(t => t.label != null));
+    setMarks(q.marks || new Set()); setStatus(q.status || new Set());
+    setSpan(q.span || null); setMedia(q.media || []); setQual(q.qual || []); setMp(q.mp || "");
+    setTourOnly(!!q.tourOnly); setSort(q.sort || "hang"); setPick(q.pick || ""); setShuffleSeed(q.shuffleSeed || 0);
+    setHang(q.hadQuery ? false : !(segs[0] === "wall" && segs[1]));
+    setSearchQ(""); setSearchSel(0); setExtra(0);
+  };
+  const homeNext = useRef(false);
+  useEffect(() => {
+    let prev = location.hash || "#/";
+    const overlay = (hh) => /^#\/?(work|study)(\/|$)/.test(hh);
+    const onHash = () => {
+      const cur = location.hash || "#/";
+      const self = selfNav.current, home = homeNext.current;
+      selfNav.current = false; homeNext.current = false;
+      if (!self) syncFromHash.current(cur, home || !overlay(prev));
+      prev = cur;
+    };
+    const onHome = () => {
+      if (/^#?\/?$/.test(location.hash || "")) syncFromHash.current("#/", true);   // no hashchange coming
+      else homeNext.current = true;                                                // the hashchange forces
+    };
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("cv-wall-home", onHome);
+    return () => { window.removeEventListener("hashchange", onHash); window.removeEventListener("cv-wall-home", onHome); };
+  }, []);
   // The suggestion list for the typed query — max ~8, spread across the four types so no single type
   // (works, the largest pool) crowds the others out. Already-added tokens are filtered out.
   const suggest = useMemo(() => {
@@ -2344,10 +2554,12 @@ function Wall({ go, styleIds }) {
             <div className="cv-styles">
               {/* QUALITY leads the shared line, styles after it (Fuad 2026-08-23 — moved three
                   times: medium+era row → own row → after styles → before styles). Buckets:
-                  gigapixel >=100MP · ultra >=20MP · high >=4MP · plate below; unknown size
-                  excluded when active. */}
+                  see QUALITY (seven MP bands + the IIIF tag); unknown size excluded when active.
+                  TOOLTIP REWRITTEN (2026-12-17): it still named the first cut's gigapixel / ultra /
+                  high / plate buckets beside chips reading 500MP+ … <1MP; it now names the bands
+                  the chips actually are. */}
               <span className="cv-styles-lbl"
-                title="pixel size of the best source image — gigapixel ≥100MP · ultra ≥20MP · high ≥4MP · plate below">quality</span>
+                title="pixel size of the best source image, in megapixels — each chip is one band: 500MP+ · 150–500 · 50–150 · 12–50 · 3–12 · 1–3 · under 1MP. “tiled · IIIF” marks works served as a deep-zoom tile pyramid, whatever their size. Works of unknown size drop out while a chip is on.">quality</span>
               {QUALITY.map(([k, label]) => {
                 const n = qualCounts[k] || 0;
                 return (
@@ -2420,6 +2632,12 @@ function Wall({ go, styleIds }) {
       {sel.length > 0 && (
         <div className="cv-styles-note">
           {shown.length} {shown.length === 1 ? "work" : "works"} by artists working in {sel.join(" or ")}
+        </div>
+      )}
+      {/* an address naming a style that does not exist says so instead of pretending (2026-12-17) */}
+      {unknownStyles.length > 0 && (
+        <div className="cv-styles-note cv-styles-unknown">
+          no style called {unknownStyles.map(s => "“" + s + "”").join(" or ")} — {sel.length ? "showing " + sel.join(" or ") + " alone" : "showing the whole collection"}
         </div>
       )}
       <StableWall works={vis} className="cv-wall" go={go} />
@@ -2501,32 +2719,79 @@ function Zoom({ src, alt, onClose }) {
     return () => el.removeEventListener("wheel", onWheel);
   }, [applyTransform]);
 
-  const onPointerDown = (e) => {
-    if (e.button !== 0) return;
-    // Don't capture/start pan when pressing the close button or hint — let their click fire normally.
-    if (e.target.closest(".cv-zoom-close") || e.target.closest(".cv-zoom-hint")) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: live.current.x, baseY: live.current.y };
-  };
-
-  const onPointerMove = (e) => {
-    if (!drag.current || drag.current.pointerId !== e.pointerId) return;
-    const nx = drag.current.baseX + (e.clientX - drag.current.startX);
-    const ny = drag.current.baseY + (e.clientY - drag.current.startY);
-    live.current = { ...live.current, x: nx, y: ny };
+  // TOUCH (2026-12-17). On a phone a pinch zoomed the whole PAGE (touch-action auto — it could leave
+  // the ✕ off screen), a one-finger drag panned ~15px before the browser took the gesture, and the
+  // hint was the desktop's. Now .cv-zoom is touch-action: none (the page never zooms under it), every
+  // active pointer is tracked: two pointers pinch-zoom about their midpoint, one pans, a double tap
+  // resets; the hint names the touch gestures on a coarse pointer.
+  const ptrs = useRef(new Map());          // pointerId → { x, y }
+  const pinchRef = useRef(null);            // { d0, s0, x0, y0, mx0, my0 } while two fingers are down
+  const lastTap = useRef(0);
+  const paint = () => {
     if (!raf.current) raf.current = requestAnimationFrame(() => {
       raf.current = 0;
       if (!imgRef.current) return;
       imgRef.current.style.transform = `translate(${live.current.x}px,${live.current.y}px) scale(${live.current.s})`;
     });
   };
+  const centreOf = (px, py) => { const r = overlayRef.current.getBoundingClientRect(); return { x: px - r.left - r.width / 2, y: py - r.top - r.height / 2 }; };
+  const startPinch = () => {
+    const [a, b] = [...ptrs.current.values()];
+    const m = centreOf((a.x + b.x) / 2, (a.y + b.y) / 2);
+    pinchRef.current = { d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), s0: live.current.s, x0: live.current.x, y0: live.current.y, mx0: m.x, my0: m.y };
+    drag.current = null;
+  };
+  const startDrag = (id, px, py) => { drag.current = { pointerId: id, startX: px, startY: py, baseX: live.current.x, baseY: live.current.y }; };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    // Don't capture/start pan when pressing the close button or hint — let their click fire normally.
+    if (e.target.closest(".cv-zoom-close") || e.target.closest(".cv-zoom-hint")) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.current.size === 2) { startPinch(); return; }
+    if (ptrs.current.size === 1) {
+      if (e.pointerType !== "mouse") {
+        const now = Date.now();
+        if (now - lastTap.current < 320) { lastTap.current = 0; ptrs.current.clear(); onDoubleClick(); return; }
+        lastTap.current = now;
+      }
+      startDrag(e.pointerId, e.clientX, e.clientY);
+    }
+  };
+
+  const onPointerMove = (e) => {
+    if (!ptrs.current.has(e.pointerId)) return;
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = pinchRef.current;
+    if (p && ptrs.current.size >= 2) {
+      const [a, b] = [...ptrs.current.values()];
+      const ns = Math.min(8, Math.max(1, p.s0 * Math.hypot(a.x - b.x, a.y - b.y) / p.d0));
+      const m = centreOf((a.x + b.x) / 2, (a.y + b.y) / 2);
+      // keep the image point under the first midpoint under the moving midpoint
+      live.current = { s: ns, x: m.x - (p.mx0 - p.x0) * (ns / p.s0), y: m.y - (p.my0 - p.y0) * (ns / p.s0) };
+      paint(); return;
+    }
+    if (!drag.current || drag.current.pointerId !== e.pointerId) return;
+    const nx = drag.current.baseX + (e.clientX - drag.current.startX);
+    const ny = drag.current.baseY + (e.clientY - drag.current.startY);
+    live.current = { ...live.current, x: nx, y: ny };
+    paint();
+  };
 
   const onPointerUp = (e) => {
-    if (!drag.current || drag.current.pointerId !== e.pointerId) return;
-    drag.current = null;
+    if (!ptrs.current.has(e.pointerId)) return;
+    ptrs.current.delete(e.pointerId);
+    if (pinchRef.current && ptrs.current.size < 2) {
+      pinchRef.current = null;
+      // one finger still down: carry on panning from where the pinch left the image
+      if (ptrs.current.size === 1) { const [[id, q]] = [...ptrs.current.entries()]; startDrag(id, q.x, q.y); return; }
+    }
+    if (drag.current && drag.current.pointerId === e.pointerId) drag.current = null;
     // commit to React state so a future double-click reset sees the right base
-    setCommitted({ ...live.current });
+    if (ptrs.current.size === 0) setCommitted({ ...live.current });
   };
+  const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
   const onDoubleClick = () => {
     drag.current = null;
@@ -2544,7 +2809,7 @@ function Zoom({ src, alt, onClose }) {
         style={{ transform: `translate(${committed.x}px,${committed.y}px) scale(${committed.s})` }}
         draggable="false" />
       <button className="cv-r-close cv-zoom-close" onClick={onClose} aria-label="Close">✕</button>
-      <div className="cv-zoom-hint">scroll to zoom · drag to pan · double-click resets · Esc closes</div>
+      <div className="cv-zoom-hint">{coarse ? "pinch to zoom · drag to pan · double-tap resets · ✕ closes" : "scroll to zoom · drag to pan · double-click resets · Esc closes"}</div>
     </div>
   );
 }
@@ -2760,6 +3025,15 @@ function useOSDViewer(work, onOsdFail) {
   // no ACAO — the Murillo gotcha). One retry only; a failed fallback errs as before.
   const [fallbackUrl, setFallbackUrl] = useState(null);
   useEffect(() => { setFallbackUrl(null); setErr(false); setReady(false); }, [work]);
+  // 2026-12-17: on a failed open OpenSeadragon prints its own raw text ("Unable to open [object
+  // Object]: Error loading image at …") over the app's message, and leaves an empty navigator.
+  // Once err is set the viewer has nothing to show: destroy it and empty its element, so only the
+  // app's "zoom unavailable" line remains.
+  useEffect(() => {
+    if (!err) return;
+    if (viewerRef.current) { try { viewerRef.current.destroy(); } catch (e) {} viewerRef.current = null; }
+    if (elRef.current) elRef.current.innerHTML = "";
+  }, [err]);
   const osdSrc = useMemo(() => {
     if (fallbackUrl) return { tileSource: { type: "image", url: fallbackUrl }, cors: false, label: work ? work.title.replace(/^TBC — /, "") : "" };
     return resolveOSDSource(work);
@@ -2884,17 +3158,19 @@ function DeepZoom({ work, onClose, onOsdFail }) {
   }, [goToDetail, onClose]);
 
   const activeDet = activeDetail !== null ? details[activeDetail] : null;
-  const capLabel = osdSrc ? osdSrc.label : work.title.replace(/^TBC — /, "");
+  const capLabel = osdSrc && !err ? osdSrc.label : work.title.replace(/^TBC — /, "");
 
   return (
     <div className="cv-osd">
       <div className="cv-osd-view" ref={elRef} />
-      <OSDControls viewerRef={viewerRef} />
+      {/* 2026-12-17: with the tiles failed (err) only the app's message and the ✕ stay — no
+          controls, no detail chips, no "click a detail below" hint offering what cannot work */}
+      {!err && <OSDControls viewerRef={viewerRef} />}
       {err && <div className="cv-osd-err">zoom unavailable — the tile source didn't load</div>}
       <button className="cv-r-close cv-osd-close" onClick={onClose} aria-label="Close">✕</button>
 
       {/* Annotation tour strip — only when details exist */}
-      {details.length > 0 && (
+      {details.length > 0 && !err && (
         <div className="cv-osd-tour">
           <button
             className={"cv-osd-chip" + (activeDetail === null ? " cv-osd-chip-home" : "")}
@@ -2917,14 +3193,14 @@ function DeepZoom({ work, onClose, onOsdFail }) {
       )}
 
       {/* Active detail caption card — bottom-left, replaces plain cap while a detail is active */}
-      {activeDet ? (
+      {activeDet && !err ? (
         <div className="cv-osd-det-cap">
           <span className="cv-osd-det-n">{activeDetail + 1}/{details.length}</span>
           <span className="cv-osd-det-title">{activeDet.t}</span>
-          <span className="cv-osd-det-note">{activeDet.n}</span>
+          <span className="cv-osd-det-note">{cvProse(activeDet.n, null, work.id + " detail")}</span>
         </div>
       ) : (
-        <div className="cv-osd-cap">{capLabel}{details.length ? " · click a detail below to explore" : ""}</div>
+        <div className="cv-osd-cap">{capLabel}{details.length && !err ? " · click a detail below to explore" : ""}</div>
       )}
     </div>
   );
@@ -3052,7 +3328,8 @@ function StudyView({ id, go }) {
   // ESC leaves study; ← → step the detail tour (when there is one).
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape") { e.stopPropagation(); if (cvDidNavigate) history.back(); else location.hash = "#/"; return; }
+      // 2026-12-17: cvCloseOverlay (see cvTrackHistory) instead of the cvDidNavigate flag
+      if (e.key === "Escape") { e.stopPropagation(); cvCloseOverlay(); return; }
       if (!tour.length) return;
       if (e.key === "ArrowRight") { e.stopPropagation(); stepTour(1); }
       else if (e.key === "ArrowLeft") { e.stopPropagation(); stepTour(-1); }
@@ -3062,7 +3339,8 @@ function StudyView({ id, go }) {
   }, [tour, stepTour]);
 
   // Bad/unknown artwork id: leave study (done in an effect so render stays side-effect-free).
-  useEffect(() => { if (!work) { if (cvDidNavigate) history.back(); else location.hash = "#/"; } }, [work]);
+  // (2026-12-17: a dead study link is replaced by the Wall — not Back, which could land anywhere)
+  useEffect(() => { if (!work) cvReplaceWithWall(); }, [work]);
 
   // Scroll-follow: observe EVERY section's heading (lenses too). The most-visible heading drives
   // the tour UI — the chip strip, the "1 / N" arrows label and the chapter highlight all track the
@@ -3153,13 +3431,16 @@ function StudyView({ id, go }) {
     <div className={"cv-study" + (collapsed ? " cv-study-collapsed" : "")} ref={splitRef}>
       <div className="cv-study-viewer" style={{ flexBasis: collapsed ? "100%" : (split * 100) + "%" }}>
         <div className="cv-osd-view" ref={elRef} />
-        <OSDControls viewerRef={viewerRef} />
+        {/* 2026-12-17: when the tiles fail, nothing that offers what cannot work stays on screen —
+            no zoom controls, no tour strip, no ⌖ look, no auto-follow (useOSDViewer also clears
+            the viewer's own raw error text and navigator) */}
+        {!err && <OSDControls viewerRef={viewerRef} />}
         {err && <div className="cv-osd-err">zoom unavailable — the tile source didn't load
           {" · "}<a href={"#/work/" + id} style={{ color: "inherit", textDecoration: "underline" }}>open in reader →</a></div>}
         {/* FIX 6a: the detail tour over the viewer — prev/next arrows step through the anchored
             chapters (fly + highlight/scroll the chapter), plus a chip strip. Sourced from `tour`
             (inspect.deeper anchors), so it appears for every studied work with anchored chapters. */}
-        {tour.length > 0 && (
+        {tour.length > 0 && !err && (
           <React.Fragment>
             <div className="cv-study-tourarrows">
               <button className="cv-study-arrow" onClick={() => stepTour(-1)} disabled={activeDetail === null}
@@ -3188,7 +3469,7 @@ function StudyView({ id, go }) {
         {/* exit study — always reachable from the viewer's top-right. The pane's own ✕ close is
             hidden when collapsed and below the fold on a phone, so this is the dependable way out
             (Fuad 2026-07-18). Hidden only on desktop-expanded where the pane ✕ is already visible. */}
-        <button className="cv-study-exit" onClick={() => { if (cvDidNavigate) history.back(); else location.hash = "#/"; }} title="Leave the study (Esc)" aria-label="Close study">✕</button>
+        <button className="cv-study-exit" onClick={cvCloseOverlay} title="Leave the study (Esc)" aria-label="Close study">✕</button>
       </div>
       {/* draggable divider (inert on the stacked mobile layout via CSS) */}
       {!collapsed && (
@@ -3200,12 +3481,12 @@ function StudyView({ id, go }) {
       {!collapsed && (
       <div className="cv-study-pane" ref={paneRef}>
         <div className="cv-study-panehead">
-          <button className="cv-study-back" onClick={() => { if (cvDidNavigate) history.back(); else location.hash = "#/"; }} title="Leave the study (Esc)" aria-label="Close">✕ close</button>
+          <button className="cv-study-back" onClick={cvCloseOverlay} title="Leave the study (Esc)" aria-label="Close">✕ close</button>
           <button className="cv-study-collapse" onClick={() => setCollapsed(true)} title="Hide the study pane (full-bleed viewer)">⤢ hide pane</button>
-          <label className="cv-study-follow" title="Let the viewer follow your reading">
+          {!err && <label className="cv-study-follow" title="Let the viewer follow your reading">
             <input type="checkbox" checked={autoFollow} onChange={e => setAutoFollow(e.target.checked)} />
             auto-follow
-          </label>
+          </label>}
         </div>
         <div className="cv-study-body">
           <h1 className="cv-study-title">{work.title.replace(/^TBC — /, "")}</h1>
@@ -3224,12 +3505,13 @@ function StudyView({ id, go }) {
               <section className={"cv-study-sec" + (s.chapter ? " cv-study-chapter" : "") + (s.key === activeKey ? " cv-study-sec-on" : "")}>
                 <h2 className="cv-study-sec-h" data-skey={s.key}>
                   <span>{s.label}</span>
-                  {s.anchor && (
+                  {s.anchor && !err && (
                     <button className="cv-study-look" onClick={() => flyTo(s.anchor, false)}
                       title="Fly the viewer to this detail">⌖ look</button>
                   )}
                 </h2>
-                <p className="cv-study-sec-txt">{linkRefs(s.body, s.refs, id + " " + s.key)}</p>
+                {/* cvProse (2026-12-17): *emphasis* and blank-line paragraphs rendered, data untouched */}
+                <p className="cv-study-sec-txt">{cvProse(s.body, s.refs, id + " " + s.key)}</p>
               </section>
             </React.Fragment>
           ))}
@@ -3237,7 +3519,7 @@ function StudyView({ id, go }) {
           {inspect && inspect.beside && (
             <React.Fragment>
               <div className="cv-study-chaprule"><span>beside</span></div>
-              <p className="cv-study-sec-txt">{linkRefs(inspect.beside, refsFor(inspect, "beside", "beside"), id + " beside")}</p>
+              <p className="cv-study-sec-txt">{cvProse(inspect.beside, refsFor(inspect, "beside", "beside"), id + " beside")}</p>
             </React.Fragment>
           )}
           <div className="cv-study-foot">
@@ -3269,11 +3551,50 @@ function Reader({ id, go }) {
       setNear(cur => cur === "loading" ? (list && list.length ? list : "none") : cur);
     }).catch(() => setNear("none"));
   };
-  // close returns to the previous history entry (home or wall, depending where the card was clicked)
-  const close = () => { if (cvDidNavigate) history.back(); else location.hash = "#/"; };
-  useEffect(() => { setZoom(false); setDeep(false); setTier("about"); setInspOpen(false); }, [id]);
+  // close returns to exactly the page it was opened from — see cvCloseOverlay (2026-12-17: it used
+  // to depend on the cvDidNavigate flag, which plain card links never set)
+  const close = cvCloseOverlay;
+  const panelRef = useRef(null);
+  const [heroFail, setHeroFail] = useState(false);   // the hero's image failed to load
+  // FOCUS (2026-12-17): focus never entered the reader and Tab walked the cards behind it. Now the
+  // panel is a modal dialog: the element that opened it is remembered, focus moves into the panel
+  // on open, Tab cycles inside it, and on close focus goes back to the opener (not when another
+  // overlay — the study, a second work — takes over; the opener is kept for that one's close).
   useEffect(() => {
-    const on = (e) => { if (e.key === "Escape" && !zoom && !deep) close(); };
+    const a = document.activeElement;
+    if (a && a !== document.body && !a.closest(".cv-reader, .cv-study, .cv-osd, .cv-zoom")) cvReaderOpener = a;
+    return () => {
+      const o = cvReaderOpener;
+      setTimeout(() => {
+        if (/^#\/(work|study)\//.test(location.hash)) return;
+        if (o && o.isConnected) { try { o.focus({ preventScroll: true }); } catch (e) {} }
+        cvReaderOpener = null;
+      }, 0);
+    };
+  }, []);
+  // SCROLL (2026-12-17): the panel element is reused, so a second work opened from inside the first
+  // kept the first one's scroll (it opened 367px down). A new work opens at its top, focused.
+  useEffect(() => {
+    setZoom(false); setDeep(false); setTier("about"); setInspOpen(false); setHeroFail(false);
+    const p = panelRef.current;
+    if (p) { p.scrollTop = 0; try { p.focus({ preventScroll: true }); } catch (e) {} }
+  }, [id]);
+  useEffect(() => {
+    const on = (e) => {
+      if (e.key === "Escape" && !zoom && !deep) close();
+      // Tab stays inside the panel while it is open (the zoom overlays keep their own keys)
+      if (e.key === "Tab" && !zoom && !deep && panelRef.current) {
+        const r = panelRef.current;
+        const f = [...r.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+          .filter(el => el.getClientRects().length > 0);
+        const act = document.activeElement;
+        if (!f.length) { e.preventDefault(); r.focus(); return; }
+        const first = f[0], last = f[f.length - 1];
+        if (!r.contains(act)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (!e.shiftKey && act === last) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && (act === first || act === r)) { e.preventDefault(); last.focus(); }
+      }
+    };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, [zoom, deep]);
@@ -3330,18 +3651,26 @@ function Reader({ id, go }) {
   return (
     <React.Fragment>
       <div className="cv-reader-bg" onClick={close} />
-      <div className="cv-reader">
+      <div className="cv-reader" ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="cv-r-title" tabIndex={-1}>
         <button className="cv-r-close" onClick={close} aria-label="Close">✕</button>
+        {/* NO IMAGE / A FAILED IMAGE (2026-12-17): a work with no image opened with no hero and no
+            word why (the wall card says why), and a hero that failed to load was an empty box. Both
+            now say so in one honest line. */}
+        {(!w.img || heroFail) && (
+          <div className="cv-r-noimg">{!w.img
+            ? (() => { const y = noImageWhy(w); return y[0].toUpperCase() + y.slice(1) + "."; })()   /* one rule with the wall card */
+            : "The image didn't load — its host may be down; try again later."}</div>
+        )}
         {/* FIX 5 (2026-07-17): when this work has a study (CANVAS_INSPECT entry), the hero opens Study
             mode instead of the bare DeepZoom overlay; works without a study keep the plain zoom. */}
-        {w.img && <img className="hero" src={w.img} alt={w.title + ", " + w.artist + (w.year ? ", " + w.year : "")}
+        {w.img && !heroFail && <img className="hero" onError={() => setHeroFail(true)} src={w.img} alt={w.title + ", " + w.artist + (w.year ? ", " + w.year : "")}
           title={inspect ? "click to open the study" : "click to zoom"}
           style={{ cursor: inspect ? "pointer" : "zoom-in" }}
           role="button" tabIndex={0} aria-label={(inspect ? "open the study of " : "zoom into ") + w.title}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (inspect ? () => go("study", w.id) : openZoom)(); } }}
           onClick={inspect ? () => go("study", w.id) : openZoom} />}
         <div className="cv-r-body">
-          <h1 className="cv-r-title">{w.title.replace(/^TBC — /, "")}</h1>
+          <h1 className="cv-r-title" id="cv-r-title">{w.title.replace(/^TBC — /, "")}</h1>
           <div className="cv-r-meta"><b style={{ cursor: "pointer" }} title="artist page" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go("artist", w.artistId); } }} onClick={() => go("artist", w.artistId)}>{w.artist.replace(/\s*\(.*\)$/, "")}</b>{life ? ` · ${life}` : ""}{w.year ? ` · ${w.year}` : ""}{a.desc ? ` · ${a.desc}` : ""}</div>
           <div className="cv-chips">
             <ConfChip conf={w.seenConfidence} />
@@ -3369,21 +3698,29 @@ function Reader({ id, go }) {
             {/* the full study is the flagship — promoted up here (Fuad: at the bottom it hides) */}
             {inspect && <button type="button" className="cv-chip cv-chip-study" onClick={() => go("study", w.id)}>Open the full study →</button>}
           </div>
-          {read && (
+          {/* 2026-12-17: 241 reads have no `deep` text, and their Interpretation tab opened an empty
+              box with a byline. The tabs show only when both texts exist; a read with one text
+              shows that one, and a read with neither draws no box. Prose goes through cvProse
+              (*emphasis*, blank-line paragraphs). */}
+          {read && (read.about || read.deep) && (() => {
+            const both = !!(read.about && read.deep);
+            const t = (tier === "deep" && read.deep) || !read.about ? "deep" : "about";
+            return (
             <div className="cv-r-read">
               <div className="cv-r-read-head">
                 <span className="lbl">The read</span>
-                <div className="cv-r-tiers">
-                  <button data-on={tier === "about"} onClick={() => setTier("about")}>Info</button>
-                  <button data-on={tier === "deep"} onClick={() => setTier("deep")}>Interpretation</button>
-                </div>
+                {both && <div className="cv-r-tiers">
+                  <button data-on={t === "about"} onClick={() => setTier("about")}>Info</button>
+                  <button data-on={t === "deep"} onClick={() => setTier("deep")}>Interpretation</button>
+                </div>}
               </div>
               {/* full long-form studies live in Study mode (#/study/<id>), not as a flat tier here */}
-              <div className="cv-r-read-txt">{linkRefs(tier === "deep" ? read.deep : read.about,
-                refsFor(read, tier, "about"), id + " read." + tier)}</div>
-              <div className="cv-r-read-by">via {(tier === "deep" && read.deepBy) ? read.deepBy : (read.by || "Fable")}</div>
+              <div className="cv-r-read-txt">{cvProse(t === "deep" ? read.deep : read.about,
+                refsFor(read, t, "about"), id + " read." + t)}</div>
+              <div className="cv-r-read-by">via {(t === "deep" && read.deepBy) ? read.deepBy : (read.by || "Fable")}</div>
             </div>
-          )}
+            );
+          })()}
           {/* WHERE I SAW IT + PALETTE SHARE A ROW (Fuad 2026-08-24: "Where I saw it line should
               live in the same row as the palette but as the first object"). Both are one-line
               facts about the object rather than reading, so they belong together and out of the
@@ -3533,6 +3870,67 @@ function countryName(cc) {
   catch (e) { return (cc || "").toUpperCase(); }
 }
 
+// ——— WHAT "MET" MEANS (2026-12-17). Fuad's ruling: "met" is an artwork I've seen in person at a
+// museum — seenConfidence sure or probably, which is exactly !isUnseen(w), the rule Portrait and the
+// Map already follow. Museum pages, the museum index's "N met", its country tallies and the artist
+// pages' "met at …" used to count every work whose seenAt named the venue, wish-list and unsure rows
+// included (452 works on 32 museums; met-nyc's "98 met" held 50 of them). They all read these now.
+// An unsure sighting still has one home on the museum page (its own "Unsure" group); a wish-list
+// work whose seenAt is where it hangs appears once, under the reasons to return.
+const seenHere = (w, mid) => (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt]).includes(mid);
+const metHere = (w, mid) => !isUnseen(w) && seenHere(w, mid);
+const metVenueIds = (w) => isUnseen(w) ? [] : seenAtIds(w);
+
+// ——— HIGHLIGHT LABELS AT RENDER TIME (2026-12-17). museum_highlights.js / art_data.js notable rows
+// carry Wikidata's blank-node address as the "artist" on 152 highlights
+// ("http://www.wikidata.org/.well-known/genid/…") and a bare Q-number as the title on 29. Neither is
+// a name: an address is no artist (shown as none), a Q-number is no title ("Untitled" — nothing is
+// invented). The data files stay as they are; every tile, peek and deck card reads through these.
+const isRawId = (s) => /^\s*(https?:\/\/|Q\d+\s*$)/i.test(String(s || "")) || /\.well-known\/genid/i.test(String(s || ""));
+const hlTitle = (n) => { const t = String((n && n.title) || "").trim(); return !t || isRawId(t) ? "Untitled" : t; };
+const hlArtist = (n) => { const a = String((n && n.artist) || "").trim(); return !a || isRawId(a) ? "" : a; };
+
+// ——— ONE NAME PER ARTIST (2026-12-17). A heading used to take whichever spelling the first work
+// carried ("Eugène Louis Boudin" where most works say "Eugène Boudin"; "Thomas Lawrence" against
+// "Sir Thomas Lawrence"); 31 artist ids carry more than one. Now the page heading and the Artists
+// index row both use the spelling most of that artist's works carry, ties to the shorter, and never
+// an "Imitator of / Circle of / … and studio" variant while a plain spelling exists. Works data untouched.
+const ARTIST_VARIANT_RE = /^(imitator|circle|follower|workshop|school|studio|manner|style|attributed|copy|pupil)s?\b|^after\b|\b(and|&)\s+(his\s+)?(studio|workshop|assistants?)\b/i;
+let ARTIST_NAME_MAP = null;
+const artistNameOf = (id) => {
+  if (!ARTIST_NAME_MAP) {
+    const tally = {};
+    for (const w of WORKS) { if (!w.artistId) continue; const n = String(w.artist || "").replace(/\s*\(.*\)$/, "").trim(); if (!n) continue; const t = tally[w.artistId] = tally[w.artistId] || {}; t[n] = (t[n] || 0) + 1; }
+    ARTIST_NAME_MAP = {};
+    for (const aid in tally) {
+      const names = Object.keys(tally[aid]), plain = names.filter(n => !ARTIST_VARIANT_RE.test(n)), pool = plain.length ? plain : names;
+      ARTIST_NAME_MAP[aid] = pool.sort((a, b) => tally[aid][b] - tally[aid][a] || a.length - b.length || a.localeCompare(b))[0];
+    }
+  }
+  return ARTIST_NAME_MAP[id] || null;
+};
+// every qid the canon holds, from the row and from the art_data overlay (enrich lets the overlay win)
+let CANON_QID_SET = null;
+const CANON_QIDS = () => CANON_QID_SET || (CANON_QID_SET = new Set(WORKS.flatMap(w => [w.qid, (AD.artworks[w.id] || {}).qid]).filter(Boolean)));
+// cut a description at a word boundary with an ellipsis, never leaving an open bracket (2026-12-17:
+// kin chips were sliced at 40 characters mid-word — "American painter and sculptor (1861-1909")
+const clipWords = (s, n) => {
+  s = String(s || "").trim(); if (s.length <= n) return s;
+  let c = s.slice(0, n); const sp = c.lastIndexOf(" "); if (sp > n * 0.4) c = c.slice(0, sp);
+  const open = c.lastIndexOf("("); if (open >= 0 && c.indexOf(")", open) < 0) c = c.slice(0, open);
+  return c.replace(/[\s,;:·–—-]+$/, "") + "…";
+};
+// what a card with no picture says about why (2026-12-17). The shared Card used to print the work's
+// cataloguing note ("… Artist Wikidata Q11554288.") and to call every missing image "in-copyright",
+// which 175 of 218 such works by long-dead artists are not. Copyright is claimed only when the
+// artist's dates say so (died within the last 70 years, or born after 1885 with no death recorded).
+const noImageWhy = (w) => {
+  if (/TBC/.test(w.title || "")) return "awaiting the recall deck";
+  const a = AD.artists[w.artistId] || {}, now = new Date().getFullYear();
+  const inCopy = a.died ? a.died > now - 71 : a.born ? a.born > 1885 : false;
+  return inCopy ? "image withheld — the artist's work is still in copyright" : "no image on file yet";
+};
+
 function MuseumCard({ m, go, quiet }) {
   const DATA = (window.CANVAS_MUSEUM_DATA || {})[m.id] || null;
   const hasRead = !!(window.CANVAS_MUSEUM_ABOUT || {})[m.id];
@@ -3548,8 +3946,12 @@ function MuseumCard({ m, go, quiet }) {
         <div className="cv-musidx-name">{name}{hasRead ? <span className="cv-musidx-read" title="has a read"> ✦</span> : null}</div>
         <div className="cv-musidx-city">{m.city}</div>
         <div className="cv-musidx-meta">
+          {/* "met" = seen in person, sure or probably (2026-12-17, see metHere); a venue with only
+              unsure sightings says so instead of "0 met" */}
           {m.met
             ? <span className="cv-musidx-met">{m.met} met</span>
+            : m.unsure
+            ? <span className="cv-musidx-met cv-musidx-none cv-musidx-unsure" title="sightings you are not sure of — none counted as met">{m.unsure} unsure</span>
             : (m.notVisited ? null : <span className="cv-musidx-met cv-musidx-none">no works met yet</span>)}
           {m.floored ? <span className="cv-musidx-floored">★ {m.floored}</span> : null}
           {/* green = undiscovered (the map/Portrait chase register): unseen works living here,
@@ -3573,7 +3975,7 @@ function Museums({ go }) {
   const HL = window.CANVAS_HIGHLIGHTS || {};
   const sections = useMemo(() => {
     // per-museum met/floored tallies from the enriched canon (seenAt → this venue).
-    const met = {}, floored = {}, notVisited = {};
+    const met = {}, floored = {}, notVisited = {}, unsure = {};
     for (const w of WORKS.map(enrich)) {
       const seen = Array.isArray(w.seenAt) ? w.seenAt.filter(Boolean) : (w.seenAt ? [w.seenAt] : []);
       if (!seen.length) {
@@ -3588,14 +3990,17 @@ function Museums({ go }) {
         if (h && h.museumId && MUS_BY_ID[h.museumId]) notVisited[h.museumId] = (notVisited[h.museumId] || 0) + 1;
         continue;
       }
+      // only works MET by the owner's rule count as met (2026-12-17, see metHere); a non-wish unsure
+      // sighting is tallied apart so a venue left with nothing met can still say what it holds
       for (const id of seen) {
+        if (isUnseen(w)) { if (!w.wish) unsure[id] = (unsure[id] || 0) + 1; continue; }
         met[id] = (met[id] || 0) + 1;
         if (w.floored || w.favorite) floored[id] = (floored[id] || 0) + 1;
       }
     }
     const by = {};
     for (const m of MUSEUMS) {
-      const row = { ...m, ...(AD.museums[m.id] || {}), met: met[m.id] || 0, floored: floored[m.id] || 0, notVisited: notVisited[m.id] || 0, deck: HL[m.id] || null };
+      const row = { ...m, ...(AD.museums[m.id] || {}), met: met[m.id] || 0, unsure: unsure[m.id] || 0, floored: floored[m.id] || 0, notVisited: notVisited[m.id] || 0, deck: HL[m.id] || null };
       (by[m.country] = by[m.country] || []).push(row);
     }
     // section order: total works met desc, then museum count desc as tiebreak.
@@ -3605,10 +4010,12 @@ function Museums({ go }) {
       // museums (never stood there, but they hold works still to be met — green register), then
       // quiet (read/deck), then rest.
       const has = (m) => m.deck || (window.CANVAS_MUSEUM_ABOUT || {})[m.id] || (window.CANVAS_MUSEUM_DATA || {})[m.id];
-      const withMet = list.filter(m => m.met > 0).sort((a, b) => b.met - a.met || b.floored - a.floored || a.name.localeCompare(b.name));
-      const notVis = list.filter(m => m.met === 0 && m.notVisited > 0).sort((a, b) => b.notVisited - a.notVisited || a.name.localeCompare(b.name));
-      const quiet = list.filter(m => m.met === 0 && m.notVisited === 0 && has(m)).sort((a, b) => a.name.localeCompare(b.name));
-      const rest = list.filter(m => m.met === 0 && m.notVisited === 0 && !has(m)).sort((a, b) => a.name.localeCompare(b.name));
+      // a venue with only unsure sightings (2026-12-17) stays in the main grid, after the met ones —
+      // it is not "not visited", and its card says "N unsure" rather than "0 met"
+      const withMet = list.filter(m => m.met > 0 || m.unsure > 0).sort((a, b) => b.met - a.met || b.unsure - a.unsure || b.floored - a.floored || a.name.localeCompare(b.name));
+      const notVis = list.filter(m => m.met === 0 && !m.unsure && m.notVisited > 0).sort((a, b) => b.notVisited - a.notVisited || a.name.localeCompare(b.name));
+      const quiet = list.filter(m => m.met === 0 && !m.unsure && m.notVisited === 0 && has(m)).sort((a, b) => a.name.localeCompare(b.name));
+      const rest = list.filter(m => m.met === 0 && !m.unsure && m.notVisited === 0 && !has(m)).sort((a, b) => a.name.localeCompare(b.name));
       return { cc, metWorks, count: list.length, withMet, notVis, quiet, rest };
     }).sort((a, b) => b.metWorks - a.metWorks || b.count - a.count);
   }, [lazyGen]);
@@ -3708,8 +4115,12 @@ function MuseumView({ museumId, go }) {
   // every canon work whose seenAt includes this museum, enriched. Split permanent vs on-loan.
   // (all hooks run unconditionally — the missing-museum guard sits AFTER them, below, so hook
   //  order stays stable per React's rules; met is empty for a bad id so the memos stay safe.)
-  const met = useMemo(() => WORKS.map(enrich).filter(w =>
-    (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt]).includes(museumId)), [museumId]);
+  // 2026-12-17: `here` is every work whose seenAt names this museum; `met` is only the ones MET by
+  // the owner's rule (see metHere) — unsure sightings and wish-list rows used to sit in the
+  // encounters and in every count, and wish rows were listed a second time under the reasons to
+  // return (84 works on 18 pages). Each now has exactly one group on the page.
+  const here = useMemo(() => WORKS.map(enrich).filter(w => seenHere(w, museumId)), [museumId]);
+  const met = useMemo(() => here.filter(w => !isUnseen(w)), [here]);
 
   // HELD HERE (Fuad 2026-08-28). The owner's report on the 7 never-visited holder museums
   // (ycba, mfa-boston, pushkin-moscow, nasjonalmuseet-oslo, getty-center, kroller-muller,
@@ -3719,7 +4130,7 @@ function MuseumView({ museumId, go }) {
   // that is NOT already met here — a work you saw here belongs to the encounters above, never
   // repeated below. Same enrich source as `met`, so the tiles are the identical idiom. For a
   // walked museum this is a quiet appendix; for the 7 unwalked ones it is the page's whole body.
-  const metIds = useMemo(() => new Set(met.map(w => w.id)), [met]);
+  const metIds = useMemo(() => new Set(here.map(w => w.id)), [here]);   // every work with a group above (met, unsure, wish)
   const held = useMemo(() => WORKS.map(enrich).filter(w => {
     const h = homeOf(w);
     return h && h.museumId === museumId && !metIds.has(w.id);
@@ -3734,9 +4145,12 @@ function MuseumView({ museumId, go }) {
     const wa = isFloored(a) ? 0 : softMark(a) ? 1 : 2, wb = isFloored(b) ? 0 : softMark(b) ? 1 : 2;
     return wa - wb || (b.imgGrid ? 1 : 0) - (a.imgGrid ? 1 : 0);
   };
-  const encounters = met.filter(w => w.via !== "exhibition").sort(hangSort);
-  const onLoan = met.filter(w => w.via === "exhibition").sort(hangSort);
-  const heldSorted = held.slice().sort(hangSort);   // same floored→liked→rest, images-first order
+  // memoised (2026-12-17) so a re-render hands the chunked walls the same lists, not fresh copies
+  const encounters = useMemo(() => met.filter(w => w.via !== "exhibition").sort(hangSort), [met]);
+  const onLoan = useMemo(() => met.filter(w => w.via === "exhibition").sort(hangSort), [met]);
+  const heldSorted = useMemo(() => held.slice().sort(hangSort), [held]);   // same floored→liked→rest, images-first order
+  // unsure sightings here (not wish-list rows — those go to the reasons to return): their own group
+  const unsureHere = useMemo(() => here.filter(w => !w.wish && isUnseen(w)).sort(hangSort), [here]);
   const floored = met.filter(isFloored);
   const loved = met.filter(isLoved).length;
   const liked = met.filter(isLiked).length;
@@ -3756,8 +4170,8 @@ function MuseumView({ museumId, go }) {
   // "the canon" here = met AND held (Fuad 2026-08-28): a work catalogued to this collection now
   // has its own "Held here" section below, so it must NOT also surface as an unmet highlight — that
   // would print the same painting twice on one page. Fold held qids/titles into both match sets.
-  const canonQids = new Set([...met, ...held].map(w => w.qid).filter(Boolean));
-  const canonT = [...met, ...held].map(w => museumNormT(w.title)).filter(Boolean);
+  const canonQids = new Set([...here, ...held].map(w => w.qid).filter(Boolean));
+  const canonT = [...here, ...held].map(w => museumNormT(w.title)).filter(Boolean);
   const isMet = (n) => {
     if (n.qid && canonQids.has(n.qid)) return true;
     const nt = museumNormT(n.title); if (nt.length < 4) return false;
@@ -3770,14 +4184,14 @@ function MuseumView({ museumId, go }) {
   const unmet = useMemo(() => {
     const seen = new Set();
     return highlights.filter(n => { if (isMet(n) || (n.qid && seen.has(n.qid))) return false; if (n.qid) seen.add(n.qid); return true; });
-  }, [museumId, met, held]);
+  }, [museumId, here, held, highlights]);   // + highlights (2026-12-17): the lazy file landing after first paint left this empty
 
   // reasons to return: pilgrimage/wish works held by this venue. Two sources:
   //  1. artworks.js wish:true canon rows whose seenAt (holder ref) points at this museum
   //  2. hand-authored CANVAS_PILGRIMAGE entries (place/work) — match by a holder/museum/venue ref
   //     if one exists, else by city+country. pilgrimage.js currently ships only a place entry with
   //     no venue ref, so nothing binds to a specific museum here; the city-match keeps it working.
-  const wishWorks = met.filter(w => w.wish);
+  const wishWorks = useMemo(() => here.filter(w => w.wish), [here]);   // from `here`: a wish row is never "met"
 
   // the colour of the place: union of met works' palettes, similar hexes deduped, cap 12
   const palette = useMemo(() => {
@@ -3793,7 +4207,11 @@ function MuseumView({ museumId, go }) {
     p.museumId === museumId || p.holder === museumId || p.at === museumId ||
     (p.museumId == null && p.holder == null && p.at == null && p.city === m.city && p.country === m.country));
 
-  const cityLine = `${m.city} · ${(COUNTRY[m.country] || m.country || "").toUpperCase()}`;
+  // the country's NAME from the one source the index uses (2026-12-17): this looked up COUNTRY
+  // alone, which has no no/es/ru, so four pages printed "Bergen · NO", "Madrid · ES" … (CSS uppercases)
+  const cityLine = `${m.city} · ${countryName(m.country)}`;
+  // registered temporary exhibitions at this venue — named on the page by their own titles only
+  const showsHere = EXHIBITIONS.filter(x => x.venue === museumId && x.name).map(x => x.name);
 
   // building facts + imagery (data-driven; every element renders only when its datum exists)
   const fmtVisitors = (n) => n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : n >= 1e3 ? +(n / 1e3).toFixed(0) + "K" : String(n);
@@ -3827,7 +4245,10 @@ function MuseumView({ museumId, go }) {
   // wider reading — seenConfidence !== "sure", which holds `probably` and an unrecorded confidence
   // inside it. The Wall's statusPass guards on `!= null` only to keep never-met works out of
   // "unsure", and that case cannot arise here, so the guard would only lose encounters.
-  const MUS_STATUS_FILTERS = [["sure", "seen", "seen"], ["unsure", "unsure", "unsure"]];
+  // 2026-12-17: unsure sightings left the encounters for their own group, so the second chip here
+  // is "probably" now — the met-but-not-sure works (probably, or no confidence recorded). Calling
+  // it "unsure" would name works the page no longer holds in this wall.
+  const MUS_STATUS_FILTERS = [["sure", "seen", "seen"], ["probably", "probably", "probably"]];
   const musStatusPass = (w, k) => k === "sure" ? w.seenConfidence === "sure" : w.seenConfidence !== "sure";
   const musFiltOn = !!(musMarks.size || musStatus.size || musRead || musTour);
   const applyMusFilt = (list) => {
@@ -3859,7 +4280,7 @@ function MuseumView({ museumId, go }) {
         <button key={v} className="cv-mus-filt" data-on={musStatus.has(v)} title={label}
           onClick={() => setMusStatus(st => toggleInSet(st, v))}>
           <span className="cv-f-full">{label}</span>
-          <span className="cv-f-tiny"><EyeIcon state={STATUS_ICON[v]} /></span>
+          <span className="cv-f-tiny"><EyeIcon state={STATUS_ICON[v] || "half"} /></span>
         </button>
       ))}
       <span className="cv-filt-div" aria-hidden="true" />
@@ -3929,23 +4350,11 @@ function MuseumView({ museumId, go }) {
   // reusable card wall (uses the home Card so ✦ read markers + floored ★ + conf styling match).
   // Reveal-chunked (Fuad 2026-07-25): only the first ~30 cards mount up-front; the rest render as the
   // wall scrolls into view, so a 200-work venue no longer builds its whole masonry on first paint.
-  const Wall = ({ works, lead }) => (
-    <RevealChunks items={works} initial={30} step={30} render={(slice) => (
-      <div className="cv-wall cv-mus-wall">
-        {/* `lead` rides INSIDE the masonry as a column-span:all island, so the works flow around and
-            beneath it rather than being pushed down by a separate block above it (Fuad 2026-08-20).
-            Multi-column is what makes this possible — column-span is the one way to interrupt a
-            column flow and have it resume underneath. */}
-        {lead && <div className="cv-mus-lead">{lead}</div>}
-        {slice.map(w => (
-          <div className="cv-mus-cardwrap" key={w.id}>
-            {hasRead(w) && <span className="cv-mus-read" title="has a read / study">✦</span>}
-            <Card w={w} go={go} />
-          </div>
-        ))}
-      </div>
-    )} />
-  );
+  // 2026-12-17: this was a component DEFINED HERE, so every render of the page made a new component
+  // type and React remounted each wall — and a CSS multi-column wall re-balances every column as each
+  // chunk of 30 mounts, so the work under your eyes moved 870–2,500px and clicks landed on the wrong
+  // tile. Both are gone: MusWall (below StableWall's rules) deals each work once into a fixed lane.
+  // (the JSX below names MusWall directly — a local alias would be a new component type per render)
 
   return (
     <div className="cv-museum">
@@ -3974,9 +4383,15 @@ function MuseumView({ museumId, go }) {
             </div>
           )}
           <div className="cv-mus-stats">
-            {DATA && DATA.works
+            {/* met = seen in person, sure or probably (2026-12-17, see metHere). A venue where nothing
+                is met any more says so in words rather than "0 works met"; unsure sightings get
+                their own count, and their own group below. */}
+            {!met.length
+              ? <span title="no work here is logged as seen in person, sure or probably">{unsureHere.length ? "nothing met for certain" : "not met yet"}{DATA && DATA.works ? ` · collection of ~${fmtWorks(DATA.works)}` : ""}</span>
+              : DATA && DATA.works
               ? <span title="your coverage of the collection">{met.length} work{met.length !== 1 ? "s" : ""} met · of ~{fmtWorks(DATA.works)}</span>
-              : <span title={`sure ${conf.sure} · probably ${conf.probably} · unsure ${conf.unsure}`}>{met.length} work{met.length !== 1 ? "s" : ""} met</span>}
+              : <span title={`sure ${conf.sure} · probably ${conf.probably}`}>{met.length} work{met.length !== 1 ? "s" : ""} met</span>}
+            {unsureHere.length ? <span title="sightings you are not sure of — listed under “Unsure” below, not counted as met">{unsureHere.length} unsure</span> : null}
             {floored.length ? <span>★ {floored.length} peaked</span> : null}
             {loved ? <span>♥ {loved} loved</span> : null}
             {liked ? <span><ThumbIcon /> {liked} liked</span> : null}
@@ -4036,7 +4451,7 @@ function MuseumView({ museumId, go }) {
                 than a heading, then a filter row, then the works (Fuad 2026-08-20, trying it out).
                 Passed as `lead` so it lives inside the masonry and the works close around it. */}
             {shown.length ? (
-              <Wall works={shown} lead={
+              <MusWall works={shown} go={go} lead={
                 <React.Fragment>
                   <div className="cv-mus-lead-l">The encounters — what I met here</div>
                   {musFilterRow(shown.length, encounters.length, false)}
@@ -4054,10 +4469,28 @@ function MuseumView({ museumId, go }) {
       })()}
 
       {/* 4. MET ON LOAN HERE */}
+      {/* the exhibitions are named now (2026-12-17) when the registry has them — by their own titles */}
       {onLoan.length > 0 && (
         <React.Fragment>
           <div className="cv-a-secl">Met on loan here — temporary exhibitions</div>
-          <Wall works={onLoan} />
+          {showsHere.length > 0 && <p className="cv-mus-exh">{showsHere.join(" · ")}</p>}
+          <MusWall works={onLoan} go={go} />
+        </React.Fragment>
+      )}
+      {!onLoan.length && showsHere.length > 0 && (
+        <React.Fragment>
+          <div className="cv-a-secl">Temporary exhibitions here</div>
+          <p className="cv-mus-exh">{showsHere.join(" · ")}</p>
+        </React.Fragment>
+      )}
+
+      {/* 4b. UNSURE (2026-12-17) — sightings not sure enough to count as met (seenConfidence
+          "unsure"). They used to sit inside the encounters and in every "met" figure; this is their
+          one home on the page, after the encounters and outside every count. */}
+      {unsureHere.length > 0 && (
+        <React.Fragment>
+          <div className="cv-a-secl cv-mus-unsure-secl">Unsure — may have met here</div>
+          <MusWall works={unsureHere} go={go} />
         </React.Fragment>
       )}
 
@@ -4085,16 +4518,19 @@ function MuseumView({ museumId, go }) {
                 // site to read about something the gallery already holds. Open the reader instead;
                 // Wikidata stays the destination only for works genuinely not in the canon.
                 const own = n.qid && WORK_BY_QID[n.qid];
+                // labels through hlTitle / hlArtist (2026-12-17): no Wikidata addresses or Q-numbers
+                const t = hlTitle(n), a = hlArtist(n);
+                const cap = t + (a ? ` · ${a}` : "") + (n.year ? ` · ${n.year}` : "");
                 return (
                   <div className="cv-a-unmet-item" key={n.qid || n.title}>
                     {own
-                      ? <a href={`#/work/${own.id}`} title={n.title}>
-                          <LazyImg src={n.img} alt={n.title} />
-                          <span>{n.title}{n.artist ? ` · ${n.artist}` : ""}{n.year ? ` · ${n.year}` : ""}</span>
+                      ? <a href={`#/work/${own.id}`} title={t}>
+                          <LazyImg src={n.img} alt={t} />
+                          <span>{cap}</span>
                         </a>
-                      : <a href="#" onClick={e => { e.preventDefault(); setPeek(n); }} title={`${n.title} — look closer`}>
-                          <LazyImg src={n.img} alt={n.title} />
-                          <span>{n.title}{n.artist ? ` · ${n.artist}` : ""}{n.year ? ` · ${n.year}` : ""}</span>
+                      : <a href="#" onClick={e => { e.preventDefault(); setPeek(n); }} title={`${t} — look closer`}>
+                          <LazyImg src={n.img} alt={t} />
+                          <span>{cap}</span>
                         </a>}
                   </div>
                 );
@@ -4117,7 +4553,7 @@ function MuseumView({ museumId, go }) {
         <React.Fragment>
           <div className="cv-a-secl cv-mus-held-secl">Held here</div>
           <p className="cv-mus-held-sub">works on your pilgrimage, catalogued to this collection — not a promise they're on display</p>
-          <Wall works={heldSorted} />
+          <MusWall works={heldSorted} go={go} />
         </React.Fragment>
       )}
 
@@ -4126,7 +4562,7 @@ function MuseumView({ museumId, go }) {
         <React.Fragment>
           <div className="cv-a-secl">Reasons to return — the pilgrimage</div>
           {wishWorks.length > 0 && (
-            <div className="cv-wall cv-mus-wall">{wishWorks.map(w => <Card key={w.id} w={w} go={go} />)}</div>
+            <MusWall works={wishWorks} go={go} />   /* stable lanes like every other wall here (2026-12-17) */
           )}
           {pilgrimagePlaces.map(p => (
             <div className="cv-mus-row" key={p.id}>
@@ -4212,11 +4648,18 @@ function Deck({ museumId, part, go }) {
   const [copied, setCopied] = useState(false);
   const [saveWarn, setSaveWarn] = useState(false);   // localStorage write failed (quota / private mode)
   // reset card index when part changes (key on Deck in App handles full remount, but guard here too)
+  // + fullDeck.length (2026-12-17): a deck opened from its URL or reloaded mounts before the lazy
+  // highlights land, so the first-open index was taken from an EMPTY deck — it reopened at "1 / 40"
+  // with two answers stored, and showed card 1 instead of "Part 1 done". It is re-taken once they land.
   useEffect(() => {
     const fo = deck.findIndex(w => !verdicts[w.qid]);
     setI(fo < 0 ? deck.length : fo);
     setCopied(false);
-  }, [safePart, museumId]);
+  }, [safePart, museumId, fullDeck.length]);
+  // an out-of-range part (#/deck/<id>/99) shows the last part; the address now says so too (2026-12-17)
+  useEffect(() => {
+    if (fullDeck.length && (part || 1) !== safePart) history.replaceState(history.state, "", partHref(safePart));
+  }, [fullDeck.length, part, safePart]);
   useEffect(() => {   // returning to an answered card (Backspace) restores its feeling
     const w = deck[i]; setLove(w && verdicts[w.qid] ? verdicts[w.qid].love : 0);
   }, [i]);
@@ -4234,6 +4677,11 @@ function Deck({ museumId, part, go }) {
   };
   useEffect(() => {
     const on = (e) => {
+      // keys typed into a field are the field's (2026-12-17): digits in the header search bar were
+      // answering cards ("31" took a 3-card deck from "2 / 3" to the summary), Backspace stepped back
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key >= "1" && e.key <= "3") judge(SEEN_OPTS[+e.key - 1][0]);
       if (e.key === "4") setLove(love === 1 ? 0 : 1);
       if (e.key === "5") setLove(love === 2 ? 0 : 2);
@@ -4242,9 +4690,11 @@ function Deck({ museumId, part, go }) {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [i, verdicts, love]);
+  }, [i, verdicts, love, fullDeck]);   // + fullDeck (2026-12-17): the listener held the empty pre-load deck, so keys did nothing on a cold deck
 
-  if (!mus || !fullDeck.length) return <div className="cv-mus"><p>No deck for this museum (yet).</p></div>;
+  if (!mus) return <div className="cv-mus"><p>No deck for this museum (yet).</p></div>;
+  // the highlights file is lazy: until it lands, say so rather than "no deck" (2026-12-17)
+  if (!fullDeck.length) return <div className="cv-mus"><p>{!VIRTUAL && !window.CANVAS_HIGHLIGHTS ? "Dealing the deck…" : "No deck for this museum (yet)."}</p></div>;
 
   // Part nav strip (only shown when there are multiple parts)
   const partNav = numParts > 1 ? (
@@ -4281,13 +4731,13 @@ function Deck({ museumId, part, go }) {
         {seen.length > 0 && (
           <React.Fragment>
             <div className="cv-deck-secl">Seen</div>
-            <ul className="cv-deck-picks">{seen.map(p => <li key={p.qid}>{p.love === 2 ? "★ " : p.love === 1 ? "♡ " : ""}{p.title}{p.artist ? " — " + p.artist : ""}</li>)}</ul>
+            <ul className="cv-deck-picks">{seen.map(p => <li key={p.qid}>{p.love === 2 ? "★ " : p.love === 1 ? "♡ " : ""}{hlTitle(p)}{hlArtist(p) ? " — " + hlArtist(p) : ""}</li>)}</ul>
           </React.Fragment>
         )}
         {discoveries.length > 0 && (
           <React.Fragment>
             <div className="cv-deck-secl">Discoveries → pilgrimage</div>
-            <ul className="cv-deck-picks">{discoveries.map(p => <li key={p.qid}>{p.love === 2 ? "♥ " : "♡ "}{p.title}{p.artist ? " — " + p.artist : ""}</li>)}</ul>
+            <ul className="cv-deck-picks">{discoveries.map(p => <li key={p.qid}>{p.love === 2 ? "♥ " : "♡ "}{hlTitle(p)}{hlArtist(p) ? " — " + hlArtist(p) : ""}</li>)}</ul>
           </React.Fragment>
         )}
         {rows.length > 0 && (
@@ -4311,12 +4761,13 @@ function Deck({ museumId, part, go }) {
       <div className="cv-deck-prog">{i + 1} / {deck.length} · 1–3 seen · 4 ♡ · 5 ♥{i > 0 ? " · Backspace = back" : ""}</div>
       <div className="cv-deck-card" key={w.qid}>{/* remount per card: stale image must not linger under the next label */}
         {w.img
-          ? <img src={proxied(w.img)} data-orig={w.img} alt={w.title} loading="eager"
+          ? <img src={proxied(w.img)} data-orig={w.img} alt={hlTitle(w)} loading="eager"
               onError={(e) => { const el = e.currentTarget; if (el.dataset.orig && el.src !== el.dataset.orig) el.src = el.dataset.orig; else el.style.display = "none"; }} />
           : <div className="cv-deck-noimg" style={{ padding: "60px 20px", color: "var(--ink-faint)", font: "400 14px/1.5 var(--serif)" }}>no image — judge from the title</div>}
         <div className="cv-deck-label">
-          <div className="cv-title">{w.title}</div>
-          <div className="cv-byline">{w.artist || "—"}{w.year ? " · " + w.year : ""}</div>
+          {/* hlTitle / hlArtist (2026-12-17): no Q-number titles or Wikidata addresses on a card */}
+          <div className="cv-title">{hlTitle(w)}</div>
+          <div className="cv-byline">{hlArtist(w) || "artist unknown"}{w.year ? " · " + w.year : ""}</div>
         </div>
       </div>
       <div className="cv-deck-love">
@@ -4366,12 +4817,49 @@ function ArtistView({ artistId, go }) {
   // one of them lands — otherwise an artist opened straight from a cold boot shows no ✦ chip and
   // then never grows one (the stale-lazy bug class documented at useLazyGen).
   useLazyGen();
+  // "SHOW 32 MORE" STAYS UNDER THE POINTER (2026-12-17). About 1,550 imaged works have no measured
+  // plate size, so their tiles grow from nothing as the pictures land; with the button in view it
+  // moved 450 → 310 → 524 → 256 → 511px in 0.7 s and a click could land on the wall. While the
+  // button is on screen, any layout change that moves it is answered by scrolling the same distance,
+  // so it holds still (the tiles above it give way instead). A press forgets the position, so the
+  // growth it causes is not chased: the new works simply follow below. Never while a work or the
+  // look-closer card is open over the page.
+  const moreRef = useRef(null), moreTop = useRef(null), moreOff = useRef(false);
+  useEffect(() => {
+    const read = () => { const el = moreRef.current; return el ? el.getBoundingClientRect().top : null; };
+    // while the button is on screen this hold owns the page's stability, so the browser's own scroll
+    // anchoring (which would answer the same shift a second time) is off; elsewhere it is left on
+    const anchor = (t) => { const own = t != null && t >= 0 && t < window.innerHeight && !moreOff.current; document.documentElement.style.overflowAnchor = own ? "none" : ""; };
+    const onScroll = () => { moreOff.current = false; moreTop.current = /^#\/(work|study)\//.test(location.hash) ? null : read(); anchor(moreTop.current); };
+    // a press, a route change or an overlay disarms it until the reader scrolls again
+    const hold = () => {
+      if (moreOff.current) return;
+      if (/^#\/(work|study)\//.test(location.hash) || document.body.style.overflow === "hidden") { moreTop.current = null; return; }
+      const last = moreTop.current; if (last == null) { moreTop.current = read(); return; }
+      const t = read(); if (t == null) { moreTop.current = null; return; }
+      if (last >= 0 && last < window.innerHeight && Math.abs(t - last) > 1) window.scrollBy(0, t - last);
+      moreTop.current = read(); anchor(moreTop.current);
+    };
+    const disarm = () => { moreTop.current = null; moreOff.current = true; anchor(null); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", disarm);
+    // an image landing is answered in its own load task (capture phase) and a re-render in the
+    // microtask after it commits, both before any click can be hit-tested against the moved layout;
+    // the resize observer catches anything else at the next frame
+    document.addEventListener("load", hold, true);
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(hold) : null;
+    if (mo) mo.observe(document.body, { childList: true, subtree: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(hold) : null;
+    if (ro) ro.observe(document.body);
+    return () => { anchor(null); if (ro) ro.disconnect(); if (mo) mo.disconnect(); document.removeEventListener("load", hold, true); window.removeEventListener("hashchange", disarm); window.removeEventListener("scroll", onScroll); };
+  }, []);
   // every toggle resets the pager: filtering to nine works while "show 32 more" still counts the
   // unfiltered tail would leave a button offering works the filter has already excluded.
   const aSet = (fn) => { setWallN(32); fn(); };
   const queueMajor = (n) => { addToDeckQueue(n); setQueuedQids(prev => new Set(prev).add(n.qid)); };
   if (!works.length && !AD2.qid) return <div className="cv-mus"><p>No artist here (yet).</p></div>;
-  const name = (works[0] && works[0].artist.replace(/\s*\(.*\)$/, "")) || AD2.label;
+  // the spelling most of their works carry, not the first work's (2026-12-17, see artistNameOf)
+  const name = artistNameOf(artistId) || (works[0] && works[0].artist.replace(/\s*\(.*\)$/, "")) || AD2.label;
   // "Majors you haven't met" filters the notable list against the canon. Matching on qid alone
   // misses the common case where the canon holds a SPECIFIC painting (e.g. Haystacks, midday) but
   // the notable list carries the SERIES / generic qid (Haystacks). So also match by normalised
@@ -4390,12 +4878,16 @@ function ArtistView({ artistId, go }) {
       || (nt.length >= 5 && (ct.startsWith(nt + " ") || nt.startsWith(ct + " ")))
       || (series && (ct.includes(nt) || nt.includes(ct))));
   };
-  const unmet = (AD2.notable || []).filter(n => !isMet(n));
+  // + never a canon work at all (2026-12-17): a notable row whose qid IS in the canon is either theirs
+  // (already on the wall above) or filed under someone else — Picasso's list carried Monet's The
+  // Magpie (Q4429116), which is canon and met. Neither belongs under "majors you haven't met".
+  const unmet = (AD2.notable || []).filter(n => !isMet(n) && !(n.qid && (WORK_BY_QID[n.qid] || CANON_QIDS().has(n.qid))));
   // cleaned + deduped, and each one links onto the wall filtered to that style. Keyed off the id
   // rather than works[0] so an artist with nothing hung yet still shows their movements.
   const movements = movsOf({ artistId });
-  const venues = [...new Set(works.flatMap(w => (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt || w.at]).filter(Boolean)))]
-    .map(id => MUS_BY_ID[id]).filter(Boolean);
+  // "met at …" names only museums where a work of theirs is MET (2026-12-17, see metHere): 169 of
+  // 774 artists counted a venue reached only through a wish-list or unsure work
+  const venues = [...new Set(works.flatMap(metVenueIds))].map(id => MUS_BY_ID[id]).filter(Boolean);
   const floored = works.filter(isFloored).length;
   const loved = works.filter(isLoved).length;
   const liked = works.filter(isLiked).length;
@@ -4505,8 +4997,8 @@ function ArtistView({ artistId, go }) {
       <StableWall works={aWorks.slice(0, wallN)} className="cv-wall cv-a-wall" go={go} />
       {aWorks.length === 0 && <p className="cv-a-filt-none">Nothing of theirs matches that.</p>}
       {aWorks.length > wallN && (
-        <div className="cv-more">
-          <button type="button" onClick={() => setWallN(n => n + 32)}>
+        <div className="cv-more" ref={moreRef}>
+          <button type="button" onClick={() => { moreTop.current = null; moreOff.current = true; setWallN(n => n + 32); }}>
             show 32 more · {aWorks.length - wallN} to go
           </button>
         </div>
@@ -4524,14 +5016,15 @@ function ArtistView({ artistId, go }) {
                   <div className="cv-a-unmet-item" key={n.qid}>
                     {/* same rule as the museum page: open ours in the Reader, peek at the rest
                         in place rather than shipping the visitor off to Wikidata */}
+                    {/* titles through hlTitle (2026-12-17): a bare Q-number is not a title */}
                     {WORK_BY_QID[n.qid]
-                      ? <a href={`#/work/${WORK_BY_QID[n.qid].id}`} title={n.title}>
-                          <LazyImg src={n.img} alt={n.title} />
-                          <span>{n.title}{n.year ? ` · ${n.year}` : ""}</span>
+                      ? <a href={`#/work/${WORK_BY_QID[n.qid].id}`} title={hlTitle(n)}>
+                          <LazyImg src={n.img} alt={hlTitle(n)} />
+                          <span>{hlTitle(n)}{n.year ? ` · ${n.year}` : ""}</span>
                         </a>
-                      : <a href="#" onClick={e => { e.preventDefault(); setPeek(n); }} title={`${n.title} — look closer`}>
-                          <LazyImg src={n.img} alt={n.title} />
-                          <span>{n.title}{n.year ? ` · ${n.year}` : ""}</span>
+                      : <a href="#" onClick={e => { e.preventDefault(); setPeek(n); }} title={`${hlTitle(n)} — look closer`}>
+                          <LazyImg src={n.img} alt={hlTitle(n)} />
+                          <span>{hlTitle(n)}{n.year ? ` · ${n.year}` : ""}</span>
                         </a>}
                     <button type="button" className="cv-a-unmet-add" data-q={q} disabled={q}
                       title={q ? "queued for the By Your Artists deck" : "add to the By Your Artists deck"}
@@ -4551,7 +5044,7 @@ function ArtistView({ artistId, go }) {
               const inCanon = Object.entries(AD.artists).find(([k, v]) => v.qid === s2.qid);
               return inCanon
                 ? <a key={s2.qid} className="cv-a-kin-chip" data-in="true" href={"#/artist/" + inCanon[0]}>{s2.label}<i>in your canon</i></a>
-                : <a key={s2.qid} className="cv-a-kin-chip" href={"https://www.wikidata.org/wiki/" + s2.qid} target="_blank" rel="noopener noreferrer">{s2.label}{s2.desc ? <i>{s2.desc.slice(0, 40)}</i> : null}</a>;
+                : <a key={s2.qid} className="cv-a-kin-chip" href={"https://www.wikidata.org/wiki/" + s2.qid} target="_blank" rel="noopener noreferrer">{s2.label}{s2.desc ? <i title={s2.desc}>{clipWords(s2.desc, 40)}</i> : null}</a>;   /* word-boundary cut + "…" (2026-12-17) */
             })}
           </div>
         </React.Fragment>
@@ -4573,7 +5066,8 @@ function Artists({ go }) {
     const by = {};
     for (const w of WORKS.map(enrich)) {
       if (!w.artistId) continue;
-      const r = (by[w.artistId] = by[w.artistId] || { id: w.artistId, name: w.artist.replace(/\s*\(.*\)$/, ""), n: 0, fl: 0, lk: 0 });
+      // the row's name is the artist page's heading (2026-12-17, see artistNameOf), not the first work's spelling
+      const r = (by[w.artistId] = by[w.artistId] || { id: w.artistId, name: artistNameOf(w.artistId) || w.artist.replace(/\s*\(.*\)$/, ""), n: 0, fl: 0, lk: 0 });
       r.n++; if (isFloored(w)) r.fl++; if (softMark(w)) r.lk++;
     }
     // RANKED BY WORKS (Fuad 2026-10-02: "always lists the artists with highest amount of works").
@@ -7767,6 +8261,54 @@ function SearchBar({ go }) {
   );
 }
 
+// ——— WHERE A PAGE OPENS (2026-12-17). The app never scrolled on a route change, so a museum or an
+// artist opened at the index's scroll position (index at 1,504px → the YCBA page at 1,504px, below
+// its header; Thomas Cole at 1,315px showing the footer). Now: a NEW main page opens at its top, and
+// Back / Forward to a page returns where you left it. Keyed on the page BENEATH the reader (App's
+// `bg`), never the raw route, so opening or closing a work or a study (overlays, #/work/… #/study/…)
+// never moves the page under it. Filter-ish routes stay one page: every wall address is "wall",
+// every map address is "map". Each history entry carries an id in history.state (merged, never
+// replacing what else lives there); positions are kept in memory against that id. Scroll events
+// between a hash change and the commit are not recorded — they are the browser's own restoration
+// or clamping on the old page, and would overwrite the position being left.
+const CV_SCROLL_AT = {};
+let cvScrollCur = null, cvScrollHold = false, cvScrollSeq = 0;
+function usePageScroll(bg) {
+  const v = bg.view === "pilgrimage" ? "map" : bg.view;
+  const key = v === "museum" || v === "artist" ? v + "/" + bg.id : v === "deck" ? v + "/" + bg.id + "/" + (bg.part || 1) : v;
+  useEffect(() => {
+    const hold = () => { cvScrollHold = true; };
+    const on = () => { if (!cvScrollHold && cvScrollCur) CV_SCROLL_AT[cvScrollCur] = window.scrollY; };
+    window.addEventListener("hashchange", hold); window.addEventListener("popstate", hold);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("hashchange", hold); window.removeEventListener("popstate", hold); window.removeEventListener("scroll", on); };
+  }, []);
+  // every commit: the entry on screen carries an id (a map city, a wall chip or a work overlay pushes
+  // entries too), it is the one scroll is recorded against, and recording resumes
+  const stamp = () => {
+    let e = history.state && history.state.cvEntry;
+    if (!e) { e = "p" + Date.now().toString(36) + "." + (++cvScrollSeq); try { history.replaceState({ ...(history.state || {}), cvEntry: e }, ""); } catch (err) {} }
+    cvScrollCur = e;
+  };
+  useEffect(() => { stamp(); cvScrollHold = false; });
+  React.useLayoutEffect(() => {
+    const st = history.state && history.state.cvEntry;   // set = an entry seen before (Back / Forward)
+    stamp();
+    const want = st ? CV_SCROLL_AT[st] : 0;
+    if (want == null) return;                       // an entry from before a reload: leave the browser be
+    window.scrollTo(0, want);
+    if (!want) return;
+    // a page that grows after mount (chunked walls, lazy data) may not be tall enough yet: keep
+    // trying for a moment, and stop the instant the reader takes over the scroll
+    let raf = 0, stop = false; const t0 = performance.now();
+    const quit = () => { stop = true; };
+    const tick = () => { if (stop) return; if (Math.abs(window.scrollY - want) > 2) window.scrollTo(0, want); if (Math.abs(window.scrollY - want) > 2 && performance.now() - t0 < 2500) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    for (const ev of ["wheel", "touchstart", "keydown", "mousedown"]) window.addEventListener(ev, quit, { passive: true, once: true });
+    return () => { stop = true; cancelAnimationFrame(raf); for (const ev of ["wheel", "touchstart", "keydown", "mousedown"]) window.removeEventListener(ev, quit); };
+  }, [key]);
+}
+
 function App() {
   const route = useRoute();
   const go = (view, id) => { cvDidNavigate = true; location.hash = id ? "/" + view + "/" + id : view === "home" ? "/" : "/" + view; };
@@ -7798,6 +8340,7 @@ function App() {
   if (route.view !== "work" && route.view !== "study") bgRoute.current = { ...route };
   const bg = (route.view === "work" || route.view === "study") ? bgRoute.current : { ...route };
   const bgView = bg.view;
+  usePageScroll(bg);   // 2026-12-17: a new page opens at its top, Back returns to the place (see usePageScroll)
   return (
     <React.Fragment>
       {/* The whole app is hash-ROUTED, so letting this link actually navigate to "#cv-main" would
@@ -7805,11 +8348,14 @@ function App() {
           Keep the href (it is what makes it a real skip link) but move focus by hand instead. */}
       <a className="cv-skip" href="#cv-main" onClick={(e) => { e.preventDefault(); const m = document.getElementById("cv-main"); if (m) m.focus(); }}>Skip to the gallery</a>
       <header className="cv-head">
-        <a className="cv-brand" href="#/">Canvas<i>.</i></a>
+        {/* the brand and "The Wall" mean the PLAIN wall (2026-12-17): they tell a mounted Wall so,
+            since pressing them while the address is already #/ fires no hashchange — see the
+            address-sync note in Wall */}
+        <a className="cv-brand" href="#/" onClick={() => window.dispatchEvent(new Event("cv-wall-home"))}>Canvas<i>.</i></a>
         <nav className="cv-nav">
           {/* highlight follows the page BEHIND an open reader, so the nav does not go blank the
               moment you open a work from the map or a museum */}
-          <a href="#/" data-on={bgView === "wall"}><span className="cv-f-full">The Wall</span><span className="cv-f-tiny">Wall</span></a>
+          <a href="#/" data-on={bgView === "wall"} onClick={() => window.dispatchEvent(new Event("cv-wall-home"))}><span className="cv-f-full">The Wall</span><span className="cv-f-tiny">Wall</span></a>
           <a href="#/portrait" data-on={bgView === "portrait"}>Portrait</a>
           <a href="#/museums" data-on={bgView === "museums" || bg.view === "museum" || (bg.view === "deck" && bg.id !== "by-artists")}>Museums</a>
           <a href="#/artists" data-on={bgView === "artists" || bg.view === "artist"}>Artists</a>

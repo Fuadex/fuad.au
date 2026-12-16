@@ -512,7 +512,7 @@ the last witness, never the first:
   still match the prose, and `search.js` fails when they do not.
 - **Duty after any tours or reads apply:** `node build-hunt.js` and `node build-hunt-vectors.js`.
 
-## Wall, work page, museums, deck and artists audits (2026-12-17) — findings OPEN, none fixed yet
+## Wall, work page, museums, deck and artists audits (2026-12-17) — ALL FIXED the same day (see the end of this section)
 
 Three more rendered audits (`wall.js`, `reader.js`, `places.js`), each run at 1440 and 344 px and
 re-run after the auditors: Wall 6 / 8 findings, work page 18 / 24, museums-deck-artists 28 / 25 (raw
@@ -577,3 +577,40 @@ id leaves its address over the Wall with no message; Back with the deep zoom ope
 too; an unknown style in a wall address opens the full wall silently; today's hang is not in the URL;
 exhibitions are never named on a museum page; reload returns every page to its top; no page links to
 a museum's deck (hidden "for now", Fuad 2026-08-22).
+
+### What was done (2026-12-17, Fuad: "worth fixing all")
+
+Every numbered item above is fixed and has an audit line that proves it at 1440 and 344 px. After the fixes: Wall 0 / 0 findings,
+work page 1 / 1 (a slow external image), museums-deck-artists 2 / 0 (pictures throttled by the image proxy under the audit's own
+load), Map 0 / 0, search 0 / 0, Portrait the four rows Fuad has not picked. What a later reader needs to know:
+
+- **"Met" has one meaning everywhere** (Fuad: "met, probably is an artwork I've seen in person at a museum"): `!isUnseen(w)`, as
+  Portrait and the Map already counted. Museum cards, museum pages, country tallies and an artist's "met at …" follow it
+  (`seenHere` / `metHere` / `metVenueIds`). An unsure sighting has its own group on the museum page ("Unsure — may have met here"),
+  a wish-list work appears once, under the reasons to return. 452 works on 32 museums left the met counts (the Met 98 → 48).
+- **Closing a work goes back** (`cvCloseOverlay`): every history entry the app makes is numbered in `history.state.cvIdx`, so ✕,
+  Escape and a click outside can tell whether the page beneath belongs to this session (then `history.back()`), or the work was
+  opened cold from its own address (then the Wall REPLACES the entry). Anything that calls `replaceState` must carry
+  `history.state` over.
+- **Where a page opens** (`usePageScroll`): a new main page opens at its top; Back and Forward return where you were; opening or
+  closing a work never moves the page beneath. Keyed on the page beneath the reader, not the raw route.
+- **The wall and its address agree** (`syncFromHash`): any navigation onto a wall address re-reads the whole wall from it; "The
+  Wall" and the brand link mean the plain wall. Every count follows every filter, the tour chip included.
+- **Museum walls deal each work once** (`MusWall` / `MusLanes`, the Wall's `StableWall` rule), so nothing on screen moves when more
+  works arrive. The remaining shifts came from pictures with no recorded size: `fetch-imgsize.js` now measures every host (Commons
+  by API, IIIF by `info.json`, the rest by reading the image header in a 64 KB range request) — 1,550 unsized tiles became 66 (46 at
+  two hosts that refuse, 20 whose image is gone at the source).
+- **Prose is rendered, not edited** (`cvProse`): a `*word*` pair shows as emphasis and a blank line as a paragraph break, in tours,
+  reads and the deep zoom's notes. The texts themselves were not touched.
+- **Raw identifiers never reach the page**: a Wikidata placeholder address is not an artist and a bare Q-number is not a title
+  (`hlArtist`, `hlTitle`); a card with no picture says why in plain words (`noImageWhy`, one rule for the wall card and the work
+  page) and never prints the cataloguing note.
+- **The reader is a dialog**: focus moves in on open, Tab stays inside, focus returns to the card on close. A second work opens
+  at its top. A work never seen carries no "seen" chip. The Interpretation tab shows only when there is one.
+- **Deck**: a deck opened from its address takes the number keys and reopens where it was left; keys do nothing while typing in a
+  field; an out-of-range part corrects its address.
+- **Artist pages**: the heading and the index row use the spelling most of the artist's works carry (`artistNameOf`); "majors you
+  haven't met" drops anything in the canon under another artist; "show 32 more" holds still under the pointer.
+- **Phone**: all five nav links fit at 344px; tap targets are 24px or more on the wall, the work page, the study and artist pages;
+  the page no longer scrolls sideways (the footer's site switch was 0.5px too wide); the fallback zoom pinches the image, not the page.
+

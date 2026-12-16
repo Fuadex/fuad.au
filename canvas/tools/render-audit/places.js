@@ -42,10 +42,17 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
   // (reported) when something else sits on top of it at that point
   // A target that is still moving (tiles above it growing as their pictures land) is waited for, up to
   // 3 s, and the drift is logged: a hand aiming at it would have missed by that much.
-  const drift = [];
+  const drift = []; let pressY = null, pressTop = null;
   const hit = async (p) => { await settle(120); let q = await x('window.__pl && window.__pl.at ? window.__pl.at() : null'), y0 = q ? q.y : 0;
     for (let k = 0; q && k < 20; k++) { await settle(150); const r = await x('window.__pl.at()'); if (!r) break; const still = Math.abs(r.y - q.y) < 2 && Math.abs(r.x - q.x) < 2; q = r; if (still) break; }
     if (q && Math.abs(q.y - y0) > 6) drift.push(Math.round(q.y - y0) + 'px on ' + q.on);
+    // pictures landing above can carry the target out of the view altogether; a hand would scroll to
+    // it again, so the audit re-aims once (2026-12-17) rather than pressing at a point off the screen
+    if (q && (q.y < 0 || q.y > H)) { await x('window.__pl.last && window.__pl.aim(window.__pl.last)'); for (let k = 0; k < 20; k++) { await settle(150); const r = await x('window.__pl.at()'); if (!r) break; const st = Math.abs(r.y - q.y) < 2; q = r; if (st) break; } say('info', '(the target had moved out of view; aimed again)'); }
+    pressY = await x('Math.round(scrollY)');   // where the page stood at the press itself (2026-12-17)
+    // and where the pressed thing sat on screen: pictures landing under an open reader move scrollY
+    // through the browser's scroll anchoring while the tile itself stays put on screen
+    pressTop = await x('window.__pl.last && window.__pl.last.isConnected ? Math.round(window.__pl.last.getBoundingClientRect().top) : null');
     const t = q || p; if (q && !q.top) say('info', '(the press at ' + q.x + ',' + q.y + ' lands on ' + q.on + ', not on the control aimed at)'); await (PHONE ? tap(t.x, t.y) : click(t.x, t.y)); await x('window.__pl && (window.__pl.last = null)'); };
   const keyChar = async (ch) => { await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch, code: 'Digit' + ch, windowsVirtualKeyCode: ch.charCodeAt(0) }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch, code: 'Digit' + ch, windowsVirtualKeyCode: ch.charCodeAt(0) }); await cdp.sleep(160); };
   const key = async (k, code, vk) => { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk }); await cdp.sleep(160); };
@@ -63,13 +70,20 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     pl.byId = {}; for (const w of pl.E) pl.byId[w.id] = w;
     pl.clean = (s) => String(s || '').replace(/\s*\(.*\)$/, '');
     pl.HL = () => window.CANVAS_HIGHLIGHTS || {};
+    // a highlight's title as it should print: a bare Q-number or an address is no title (2026-12-17)
+    pl.hlT = (t) => { t = String(t || '').trim(); return !t || /^(https?:\/\/|Q\d+$)/i.test(t) || /\.well-known\/genid/i.test(t) ? 'Untitled' : t; };
+    // "met" = seen in person, sure or probably — the app's !isUnseen (Fuad's ruling, 2026-12-17). Every
+    // work whose seenAt names the venue has ONE group on its page: met (encounters / on loan), unsure,
+    // or — a wish-list row — the reasons to return.
     pl.mus = (id) => {
-      const met = pl.E.filter(w => pl.seenL(w).includes(id));
-      const metIds = new Set(met.map(w => w.id));
+      const here = pl.E.filter(w => pl.seenL(w).includes(id));
+      const met = here.filter(w => !isUnseen(w));
+      const metIds = new Set(here.map(w => w.id));
       const held = pl.E.filter(w => { const h = homeOf(w); return h && h.museumId === id && !metIds.has(w.id); });
       const arts = {}; for (const w of met) if (w.artistId) arts[w.artistId] = (arts[w.artistId] || 0) + 1;
-      return { met: met.length, enc: met.filter(w => w.via !== 'exhibition').length, loan: met.filter(w => w.via === 'exhibition').length,
-        held: held.length, wish: met.filter(w => w.wish).length, unseenMet: met.filter(isUnseen).length,
+      return { met: met.length, here: here.length, enc: met.filter(w => w.via !== 'exhibition').length, loan: met.filter(w => w.via === 'exhibition').length,
+        unsure: here.filter(w => !w.wish && isUnseen(w)).length, wishHere: here.filter(w => w.wish).length,
+        held: held.length, wish: met.filter(w => w.wish).length, unseenMet: met.filter(isUnseen).length, notMetHere: here.length - met.length,
         floored: met.filter(isFloored).length, loved: met.filter(isLoved).length, liked: met.filter(isLiked).length,
         indexFloored: met.filter(w => w.floored || w.favorite).length, arts, hl: (pl.HL()[id] || []).length,
         notVisited: pl.E.filter(w => !pl.seenL(w).length && homeOf(w) && homeOf(w).museumId === id).length,
@@ -80,7 +94,12 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       const venues = [...new Set(ws.flatMap(w => (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt || w.at]).filter(Boolean)))].filter(v => MUS_BY_ID[v]);
       const metVenues = [...new Set(ws.filter(w => !isUnseen(w)).flatMap(pl.seenL))].filter(v => MUS_BY_ID[v]);
       const names = [...new Set(ws.map(w => pl.clean(w.artist)))];
-      const tally = {}; for (const w of ws) tally[pl.clean(w.artist)] = (tally[pl.clean(w.artist)] || 0) + 1; const top = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || '';
+      // the heading's spelling: the one most works carry, ties to the shorter, never an
+      // "Imitator of / Circle of / … and studio" variant while a plain one exists (2026-12-17)
+      const VAR = /^(imitator|circle|follower|workshop|school|studio|manner|style|attributed|copy|pupil)s?\b|^after\b|\b(and|&)\s+(his\s+)?(studio|workshop|assistants?)\b/i;
+      const tally = {}; for (const w of ws) { const n = pl.clean(w.artist).trim(); if (n) tally[n] = (tally[n] || 0) + 1; }
+      const plain = Object.keys(tally).filter(n => !VAR.test(n)), pool = plain.length ? plain : Object.keys(tally);
+      const top = pool.sort((a, b) => tally[b] - tally[a] || a.length - b.length || a.localeCompare(b))[0] || '';
       return { n: ws.length, floored: ws.filter(isFloored).length, loved: ws.filter(isLoved).length, liked: ws.filter(isLiked).length,
         venues: venues.length, metVenues: metVenues.length, seen: ws.filter(w => pl.seenL(w).length && !isUnseen(w)).length,
         names, top, ad: !!AD.artists[id], image: !!(AD.artists[id] || {}).image, born: (AD.artists[id] || {}).born || null, notable: ((AD.artists[id] || {}).notable || []).length };
@@ -146,7 +165,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       if (ch.matches('.cv-a-secl')) { cur = { label: pl.t(ch), cards: [], items: 0 }; secs.push(cur); continue; }
       const lead = ch.querySelector('.cv-mus-lead-l'); if (lead) { cur = { label: pl.t(lead), cards: [], items: 0 }; secs.push(cur); }
       for (const a of ch.querySelectorAll('a.cv-card')) cur.cards.push(a.getAttribute('href').slice(7));
-      cur.items += ch.querySelectorAll('.cv-a-unmet-item, .cv-mus-artchip, .cv-mus-row, .cv-mus-palette i, .cv-mus-filters, .cv-mus-filt-none').length;
+      cur.items += ch.querySelectorAll('.cv-a-unmet-item, .cv-mus-artchip, .cv-mus-row, .cv-mus-palette i, .cv-mus-filters, .cv-mus-filt-none').length + (ch.matches('.cv-mus-exh') ? 1 : 0);
       if (ch.matches('.cv-mus-held-sub')) cur.items += 0;
     }
     const filled = secs.filter(s => s.label !== '(before any heading)');
@@ -157,6 +176,9 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       artChips, badLinks: hrefs.filter(h => !pl.resolves(h)), nLinks: hrefs.length, ext, raw: pl.raw(root),
       read: root.querySelector('.cv-r-read-txt') ? pl.t(root.querySelector('.cv-r-read-txt')).length : -1,
       tiers: root.querySelectorAll('.cv-r-tiers button').length, unmetItems: root.querySelectorAll('.cv-a-unmet-item').length,
+      exhText: [...root.querySelectorAll('.cv-mus-exh')].map(pl.t).join(' · '),
+      // highlight captions: a Wikidata address or a bare Q-number where a name or title belongs
+      hlRaw: [...root.querySelectorAll('.cv-a-unmet-item span, .cv-peek-title, .cv-peek-sub')].map(pl.t).filter(s => /https?:\/\/|\.well-known|(^|[·\s])Q\d{3,}\b/.test(s)),
       unmetCanon: [...root.querySelectorAll('.cv-a-unmet-item a[href^="#/work/"]')].map(a => a.getAttribute('href').slice(7)),
       spill: pl.spill(root), text: (root.innerText || '').length, empty: !!root.querySelector('p') && /No museum here/.test(pl.t(root)) };
   };
@@ -180,9 +202,9 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
         const met = a.querySelector('.cv-musidx-met:not(.cv-musidx-none)'), none = a.querySelector('.cv-musidx-none'), fl = a.querySelector('.cv-musidx-floored'), ts = a.querySelector('.cv-musidx-tosee');
         out.cards.push({ id, name: pl.t(a.querySelector('.cv-musidx-name')).replace(/\s*✦$/, ''), city: pl.t(a.querySelector('.cv-musidx-city')),
           met: met ? parseInt(pl.t(met), 10) : 0, none: !!none, fl: fl ? parseInt(pl.t(fl).replace('★', ''), 10) : 0, tosee: ts ? parseInt(pl.t(ts).replace('+', ''), 10) : 0,
-          star: !!a.querySelector('.cv-musidx-read'), img: !!a.querySelector('.cv-musidx-thumb'), text: a.classList.contains('cv-musidx-text') });
+          star: !!a.querySelector('.cv-musidx-read'), img: !!a.querySelector('.cv-musidx-thumb'), text: a.classList.contains('cv-musidx-text'), unsure: parseInt(pl.t(a.querySelector('.cv-musidx-unsure')), 10) || 0, metTxt: pl.t(a.querySelector('.cv-musidx-met')) });
       }
-      out.data = {}; for (const m of MUSEUMS) { const r = pl.mus(m.id); out.data[m.id] = { met: r.met, fl: r.indexFloored, nv: r.notVisited, country: m.country, name: pl.clean(m.name), city: m.city, about: !!(window.CANVAS_MUSEUM_ABOUT || {})[m.id], dimg: !!((window.CANVAS_MUSEUM_DATA || {})[m.id] || {}).img, unseenMet: r.unseenMet, wish: r.wish }; }
+      out.data = {}; for (const m of MUSEUMS) { const r = pl.mus(m.id); out.data[m.id] = { met: r.met, fl: r.indexFloored, nv: r.notVisited, country: m.country, name: pl.clean(m.name), city: m.city, about: !!(window.CANVAS_MUSEUM_ABOUT || {})[m.id], dimg: !!((window.CANVAS_MUSEUM_DATA || {})[m.id] || {}).img, unseenMet: r.unseenMet, wish: r.wish, notMetHere: r.notMetHere, here: r.here, unsure: r.unsure, wishHere: r.wishHere }; }
       out.nMus = MUSEUMS.length; out.nav = pl.navOn();
       out.countryNames = {}; for (const m of MUSEUMS) out.countryNames[m.country] = countryName(m.country);
       return out;
@@ -202,10 +224,14 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     check(!badStar.length, 'the ✦ "has a read" mark is on exactly the museums with a read', list(badStar));
     const badImg = IDX.cards.filter(c => c.img !== D[c.id].dimg || c.text === c.img).map(c => c.id);
     check(!badImg.length, 'a card has a picture exactly when the museum data has one, and a text card otherwise', IDX.cards.filter(c => c.img).length + ' with a picture, ' + IDX.cards.filter(c => c.text).length + ' text cards · off: ' + list(badImg));
-    // the met count against "still to see": works counted as met that the rest of the app calls unseen
-    const unseenIn = IDX.cards.filter(c => D[c.id].unseenMet > 0).sort((a, b) => D[b.id].unseenMet - D[a.id].unseenMet);
-    const totU = unseenIn.reduce((s, c) => s + D[c.id].unseenMet, 0), totW = unseenIn.reduce((s, c) => s + D[c.id].wish, 0);
-    check(totW === 0, '"N met" counts only works actually met', totU + ' works counted as "met" on ' + unseenIn.length + ' cards are unseen by the app\'s own isUnseen (wish or unsure), ' + totW + ' of them wish-list works whose seenAt is only where they hang: ' + list(unseenIn.map(c => c.id + ' ' + c.met + ' met incl. ' + D[c.id].unseenMet + ' unseen (' + D[c.id].wish + ' wish)'), 5));
+    // "met" is seen in person, sure or probably (Fuad's ruling 2026-12-17): the card's number against
+    // ALL the works whose seenAt names the venue — how many unsure / wish rows it must leave out
+    const notMet = IDX.cards.filter(c => D[c.id].notMetHere > 0).sort((a, b) => D[b.id].notMetHere - D[a.id].notMetHere);
+    const overMet = IDX.cards.filter(c => c.met > D[c.id].met).map(c => c.id + ' ' + c.met + ' met, ' + D[c.id].met + ' by the rule');
+    check(!overMet.length, '"N met" counts only works actually met (sure or probably)', notMet.reduce((s, c) => s + D[c.id].notMetHere, 0) + ' unsure / wish works on ' + notMet.length + ' museums are left out of "met" (' + list(notMet.map(c => c.id + ' ' + c.met + ' met, ' + D[c.id].notMetHere + ' not'), 3) + ') · over-counted: ' + list(overMet));
+    // a venue whose sightings are all unsure says "N unsure", never "0 met" or nothing
+    const badUns = IDX.cards.filter(c => D[c.id].met === 0 && D[c.id].unsure > 0 && c.unsure !== D[c.id].unsure).map(c => c.id + ' "' + c.metTxt + '" vs ' + D[c.id].unsure + ' unsure');
+    check(!badUns.length, 'a card with only unsure sightings says how many', IDX.cards.filter(c => D[c.id].met === 0 && D[c.id].unsure > 0).length + ' such cards · off: ' + list(badUns));
     // country sections: tally, order, internal groups
     const badTally = [], badOrder = [], badInner = [], badName = [];
     const secMet = IDX.secs.map(s => { const all = s.groups.flatMap(g => g.ids); return { s, all, met: all.reduce((n, id) => n + D[id].met, 0) }; });
@@ -283,7 +309,9 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
         noHL: pick(r => r.met > 0 && r.hl === 0 && r.enc > 0, (a, b) => b.met - a.met),
         mostEnc: pick(() => true, (a, b) => b.enc - a.enc),
         withExh: pick(r => r.exh.length > 0, (a, b) => b.loan - a.loan),
-        withWish: pick(r => r.wish > 0, (a, b) => b.wish - a.wish),
+        withWish: pick(r => r.wishHere > 0, (a, b) => b.wishHere - a.wishHere),
+        withUnsure: pick(r => r.unsure > 0, (a, b) => b.unsure - a.unsure),
+        onlyUnsure: pick(r => r.met === 0 && r.unsure > 0, (a, b) => b.unsure - a.unsure),
       };
     });
     say('info', 'cases: ' + Object.entries(CASES).map(([k, v]) => k + '=' + v).join(' · '));
@@ -293,7 +321,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       await revealAll('.cv-museum a.cv-card, .cv-museum .cv-a-unmet-item'); await x('window.scrollTo(0, 0)'); await settle(400);
       const p = await run(MUSREAD), d = await run(function (id) { return window.__pl.mus(id); }, id);
       const sec = (re) => p.secs.find(s => re.test(s.label));
-      const enc = sec(/encounters/i), loan = sec(/on loan/i), held = sec(/^Held here/i), why = sec(/Reasons to return/i), un = sec(/Still in the building/i);
+      const enc = sec(/encounters/i), loan = sec(/on loan/i), held = sec(/^Held here/i), why = sec(/Reasons to return/i), un = sec(/Still in the building/i), uns = sec(/^Unsure/i);
       const n = (s) => s ? s.cards.length : 0;
       const metPrinted = parseInt((p.stats.find(s => /works? met/.test(s)) || '0'), 10);
       const allCards = p.secs.flatMap(s => s.cards.map(c => c + '@' + s.label.slice(0, 18)));
@@ -301,11 +329,14 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       say('info', kind + ' ' + id + ': "' + p.h1 + '" · ' + p.sub + ' · stats: ' + p.stats.join(' ') + ' · sections: ' + p.secs.map(s => s.label.slice(0, 26) + ' [' + (s.cards.length || s.items) + ']').join(' · '));
       check(metPrinted === d.met && n(enc) === d.enc && n(loan) === d.loan, kind + ': "N works met" and the walls agree with the data', id + ': prints ' + metPrinted + ' met · encounters wall ' + n(enc) + ' (data ' + d.enc + ') · on-loan wall ' + n(loan) + ' (data ' + d.loan + ')');
       check(n(held) === d.held, kind + ': "Held here" lists the never-met works catalogued there', id + ': ' + n(held) + ' tiles, data ' + d.held);
+      check(n(uns) === d.unsure && n(why) === d.wishHere, kind + ': unsure sightings have their own group, wish-list works are under the reasons to return', id + ': "Unsure" ' + n(uns) + ' tiles (data ' + d.unsure + ') · reasons to return ' + n(why) + ' (data ' + d.wishHere + ')');
+      if (!d.met) say('info', kind + ' ' + id + ' with nothing met: stats "' + p.stats.join(' ') + '"');
       check(!twice.length, kind + ': no work appears twice on the page', id + ': ' + twice.length + ' twice — ' + list(twice.map(t => t + ' in ' + allCards.filter(c => c.startsWith(t + '@')).map(c => '"' + c.split('@')[1] + '"').join(' & ')), 3));
       const um = p.stats.find(s => /unmet major/.test(s)); if (um || un) check(parseInt(um, 10) === p.unmetItems, kind + ': "N unmet majors" is the tiles under "Still in the building"', id + ': "' + um + '" · ' + p.unmetItems + ' tiles · ' + d.hl + ' highlights in the data');
       const chipSum = p.artChips.reduce((s, c) => s + c.n, 0), artData = Object.values(d.arts).reduce((s, v) => s + v, 0);
       check(chipSum === artData && p.artChips.length === Object.keys(d.arts).length, kind + ': the artist chips add up to the works met', id + ': ' + p.artChips.length + ' chips summing ' + chipSum + ' · data ' + Object.keys(d.arts).length + ' artists, ' + artData + ' works');
-      if (d.exh.length) { say('info', kind + ': ' + d.exh.length + ' exhibition(s) in the registry at ' + id + '; the page names ' + (await x('(() => { const t = document.querySelector(".cv-museum").innerText; return ' + J(d.exh) + '.filter(n => t.includes(n)).length; })()')) + ' of them (works from them: "' + (loan ? loan.label : 'no on-loan section') + '" with ' + n(loan) + ')'); }
+      if (d.exh.length) { const named = d.exh.filter(nm => p.exhText.includes(nm)).length; check(named === d.exh.length, kind + ': the registered exhibitions at the venue are named on its page', id + ': ' + named + ' of ' + d.exh.length + ' named ("' + p.exhText.slice(0, 120) + '") · on-loan wall ' + n(loan)); }
+      check(!p.hlRaw.length, kind + ': no highlight caption shows a Wikidata address or a bare Q-number', id + ': ' + list(p.hlRaw, 3));
       check(!p.badLinks.length && !p.raw.length, kind + ': links resolve and no raw markup shows', id + ': ' + p.nLinks + ' in-app links, unresolved ' + list(p.badLinks) + ' · markup ' + list(p.raw));
       const empty = p.secs.filter(s => !s.cards.length && !s.items).map(s => s.label);
       check(!empty.length, kind + ': no heading stands over nothing', id + ': ' + list(empty));
@@ -324,8 +355,8 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       await settle(200); await hit(p.p); await settle(700);
       await revealAll('.cv-museum a.cv-card');
       const r = await run(function (id, label) {
-        const pl = window.__pl, enc = pl.E.filter(w => pl.seenL(w).includes(id) && w.via !== 'exhibition');
-        const pred = { 'floored': isFloored, 'loved': isLoved, 'liked': isLiked, 'seen': w => w.seenConfidence === 'sure', 'unsure': w => w.seenConfidence !== 'sure', 'has a read — a written close reading of the work': hasReadPass, 'has a study tour — a walked close reading of the surface': w => !!(window.CANVAS_INSPECT || {})[w.id] };
+        const pl = window.__pl, enc = pl.E.filter(w => pl.seenL(w).includes(id) && w.via !== 'exhibition' && !isUnseen(w));
+        const pred = { 'floored': isFloored, 'loved': isLoved, 'liked': isLiked, 'seen': w => w.seenConfidence === 'sure', 'probably': w => w.seenConfidence !== 'sure', 'has a read — a written close reading of the work': hasReadPass, 'has a study tour — a walked close reading of the surface': w => !!(window.CANVAS_INSPECT || {})[w.id] };
         const key = Object.keys(pred).find(k => label.toLowerCase().startsWith(k)) || null;
         const want = key ? enc.filter(pred[key]).length : null;
         const fs = document.querySelectorAll('.cv-mus-filters')[0], nTxt = pl.t(fs && fs.querySelector('.cv-mus-filt-n'));
@@ -335,7 +366,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
         return { key, want, nTxt, shown, on, none: !!document.querySelector('.cv-mus-filt-none') };
       }, id, p.label);
       res.push(p.label.split(' —')[0] + ': "' + r.nTxt + '", ' + r.shown + ' tiles' + (r.want != null ? ', data ' + r.want : '') + (r.none ? ' (empty message)' : ''));
-      if (r.want != null) check(r.shown === r.want && (r.nTxt === r.want + ' of ' + (await run(function (id) { const pl = window.__pl; return pl.E.filter(w => pl.seenL(w).includes(id) && w.via !== 'exhibition').length; }, id)) || r.want === 0), 'museum filter "' + p.label.split(' —')[0] + '" shows what it says', id + ': ' + res[res.length - 1]);
+      if (r.want != null) check(r.shown === r.want && (r.nTxt === r.want + ' of ' + (await run(function (id) { const pl = window.__pl; return pl.E.filter(w => pl.seenL(w).includes(id) && w.via !== 'exhibition' && !isUnseen(w)).length; }, id)) || r.want === 0), 'museum filter "' + p.label.split(' —')[0] + '" shows what it says', id + ': ' + res[res.length - 1]);
       // switch it off again
       const off = await run(function (i) { const fs = document.querySelectorAll('.cv-mus-filters')[0]; return window.__pl.aim(fs.querySelectorAll('button.cv-mus-filt')[i]); }, i);
       await settle(150); await hit(off); await settle(500);
@@ -345,14 +376,15 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     // open a work from the encounters wall with a real click, check the reader, Back
     await x('window.scrollTo(0, 0)'); await settle(300);
     const card = await run(function () { const a = [...document.querySelectorAll('.cv-museum a.cv-card')][7] || document.querySelector('.cv-museum a.cv-card'); return { href: a.getAttribute('href'), title: window.__pl.t(a.querySelector('.cv-title')), p: window.__pl.aim(a) }; });
-    await settle(400); const y0 = await x('Math.round(scrollY)');
-    await hit(card.p); await settle(1800);
+    await settle(400);
+    await hit(card.p); const y0 = pressY; await settle(1800);
     const rd = await run(function () { return { hash: location.hash, txt: (document.body.innerText || '').slice(0, 0), title: document.title, has: !!document.querySelector('.cv-museum') }; });
     const readerShows = await x('(() => { const t = document.body.innerText; return t.includes(' + J(card.title) + '); })()');
     check(rd.hash === card.href && readerShows, (PHONE ? 'a tap' : 'a click') + ' on a work opens the reader for that work', card.href + ' "' + card.title + '" → ' + rd.hash);
     if (rd.hash.startsWith('#/work/')) { await x('history.back()'); await settle(1500); }
-    const bk = await x("({ hash: decodeURIComponent(location.hash), y: Math.round(scrollY) })");
-    check(bk.hash === '#/museum/' + id && Math.abs(bk.y - y0) < 150, 'Back from the work returns to the same place on the museum page', 'left at ' + y0 + 'px · back at ' + bk.y + 'px on ' + bk.hash);
+    const top0 = pressTop;
+    const bk = await x("({ hash: decodeURIComponent(location.hash), y: Math.round(scrollY), top: (() => { const a = document.querySelector('.cv-museum a.cv-card[href=" + J(J(card.href)).slice(1, -1) + "]'); return a ? Math.round(a.getBoundingClientRect().top) : null; })() })");
+    check(bk.hash === '#/museum/' + id && (Math.abs(bk.y - y0) < 150 || (top0 != null && bk.top != null && Math.abs(bk.top - top0) < 150)), 'Back from the work returns to the same place on the museum page', 'left at ' + y0 + 'px (the work at ' + top0 + 'px on screen) · back at ' + bk.y + 'px (the work at ' + bk.top + 'px) on ' + bk.hash);
     // the filter you had on survives a trip to the reader
     const f1 = await run(function () { const b = document.querySelectorAll('.cv-mus-filters')[0].querySelectorAll('button.cv-mus-filt'); const b2 = [...b].find(e => e.title === 'seen') || b[1]; return { t: b2.title, p: window.__pl.aim(b2) }; });
     await settle(200); await hit(f1.p); await settle(600);
@@ -387,7 +419,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
   await section('museum pages — every museum', async () => {
     await load('museums', '.cv-musidx-card');
     const ids = await x('MUSEUMS.map(m => m.id)');
-    const bad = { spill: [], open: [], name: [], code: [], met: [], walls: [], held: [], twice: [], links: [], raw: [], empty: [], unmet: [], fl: [], chips: [], idx: [], side: [], img: [] };
+    const bad = { spill: [], open: [], name: [], code: [], met: [], walls: [], held: [], twice: [], links: [], raw: [], empty: [], unmet: [], fl: [], chips: [], idx: [], side: [], img: [], groups: [], exh: [], hlRaw: [], zero: [] };
     let twiceN = 0, twiceMus = 0;
     for (const id of ids) {
       const ok = await route('museum/' + id, "!!document.querySelector('.cv-museum .cv-mus-h1') && location.hash === " + J('#/museum/' + id), 12000);
@@ -402,6 +434,10 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       if (IDX && IDX.cards.find(c => c.id === id) && IDX.cards.find(c => c.id === id).met !== metPrinted) bad.idx.push(id);
       if (n(sec(/encounters/i)) !== d.enc || n(sec(/on loan/i)) !== d.loan) bad.walls.push(id + ' ' + n(sec(/encounters/i)) + '+' + n(sec(/on loan/i)) + ' vs ' + d.enc + '+' + d.loan);
       if (n(sec(/^Held here/i)) !== d.held) bad.held.push(id + ' ' + n(sec(/^Held here/i)) + '/' + d.held);
+      if (n(sec(/^Unsure/i)) !== d.unsure || n(sec(/Reasons to return/i)) !== d.wishHere) bad.groups.push(id + ' unsure ' + n(sec(/^Unsure/i)) + '/' + d.unsure + ', return ' + n(sec(/Reasons to return/i)) + '/' + d.wishHere);
+      if (d.exh.length && d.exh.some(nm => !p.exhText.includes(nm))) bad.exh.push(id + ' ' + d.exh.filter(nm => p.exhText.includes(nm)).length + '/' + d.exh.length);
+      if (p.hlRaw.length) bad.hlRaw.push(id + ' "' + p.hlRaw[0].slice(0, 60) + '"');
+      if (p.stats.some(t => /^0 works? met/.test(t))) bad.zero.push(id);
       const all = p.secs.flatMap(s => s.cards), tw = new Set(all.filter((c, i) => all.indexOf(c) !== i)); if (tw.size) { twiceN += tw.size; twiceMus++; bad.twice.push(id + ' ' + tw.size); }
       if (p.badLinks.length) bad.links.push(id + ' ' + p.badLinks[0]);
       if (p.raw.length) bad.raw.push(id + ' "' + p.raw[0] + '"');
@@ -424,6 +460,10 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     check(!bad.idx.length, 'every museum page and its index card print the same met count', list(bad.idx));
     check(!bad.walls.length, 'every encounters / on-loan wall holds the works logged there', list(bad.walls));
     check(!bad.held.length, 'every "Held here" holds the never-met works catalogued there', list(bad.held));
+    check(!bad.groups.length, 'every unsure sighting is in its own group and every wish-list work under the reasons to return', list(bad.groups));
+    check(!bad.zero.length, 'no museum header says "0 works met"', list(bad.zero));
+    check(!bad.exh.length, 'every museum page names the registered exhibitions held there', list(bad.exh));
+    check(!bad.hlRaw.length, 'no highlight caption on any museum page shows a Wikidata address or a bare Q-number', list(bad.hlRaw));
     check(!bad.fl.length, 'every "★ N peaked" agrees with the data', list(bad.fl));
     check(!bad.unmet.length, 'every "N unmet majors" is the tiles listed', list(bad.unmet));
     check(!bad.chips.length, 'every header fact in the data is on the page', list(bad.chips));
@@ -472,7 +512,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
   // ── C. the deck ──
   await section('deck — a museum\'s highlights, part by part', async () => {
     await load('museums', '.cv-musidx-card');
-    const dk = await run(function () { const HL = window.CANVAS_HIGHLIGHTS; const canon = new Set(WORKS.map(w => (AD.artworks[w.id] || {}).qid).filter(Boolean)); const rows = Object.keys(HL).filter(k => MUS_BY_ID[k]).map(k => ({ id: k, n: HL[k].filter(w => !canon.has(w.qid)).length, titles: HL[k].filter(w => !canon.has(w.qid)).map(w => w.title) })).sort((a, b) => b.n - a.n); const empty = Object.keys(HL).filter(k => MUS_BY_ID[k] && !rows.find(r => r.id === k).n); return { big: rows[0], small: rows.filter(r => r.n >= 3 && r.n <= 40).pop(), empty, noHL: MUSEUMS.map(m => m.id).find(k => !HL[k]) }; });
+    const dk = await run(function () { const HL = window.CANVAS_HIGHLIGHTS; const canon = new Set(WORKS.map(w => (AD.artworks[w.id] || {}).qid).filter(Boolean)); const rows = Object.keys(HL).filter(k => MUS_BY_ID[k]).map(k => ({ id: k, n: HL[k].filter(w => !canon.has(w.qid)).length, titles: HL[k].filter(w => !canon.has(w.qid)).map(w => window.__pl.hlT(w.title)) })).sort((a, b) => b.n - a.n); const empty = Object.keys(HL).filter(k => MUS_BY_ID[k] && !rows.find(r => r.id === k).n); return { big: rows[0], small: rows.filter(r => r.n >= 3 && r.n <= 40).pop(), empty, noHL: MUSEUMS.map(m => m.id).find(k => !HL[k]) }; });
     const id = dk.big.id, total = dk.big.n, parts = Math.ceil(total / 40);
     say('info', 'deck of ' + id + ': ' + total + ' cards (highlights minus the canon), ' + parts + ' part(s)');
     // a deck opened cold (deep link or reload): do the number keys answer before anything is clicked?
@@ -520,7 +560,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       check(b1.hash === '#/deck/' + id && /done/.test(b1.head), 'Back from part 2 returns to part 1', b1.hash + ' "' + b1.head + '"');
       await route('deck/' + id + '/99', "!!document.querySelector('.cv-deck')"); await settle(600);
       const p99 = await x("({ hash: location.hash, on: window.__pl.t(document.querySelector('.cv-deck-part-on')), prog: window.__pl.t(document.querySelector('.cv-deck-prog')) })");
-      say('info', 'an out-of-range part ' + p99.hash + ' shows "' + p99.on + '" — ' + p99.prog + ' (the URL keeps 99)');
+      check(p99.hash === '#/deck/' + id + '/' + parts && new RegExp('Part ' + parts).test(p99.on), 'an out-of-range part shows the last part and the address follows', 'asked for /99 → ' + p99.hash + ' showing "' + p99.on + '" — ' + p99.prog);
     }
     // the start: a fresh deck with real button presses — feeling then seen
     const sid = dk.small ? dk.small.id : id;
@@ -532,6 +572,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     const after = await run(function () { const pl = window.__pl; let st = {}; try { st = JSON.parse(localStorage.getItem('canvas-deck-' + location.hash.split('/')[2])) || {}; } catch (e) {} return { prog: pl.t(document.querySelector('.cv-deck-prog')), love: pl.t(document.querySelector('.cv-deck-love button[data-on="true"]')), stored: Object.values(st) }; });
     check(/love/.test(lit) && after.prog.startsWith('2 / ') && after.stored.length === 1 && after.stored[0].seen === 'no' && after.stored[0].love === 2 && /nothing special/.test(after.love), 'a ♥ then "didn\'t see it" records both and deals the next card with the feeling reset', sid + ': lit "' + lit + '" on "' + t1 + '" → "' + after.prog + '", stored ' + J(after.stored) + ', feeling now "' + after.love + '"');
     // typing digits in the search bar on a deck page
+    await x('window.scrollTo(0, 0)'); await settle(250);   // the bar is in the header: scroll up to it, as a hand would (2026-12-17)
     const sb = await x("(() => { const i = document.querySelector('.cv-head input'); if (!i) return null; const b = i.getBoundingClientRect(); return { x: Math.round(b.left + 20), y: Math.round(b.top + b.height / 2) }; })()");
     if (sb) { await hit(sb); await settle(300); const pb = await x("window.__pl.t(document.querySelector('.cv-deck-prog'))"); await keyChar('3'); await keyChar('1'); await settle(300);
       const pa = await x("({ prog: window.__pl.t(document.querySelector('.cv-deck-prog')), val: (document.querySelector('.cv-head input') || {}).value, focus: document.activeElement && document.activeElement.tagName })");
@@ -548,7 +589,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
 
   await section('deck — by artists, and "+ deck" on an artist page', async () => {
     await load('deck/by-artists', '.cv-deck');
-    const b0 = await run(function () { const pl = window.__pl; const canon = new Set(WORKS.map(w => (AD.artworks[w.id] || {}).qid).filter(Boolean)); const seen = new Set(); const want = (window.CANVAS_BY_ARTISTS || []).filter(w => { if (!w.qid || seen.has(w.qid) || canon.has(w.qid)) return false; seen.add(w.qid); return true; }); return { want: want.length, first: want[0] && want[0].title, prog: pl.t(document.querySelector('.cv-deck-prog')), head: pl.t(document.querySelector('.cv-deck-head')), title: pl.t(document.querySelector('.cv-deck-card .cv-title')), nav: pl.navOn() }; });
+    const b0 = await run(function () { const pl = window.__pl; const canon = new Set(WORKS.map(w => (AD.artworks[w.id] || {}).qid).filter(Boolean)); const seen = new Set(); const want = (window.CANVAS_BY_ARTISTS || []).filter(w => { if (!w.qid || seen.has(w.qid) || canon.has(w.qid)) return false; seen.add(w.qid); return true; }); return { want: want.length, first: want[0] && pl.hlT(want[0].title), prog: pl.t(document.querySelector('.cv-deck-prog')), head: pl.t(document.querySelector('.cv-deck-head')), title: pl.t(document.querySelector('.cv-deck-card .cv-title')), nav: pl.navOn() }; });
     check(b0.prog.startsWith('1 / ' + Math.min(40, b0.want)) && b0.title === b0.first, '#/deck/by-artists opens on its first card', '"' + b0.head + '" · "' + b0.prog + '" · "' + b0.title + '" · data ' + b0.want + ' cards');
     say('info', 'nav on #/deck/by-artists lights: ' + list(b0.nav) + ' (By Your Artists left the nav by the owner\'s ruling, Fuad 2026-08-22)');
     // an artist with unmet majors that are outside the canon
@@ -580,7 +621,9 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       const rows = [...document.querySelectorAll('.cv-artblob')].map(b => ({ name: pl.t(b.querySelector('.cv-artblob-name')), life: pl.t(b.querySelector('.cv-artblob-life')), n: parseInt(pl.t(b.querySelector('.cv-artblob-n')), 10), lk: (pl.t(b.querySelector('.cv-artblob-n')).match(/♡(\d+)/) || [])[1] || 0, star: parseInt((pl.t(b.querySelector('.cv-artblob-star')) || '★0').slice(1), 10), photo: !!b.querySelector('.cv-artblob-photo'), init: pl.t(b.querySelector('.cv-artblob-face > i')) }));
       const by = {}; for (const w of pl.E) { if (!w.artistId) continue; const r = by[w.artistId] = by[w.artistId] || { id: w.artistId, n: 0, fl: 0, lk: 0, names: new Set() }; r.n++; if (isFloored(w)) r.fl++; if (softMark(w)) r.lk++; r.names.add(pl.clean(w.artist)); }
       const data = Object.values(by).map(r => ({ id: r.id, n: r.n, fl: r.fl, lk: r.lk, names: [...r.names], image: !!(AD.artists[r.id] || {}).image, ad: !!AD.artists[r.id] }));
-      return { rows, data, lead: pl.t(document.querySelector('.cv-artists .cv-deck-sum')), controls: document.querySelectorAll('.cv-artists select, .cv-artists input, .cv-artists [role="tab"], .cv-artists button:not(.cv-artblob)').length, nav: pl.navOn(), noWorkAD: Object.keys(AD.artists).filter(id => !by[id]).length };
+      const rowsByName = {}; for (const r of rows) rowsByName[r.name] = 1;
+      const spell = data.filter(d => d.names.length > 1).map(d => { const want = pl.artist(d.id).top; return { id: d.id, want, row: rowsByName[want] ? want : (d.names.find(nm => rowsByName[nm]) || '(none)') }; });
+      return { rows, data, spell, lead: pl.t(document.querySelector('.cv-artists .cv-deck-sum')), controls: document.querySelectorAll('.cv-artists select, .cv-artists input, .cv-artists [role="tab"], .cv-artists button:not(.cv-artblob)').length, nav: pl.navOn(), noWorkAD: Object.keys(AD.artists).filter(id => !by[id]).length };
     });
     const R = AIDX.rows, D = AIDX.data;
     check(parseInt(AIDX.lead, 10) === D.length && R.length === D.length, 'the lead\'s count is the artists listed and the artists with works', '"' + AIDX.lead + '" · ' + R.length + ' rows · ' + D.length + ' distinct artists among the works (' + AIDX.noWorkAD + ' artist records with no work are not listed)');
@@ -593,7 +636,9 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     check(counts === wantCounts, 'the works count on each row agrees with the data, row by row', counts === wantCounts ? R.length + ' rows match' : 'first difference at row ' + (counts.split(',').findIndex((c, i) => c !== wantCounts.split(',')[i]) + 1));
     const multi = D.filter(d => d.names.length > 1);
     check(!dupNames.length, 'no artist name appears on two rows', list([...new Set(dupNames)]));
-    check(!multi.length, 'each artist id carries one spelling of the name across its works', list(multi.map(d => d.id + ': ' + d.names.join(' / ')), 4));
+    say('info', multi.length + ' artist ids carry more than one spelling across their works (data, left as it is): ' + list(multi.map(d => d.id + ': ' + d.names.join(' / ')), 4));
+    const badSpell = AIDX.spell.filter(r => r.row !== r.want).map(r => r.id + ' "' + r.row + '" (want "' + r.want + '")');
+    check(!badSpell.length, 'each index row of a many-spelled artist uses the spelling most of their works carry', AIDX.spell.length + ' such artists · off: ' + list(badSpell, 4));
     const photoWant = D.filter(d => d.image).length, photoGot = R.filter(r => r.photo).length, initials = R.filter(r => !r.photo);
     check(photoGot === photoWant && initials.every(r => r.init.length >= 1), 'a row has a portrait exactly when the artist has one, and initials otherwise', photoGot + ' portraits (data ' + photoWant + '), ' + initials.length + ' initials circles, ' + initials.filter(r => !r.init).length + ' of them blank');
     say('info', 'the index has ' + AIDX.controls + ' sort / filter / letter controls; it is one ranked grid (the owner\'s ruling, Fuad 2026-10-02: "always lists the artists with highest amount of works")');
@@ -642,6 +687,7 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       wall: root.querySelectorAll('.cv-a-wall a.cv-card').length, unmet: root.querySelectorAll('.cv-a-unmet-item').length, adds: root.querySelectorAll('.cv-a-unmet-add').length,
       kin, badKin: kin.filter(k => !pl.resolves(k.href)).map(k => k.name), unmetCanon, unmetCanonSeen: unmetCanon.filter(w => pl.byId[w] && pl.seenL(pl.byId[w]).length && !isUnseen(pl.byId[w])),
       unmetCanonOther: unmetCanon.filter(w => pl.byId[w] && pl.byId[w].artistId !== id).length,
+      kinDesc: [...root.querySelectorAll('.cv-a-kin-chip:not([data-in="true"]) i')].map(pl.t),
       hrefs: [...root.querySelectorAll('a[href^="#/"]')].map(a => a.getAttribute('href')).filter(h => !pl.resolves(h)), raw: pl.raw(root), read: root.querySelector('.cv-a-read') ? pl.t(root.querySelector('.cv-a-read')).length : 0,
       spill: pl.spill(root), face: face ? { src: !!face.getAttribute('src'), ok: face.complete && face.naturalWidth > 0, done: face.complete } : null, movs: root.querySelectorAll('.cv-a-chip-mov').length, wd: !!root.querySelector('.cv-r-links a[href*="wikidata"]'), side: pl.side() };
   };
@@ -661,8 +707,8 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       say('info', kind + ' ' + id + ': "' + p.h1 + '" · "' + p.meta + '" · chips ' + p.chips.join(' | ') + ' · wall ' + p.wall + (p.more ? ' + "' + p.more + '"' : '') + ' · unmet ' + p.unmet + ' · read ' + p.read + ' chars · portrait ' + (p.face ? (p.face.ok ? 'loaded' : 'NOT loaded') : 'none') + ' · sections ' + p.secs.map(s => s.label + ' [' + s.n + ']').join(' · '));
       check(p.chips[0] === d.n + ' in your canon' && p.wall === Math.min(32, d.n) && (d.n <= 32 ? !p.more : p.more === 'show 32 more · ' + (d.n - 32) + ' to go'), kind + ': the canon count, the wall and its pager agree', id + ': "' + p.chips[0] + '" · ' + p.wall + ' tiles · "' + p.more + '" · data ' + d.n);
       const venueChip = p.chips.find(c => /^met at/.test(c));
-      if (venueChip) check(d.venues === d.metVenues, kind + ': "met at …" counts only places where a work was met', id + ': "' + venueChip + '" · ' + d.venues + ' venues from seenAt, ' + d.metVenues + ' of them where a work counted as seen hangs');
-      else if (d.venues) say('FINDING', kind + ' ' + id + ': the data has ' + d.venues + ' venue(s) but no "met at" chip shows');
+      const vnC = venueChip ? (/(\d+) museums$/.test(venueChip) ? +venueChip.match(/(\d+) museums$/)[1] : 1) : 0;
+      check(vnC === d.metVenues, kind + ': "met at …" counts only places where a work was met', id + ': "' + (venueChip || 'no chip') + '" · ' + d.venues + ' venues from seenAt, ' + d.metVenues + ' of them where a work counted as met hangs');
       if (d.image && p.face && !p.face.ok) { await cdp.waitFor("(() => { const f = document.querySelector('.cv-a-face'); return f && f.complete; })()", 12000); p.face = await x("(() => { const f = document.querySelector('.cv-a-face'); return { src: (f.currentSrc || f.src).slice(0, 140), ok: f.complete && f.naturalWidth > 0, done: f.complete, after: '12 s more' }; })()"); }
       if (!d.image) check(!p.face, kind + ': no portrait means no empty image box', id + ': ' + (p.face ? 'an <img> with ' + J(p.face) : 'no image element'));
       else check(p.face && p.face.ok, kind + ': the portrait loads', id + ': ' + J(p.face));
@@ -696,17 +742,30 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       const off = await run(function (i) { return window.__pl.aim(document.querySelectorAll('.cv-a-filters button.cv-mus-filt')[i]); }, i); await settle(150); await hit(off); await settle(400);
     }
     // the pager, pressed for real
+    // the pager, pressed for real — on a fresh load, so the pictures above it are still arriving: does
+    // the button hold still under the pointer while they land (2026-12-17), and does a press leave the
+    // view where it was, with the new works following below?
+    await load('artist/' + id, '.cv-more button'); await settle(300);
     const mb = await run(function () { const b = document.querySelector('.cv-more button'); return b ? window.__pl.aim(b) : null; });
-    if (mb) { await settle(200); await hit(mb); await settle(800); const r = await run(function (id) { return { shown: document.querySelectorAll('.cv-a-wall a.cv-card').length, more: window.__pl.t(document.querySelector('.cv-more button')), n: window.__pl.E.filter(w => w.artistId === id).length }; }, id);
+    // (measured from the frame after the aim: the hold arms on the reader's own scroll, which a hand
+    // always gives it — the instant scroll above lands within one frame)
+    if (mb) {
+      const still = await run(function () { return new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => { const b = () => document.querySelector('.cv-more button'); const t0 = b().getBoundingClientRect().top, y0 = scrollY; let max = 0, n = 0; const iv = setInterval(() => { const d = Math.abs(b().getBoundingClientRect().top - t0); if (d > max) max = d; if (++n >= 25) { clearInterval(iv); res({ max: Math.round(max), t0: Math.round(t0), page: Math.round(scrollY - y0), loaded: document.querySelectorAll('.cv-a-wall img').length }); } }, 100); }))); });
+      check(still.max <= 3, '"show 32 more" holds still under the pointer while the pictures above it land', id + ': the button moved up to ' + still.max + 'px over 2.5 s (at ' + still.t0 + 'px; the page scrolled ' + still.page + 'px to hold it)');
+      await settle(200); await hit(mb); await settle(300);
+      const after = await run(function () { return new Promise(res => { const cy = innerHeight / 2; const a = [...document.querySelectorAll('.cv-artist a.cv-card, .cv-more, .cv-a-secl, .cv-a-unmet-item')].map(el => ({ el, r: el.getBoundingClientRect() })).filter(o => o.r.height && o.r.bottom > 0 && o.r.top < innerHeight).sort((p, q) => Math.abs(p.r.top + p.r.height / 2 - cy) - Math.abs(q.r.top + q.r.height / 2 - cy)).map(o => o.el)[0] || null; const t0 = a ? a.getBoundingClientRect().top : null, y0 = scrollY; setTimeout(() => res({ moved: a && a.isConnected ? Math.round(a.getBoundingClientRect().top - t0) : Math.round(y0 - scrollY), what: a ? a.className.split(' ')[0] : 'page', scrolled: Math.round(scrollY - y0), shown: document.querySelectorAll('.cv-a-wall a.cv-card').length }), 2500); }); });
+      check(Math.abs(after.moved) <= 2 || Math.abs(after.scrolled) <= 2, 'after a press the view stays where it was while the new works fill in below', id + ': what sat at the centre of the screen (' + after.what + ') moved ' + after.moved + 'px in the 2.5 s after the press (scrollY changed ' + after.scrolled + 'px) · ' + after.shown + ' tiles');
+      await settle(800); const r = await run(function (id) { return { shown: document.querySelectorAll('.cv-a-wall a.cv-card').length, more: window.__pl.t(document.querySelector('.cv-more button')), n: window.__pl.E.filter(w => w.artistId === id).length }; }, id);
       check(r.shown === Math.min(64, r.n), '"show 32 more" adds 32 works', id + ': ' + r.shown + ' tiles of ' + r.n + ' · "' + r.more + '"'); }
     // a work and Back
     const c = await run(function () { const a = [...document.querySelectorAll('.cv-a-wall a.cv-card')][40] || document.querySelector('.cv-a-wall a.cv-card'); return { href: a.getAttribute('href'), title: window.__pl.t(a.querySelector('.cv-title')), p: window.__pl.aim(a) }; });
-    await settle(400); const y0 = await x('Math.round(scrollY)'); await hit(c.p); await settle(1600);
+    await settle(400); await hit(c.p); const y0 = pressY; await settle(1600);
     const shows = await x('({ hash: location.hash, has: document.body.innerText.includes(' + J(c.title) + ') })');
     check(shows.hash === c.href && shows.has, (PHONE ? 'a tap' : 'a click') + ' on a work on an artist page opens its reader', c.href + ' → ' + shows.hash);
     if (shows.hash.startsWith('#/work/')) { await x('history.back()'); await settle(1500); }
-    const bk = await x("({ hash: decodeURIComponent(location.hash), y: Math.round(scrollY), n: document.querySelectorAll('.cv-a-wall a.cv-card').length })");
-    check(bk.hash === '#/artist/' + id && Math.abs(bk.y - y0) < 150 && bk.n >= 41, 'Back from the work returns to the same place with the wall still opened out', 'left at ' + y0 + 'px with ' + (mb ? 64 : 32) + ' tiles · back at ' + bk.y + 'px with ' + bk.n);
+    const top0 = pressTop;
+    const bk = await x("({ hash: decodeURIComponent(location.hash), y: Math.round(scrollY), n: document.querySelectorAll('.cv-a-wall a.cv-card').length, top: (() => { const a = document.querySelector('.cv-a-wall a.cv-card[href=" + J(J(c.href)).slice(1, -1) + "]'); return a ? Math.round(a.getBoundingClientRect().top) : null; })() })");
+    check(bk.hash === '#/artist/' + id && (Math.abs(bk.y - y0) < 150 || (top0 != null && bk.top != null && Math.abs(bk.top - top0) < 150)) && bk.n >= 41, 'Back from the work returns to the same place with the wall still opened out', 'left at ' + y0 + 'px (the work at ' + top0 + 'px on screen) with ' + (mb ? 64 : 32) + ' tiles · back at ' + bk.y + 'px (the work at ' + bk.top + 'px) with ' + bk.n);
     // a movement chip leads to the wall filtered to it
     const mvb = await run(function () { const b = document.querySelector('.cv-a-chip-mov'); return b ? { t: window.__pl.t(b), p: window.__pl.aim(b) } : null; });
     if (mvb) { await settle(200); await hit(mvb.p); await settle(2500); const h = await x('decodeURIComponent(location.hash)'); check(/^#\/wall\/.+/.test(h), 'a movement chip opens the wall on that movement', '"' + mvb.t + '" → ' + h); }
@@ -721,8 +780,8 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     await load('artists', '.cv-artblob');
     let ids = await x("[...new Set(window.__pl.E.map(w => w.artistId).filter(Boolean))]");
     if (PHONE) ids = ids.filter((_, i) => i % 4 === 0);
-    const bad = { spill: [], variant: [], open: [], name: [], count: [], wall: [], fl: [], venue: [], adds: [], kin: [], links: [], raw: [], empty: [], side: [], unmetSeen: [], idx: [] };
-    let unmetCanon = 0, unmetOther = 0, venueOver = 0;
+    const bad = { spill: [], variant: [], open: [], name: [], count: [], wall: [], fl: [], venue: [], adds: [], kin: [], links: [], raw: [], empty: [], side: [], unmetSeen: [], idx: [], kinCut: [] };
+    let unmetCanon = 0, unmetOther = 0, venueOver = 0, venueUnseen = 0;
     const rowName = {}; if (AIDX) for (const r of AIDX.rows) rowName[r.name] = r;
     for (const id of ids) {
       const ok = await route('artist/' + id, "!!document.querySelector('.cv-artist .cv-a-name') && location.hash === " + J('#/artist/' + id), 10000);
@@ -735,9 +794,10 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
       if (p.wall !== Math.min(32, d.n) || (d.n > 32) !== !!p.more) bad.wall.push(id + ' ' + p.wall + '/' + d.n);
       const fl = p.chips.find(c => /peaked/.test(c)); if ((fl ? parseInt(fl.replace('★', ''), 10) : 0) !== d.floored) bad.fl.push(id);
       const vc = p.chips.find(c => /^met at/.test(c)); const vn = vc ? (/(\d+) museums$/.test(vc) ? +vc.match(/(\d+) museums$/)[1] : 1) : 0;
-      if (vn !== d.venues) bad.venue.push(id + ' "' + vc + '"/' + d.venues); if (d.venues > d.metVenues) venueOver++;
+      if (vn !== d.metVenues) bad.venue.push(id + ' "' + vc + '"/' + d.metVenues); if (vn > d.metVenues) venueOver++; if (d.venues > d.metVenues) venueUnseen++;
       if (p.adds !== p.unmet) bad.adds.push(id);
       if (p.badKin.length) bad.kin.push(id + ' → ' + p.badKin[0]);
+      for (const k of p.kinDesc) if (k.length > 41 || (k.length === 41 && !k.endsWith('…')) || ((k.match(/\(/g) || []).length > (k.match(/\)/g) || []).length)) bad.kinCut.push(id + ' "' + k + '"');
       if (p.hrefs.length) bad.links.push(id + ' ' + p.hrefs[0]);
       if (p.raw.length) bad.raw.push(id + ' "' + p.raw[0] + '"');
       if (p.spill.length) bad.spill.push(id + ' "' + p.spill[0] + '"');
@@ -754,10 +814,11 @@ const KEEP = setInterval(() => {}, 1000);   // Node's WebSocket alone does not h
     check(!bad.count.length, 'every "N in your canon" agrees with the data', list(bad.count));
     check(!bad.wall.length, 'every wall shows 32 (or all) and pages the rest', list(bad.wall));
     check(!bad.fl.length, 'every "★ N peaked" agrees with the data', list(bad.fl));
-    check(!bad.venue.length, 'every "met at …" chip agrees with the venues in the data', list(bad.venue));
-    check(venueOver === 0, '"met at …" counts only places where a work counted as seen hangs', venueOver + ' of ' + ids.length + ' artists count a venue reached only through a wish-list or unsure work');
+    check(!bad.venue.length, 'every "met at …" chip agrees with the museums where a work of theirs is met', list(bad.venue));
+    check(venueOver === 0, '"met at …" counts only places where a work counted as met hangs', venueOver + ' of ' + ids.length + ' artists count a venue reached only through a wish-list or unsure work · ' + venueUnseen + ' artists have such venues in the data, left out of the chip');
     check(!bad.adds.length, 'every unmet major carries a "+ deck" button', list(bad.adds));
-    check(!bad.unmetSeen.length, '"Their majors you haven\'t met" lists nothing already counted as seen', unmetCanon + ' tiles there open a canon work (' + unmetOther + ' of them filed under another artist) · seen ones: ' + list(bad.unmetSeen, 4));
+    check(!bad.unmetSeen.length && !unmetOther, '"Their majors you haven\'t met" lists nothing already met, and no canon work filed under another artist', unmetCanon + ' tiles there open a canon work (' + unmetOther + ' of them filed under another artist) · met ones: ' + list(bad.unmetSeen, 4));
+    check(!bad.kinCut.length, 'kin descriptions are cut at a word with an ellipsis, never mid-bracket', list(bad.kinCut, 4));
     check(!bad.kin.length, 'every "in your canon" kin chip leads to an artist with works', list(bad.kin));
     check(!bad.links.length, 'every in-app link on an artist page resolves', list(bad.links));
     check(!bad.raw.length, 'no raw markup on any artist page', list(bad.raw));

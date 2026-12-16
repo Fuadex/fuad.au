@@ -51,6 +51,12 @@ const fs = require('fs'), path = require('path');
     vis: (e) => { if (!e) return false; const b = e.getBoundingClientRect(), cs = getComputedStyle(e); return b.width > 0 && b.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; },
     // raw markup that should never reach a visitor's eyes
     raw: (s) => { const m = String(s || '').match(/\\*\\*[^*\\s,.;:)]|(^|\\s)\\*[^*\\s][^*]{0,60}\\*(?=[\\s.,;:]|$)|(^|[\\s(])_[^_\\s][^_]{0,60}_(?=[\\s.,;:)]|$)|\\\\n|\\[\\[|\\]\\]|<\\/?[a-z]+[ >]|&[a-z]+;|\\[object |\\bNaN\\b/); return m ? m[0].trim() : ''; },
+    // 2026-12-17: the page renders a *word* pair as emphasis and a blank line as a paragraph break
+    // (cvProse) — this is the data text as a visitor should read it, to compare against the screen
+    em: /(^|[\\s(\\[“"‘'—–-])\\*([^*\\s](?:[^*\\n]{0,120}?[^*\\s])?)\\*(?=$|[\\s.,;:!?)\\]”"’'—–-])/g,
+    plain: (s) => rd.n(String(s == null ? '' : s).replace(rd.em, '$1$2')),
+    ems: (s) => [...String(s == null ? '' : s).matchAll(rd.em)].map(m => m[2]),
+    paras: (s) => String(s == null ? '' : s).split(/\\n[ \\t]*\\n/).filter(p => p.trim()).length,
     I: () => window.CANVAS_INSPECT || {}, A: () => window.CANVAS_ART_ABOUT || {},
     W: (id) => { const w = WORK_BY_ID[id]; return w ? enrich(w) : null; },
     stops: (id) => ((rd.I()[id] || {}).deeper || []).filter(c => typeof c.x === 'number' && typeof c.y === 'number' && typeof c.w === 'number' && typeof c.h === 'number'),
@@ -69,7 +75,8 @@ const fs = require('fs'), path = require('path');
         hasImg: !!w.img, hero: !!hero, heroOk: !!(hero && hero.complete && hero.naturalWidth > 0), heroDone: !!(hero && hero.complete), heroSrc: hero ? hero.currentSrc.slice(0, 90) : '',
         chips: [...r.querySelectorAll('.cv-chips > *')].map(rd.t), wish: !!w.wish, conf: w.seenConfidence || '', floored: !!w.floored,
         hasRead: !!read, hasDeep: !!(read && read.deep), readBox: !!r.querySelector('.cv-r-read'), readTxt: rd.t(txt), readBy: rd.t(r.querySelector('.cv-r-read-by')),
-        about: read ? rd.n(read.about) : '', deep: read ? rd.n(read.deep) : '', tiers: [...r.querySelectorAll('.cv-r-tiers button')].map(b => rd.t(b) + (b.dataset.on === 'true' ? '*' : '')),
+        about: read ? rd.plain(read.about) : '', deep: read ? rd.plain(read.deep) : '', noimg: rd.t(r.querySelector('.cv-r-noimg')),
+        dialog: (r.getAttribute('role') || '') + '/' + (r.getAttribute('aria-modal') || ''), tiers: [...r.querySelectorAll('.cv-r-tiers button')].map(b => rd.t(b) + (b.dataset.on === 'true' ? '*' : '')),
         hasInsp: !!insp, studyChip: !!r.querySelector('.cv-chip-study'), osd: !!resolveOSDSource(w), deepBtn: links.some(l => /Deep zoom/.test(l.t)),
         qidLink: links.some(l => /^Wikidata/.test(l.t)), qidOk: !!(w.qid && /^Q\\d+$/.test(w.qid)), links: links.map(l => l.t),
         pal: r.querySelectorAll('.cv-pal i').length, palData: ((window.CANVAS_PALETTE || {})[id] || []).length,
@@ -91,7 +98,7 @@ const fs = require('fs'), path = require('path');
       return { id, title: rd.t(s.querySelector('.cv-study-title')), expTitle: w ? rd.n(w.title.replace(/^TBC — /, '')) : '', meta: rd.t(s.querySelector('.cv-study-meta')), artist: w ? rd.n(w.artist.replace(/\\s*\\(.*\\)$/, '')) : '', year: w && w.year ? String(w.year) : '',
         hasInsp: !!insp, empty: rd.t(s.querySelector('.cv-study-empty')), secs, expLens, nDeeper: deeper.length, nStops: rd.stops(id).length, chips,
         lbl: rd.t(s.querySelector('.cv-study-arrow-lbl')), on: rd.t(s.querySelector('.cv-study-sec-on .cv-study-sec-h span')),
-        beside: besideP ? rd.t(besideP) : '', besideData: insp ? rd.n(insp.beside) : '', besideRefs: besideP ? [...besideP.querySelectorAll('a.cv-ref')].map(a => a.getAttribute('href')) : [],
+        beside: besideP ? rd.t(besideP) : '', besideData: insp ? rd.plain(insp.beside) : '', besideRefs: besideP ? [...besideP.querySelectorAll('a.cv-ref')].map(a => a.getAttribute('href')) : [],
         internal, bad: internal.filter(h => !rd.resolve(h)), raw: rd.raw(rd.t(s.querySelector('.cv-study-body'))),
         err: rd.t(s.querySelector('.cv-osd-err')), emptySecs: secs.filter(q => !q.txt).map(q => q.h) };
     },
@@ -105,7 +112,8 @@ const fs = require('fs'), path = require('path');
       const centred = Math.abs(cx - (b.x + b.width / 2)) < 0.12 * b.width && Math.abs(cy - (b.y + b.height / 2)) < 0.12 * b.height;
       const tight = Math.max(r.width / b.width, r.height / b.height);
       return { contains, centred, tight: Math.round(tight * 100) / 100, atMax: v.viewport.getZoom(true) >= v.viewport.getMaxZoom() * 0.97 }; },
-    small: (root) => [...root.querySelectorAll('button, a[href], [role=button], input, label')].filter(rd.vis).map(e => ({ e, b: e.getBoundingClientRect() })).filter(q => q.b.width < 24 || q.b.height < 24).map(q => (rd.t(q.e) || q.e.getAttribute('aria-label') || q.e.tagName).slice(0, 24) + ' ' + Math.round(q.b.width) + 'x' + Math.round(q.b.height)),
+    // an input inside a label is hit through the whole label (2026-12-17), so the label's box is the target
+    small: (root) => [...root.querySelectorAll('button, a[href], [role=button], input, label')].filter(rd.vis).map(e => ({ e, b: (e.tagName === 'INPUT' && e.closest('label')) ? e.closest('label').getBoundingClientRect() : e.getBoundingClientRect() })).filter(q => q.b.width < 24 || q.b.height < 24).map(q => (rd.t(q.e) || q.e.getAttribute('aria-label') || q.e.tagName).slice(0, 24) + ' ' + Math.round(q.b.width) + 'x' + Math.round(q.b.height)),
     // the panel's own width only: a page beneath that is a few px too wide is the page's matter (reported as info)
     pageWide: () => { const d = document.documentElement; return d.scrollWidth > d.clientWidth + 1 ? d.scrollWidth + ' > ' + d.clientWidth + ' (' + [...document.querySelectorAll('#cv-main *, .cv-head *')].filter(e => e.getBoundingClientRect().right > d.clientWidth + 1 && !e.closest('[style*="overflow"], .cv-reel, .cv-osd-tour') && getComputedStyle(e.parentElement).overflowX === 'visible').slice(0, 3).map(e => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]).join(', ') + ')' : ''; },
     overflow: () => { const out = []; for (const sel of ['.cv-reader', '.cv-study-pane', '.cv-study']) { const e = document.querySelector(sel); if (e) { out.push({ who: sel, sw: e.scrollWidth, cw: e.clientWidth }); const r = e.getBoundingClientRect(); const vw = document.documentElement.clientWidth; if (r.right > vw + 1 || r.left < -1) out.push({ who: sel + ' box', sw: Math.round(r.right), cw: vw }); } } return out.filter(o => o.sw > o.cw + 1); },
@@ -156,34 +164,85 @@ const fs = require('fs'), path = require('path');
         noImg: all.filter(w => !w.img).length, noImgTour: all.filter(w => !w.img && I[w.id]).length, noImgRead: all.filter(w => !w.img && A[w.id]).length,
         orphanTours: Object.keys(I).filter(k => !WORK_BY_ID[k]).length, orphanReads: Object.keys(A).filter(k => !WORK_BY_ID[k]).length, mostN: 0 } }; })()`);
   const nStops = async (id) => id ? x('__rd.stops(' + J(id) + ').length') : 0;
+  const PROSE = { em: [], breaks: [] };   // filled by the data section, proved on screen after it
   const titleOf = async (id) => id ? x('(WORK_BY_ID[' + J(id) + '] || {}).title || ""') : '';
-  say('info', C.stats.works + ' works · ' + C.stats.img + ' with an image · ' + C.stats.reads + ' reads (' + C.stats.readNoDeep + ' with no Interpretation) · ' + C.stats.tours + ' tours · ' + C.stats.wish + ' not yet seen (' + C.stats.wishNoConf + ' of them with no seenConfidence, so the "seen — unsure" chip)');
+  say('info', C.stats.works + ' works · ' + C.stats.img + ' with an image · ' + C.stats.reads + ' reads (' + C.stats.readNoDeep + ' with no Interpretation) · ' + C.stats.tours + ' tours · ' + C.stats.wish + ' not yet seen (' + C.stats.wishNoConf + ' of them with no seenConfidence, which carry no seen chip)');
   for (const k of ['full', 'readOnly', 'readNoDeep', 'neither', 'wish', 'noImg', 'noImgTour', 'long', 'most', 'fewest', 'withRef', 'besideRef'])
     say('info', 'case ' + k.padEnd(10) + (C[k] ? C[k] + ' — "' + short(await titleOf(C[k]), 60) + '"' + (/most|fewest/.test(k) ? ' · ' + await nStops(C[k]) + ' stops' : '') : 'none in the data'));
 
   // ── data-wide: what the reader and the tour will be handed ──
   await section('the data the pages are handed', async () => {
-    const d = await x(`(() => { const I = __rd.I(), A = __rd.A(); const out = { regionsOut: [], regionsZero: [], noAnchor: [], refBadId: [], refNoText: [], refTwice: [], raw: [], emptyField: [], breaks: [] }; const nl = (where, t) => { if (typeof t === 'string' && t.indexOf(String.fromCharCode(10)) >= 0) out.breaks.push(where); };
+    // 2026-12-17: a *word* pair and a blank line are formatted by the page (cvProse); the data check
+    // lists them (info) and the section "prose the page formats" proves them on screen. Any OTHER
+    // raw markup, or a lone line break, is still a finding.
+    const d = await x(`(() => { const I = __rd.I(), A = __rd.A(); const out = { regionsOut: [], regionsZero: [], noAnchor: [], refBadId: [], refNoText: [], refTwice: [], raw: [], emptyField: [], breaks: [], em: [], lone: [] };
+      const nl = (where, t) => { if (typeof t !== 'string') return; if (/\\n[ \\t]*\\n/.test(t)) out.breaks.push(where); if (/\\n/.test(t.replace(/\\n[ \\t]*\\n\\s*/g, ' '))) out.lone.push(where); };
+      const rw = (where, t) => { if (typeof t !== 'string') return ''; if (__rd.ems(t).length) out.em.push(where); return __rd.raw(t.replace(__rd.em, '$1$2')); };
       const ref = (where, text, refs) => { for (const r of refs || []) { if (!r || !r.id) continue; if (!WORK_BY_ID[r.id]) out.refBadId.push(where + ' → ' + r.id); else if (typeof text !== 'string' || text.indexOf(r.text) < 0) out.refNoText.push(where + ' "' + String(r.text).slice(0, 30) + '"'); else if (text.indexOf(r.text, text.indexOf(r.text) + r.text.length) >= 0) out.refTwice.push(where + ' "' + r.text.slice(0, 30) + '"'); } };
       const rf = (o, f, d) => refsFor(o, f, d);
       for (const [id, e] of Object.entries(I)) {
-        for (const k of ['see', 'about', 'craft', 'context', 'beside']) { if (typeof e[k] === 'string' && !e[k].trim()) out.emptyField.push(id + '.' + k); nl(id + '.' + k, e[k]); const m = __rd.raw(e[k]); if (m) out.raw.push(id + '.' + k + ' ' + JSON.stringify(m)); ref(id + '.' + k, e[k], rf(e, k, 'beside')); }
-        (e.deeper || []).forEach((c, i) => { const m = __rd.raw(c.body) || __rd.raw(c.t); if (m) out.raw.push(id + ' stop ' + (i + 1) + ' ' + JSON.stringify(m)); if (!String(c.body || '').trim()) out.emptyField.push(id + ' stop ' + (i + 1)); nl(id + ' stop ' + (i + 1), c.body);
+        for (const k of ['see', 'about', 'craft', 'context', 'beside']) { if (typeof e[k] === 'string' && !e[k].trim()) out.emptyField.push(id + '.' + k); nl(id + '.' + k, e[k]); const m = rw(id + '.' + k, e[k]); if (m) out.raw.push(id + '.' + k + ' ' + JSON.stringify(m)); ref(id + '.' + k, e[k], rf(e, k, 'beside')); }
+        (e.deeper || []).forEach((c, i) => { const m = rw(id + ' stop ' + (i + 1), c.body) || __rd.raw(c.t); if (m) out.raw.push(id + ' stop ' + (i + 1) + ' ' + JSON.stringify(m)); if (!String(c.body || '').trim()) out.emptyField.push(id + ' stop ' + (i + 1)); nl(id + ' stop ' + (i + 1), c.body);
           if (typeof c.x !== 'number' || typeof c.y !== 'number' || typeof c.w !== 'number' || typeof c.h !== 'number') { out.noAnchor.push(id + ' stop ' + (i + 1)); return; }
           if (c.w <= 0 || c.h <= 0) out.regionsZero.push(id + ' stop ' + (i + 1));
           if (c.x < -0.001 || c.y < -0.001 || c.x + c.w > 1.001 || c.y + c.h > 1.001) out.regionsOut.push(id + ' stop ' + (i + 1) + ' [' + [c.x, c.y, c.w, c.h].map(v => Math.round(v * 1000) / 1000).join(',') + ']');
           ref(id + ' stop ' + (i + 1), c.body, rf(c, 'body', 'body')); });
       }
-      for (const [id, r] of Object.entries(A)) for (const k of ['about', 'deep']) { nl(id + ' read.' + k, r[k]); const m = __rd.raw(r[k]); if (m) out.raw.push(id + ' read.' + k + ' ' + JSON.stringify(m)); ref(id + ' read.' + k, r[k], rf(r, k, 'about')); }
+      for (const [id, r] of Object.entries(A)) for (const k of ['about', 'deep']) { nl(id + ' read.' + k, r[k]); const m = rw(id + ' read.' + k, r[k]); if (m) out.raw.push(id + ' read.' + k + ' ' + JSON.stringify(m)); ref(id + ' read.' + k, r[k], rf(r, k, 'about')); }
       return out; })()`);
     check(d.regionsOut.length === 0 && d.regionsZero.length === 0, 'every tour stop\'s region lies inside its image', d.regionsOut.length + ' stops reach outside 0–1 (' + d.regionsOut.slice(0, 5).join(' · ') + ') · ' + d.regionsZero.length + ' have no size');
     say('info', d.noAnchor.length + ' stops have no region at all, so they get no chip and no ⌖ look (' + d.noAnchor.slice(0, 6).join(' · ') + ')');
     check(d.refBadId.length === 0, 'every cross-reference names a work in the collection', d.refBadId.length + ' do not (' + d.refBadId.slice(0, 5).join(' · ') + ')');
     check(d.refNoText.length + d.refTwice.length === 0, 'every cross-reference finds its words once in its paragraph (otherwise linkRefs drops the link silently)', d.refNoText.length + ' words not in the paragraph (' + d.refNoText.slice(0, 4).join(' · ') + ') · ' + d.refTwice.length + ' found twice (' + d.refTwice.slice(0, 4).join(' · ') + ')');
-    check(d.raw.length === 0, 'no tour or read text carries raw markup', d.raw.length + ' do (' + d.raw.slice(0, 6).join(' · ') + ')');
-    check(d.breaks.length === 0, 'no text holds a paragraph break the page will run together (the sections render white-space: normal)', d.breaks.length + ' do (' + d.breaks.slice(0, 8).join(' · ') + ')');
+    check(d.raw.length === 0, 'no tour or read text carries raw markup the page does not format', d.raw.length + ' do (' + d.raw.slice(0, 6).join(' · ') + ')');
+    say('info', d.em.length + ' texts carry a *word* pair the page renders as emphasis (' + d.em.slice(0, 6).join(' · ') + ') — proved on screen below');
+    say('info', d.breaks.length + ' texts hold a blank-line paragraph break the page renders as paragraphs (' + d.breaks.slice(0, 8).join(' · ') + ') — proved on screen below');
+    check(d.lone.length === 0, 'no text holds a lone line break (which the page would run together)', d.lone.length + ' do (' + d.lone.slice(0, 6).join(' · ') + ')');
+    PROSE.em = d.em; PROSE.breaks = d.breaks;
     check(d.emptyField.length === 0, 'no tour section is an empty string', d.emptyField.length + ' are (' + d.emptyField.slice(0, 6).join(' · ') + ')');
     check(C.stats.orphanTours + C.stats.orphanReads === 0, 'every tour and read belongs to a work that exists', C.stats.orphanTours + ' tours and ' + C.stats.orphanReads + ' reads have no work');
+  });
+
+  // ── 2026-12-17: the texts whose *word* pairs and blank lines the page formats, opened where they show ──
+  await section('prose the page formats (emphasis, paragraphs)', async () => {
+    const all = [...new Set([...PROSE.em, ...PROSE.breaks])];
+    if (!all.length) { say('info', 'no text carries a *word* pair or a blank line'); return; }
+    const res = []; let shotN = 0;
+    for (const where of all) {
+      let m, id, kind, key;
+      if ((m = where.match(/^(.+) read\.(about|deep)$/))) { id = m[1]; kind = 'read'; key = m[2]; }
+      else if ((m = where.match(/^(.+) stop (\d+)$/))) { id = m[1]; kind = 'tour'; key = 'deep-' + (+m[2] - 1); }
+      else if ((m = where.match(/^(.+)\.(see|about|craft|context|beside)$/))) { id = m[1]; kind = 'tour'; key = m[2] === 'beside' ? 'beside' : 'lens-' + m[2]; }
+      else { res.push(where + ': could not place'); continue; }
+      let el;
+      if (kind === 'read') {
+        await openWork(id); await settle(400);
+        if (key === 'deep') { const b = await x("(() => { const b = document.querySelectorAll('.cv-reader .cv-r-tiers button')[1]; if (b) b.click(); return !!b; })()"); await settle(300); if (!b) { res.push(where + ': no Interpretation tab'); continue; } }
+        el = ".cv-reader .cv-r-read-txt";
+      } else {
+        await x('location.hash = ' + J('#/study/' + id)); await cdp.waitFor("(() => { const s = __rd.study(); return s && s.title === s.expTitle; })()", 8000); await settle(500);
+        el = key === 'beside' ? null : key;
+      }
+      const data = await x(`(() => { const I = __rd.I()[${J(id)}] || {}, A = __rd.A()[${J(id)}] || {}; const k = ${J(key)};
+        return ${kind === 'read' ? 'A[k]' : "k === 'beside' ? I.beside : k.startsWith('lens-') ? I[k.slice(5)] : ((I.deeper || [])[+k.slice(5)] || {}).body"}; })()`);
+      const got = await x(`(() => { let e;
+        ${kind === 'read' ? `e = document.querySelector(${J(el)});` : key === 'beside' ? "const r = [...document.querySelectorAll('.cv-study-chaprule')].find(q => __rd.t(q) === 'beside'); e = r && r.nextElementSibling;" : `const h = document.querySelector('[data-skey="${key}"]'); e = h && h.closest('.cv-study-sec').querySelector('.cv-study-sec-txt');`}
+        if (!e) return null; if (e.scrollIntoView) e.scrollIntoView({ block: 'center' });
+        return { txt: __rd.t(e), stars: (e.textContent.match(/\\*/g) || []).length, ems: [...e.querySelectorAll('em')].map(__rd.t), paras: e.querySelectorAll(':scope > .cv-para').length, gap: (() => { const p = e.querySelectorAll(':scope > .cv-para'); return p.length > 1 ? Math.round(p[1].getBoundingClientRect().top - p[0].getBoundingClientRect().bottom) : 0; })() }; })()`);
+      if (!got) { res.push(where + ': text not found on screen'); continue; }
+      const want = await x(`({ plain: __rd.plain(${J(data)}), ems: __rd.ems(${J(data)}), paras: __rd.paras(${J(data)}), stars: (${J(data)}.match(/\\*/g) || []).length })`);
+      const probs = [];
+      if (got.txt !== want.plain) probs.push('text differs from the data');
+      if (J(got.ems) !== J(want.ems.map(s => s.replace(/\s+/g, ' ').trim()))) probs.push('emphasis ' + J(got.ems) + ' vs ' + J(want.ems));
+      if (got.stars !== want.stars - 2 * want.ems.length) probs.push(got.stars + ' asterisks left on screen');
+      if (want.paras > 1 && (got.paras !== want.paras || got.gap < 4)) probs.push(got.paras + ' paragraphs drawn (gap ' + got.gap + 'px) vs ' + want.paras + ' in the data');
+      if (probs.length) res.push(where + ': ' + probs.join(', '));
+      if (shotN < 2 && (want.ems.length || want.paras > 1)) { await shot('15-prose-' + (++shotN)); }
+    }
+    check(res.length === 0, 'each *word* pair shows as emphasis and each blank line as a paragraph break, wherever the text is drawn', all.length + ' texts opened' + (res.length ? ' · ' + res.slice(0, 6).join(' · ') : ''));
+    // the rule must not over-reach: a lone asterisk and "Madame ***" stay as typed
+    const neg = await x(`(() => { const t = 'Madame *** and a lone * star, 5 * 3, *two words* here.'; const out = cvProse(t, null, 'audit'); const s = [].concat(out).map(n => typeof n === 'string' ? n : (n && n.type === 'em' ? '<em>' + n.props.children + '</em>' : '?')).join(''); return s; })()`);
+    check(neg === 'Madame *** and a lone * star, 5 * 3, <em>two words</em> here.', 'a lone asterisk and "Madame ***" are left as typed', 'cvProse → ' + neg);
   });
 
   // ── each picked work, opened in the reader ──
@@ -196,9 +255,12 @@ const fs = require('fs'), path = require('path');
     const metaOk = s.meta.indexOf(s.artist) >= 0 && (!s.year || s.meta.indexOf(s.year) >= 0);
     check(s.title === s.expTitle && metaOk, k + ': title, artist and year agree with the data', '"' + short(s.title, 60) + '" · "' + short(s.meta, 90) + '"');
     if (s.hasImg) check(s.heroOk, k + ': the image arrives', s.heroOk ? s.heroSrc.slice(0, 60) : s.heroDone ? 'the hero finished loading with no pixels (' + s.heroSrc + ')' : 'still loading after 10 s');
-    else say(s.hero ? 'FINDING' : 'info', k + ': no image in the data — ' + (s.hero ? 'yet a hero is drawn' : 'the reader draws no hero and says nothing about why (the wall\'s card says "image withheld — in-copyright artist")'));
-    if (s.wish) check(!s.chips.some(c => /^seen/.test(c)), k + ': a work never seen carries no "seen" chip', 'chips: ' + s.chips.join(' | ') + ' · seenConfidence "' + s.conf + '"');
-    else check(s.chips.some(c => /^seen/.test(c)), k + ': a seen work shows how sure the memory is', 'chips: ' + s.chips.join(' | '));
+    else check(!s.hero && !!s.noimg, k + ': no image in the data — the reader draws no hero and says why in one line', s.hero ? 'yet a hero is drawn' : 'says "' + s.noimg + '"');
+    // 2026-12-17 (Fuad: "met" = seen in person, sure or probably): sure/probably say "seen"; a real
+    // "unsure" may carry a chip that claims no sighting; an empty seenConfidence carries none
+    const seenChip = s.chips.some(c => /^seen/.test(c));
+    if (s.wish || s.conf === 'unsure' || !s.conf) check(!seenChip && (s.conf ? true : !s.chips.some(c => /unsure/.test(c))), k + ': a work not met carries no "seen" chip', 'chips: ' + s.chips.join(' | ') + ' · seenConfidence "' + s.conf + '"');
+    else check(seenChip, k + ': a seen work shows how sure the memory is', 'chips: ' + s.chips.join(' | '));
     check(s.readBox === s.hasRead, k + ': "The read" box is there exactly when a read exists', 'read ' + s.hasRead + ' · box ' + s.readBox);
     if (s.hasRead) check(s.readTxt === s.about, k + ': the read opens on Info and shows the Info text', 'tabs ' + s.tiers.join(' ') + ' · ' + (s.readTxt === s.about ? 'text matches' : 'on screen "' + short(s.readTxt, 60) + '" vs data "' + short(s.about, 60) + '"'));
     check(s.studyChip === s.hasInsp, k + ': "Open the full study" is offered exactly when there is a tour', 'tour ' + s.hasInsp + ' · chip ' + s.studyChip);
@@ -224,6 +286,8 @@ const fs = require('fs'), path = require('path');
   await section('Info / Interpretation tabs', async () => {
     for (const k of ['full', 'readNoDeep']) {
       if (!C[k]) continue; await openWork(C[k]); await settle(500);
+      // 2026-12-17: a read with no Interpretation offers no tabs at all — the box shows its Info text
+      if (k === 'readNoDeep') { const s0 = await x('__rd.reader()'); check(!s0.hasDeep && s0.tiers.length === 0 && s0.readTxt === s0.about && !!s0.readTxt, k + ': a read with no Interpretation offers no tab that leads to nothing', 'tabs [' + s0.tiers.join(' ') + '] · text ' + (s0.readTxt === s0.about ? 'is the Info' : '"' + short(s0.readTxt, 50) + '"') + ' · byline "' + s0.readBy + '"'); continue; }
       const b = await atVis('.cv-r-tiers button:nth-child(2)'); if (!b) { say('FINDING', k + ': no Interpretation tab to press'); continue; }
       await hit(b); await settle(500);
       const s = await x('__rd.reader()');
@@ -278,7 +342,7 @@ const fs = require('fs'), path = require('path');
         }
         // scroll the page beneath somewhere, then press a tile that is on screen
         await x(`(() => { const t = [...document.querySelectorAll(${J(o.sel)})].filter(__rd.vis); const e = t[Math.min(t.length - 1, 14)]; if (e) e.scrollIntoView({ block: 'center' }); })()`); await settle(900);
-        const before = await x(`(() => { const t = [...document.querySelectorAll(${J(o.sel)})].filter(e => { const b = e.getBoundingClientRect(); return __rd.vis(e) && b.top > 80 && b.bottom < innerHeight - 10 && b.left >= 0 && b.right <= document.documentElement.clientWidth; }); const e = t[0]; if (!e) return null; return { ...__rd.box(e), y0: Math.round(scrollY), hash: decodeURIComponent(location.hash), main: (document.querySelector('#cv-main > *') || {}).className || '' }; })()`);
+        const before = await x(`(() => { const t = [...document.querySelectorAll(${J(o.sel)})].filter(e => { const b = e.getBoundingClientRect(); return __rd.vis(e) && b.top > 80 && b.bottom < innerHeight - 10 && b.left >= 0 && b.right <= document.documentElement.clientWidth; }); const e = t[0]; if (!e) return null; document.querySelectorAll('[data-audit-o]').forEach(q => q.removeAttribute('data-audit-o')); e.setAttribute('data-audit-o', '1'); return { ...__rd.box(e), y0: Math.round(scrollY), hash: decodeURIComponent(location.hash), main: (document.querySelector('#cv-main > *') || {}).className || '' }; })()`);
         if (!before) { res.push(way + ': nothing to press'); continue; }
         await hit(before); const opened = await cdp.waitFor("!!document.querySelector('.cv-reader')", 6000); await settle(900);
         if (!opened) { res.push(way + ': the press opened no reader (' + (await hash()) + ')'); continue; }
@@ -288,13 +352,15 @@ const fs = require('fs'), path = require('path');
         else if (way === 'outside') { const p = await x("(() => { const r = document.querySelector('.cv-reader').getBoundingClientRect(); return r.left > 30 ? { x: Math.round(r.left / 2), y: Math.round(innerHeight / 2) } : { x: Math.round(innerWidth / 2), y: Math.max(2, Math.round(r.top / 2)) }; })()"); await hit(p); }
         else await back();
         await settle(1200);
-        const after = await x("({ open: !!document.querySelector('.cv-reader'), hash: decodeURIComponent(location.hash), y: Math.round(scrollY), main: (document.querySelector('#cv-main > *') || {}).className || '' })");
+        const after = await x("({ open: !!document.querySelector('.cv-reader'), hash: decodeURIComponent(location.hash), y: Math.round(scrollY), cardTop: (() => { const e = document.querySelector('[data-audit-o]'); return e ? Math.round(e.getBoundingClientRect().top) : null; })(), main: (document.querySelector('#cv-main > *') || {}).className || '' })");
         const sameHash = after.hash === before.hash || (before.hash === '' && after.hash === '#/');
-        res.push({ way, closed: !after.open, sameHash, from: before.hash || '#/', to: after.hash, y0: before.y0, yUnder: under.y, y1: after.y, kept: under.main === before.main });
+        res.push({ way, closed: !after.open, sameHash, from: before.hash || '#/', to: after.hash, y0: before.y0, yUnder: under.y, y1: after.y, top0: Math.round(before.t), top1: after.cardTop, kept: under.main === before.main });
         if (way === '✕' && o.name === 'the Wall with a style filter') await shot('20-after-close-filtered-wall');
       }
-      const bad = res.filter(r => typeof r === 'string' || !r.closed || !r.sameHash || Math.abs(r.y1 - r.y0) > 40);
-      const txt = res.map(r => typeof r === 'string' ? r : r.way + ' → ' + (r.closed ? r.to : 'STILL OPEN') + ' · scroll ' + r.y0 + '→' + r.y1).join(' · ');
+      const bad = res.filter(r => typeof r === 'string' || !r.closed || !r.sameHash || (Math.abs(r.y1 - r.y0) > 40 && !(r.top1 != null && Math.abs(r.top1 - r.top0) <= 40)));
+      const txt = res.map(r => typeof r === 'string' ? r : r.way + ' → ' + (r.closed ? r.to : 'STILL OPEN') + ' · scroll ' + r.y0 + '→' + (r.yUnder !== r.y0 ? '(' + r.yUnder + ' while open)→' : '') + r.y1 + (r.y1 !== r.y0 ? ' (the pressed card ' + (r.top1 == null ? 'gone' : 'at ' + r.top0 + '→' + r.top1 + 'px on screen') + ')' : '')).join(' · ');
+      // 2026-12-17: content loading above the pressed card while the reader is open moves scrollY
+      // (scroll anchoring keeps the card in place); the card still standing where it was is the same view
       check(bad.length === 0, 'from ' + o.name + ': every way out closes the reader back onto the same page and scroll', (res[0] && res[0].from ? 'opened on ' + res[0].from + ' · ' : '') + txt + (res.some(r => r.kept === false) ? ' · the page beneath changed while the reader was open' : ''));
       // history after a close: one Back should not reopen the reader
       if (o.name === 'the Wall with a style filter' || o.name === 'the Wall') {
@@ -306,6 +372,20 @@ const fs = require('fs'), path = require('path');
         await back(); const h2 = await x("({ hash: decodeURIComponent(location.hash), open: !!document.querySelector('.cv-reader') })");
         check(!h2.open, 'from ' + o.name + ': after closing with ✕, the browser\'s Back does not reopen the work', 'page ' + (h0 || '#/') + ' → open → ✕ lands on ' + h1 + ' → Back lands on ' + h2.hash + (h2.open ? ' with the reader open again' : ''));
       }
+    }
+    // 2026-12-17: a work opened cold from its own URL (nothing of the app's beneath it in history)
+    // closes to the Wall by REPLACING its entry, so the work is not left in history ahead of you
+    for (const way of ['✕', 'Escape']) {
+      await cdp.send('Page.navigate', { url: 'about:blank' }); await settle(600);
+      if (!(await pageUp('work/' + C.full, "!!document.querySelector('.cv-reader')"))) break;
+      const n0 = (await cdp.send('Page.getNavigationHistory')).entries.length;
+      if (way === '✕') await hit(await at('.cv-reader .cv-r-close')); else await esc();
+      await settle(1500);
+      const nh = await cdp.send('Page.getNavigationHistory');
+      const cur = nh.entries[nh.currentIndex].url, ahead = nh.entries.slice(nh.currentIndex + 1).map(e => e.url);
+      const g = await x("({ hash: decodeURIComponent(location.hash), open: !!document.querySelector('.cv-reader'), cards: document.querySelectorAll('.cv-card').length })");
+      check(!g.open && g.hash === '#/' && g.cards > 10 && nh.entries.length === n0 && /#\/$/.test(cur) && !ahead.some(u => /#\/work\//.test(u)),
+        'a work opened cold from its own URL closes with ' + way + ' to the Wall, leaving no work in history', '→ ' + g.hash + ' · ' + g.cards + ' cards · history ' + n0 + ' → ' + nh.entries.length + ' entries, current ' + cur.replace(/^.*\/canvas\//, '') + (ahead.length ? ' · ahead: ' + ahead.join(' ') : ''));
     }
   });
 
@@ -347,10 +427,12 @@ const fs = require('fs'), path = require('path');
     check(s && s.scrollTop < 40, 'the second work opens at its top, not at the first one\'s scroll', 'the panel was scrolled to ' + sc0 + 'px at the link; the new work opens at ' + (s ? s.scrollTop : '?') + 'px');
     await shot('30-second-work');
     const b = await at('.cv-reader .cv-r-close'); await hit(b); await settle(1000);
+    // three works deep (a wall card → a link to the ref-carrying work → its cross-reference): each ✕
+    // steps back one work, the last one off the reader onto the wall it all started from
     const h1 = await hash(); const b2 = await at('.cv-reader .cv-r-close'); if (b2) { await hit(b2); await settle(1000); }
-    const h2 = await x("({ hash: decodeURIComponent(location.hash), open: !!document.querySelector('.cv-reader') })");
-    check(h1 === '#/work/' + id && !h2.open, '✕ steps back one work at a time, then off the reader', 'second → ✕ → ' + h1 + ' → ✕ → ' + h2.hash + (h2.open ? ' (still open)' : '') + ' · first work was ' + first);
-    // More like this: button there, opens a list, a pick opens a work
+    const h2 = await hash(); const b3 = await at('.cv-reader .cv-r-close'); if (b3) { await hit(b3); await settle(1000); }
+    const h3 = await x("({ hash: decodeURIComponent(location.hash), open: !!document.querySelector('.cv-reader') })");
+    check(h1 === '#/work/' + id && h2 === '#/work/' + first && !h3.open && h3.hash === '#/', '✕ steps back one work at a time, then off the reader', 'third → ✕ → ' + h1 + ' → ✕ → ' + h2 + ' → ✕ → ' + h3.hash + (h3.open ? ' (still open)' : '') + ' · first work was ' + first);    // More like this: button there, opens a list, a pick opens a work
     await openWork(C.full); await heroWait(); await settle(600);
     const m = await atVis('.cv-reader .cv-r-links button.cv-r-deep');
     const mt = await x("(() => { const b = document.querySelector('.cv-reader .cv-r-links button.cv-r-deep'); return b ? __rd.t(b) : ''; })()");
@@ -433,7 +515,9 @@ const fs = require('fs'), path = require('path');
     await shot('42-deep-failed');
     check(s.errVis && s.close, 'with every tile host unreachable the panel says so and keeps a way out', 'message "' + s.err + '" · ✕ ' + (s.close ? 'visible' : 'MISSING') + ' · caption "' + short(s.cap, 60) + '"');
     check(!s.osdMsg, 'only the app\'s own message shows when the tiles fail', s.osdMsg ? 'the viewer also prints its own: "' + short(s.osdMsg, 140) + '"' + (s.overlap ? ', on top of the app\'s message' : '') : 'clean');
-    say('info', 'with nothing loaded, the panel still offers ' + Math.max(0, s.chips - 1) + ' detail chips, the navigator box and "click a detail below to explore"');
+    // 2026-12-17: nothing that offers what cannot work — no chips, controls, navigator or "click a detail" hint
+    const left = await x("({ ctl: [...document.querySelectorAll('.cv-osd .cv-osd-ctl button')].filter(__rd.vis).length, nav: [...document.querySelectorAll('.cv-osd .navigator, .cv-osd .openseadragon-container')].filter(__rd.vis).length, hint: /click a detail/.test(__rd.t(document.querySelector('.cv-osd-cap'))) })");
+    check(s.chips === 0 && !left.ctl && !left.nav && !left.hint, 'with nothing loaded, nothing on the panel offers what cannot work', s.chips + ' detail chips · ' + left.ctl + ' zoom controls · ' + left.nav + ' viewer/navigator boxes · hint ' + (left.hint ? '"click a detail below to explore"' : 'none'));
     await esc(); await settle(600);
     check(!(await x("!!document.querySelector('.cv-osd')")), 'Escape still closes it', '');
     await cdp.send('Network.setBlockedURLs', { urls: [] }); await settle(500); blocking = false; say('info', blockedErrs + ' console errors while the hosts were blocked, left out of the count');
@@ -455,9 +539,14 @@ const fs = require('fs'), path = require('path');
       if (!PHONE) { await mv(c.x, c.y); await wheel(c.x, c.y, -400); await settle(600); const s1 = await st(); check(s1.s > s0.s, 'the wheel zooms', 'scale ' + s0.s + ' → ' + s1.s);
         await drag(c.x, c.y, c.x + 150, c.y + 90); await settle(500); const s2 = await st(); check(Math.abs(s2.x - s1.x) > 100, 'a drag pans', 'x ' + s1.x + ' → ' + s2.x);
         await mv(c.x, c.y); await press(c.x, c.y, 1); await press(c.x, c.y, 2); await settle(500); const s3 = await st(); check(s3.s === 1.6 && s3.x === 0, 'a double-click resets', 'scale ' + s3.s + ', x ' + s3.x); }
-      else { await pinch(c.x, c.y, 60, 220); await settle(600); const s1 = await st(); check(s1.s > s0.s, 'a pinch zooms the plain zoom', 'scale ' + s0.s + ' → ' + s1.s + ' (it listens for the wheel and for one-pointer drags only)');
+      else { await pinch(c.x, c.y, 60, 220); await settle(600); const s1 = await st(); check(s1.s > s0.s, 'a pinch zooms the plain zoom', 'scale ' + s0.s + ' → ' + s1.s);
         await swipe(c.x, c.y, c.x + 120, c.y + 80); await settle(500); const s2 = await st(); check(Math.abs(s2.x - s1.x) > 60, 'a one-finger drag pans the plain zoom', 'x ' + s1.x + ' → ' + s2.x + ' · .cv-zoom touch-action "' + await x("getComputedStyle(document.querySelector('.cv-zoom')).touchAction") + '"'); }
-      const hint = await x("__rd.t(document.querySelector('.cv-zoom-hint'))"); if (PHONE) say('info', 'the hint on a phone reads "' + hint + '"');
+      const hint = await x("__rd.t(document.querySelector('.cv-zoom-hint'))");
+      // 2026-12-17: on a phone the page itself never zooms under the plain zoom, the ✕ stays on screen, and the hint names touch
+      if (PHONE) { const pz = await x("({ ta: getComputedStyle(document.querySelector('.cv-zoom')).touchAction, scale: window.visualViewport ? Math.round(visualViewport.scale * 100) / 100 : 1, close: (() => { const b = document.querySelector('.cv-zoom .cv-zoom-close'); if (!b) return false; const r = b.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && __rd.vis(b); })() })");
+        check(pz.ta === 'none' && pz.scale === 1 && pz.close, 'on a phone a pinch zooms the image, never the page, and the ✕ stays on screen', 'touch-action "' + pz.ta + '" · page scale ' + pz.scale + ' after the pinch · ✕ ' + (pz.close ? 'on screen' : 'OFF SCREEN'));
+        check(/pinch/.test(hint) && !/scroll|double-click|Esc/.test(hint), 'the hint on a phone names the touch gestures', '"' + hint + '"'); }
+      else check(/scroll/.test(hint), 'the hint on a desktop names the mouse gestures', '"' + hint + '"');
       await esc(); await settle(500);
       const a = await x("({ zoom: !!document.querySelector('.cv-zoom'), reader: !!document.querySelector('.cv-reader') })");
       check(!a.zoom && a.reader, 'Escape closes the plain zoom and keeps the reader', J(a));
@@ -466,6 +555,19 @@ const fs = require('fs'), path = require('path');
       check(!!xb && !(await x("!!document.querySelector('.cv-zoom')")), '✕ closes the plain zoom', xb ? xb.w + 'x' + xb.h : 'no ✕');
     }
     await cdp.send('Network.setBlockedURLs', { urls: [] });
+  });
+
+  // 2026-12-17: a hero whose image fails to load says so, instead of an empty box
+  await section('a hero image that fails to load', async () => {
+    await pageUp('');
+    const pick = await x(`(() => { const used = new Set(${J(Object.values(C).filter(v => typeof v === 'string'))}); const l = WORKS.filter(w => w.img && !used.has(w.id)); const w = l[Math.floor(l.length / 2)]; return w ? { id: w.id, src: enrich(w).img } : null; })()`);
+    if (!pick) return;
+    blocking = true; await cdp.send('Network.setBlockedURLs', { urls: [pick.src, pick.src.replace(/\?.*$/, '') + '*'] });
+    await openWork(pick.id); await heroWait(); await settle(1500);
+    const s = await x('__rd.reader()');
+    await shot('55-hero-failed');
+    check(!s.hero && /didn't load/.test(s.noimg), 'a hero whose image fails to load says so in one line, not an empty box', pick.id + ' with its image blocked → ' + (s.hero ? 'a hero is still drawn' + (s.heroOk ? ' (and loaded — the block missed)' : '') : 'no hero') + ' · "' + s.noimg + '"');
+    await cdp.send('Network.setBlockedURLs', { urls: [] }); blocking = false;
   });
 
   // ── the study ──
@@ -482,7 +584,9 @@ const fs = require('fs'), path = require('path');
     if (s.title !== s.expTitle || !metaOk) probs.push('title/meta "' + short(s.title, 40) + '" / "' + short(s.meta, 60) + '"');
     if (J(lens) !== J(s.expLens)) probs.push('lenses ' + lens.join(',') + ' vs data ' + s.expLens.join(','));
     if (chapters !== s.nDeeper) probs.push(chapters + ' chapters drawn vs ' + s.nDeeper + ' stops');
-    if (s.chips.length !== (s.nStops ? s.nStops + 1 : 0)) probs.push(s.chips.length + ' chips vs ' + s.nStops + ' located stops');
+    // 2026-12-17: when the viewer's image failed (the app's "zoom unavailable" line), the strip is withheld by design
+    if (s.err) say('info', k + ' (' + id + '): the viewer\'s image did not load — "' + short(s.err, 60) + '" — so no chips are offered');
+    if (s.chips.length !== (s.err ? 0 : s.nStops ? s.nStops + 1 : 0)) probs.push(s.chips.length + ' chips vs ' + s.nStops + ' located stops' + (s.err ? ' (viewer failed)' : ''));
     if (s.besideData && s.beside !== s.besideData) probs.push('beside on screen differs from the data');
     if (s.bad.length) probs.push('dead links ' + s.bad.join(' '));
     if (s.raw) probs.push('raw "' + s.raw + '"');
@@ -591,24 +695,24 @@ const fs = require('fs'), path = require('path');
       if (!ok || !s) { prob.open.push(id); continue; }
       if (s.meta.indexOf(s.artist) < 0 || (s.year && s.meta.indexOf(s.year) < 0)) prob.meta.push(id + ' "' + short(s.meta, 50) + '"');
       if (s.hasImg && !s.heroOk) prob.img.push(id + (s.heroDone ? ' (broken)' : ' (slow)'));
-      if (!s.hasImg) prob.noImg.push(id);
+      if (!s.hasImg) prob.noImg.push(id + (s.noimg ? '' : ' (SILENT)'));
       if (s.bad.length) prob.links.push(id + ' ' + s.bad.join(' '));
       if (s.raw || s.empty) prob.raw.push(id + ' ' + (s.raw || s.empty + ' empty'));
       if (s.studyChip !== s.hasInsp || s.deepBtn !== s.osd || s.readBox !== s.hasRead) prob.chips.push(id);
-      if (s.hasRead && s.readTxt !== s.about) prob.tabs.push(id);
-      if (s.wish && s.chips.some(c => /^seen/.test(c))) prob.wishSeen.push(id);
+      if (s.hasRead && (s.readTxt !== s.about || (!s.hasDeep && s.tiers.length))) prob.tabs.push(id);
+      if ((s.wish || s.conf === 'unsure' || !s.conf) && s.chips.some(c => /^seen/.test(c))) prob.wishSeen.push(id);
       if (errors.length > e0) prob.err.push(id + ': ' + short(errors.slice(e0)[0], 80));
     }
     say('info', ids.length + ' works opened, one in forty');
     check(prob.open.length === 0, 'each opens in the reader', prob.open.length + ' did not (' + prob.open.slice(0, 6).join(', ') + ')');
     check(prob.meta.length === 0, 'title line agrees with the data', prob.meta.length + ' disagree (' + prob.meta.slice(0, 4).join(' · ') + ')');
     check(prob.img.length === 0, 'every work with an image shows it', prob.img.length + ' of ' + (ids.length - prob.noImg.length) + ' did not within 10 s (' + prob.img.slice(0, 8).join(', ') + ')');
-    say('info', prob.noImg.length + ' of ' + ids.length + ' have no image in the data and open with no hero and no word about it (' + prob.noImg.slice(0, 6).join(', ') + ')');
+    check(!prob.noImg.some(q => /SILENT/.test(q)), 'a work with no image says why in the reader', prob.noImg.length + ' of ' + ids.length + ' have no image in the data (' + prob.noImg.slice(0, 6).join(', ') + ')');
     check(prob.links.length === 0, 'every internal link resolves', prob.links.length + ' with dead links (' + prob.links.slice(0, 4).join(' · ') + ')');
     check(prob.raw.length === 0, 'nothing empty or raw on screen', prob.raw.length + ' (' + prob.raw.slice(0, 4).join(' · ') + ')');
     check(prob.chips.length === 0, 'study chip, deep zoom and read box agree with the data', prob.chips.length + ' disagree (' + prob.chips.slice(0, 6).join(', ') + ')');
-    check(prob.tabs.length === 0, 'the read opens on its Info text', prob.tabs.length + ' do not (' + prob.tabs.slice(0, 6).join(', ') + ')');
-    check(prob.wishSeen.length === 0, 'no work not yet seen is labelled "seen"', prob.wishSeen.length + ' of the sample are (' + prob.wishSeen.slice(0, 6).join(', ') + ')');
+    check(prob.tabs.length === 0, 'the read opens on its Info text, with tabs only when an Interpretation exists', prob.tabs.length + ' do not (' + prob.tabs.slice(0, 6).join(', ') + ')');
+    check(prob.wishSeen.length === 0, 'no work not met (wish, unsure, or no seenConfidence) is labelled "seen"', prob.wishSeen.length + ' of the sample are (' + prob.wishSeen.slice(0, 6).join(', ') + ')');
     check(prob.err.length === 0, 'no page errors while opening them', prob.err.length + ' (' + prob.err.slice(0, 3).join(' · ') + ')');
     // the toured ones in the sample, and every 40th tour, in the study
     const tids = await x('Object.keys(__rd.I()).filter((k, i) => i % 40 === 0 && WORK_BY_ID[k])');

@@ -907,6 +907,29 @@ a { color: inherit; }
   .cv-a-wall .cv-card .cv-byline { margin-top: 2px; }
 }
 
+/* ——— PLACES AUDIT FIXES (2026-12-17): museum pages, the deck, artist pages ———
+   Museum walls deal into fixed lanes (MusWall in canvas-app.jsx) instead of CSS columns, so a chunk
+   mounting on scroll appends at the bottom and never re-deals what is on screen. The two-class
+   selector outranks the .cv-mus-wall column-count rules above, media queries included. */
+.cv-mus-wall.cv-mus-stable { column-count: auto; }
+.cv-mus-stable .cv-mus-lead { column-span: none; }
+.cv-mus-lanes { display: flex; align-items: flex-start; gap: 8px; }
+.cv-mus-lanes .cv-wcol { flex: 1 1 0; min-width: 0; }
+/* the registered exhibitions, named under "Met on loan here" */
+.cv-mus-exh { font: italic 400 13px/1.5 var(--serif); color: var(--ink-soft); margin: -4px 0 6px; max-width: 72ch; }
+/* the unsure group: the faded voice the unsure cards already carry */
+.cv-mus-unsure-secl { color: var(--ink-faint); opacity: .85; }
+/* captions wrap inside their tile whatever they hold (a long title, a long German compound) */
+.cv-a-unmet span { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cv-a-wall .cv-card .cv-title, .cv-a-wall .cv-card .cv-byline,
+.cv-mus-wall .cv-card .cv-title, .cv-mus-wall .cv-card .cv-byline { overflow-wrap: anywhere; }
+.cv-mus-artchip, .cv-a-kin-chip { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  /* phone tap targets: "+ deck" was 56×22 and the artist's "Wikidata ↗" 76×14 — 24px+ hit areas */
+  .cv-a-unmet-add { min-height: 26px; padding: 7px 10px; }
+  .cv-artist .cv-r-links a { display: inline-flex; align-items: center; min-height: 28px; padding-bottom: 0; }
+}
+
 /* ——— the painterly map (Phase 4a) ——— */
 .cv-map { max-width: 1200px; margin: 0 auto; padding: 20px 34px 60px; }
 .cv-map-wrap { position: relative; }
@@ -1055,6 +1078,31 @@ a { color: inherit; }
 @media (max-width: 720px) { .cv-foot .cv-foot-main { text-align: left; } }
 .cv-foot .site-switch a { color: var(--accent); text-decoration: none; }
 .cv-foot .site-switch a:hover { text-decoration: underline; }
+/* ——— WALL + SHELL AT PHONE WIDTH (render audit, 2026-12-17) ———
+   1. At 344px the nav was a 312px sideways rail holding 369px of links: Map and half of Artists sat
+      past the right edge with nothing to say the rail scrolls. Tighter tracking, padding and gap
+      now fit all five (Wall · Portrait · Museums · Artists · Map) in the rail; each pill keeps a
+      24px+ height to tap. The labels stay the short .cv-f-tiny forms from the 760px rule.
+   2. Tap targets under 24px: the quality / style / medium chips were 23px tall, the footer links
+      ~15px, the custom colour well 15×15. The hit areas grow, the type does not.
+      The 23px year bar beside the medium chips (Fuad 2026-09-10: "at the height of the buttons")
+      sits on its own line at this width, so one extra pixel on the chips does not misalign it. */
+/* 3. The page was 346px wide at 344: `.cv-foot .site-switch` is flex:none inside a footer with
+      34px gutters, so its ~311px line ended at 344.5px and a mobile layout viewport widened to fit
+      it (which is why innerWidth itself read 346). The footer takes the header's 16px phone gutter
+      and the site-switch may wrap. */
+@media (max-width: 760px) {
+  .cv-foot { padding-left: 16px; padding-right: 16px; }
+  .cv-foot .site-switch { flex: 0 1 auto; min-width: 0; }
+  .cv-nav { gap: 2px; }
+  .cv-nav a { letter-spacing: .04em; padding: 7px 7px; min-height: 24px; box-sizing: border-box; display: inline-flex; align-items: center; }
+}
+@media (max-width: 620px) {
+  .cv-styles button { min-height: 25px; }
+  .cv-foot a { display: inline-block; padding: 4px 0; }
+  .cv-pick-custom { min-width: 26px; min-height: 26px; justify-content: center; }
+  .cv-pick-off { min-width: 26px; min-height: 26px; }
+}
 .cv-pin text { font: 600 8.5px "JetBrains Mono", monospace; letter-spacing: .06em; fill: #3a2f22; text-transform: uppercase; }
 .cv-trips { margin-top: 18px; }
 .cv-trip-row { display: flex; gap: 14px; padding: 7px 2px; border-bottom: 1px solid var(--rule); align-items: baseline; }
@@ -1360,6 +1408,30 @@ a.cv-show-row:hover .cv-show-name, a.cv-show-row:focus-visible .cv-show-name { c
 .cv-r-tiers button[data-on="true"] { border-color: var(--accent-soft); color: var(--accent); }
 .cv-r-read-txt { font: 400 15px/1.65 var(--serif); color: var(--ink-soft); margin-top: 10px; }
 .cv-r-read-by { font: 500 9px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); margin-top: 8px; }
+
+/* ——— READER / STUDY / ZOOM AUDIT FIXES (2026-12-17) ——— */
+/* blank-line paragraph breaks in tour and read prose, rendered by cvProse (data untouched) */
+.cv-para { display: block; }
+.cv-para + .cv-para { margin-top: .8em; }
+/* the reader is a focused dialog now; the panel itself needs no focus ring */
+.cv-reader:focus { outline: none; }
+/* a work with no image, or a hero that failed to load: one honest line where the image would be */
+.cv-r-noimg { margin: 0 34px; padding: 34px 0 6px; border-bottom: 1px solid var(--rule); font: italic 400 14px/1.5 var(--serif); color: var(--ink-faint); }
+/* the plain zoom: the page never zooms or scrolls under it — pinch and pan go to the image */
+.cv-zoom { touch-action: none; overscroll-behavior: contain; }
+/* the study overlay can never be wider than the screen, whatever the page beneath measures */
+.cv-study { max-width: 100vw; overflow: hidden; }
+.cv-study-pane { overflow-x: hidden; }
+/* phone tap targets: at least 24px tall hit areas; the type does not grow */
+@media (max-width: 620px) {
+  .cv-r-noimg { margin: 0 18px; }
+  .cv-r-links { gap: 2px 16px; }
+  .cv-r-links a, .cv-r-links .cv-r-deep, .cv-r-links .cv-r-master { display: inline-flex; align-items: center; min-height: 28px; padding-bottom: 0; }
+  .cv-r-meta b, .cv-study-meta b { display: inline-block; padding: 5px 0; margin: -5px 0; }
+  .cv-study-look { min-height: 28px; padding: 0 12px; }
+  .cv-study-follow { min-height: 28px; }
+  .cv-study-follow input { width: 16px; height: 16px; margin: 0; }
+}
 
 /* ——— corpus cross-references (Fuad 2026-08-25: "subtle, though") ———
    A work named in the prose that is also in this collection. Same quiet register as .cv-r-venue
