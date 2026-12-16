@@ -551,7 +551,14 @@ Nav: **Overview · Stories · Explore · Shelves · Calendar · (Live)** — Liv
 `R.CITIES` is empty (it currently is). The **Spotify** tab is hidden from the nav but routable
 at `#spotify` (hidden again 2026-07-18 by Fuad). The Map page was **ported wholesale into Overview**
 (2026-07-05, `OvMapBand` lazy-mounts the full `MapView embedded` on scroll; `#map`/`#journey`
-legacy-route to Overview). `#calendar/YYYY-MM-DD` deep-opens a specific day. Detail routes: `#artist/id`, `#album/id`, `#track/id`,
+legacy-route to Overview). Two more hidden routes are prototypes, linked from nowhere: **`#lab`**
+(`rotation-lab.jsx`) holds chart forms that have not found a home — the book of Stories
+(`rotation-book.jsx`), a bump chart of artist rank by year, a spiral of weeks and a month-of-year
+ridgeline. A prototype leaves the lab when a view takes it: the fingerprint, lyrical diet and
+genealogy went to Stories on 2026-09-21, and the adoption beeswarm, the shared-members arc diagram
+and the year-on-year slope graph were removed on 2026-12-16 because Stories already tells them
+("Music age", "Connected by blood", "Who rose, who fell"). **`#lab2`** (`rotation-lab2.jsx`) is the
+Overview fact-card prototype. `#calendar/YYYY-MM-DD` deep-opens a specific day. Detail routes: `#artist/id`, `#album/id`, `#track/id`,
 `#explore/tag` (seeds a genre filter). **Explore also serializes its full active slice into the
 hash** (`#explore/y=2019;s=Industrial;m=dark-intense;c=1.5.9;k=albums`) — bookmarkable and
 refresh-proof; `;`-separated because parseHash url-decodes once. Legacy routes

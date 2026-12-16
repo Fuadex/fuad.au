@@ -13,11 +13,9 @@ const hueOfName = (name) => (window.ROTATION.byId[window.ROTATION.slug(name)] ||
   : hashInt(name, 0) % 360;
 
 // ── The comfort zone: audio-axis display names + the R.AUDIO column each one lives in ─────────
-// TWIN of rotation-lab.jsx's FP_LABEL / FP_AUDIO_IDX — the #lab TasteFingerprint prototype this
-// module graduated from on 2026-09-21. COPIED, not shared: rotation-lab.jsx only loads on #lab,
-// so reaching into it would make the Stories feed depend on a hidden route. If the lab's pair
-// moves, move this one too.
-// The ORDER TRAP the lab documents is real and worth repeating: R.AUDIO rows are
+// Came from the #lab TasteFingerprint prototype this module graduated from on 2026-09-21; the
+// prototype itself left the lab on 2026-12-16, so this is the only copy now.
+// The ORDER TRAP is real and worth repeating: R.AUDIO rows are
 // [energy, valence, acoustic, tempo, dance, instr, …] while AUDIO_DIST.axes is
 // [energy, valence, dance, acoustic, instr, tempo]. Map by NAME through ST_FP_COL, never by
 // position — the two disagree on four of six slots.

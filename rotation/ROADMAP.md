@@ -484,7 +484,8 @@ MOOD_PIPELINE.md §7 and `rotation/tools/README.md`):
   year × theme grid) and **`exemplarsAll`**.
 - **Stories overhaul** — nine chapters, 41 sections (see A4 below); The Reading closes the feed
   as authored, tracked content (`reading.js`); the lab three graduated (comfort zone, Lyrical
-  diet, Who brought you here); five modules merged or retired; the chart skin went **stroke-first**
+  diet, Who brought you here — their prototypes, and three charts Stories tells another way, left
+  `#lab` on 2026-12-16; it keeps the book, the bump chart, the spiral and the ridgeline); five modules merged or retired; the chart skin went **stroke-first**
   (DESIGN.md §3.6).
 - **Overview** — every strip tile now follows every filter (SINCE, PEAK YEAR, plays/artist,
   albums/songs), pace + milestone ETA under Scrobbles, both milestone progress bars retired, the

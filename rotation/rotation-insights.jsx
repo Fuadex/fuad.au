@@ -221,7 +221,7 @@ const PROVIDERS = [
   // is as tall as its tallest card — so one arrival's "first 4 plays" was setting the height of
   // three cards that had nothing to do with it. The month's arrivals are still in the live feed
   // for whatever wants them; they are not worth 40px of this row. The lazy genealogy warm-up went
-  // with it — the "via X" tag was NEW's alone (rotation-lab.jsx loads the same file for itself).
+  // with it — the "via X" tag was NEW's alone (Stories loads the same file for "Who brought you here").
   (ctx) => {
     const LV = window.ROTATION_LIVE; if (!LV) return null;
     const R = ctx.R;
