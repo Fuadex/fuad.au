@@ -3,6 +3,46 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "j-m-w-turner-the-dogana-and-santa-maria-della-salute-venice": {
+  "about": "Shown at the Royal Academy in 1843 as Dogana, and Madonna della Salute, Venice, this canvas is signed with the initials JMWT, for Joseph Mallord William Turner, on the face of a quay stone at lower right.",
+  "deep": "The tip of the Dogana, the customs house on its point, can look like the bow of a ship: by Ian Warrell's account, the painter Clarkson Stanfield recognised that likeness by instinct, and Turner too chose to isolate it in his paintings. Here the low building and its tower rise straight from open water, between the yellow-sailed boat at the left and the boat heaped with cargo below it to the right, and sit among them like one more vessel. Nothing draws the line where stone meets water: below the tower the building's foot breaks off into a ragged fringe of small white and orange flecks.",
+  "by": "Opus 5.5"
+ },
+ "vincent-van-gogh-the-olive-orchard": {
+  "about": "Sending his brother Theo a painting of olive pickers on 3 January 1890, Van Gogh said it was intended for their mother and sister, and that another version of it was Theo's: this canvas, the letters' editors reckon.",
+  "deep": "The grove was not in front of him when this canvas was painted. About 19 December 1889 Van Gogh told Theo, his brother, in a letter its editors tie to this canvas, that he was working on women picking olives from memory, after a same-size study made on the spot, because he wanted a far-off thing, like a vague memory softened by time; there were only two notes, pink and green, which harmonise, neutralise and oppose each other. Read with that letter, the outlined women and the separately stroked trees look like a distance he chose; the strokes run on above the ladder, in a slanted cluster of pale pink among touches of pale green.",
+  "by": "Opus 5.5"
+ },
+ "jacques-louis-david-madame-david": {
+  "about": "Léopold Robert, David's pupil, engraved this 1813 portrait of the painter's wife. To lift sales, the publisher had the nameless print lettered with a royal duchess's name and sold it as hers; sales rose markedly.",
+  "deep": "Before sitting for this, Marguerite-Charlotte David had been divorced from the painter and returned to him. By the family's account, in his grandson's biography, she had leaned toward the court, and after David voted for the King's death they were divorced, in March 1794. When he was imprisoned that year she came to the prison with their four children; they forgave each other, she worked to free him, and they wed again. He painted her, and his later list of his works names it the portrait of Madame David, his wife: she looks straight out, unsoftened, her bare arms crossed, and only the lower hand lies loose, slack-fingered, beneath the arm laid over it.",
+  "by": "Opus 5.5"
+ },
+ "henri-harpignies-landscape": {
+  "about": "Harpignies signed this wooded valley in 1898, the year he turned seventy-nine and the year after the Salon awarded him its medal of honour; he had an estate at Saint-Privé, in the Yonne.",
+  "deep": "Landscape is all the title says, and no record ties the view to a named place. In the spring of the year the canvas is dated, a magazine profile by Frederic Lees reported Harpignies's rule: everything is permitted to the landscape painter, so long as the result is beautiful and within the limits of possibility. He altered nature to suit his purposes, Lees wrote, adding and suppressing, enlarging and diminishing, and once set blue mountains into a river view. No source says he did so here, but the report leaves room to read this valley as assembled, closing at its head on a faint greyish swell, its top edge dragged sideways into the cream sky.",
+  "by": "Opus 5.5"
+ },
+ "herri-met-de-bles-paradise": {
+  "about": "Herri met de Bles copied all four Adam and Eve scenes from German prints, several reversed: Heinrich Aldegrever's engravings of 1540–41 and Dürer's Small Passion woodcuts. The panel can be no earlier than the newest engraving.",
+  "deep": "Sea outside, heaven within: the two spheres around this garden, the world sea and the firmament, closely follow Luther's reading of the Bible, one scholar's entry finds. Bles, on that account, found his inspiration for the general composition in the 1534 Luther Bible's creation woodcut, whose sun and sea monster sit where the painting's do. Earlier woodcuts put the sea inside; Luther had the order reversed, believing there was water beyond the firmament. Clouds underdrawn on the firmament were never painted, so the birds of creation's fifth day are not set apart from the stars of its fourth. The world sea is the dark green band, veined with pale wavy lines, outside the pale ring.",
+  "by": "Opus 5.5"
+ },
+ "willem-bartel-van-der-kooi-piano-practice-interrupted": {
+  "about": "The back of this canvas bears Van der Kooi's signature, the date 1813 and the Latin formula invent. et pinxit — he devised it and painted it; whether the girl and two boys were portraits is not known.",
+  "deep": "The squabble looks caught in passing, yet by one account it was built. The children are posed so naturally, the account says, that the scene could pass for a snapshot, yet Van der Kooi set all three out with care as a triangle. A snapshot takes whatever stands before it; a triangle has to be made. On the canvas its base runs along the carpet from the girl's pale green slipper to the small boy's back shoe, at the end of his outstretched leg. Its top is her head, crowned by the dark arched comb standing upright in her hair.",
+  "by": "Opus 5.5"
+ },
+ "jan-cornelisz-vermeyen-the-marriage-at-cana": {
+  "about": "In this supper by candlelight, painted on oak about 1530–32, Vermeyen made the flames of the two candles from gold leaf laid over an adhesive, a material that one curator noted is easily lost to solvents.",
+  "deep": "The bridegroom at this table is, very probably, John the Evangelist. Long titled Christ Visiting Mary and Martha, the panel has since the 1980s been read through a late-medieval legend in which the wedding at Cana was John's own, and there he realises he must follow Christ, choosing a life with him over one with his bride. The moment precedes the miracle of water made wine. One scholar, at first resisting that reading, asked where the wine vats were; the cloth holds a jug and some tankards, no vat. The bridegroom and his bride sit side by side at its middle, his head swung hard to our right, hers turned to the front.",
+  "by": "Opus 5.5"
+ },
+ "hendrick-avercamp-winter-landscape-with-skaters": {
+  "about": "Avercamp painted this winter scene about 1608, the largest and most ambitious of his winter landscapes in one scholar's judgement, and set his name among the graffiti on the wooden hut at the right, in a Latin form.",
+  "deep": "Pieter Bruegel the Elder, whose tradition of narrative detail a scholar's life of Avercamp finds in his early pictures, painted skaters with a bird trap in 1565, and the same scholar's entry says Avercamp took his trap from that picture, perhaps through one of its many copies. Bruegel's trap had already been associated with the dangerous slipperiness and unreliability of ice. Here the trap and the gnawed horse, both at lower left, have led, the entry says, to speculation about hidden allusions to the fragility of life. The borrowed trap sits past the walkers' tracks: a lid of joined boards lifted at its left end by a single prop, bare snow beneath it.",
+  "by": "Opus 5.5"
+ },
  "richard-parkes-bonington-the-grand-canal": {
   "about": "Rain fell for most of the month Bonington spent in Venice in spring 1826; he won about ten more days from his travelling companion, the weather turned at last, and he painted this small canvas back in Paris.",
   "deep": "Its brightest touches were the last thing put on. One account of this canvas, drawing on technical study, gives three stages: a distinct pencil drawing, generally thought to have been made in front of the canal; the painting, done after Bonington's return from Venice; and, once that paint had dried, highlights on the buildings and the nearest figures. A view that looks caught in one look was built up over time. The drawing, by the same account, is visible throughout. At the Rialto, the far bridge is a low arch under a parapet that climbs to its crown in fine straight lines.",
@@ -4119,8 +4159,10 @@ about: "McCubbin used his own family as models for this 1896 portrait of itinera
 by: "Opus 4.8" },
 
 "the-golden-fleece": {
-about: "Roberts spent five months living at Newstead station near Inverell to paint this 1894 shearing shed scene, then renamed it after the Greek myth to honour the wool trade as the foundation of the Australian nation.",
-by: "Opus 4.8" },
+  "about": "The models for this shed were, by a local historian's account, the station's employees and near neighbours; Tom Roberts painted it in 1894 while staying with his friend Duncan Anderson at Newstead, a sheep station near Inverell.",
+  "deep": "The daylight pouring into this shed would have been too much to shear by, according to an entry for Roberts's 2015 retrospective: blinds left open like these would have let in too much glare for the actual work. In the picture, the entry says, they stand open to give an understanding of the outside work and of the hill country, and the canvas shows no particular shearing team but a symbolic, public image honouring shared, repeated, skilled labour. Those blinds would be the cloth hitched up under the beam. The far-left gap in the wall, left of the man reaching into the cloth, opens on that country: a whitish stretch beneath a far bluish ridge.",
+  "by": "Opus 5.5"
+ },
 
 "the-white-glove": {
   "about": "Writing to his wife in September 1921, Lambert called this canvas of a woman in furs and a plumed hat a \"wild dashing portrait\". It became known by one of her gloves, not by her name.",
@@ -5499,8 +5541,10 @@ by: "Opus 4.8" },
 },
 
 "still-life-flowers": {
-about: "Painted during Renoir's classical \"dry period\" when he was experimenting with fresco-like technique to emulate Italian murals, a method that produced visible surface cracking in this 1885 bouquet and others from the same years.",
-by: "Opus 4.8" },
+  "about": "Renoir wrote to his dealer, Paul Durand-Ruel, in the autumn of 1885, the year dated on this canvas, that he had lost much time seeking a manner that satisfied him and believed he had finally found it.",
+  "deep": "A table with nothing on it but a vase is, for Vivian Endicott Barnett, cataloguing the canvas in 1978, the sparer of two related arrangements. She judges the picture closest to another of Renoir's flower pieces, with the same vase and a similar background and table, and reports that here he omitted the fruit and the cloth on the table, and subdued the colour and pattern of the background, and finds it distinguished by restrained colour and firmly drawn contours. The quietened wall is the diamond pattern behind the bunch. The cloth's absence is plainest to the right of the vase, where the bare, brownish-mauve top runs unbroken from its foot to the right edge.",
+  "by": "Opus 5.5"
+ },
 
 "portrait-of-countess-albazzi": {
   "about": "George Moore recalled being in Manet's studio when the countess arrived to say she could not sit that day: she was going to the Bois, the Paris park. Days later she sat for this 1880 pastel.",
