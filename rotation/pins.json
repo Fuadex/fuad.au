@@ -799,12 +799,22 @@
     "note": "Last.fm name-page is a many-band pile (German Aachen indie band dominated: mbid eb33f4e4, Aachen origin, indie/german tags, Deezer photo). Correct entity = the Tokyo post-black metal group (MB 4e73ae06, begin 2016, Our Hearts in Your Heaven 2025 - the scrobbled album). artist-mb/origins/bios/stats/tag-cache/deezer-artist-img repointed by hand 2026-12-11; this pin keeps refetches honest. Deezer artist 120410702 (album 692673581 verified)."
   },
   "Sim": {
-    "clearLife": true,
-    "origin": {
-      "country": "JP",
-      "area": "Kanagawa",
-      "city": ""
-    },
-    "note": "SiM, the Japanese reggae-punk band (seen live; touring the UK in 2027). MusicBrainz matched the French comedian Sim (1926-2009), so the band read as a soloist who died in 2009 - counted 'gone' in the Gigs ledger while holding tour dates - and sat in France on the map. artist-mb.json still holds the comedian's releases (debut 1974); a pinned mbid and a refetch are owed."
+    "mbid": "04ea0489-0643-4b49-a7c7-aec63680646d",
+    "spotify": "2BM933ADIluGGrPBOhPgIt",
+    "discogs": 244785,
+    "clearStyles": true,
+    "styles": [
+      "Punk",
+      "J-Rock",
+      "Metalcore",
+      "Reggae",
+      "Alternative Metal"
+    ],
+    "genres": [
+      "Rock",
+      "Reggae"
+    ],
+    "bio": "SiM (Silence iz Mine) are a Japanese band from Kanagawa, formed in 2004, who cross reggae and ska with punk and metal. Their albums run from Silence iz Mine (2008) through SEEDS OF HOPE (2011), PANDORA (2013), THE BEAUTiFUL PEOPLE (2016) and THANK GOD, THERE ARE HUNDREDS OF WAYS TO KiLL ENEMiES (2020) to PLAYDEAD (2023); the 2022 single The Rumbling was the opening theme of Attack on Titan: The Final Season Part 2.",
+    "note": "SiM, the Japanese band (seen live; touring the UK in 2027). Every name-keyed source had another 'Sim': last.fm's mbid (b425710e) and so artist-mb / artist-origins / Wikidata were the French comedian Sim (1926-2009) - the band read as a soloist who died in 2009, sat in France on the map and counted 'gone' in the Gigs ledger; spotify-cache held Simple Plan (2p4FqHna) with its pop-punk genres; the Discogs style search by name mixed in Chanson / Parody / Music Hall. MBID songs-verified 2026-12-16 (release groups PANDORA, THE BEAUTiFUL PEOPLE, LET iT END, LiON'S DEN, PLAYDEAD match the plays); Spotify, Discogs and Wikidata (Q11246143) ids are the ones MusicBrainz links. artist-mb / origins / wikidata refetched under this pin; spotify-cache, spotify-artist-img and spotify-genres repointed by hand (enrich-spotify searches by name). The last.fm bio is a many-artist pile, so the bio is pinned."
   }
 }
