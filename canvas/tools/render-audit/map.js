@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path');
   const errors = [], findings = [];
   cdp.on(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
-    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { const t = m.params.args.map(a => a.value || a.description || '').join(' '); if (!/in-browser Babel transformer/.test(t)) errors.push(t); }
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { const t = m.params.args.map(a => a.value || a.description || '').join(' '); if (!/in-browser Babel transformer|deoptimised the styling/.test(t)) errors.push(t); }
   });
   const say = (kind, what) => { console.log(('  ' + kind).padEnd(11) + what); if (kind === 'FINDING') findings.push(what); };
   const check = (ok, what, detail) => say(ok ? 'ok' : 'FINDING', what + (detail ? ' — ' + detail : ''));
@@ -215,6 +215,16 @@ const fs = require('fs'), path = require('path');
       const p2 = await x("__cm.at('Paris')"), z = await x('__cm.vb()');
       check(Math.hypot(p2.x - p.x, p2.y - p.y) < 6, 'the wheel zooms toward the pointer', 'six notches over Paris: it stays at (' + p2.x + ',' + p2.y + '), was (' + p.x + ',' + p.y + ') · view now ' + Math.round(z[2]) + ' wide (880 = the world)');
       check(worst < 120, 'zooming keeps up with the wheel', 'longest frame in the burst ' + worst + ' ms · ' + slow + ' frames over 50 ms');
+      { // one notch at a time, deep in: between a notch's preview and the commit that follows it nothing may move
+        const city = await x("(__cm.pins().filter(q => q.kind === 'visited' && q.opens).map(q => ({ c: q.city, n: document.querySelectorAll('.cv-wishpin[data-own=\"city:' + q.city + '\"]').length, b: __cm.box(q.c) })).filter(q => q.n >= 6 && q.b.x > 300 && q.b.x < innerWidth - 300 && q.b.y > 180 && q.b.y < 460).sort((a, b) => b.n - a.n)[0] || {}).c");
+        if (!city) say('info', 'no city with a halo sits clear of the frame edge to test the commit');
+        else { const snap = () => x("(() => { const q = __cm.pin(" + J(city) + "); if (!q) return null; const c = __cm.box(q.c); const dots = [...document.querySelectorAll('.cv-wishpin[data-own=\"city:" + city + "\"] circle')].map(d => { const r = __cm.box(d); return [r.x - c.x, r.y - c.y, r.w]; }); const t = q.g.querySelector('text'); const tb = t && getComputedStyle(t).visibility !== 'hidden' && +getComputedStyle(t).opacity > 0.3 ? __cm.box(t) : null; return { dots, lab: tb ? [tb.x - c.x, tb.y - c.y] : null, at: { x: Math.round(c.x), y: Math.round(c.y) } }; })()");
+          let wd = 0, wl = 0, ws = 0, far = 0;
+          for (let n = 0; n < 4; n++) { const s0 = await snap(); if (!s0) break; await wheel(s0.at.x, s0.at.y, -240); await cdp.sleep(70); const a = await snap(); await settle(900); const b = await snap(); if (!a || !b) break;
+            for (let j = 0; j < Math.min(a.dots.length, b.dots.length); j++) { wd = Math.max(wd, Math.hypot(a.dots[j][0] - b.dots[j][0], a.dots[j][1] - b.dots[j][1])); ws = Math.max(ws, Math.abs(a.dots[j][2] - b.dots[j][2])); far = Math.max(far, Math.hypot(b.dots[j][0], b.dots[j][1])); }
+            if (a.lab && b.lab) wl = Math.max(wl, Math.hypot(a.lab[0] - b.lab[0], a.lab[1] - b.lab[1])); }
+          check(wd < 1.5 && wl < 1.5 && ws < 0.8, 'nothing moves when a zoom locks in', city + ', four single notches: between the previewed notch and its commit a dot moved at most ' + wd.toFixed(1) + 'px (they stand up to ' + Math.round(far) + 'px out), changed size by ' + ws.toFixed(1) + 'px, the label moved ' + wl.toFixed(1) + 'px'); }
+      }
       await shot('06-zoomed');
       const btn = await x("[...document.querySelectorAll('.cv-map-zoom button')].map(e => __cm.t(e) + ' \"' + e.title + '\"')");
       const resets = btn.filter(s => /Reset view/.test(s)).length;

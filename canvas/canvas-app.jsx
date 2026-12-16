@@ -86,7 +86,7 @@ function ensureHuntModel() {
       fetch("hunt_works_ids.json").then(r => r.json()),
     ]);
     const DIMS = 256;
-    // pre-dequantize all rows once (~6.2k×256 floats ≈ 6 MB RAM — cheap, queries fast)
+    // pre-dequantize all rows once (~14k×256 floats ≈ 15 MB RAM — queries stay fast)
     const wq = new Int8Array(works), ws = new Float32Array(wScales);
     const W = new Float32Array(wq.length);
     const nRows = wq.length / DIMS;
@@ -125,6 +125,51 @@ function huntSearch(query, k) {
   for (const [w, s] of best) out.push({ id: H.workIds[w], cos: s, score: s });
   out.sort((a, b) => b.cos - a.cos);
   return out.slice(0, k);
+}
+
+// ── MORE LIKE THIS (Fuad 2026-12-17) — the works whose tours and reads read most like this one's.
+// There is no query to encode, so it needs neither the 6.75 MB query table nor the passage
+// vectors the search uses: a work is compared with the others by ONE vector each, the mean of
+// its passages, which build-hunt-vectors.js writes on their own (hunt_near.bin, ~0.3 MB: N
+// float32 scales, then N x 256 int8). If the search has already loaded its vectors, the same
+// per-work rows sit at the end of those and nothing is fetched.
+// ⛔ Same rule as the hunt: nothing loads until it is asked for - the button on a work's page.
+let HUNT_NEAR = null, HUNT_NEAR_LOADING = null;
+function ensureHuntNear() {
+  if (HUNT_NEAR) return Promise.resolve(HUNT_NEAR);
+  if (HUNT_NEAR_LOADING) return HUNT_NEAR_LOADING;
+  const DIMS = 256;
+  const rows = HUNT_STATE
+    ? Promise.resolve({ M: HUNT_STATE.works.slice((HUNT_STATE.rowWork.length - HUNT_STATE.workIds.length) * DIMS), works: HUNT_STATE.workIds })
+    : Promise.all([
+        fetch("hunt_near.bin").then(r => { if (!r.ok) throw new Error("hunt_near.bin " + r.status); return r.arrayBuffer(); }),
+        fetch("hunt_near_ids.json").then(r => r.json()),
+      ]).then(([buf, works]) => {
+        const n = works.length, sc = new Float32Array(buf, 0, n), q = new Int8Array(buf, n * 4, n * DIMS), M = new Float32Array(n * DIMS);
+        for (let i = 0; i < n; i++) { const s = sc[i], o = i * DIMS; for (let d = 0; d < DIMS; d++) M[o + d] = q[o + d] * s; }
+        return { M, works };
+      });
+  HUNT_NEAR_LOADING = rows.then(({ M, works }) => {
+    const n = works.length;   // unit length, whatever the rounding to int8 left
+    for (let i = 0; i < n; i++) { let ss = 0; const o = i * DIMS; for (let d = 0; d < DIMS; d++) ss += M[o + d] * M[o + d]; const inv = ss > 0 ? 1 / Math.sqrt(ss) : 0; for (let d = 0; d < DIMS; d++) M[o + d] *= inv; }
+    HUNT_NEAR = { M, works, at: new Map(works.map((id, i) => [id, i])), dims: DIMS };
+    return HUNT_NEAR;
+  });
+  HUNT_NEAR_LOADING.catch(() => { HUNT_NEAR_LOADING = null; });
+  return HUNT_NEAR_LOADING;
+}
+// the k works nearest to `id`, nearest first; null when the work has no tour to compare by
+function huntNear(id, k) {
+  const H = HUNT_NEAR; if (!H) return null;
+  const i = H.at.get(id); if (i == null) return null;
+  const D = H.dims, a = i * D, out = [];
+  for (let j = 0; j < H.works.length; j++) {
+    if (j === i) continue;
+    let dot = 0; const b = j * D; for (let d = 0; d < D; d++) dot += H.M[a + d] * H.M[b + d];
+    out.push([dot, H.works[j]]);
+  }
+  out.sort((x, y) => y[0] - x[0]);
+  return out.slice(0, k).map(([cos, wid]) => ({ id: wid, cos }));
 }
 
 // ——— deck queue: unmet majors added from artist pages, held in localStorage until graded.
@@ -3203,6 +3248,19 @@ function Reader({ id, go }) {
   const [deep, setDeep] = useState(false);       // DeepZoom (OSD) overlay
   const [tier, setTier] = useState("about");
   const [inspOpen, setInspOpen] = useState(false);
+  // "More like this": null = not asked, "loading", "none" (no tour to compare by), or the works
+  const [near, setNear] = useState(null);
+  useEffect(() => { setNear(null); }, [id]);
+  const askNear = () => {
+    if (near && near !== "none") return;
+    setNear("loading");
+    const forId = id;
+    ensureHuntNear().then(() => {
+      const hits = huntNear(forId, 10);
+      const list = hits ? hits.map(h => WORK_BY_ID[h.id]).filter(Boolean).map(enrich) : null;
+      setNear(cur => cur === "loading" ? (list && list.length ? list : "none") : cur);
+    }).catch(() => setNear("none"));
+  };
   // close returns to the previous history entry (home or wall, depending where the card was clicked)
   const close = () => { if (cvDidNavigate) history.back(); else location.hash = "#/"; };
   useEffect(() => { setZoom(false); setDeep(false); setTier("about"); setInspOpen(false); }, [id]);
@@ -3366,6 +3424,9 @@ function Reader({ id, go }) {
               entry in the links row below. */}
           <div className="cv-r-links">
             {hasDeepZoom && <button type="button" className="cv-r-deep" onClick={() => setDeep(true)}>⤢ Deep zoom</button>}
+            {/* offered where there is a tour or a read to compare by; the vectors load on the click */}
+            {(read || (window.CANVAS_INSPECT || {})[w.id]) && near !== "none" && !Array.isArray(near) &&
+              <button type="button" className="cv-r-deep" onClick={askNear} disabled={near === "loading"}>{near === "loading" ? "≈ looking…" : "≈ More like this"}</button>}
             {/* pseudo-qid works (met-, nga-, bm- …) have no Wikidata item — the link would 404 */}
             {w.qid && /^Q\d+$/.test(w.qid) && <a href={`https://www.wikidata.org/wiki/${w.qid}`} target="_blank" rel="noopener noreferrer">Wikidata ↗</a>}
             {/* say what the file ACTUALLY is. "Full resolution" was a promise the data could not
@@ -3434,6 +3495,13 @@ function Reader({ id, go }) {
             )}
             {a.qid && <a href={`https://www.wikidata.org/wiki/${a.qid}`} target="_blank" rel="noopener noreferrer">{w.artist.split(" ").pop()} on Wikidata ↗</a>}
           </div>
+          {Array.isArray(near) && (
+            <div className="cv-r-near">
+              <div className="cv-a-secl">More like this — the works whose tours read closest to this one's</div>
+              <PilReel works={near} go={go} />
+            </div>
+          )}
+          {near === "none" && <div className="cv-r-near cv-r-near-none">Nothing to compare this one by yet — it has no tour of its own.</div>}
         </div>
       </div>
       {zoom && (w.imgZoom || w.img) && <Zoom src={w.imgZoom || w.img} alt={w.title + ", " + w.artist + (w.year ? ", " + w.year : "")} onClose={() => setZoom(false)} />}
@@ -5327,6 +5395,23 @@ function MapView({ go, city: urlCity, part }) {
     const newLen = Math.min(lo + 0.11, Math.max(lo, len * fanK));
     return [mk.bx + ox / len * newLen, mk.by + oy / len * newLen];
   };
+  // WHAT MUST HOLD STILL WHILE THE MAP IS BEING ZOOMED (Fuad 2026-12-17: "when zoomed more in, the
+  // dots still tend to jump when locking into the new state"). A gesture previews by scaling the
+  // whole group; marks keep their SIZE through it because each counter-scales about its own centre
+  // (.cv-cscale). But part of a mark's POSITION is also meant to be constant on screen - a halo
+  // dot stands its rim distance (map units, rides the zoom) PLUS a lead of so-many dot radii (k
+  // units, constant on screen); a label stands a fixed number of pixels off its bubble - and the
+  // preview scaled those parts too, then the commit put them back: 2-5% of a dot's distance (several
+  // px once zoomed in, where the distance is 100px and more) and up to 64% of a label's offset, in
+  // one frame. Such a mark now counter-scales about the point its constant part is measured FROM
+  // (kAbout) instead of about itself, so its offset and its size both hold through the preview and
+  // the commit finds everything already where it belongs.
+  const fanKPart = (mk) => {
+    if (mk.ring == null) return [0, 0];
+    const lead = 2.1 * k * dotMul * dotZoom * (mk.leadOut != null ? mk.leadOut : 1.1 * (mk.cityScale || 1));
+    return [Math.cos(mk.ringAng) * lead, Math.sin(mk.ringAng) * lead];
+  };
+  const kAbout = (ox, oy) => ({ transform: `translate(${ox}px, ${oy}px) scale(var(--cv-ik, 1)) translate(${-ox}px, ${-oy}px)` });
   // DOT ZOOM (Fuad 2026-08-22: "the dots can start initially smaller — when zoomed in they can
   // be the size they are"). Halo dots render at 60% in the resting world view and ramp to full
   // size as the viewBox narrows; k = vb.w/880, full size from a 2.5x zoom (k ≤ 0.4) on down.
@@ -6132,8 +6217,14 @@ function MapView({ go, city: urlCity, part }) {
             // Randstad and the Île-de-France, where the city ANCHORS are 0.7–4.8 map units apart
             // and the halos have nowhere to be. Straight stays: the conclusion was right even
             // though the reason given for it was wrong, and Fuad asked for straight lines.
-            return <path key={"wl" + mk.w.id + "-" + i} d={`M${mk.bx} ${mk.by}L${fx} ${fy}`}
-              fill="none" stroke={mk.far ? "oklch(0.5 0.12 150 / .38)" : "oklch(0.55 0.19 18 / .4)"} strokeWidth={0.5 * k} />;
+            const [kx, ky] = fanKPart(mk), ox = fx - kx, oy = fy - ky;
+            const stroke = mk.far ? "oklch(0.5 0.12 150 / .38)" : "oklch(0.55 0.19 18 / .4)";
+            return (
+              <g key={"wl" + mk.w.id + "-" + i}>
+                <path d={`M${mk.bx} ${mk.by}L${ox} ${oy}`} fill="none" stroke={stroke} strokeWidth={0.5 * k} />
+                <path d={`M${ox} ${oy}L${fx} ${fy}`} fill="none" stroke={stroke} strokeWidth={0.5 * k} style={kAbout(ox, oy)} />
+              </g>
+            );
           })}
           {!focus && cities.list.map(c => {
             if (!inView(c.x, c.y)) return null;
@@ -6191,11 +6282,11 @@ function MapView({ go, city: urlCity, part }) {
                     // Fuad 2026-08-26: labels ×2 font, and HALF the old standoff — the rim
                     // clearance stays whole (a label may not enter its bubble); everything
                     // beyond it (hair + wish-fan clearance + label gap) is halved.
-                    <text className="cv-cscale cv-city-lbl" data-pri={lens ? Math.hypot(c.x - lens.x, c.y - lens.y) : 1000 - cr} x={fx} y={fy - (cr * fs * dotMul * bubZoom) * k
+                    <text className="cv-city-lbl" data-pri={lens ? Math.hypot(c.x - lens.x, c.y - lens.y) : 1000 - cr} x={fx} y={fy - (cr * fs * dotMul * bubZoom) * k
                           - 0.5 * (2.4 * k
                             + 2.1 * k * dotMul * dotZoom * ((wishCityReach.get(c.city) || 1.1) + 1.8 - 1.3 * t)
                             + (7 - 5 * t) * k * dotMul * labelZoom)}
-                      textAnchor="middle" style={{ fontSize: 10 * k * dotMul * labelZoom, opacity: op }}>{c.city}</text>
+                      textAnchor="middle" style={{ fontSize: 10 * k * dotMul * labelZoom, opacity: op, ...kAbout(fx, fy) }}>{c.city}</text>
                   );
                 })()}
               </g>
@@ -6229,7 +6320,7 @@ function MapView({ go, city: urlCity, part }) {
                   // 8.5 (was 7.8, was 6): Fuad 2026-08-27 ×2 — first the −30% pass pushed these
                   // under legibility, then both tiers got a further "slightly bigger" bump
                   // (lived cities 9.2→10). ~85% of the lived size keeps the hierarchy.
-                  return <text className="cv-cscale cv-city-lbl" data-pri={lens ? Math.hypot(f.x - lens.x, f.y - lens.y) : 1000 - f.r} x={fx} y={fy - (f.r * fs * dotMul * bubZoom + 1) * k} textAnchor="middle" style={{ fontSize: 8.5 * k * dotMul * labelZoom, opacity: op }}>{f.city}</text>;
+                  return <text className="cv-city-lbl" data-pri={lens ? Math.hypot(f.x - lens.x, f.y - lens.y) : 1000 - f.r} x={fx} y={fy - (f.r * fs * dotMul * bubZoom + 1) * k} textAnchor="middle" style={{ fontSize: 8.5 * k * dotMul * labelZoom, opacity: op, ...kAbout(fx, fy) }}>{f.city}</text>;
                 })()}
               </g>
             );
@@ -6238,6 +6329,7 @@ function MapView({ go, city: urlCity, part }) {
             if (!inView(mk.bx, mk.by)) return null;
             const [px, py] = fanAt(mk);
             const [fx, fy, fs] = fish(px, py);
+            const [kx, ky] = fanKPart(mk), dotAbout = kAbout(fx - kx, fy - ky);
             return (
               <g key={mk.w.id + "-" + i} className="cv-wishpin" data-act={"work:" + mk.w.id} data-own={ownerOf(mk)}
                 onMouseEnter={e => setHover({ w: mk.w, mx: e.clientX, my: e.clientY, venue: mk.venue, city: mk.city })}
@@ -6256,8 +6348,8 @@ function MapView({ go, city: urlCity, part }) {
                     circumference and start overlapping internally — trading one collision for
                     another. See HALO SEPARATION where the factor is computed. */}
                 {unseenRank(mk.w) === 2
-                  ? <circle className="cv-cscale" cx={fx} cy={fy} r={2.1 * fs * k * dotMul * dotZoom * Math.max(0.82, mk.cityScale || 1)} fill={mk.far ? "oklch(0.45 0.14 150 / .92)" : "oklch(0.55 0.19 18 / .92)"} stroke="#f7efe2" strokeWidth={0.5 * k} />
-                  : <circle className="cv-cscale" cx={fx} cy={fy} r={1.7 * fs * k * dotMul * dotZoom * Math.max(0.82, mk.cityScale || 1)} fill={mk.far ? "oklch(0.6 0.11 130 / .9)" : "oklch(0.62 0.12 52 / .9)"} stroke="#f7efe2" strokeWidth={0.45 * k} />}
+                  ? <circle style={dotAbout} cx={fx} cy={fy} r={2.1 * fs * k * dotMul * dotZoom * Math.max(0.82, mk.cityScale || 1)} fill={mk.far ? "oklch(0.45 0.14 150 / .92)" : "oklch(0.55 0.19 18 / .92)"} stroke="#f7efe2" strokeWidth={0.5 * k} />
+                  : <circle style={dotAbout} cx={fx} cy={fy} r={1.7 * fs * k * dotMul * dotZoom * Math.max(0.82, mk.cityScale || 1)} fill={mk.far ? "oklch(0.6 0.11 130 / .9)" : "oklch(0.62 0.12 52 / .9)"} stroke="#f7efe2" strokeWidth={0.45 * k} />}
               </g>
             );
           })}
@@ -6326,8 +6418,8 @@ function MapView({ go, city: urlCity, part }) {
                       <circle className="cv-cscale" cx={fx} cy={fy} r={nd.mr * fs * k}
                         fill={!nd.m.id ? "oklch(0.45 0.1 150 / .92)" : (branch.mode === "seen" && !nd.m.n) ? "#f4ecdf" : "oklch(0.5 0.14 46 / .95)"}
                         stroke={(nd.m.id && branch.mode === "seen" && !nd.m.n) ? "oklch(0.5 0.14 46 / .95)" : "#f4ecdf"} strokeWidth={((nd.m.id && branch.mode === "seen" && !nd.m.n) ? 1.1 : 0.7) * k} />
-                      <text className="cv-map-mlabel cv-cscale" x={lx} y={ly + (inward > 0 ? 1.9 : 0) * k}
-                        textAnchor="middle" style={{ fontSize: 7.6 * k, strokeWidth: 1.6 * k }}>{nd.m.name}</text>
+                      <text className="cv-map-mlabel" x={lx} y={ly + (inward > 0 ? 1.9 : 0) * k}
+                        textAnchor="middle" style={{ fontSize: 7.6 * k, strokeWidth: 1.6 * k, ...kAbout(fx, fy) }}>{nd.m.name}</text>
                     </g>
                   );
                 })}
@@ -6337,8 +6429,8 @@ function MapView({ go, city: urlCity, part }) {
                     should be over the blob"). It used to be pale type dropped inside the
                     circle, which read as a different kind of thing from the museum names
                     around it and fought the blob's own fill for contrast. */}
-                <text className="cv-cscale" x={cx} y={cy - (branch.cityR * 1.55 + 3.4) * k} textAnchor="middle"
-                  style={{ fontSize: 8.4 * k, fontWeight: 700, fill: "var(--ink)" }}>{branch.c.city}</text>
+                <text x={cx} y={cy - (branch.cityR * 1.55 + 3.4) * k} textAnchor="middle"
+                  style={{ fontSize: 8.4 * k, fontWeight: 700, fill: "var(--ink)", ...kAbout(cx, cy) }}>{branch.c.city}</text>
               </g>
             );
           })()}
@@ -6525,6 +6617,343 @@ const hexHue = (hex) => {
 };
 const AFFINITY = new Set(window.CANVAS_AFFINITY || []);
 
+// ——— Portrait modules of 2026-12-16 (the weather, what converts, how old they were, lifelines, and the
+// palette by century). They keep the page's two registers: works MET carry the biography (terracotta),
+// works still chased the green-grey horizon. "Loved" is the page's own test — floored or marked
+// (isFloored || softMark) — and love points are the page's own (floored 3, marked 1). Learned from the
+// Portrait audit's open rows (7, 9, 10, 13): every number a reader needs is printed, never left in a
+// hover title; everything that responds to a click is a real <button> or <a> with the focus ring; phone
+// targets are 24px or more; every chart has a scale or printed values.
+const P_FAMS = [["umber", 0, 50], ["ochre", 50, 78], ["olive", 78, 150], ["verdigris", 150, 200], ["slate", 200, 262], ["violet", 262, 312], ["rose", 312, 360]];
+// the palette's colour families, counted the same way the page always has (greys apart)
+const palFamilies = (list) => {
+  const cnt = { grey: 0 };
+  for (const c of list) { const h = hexHue(c); if (h < 0) { cnt.grey++; continue; } const f = P_FAMS.find(([, a, b]) => h >= a && h < b); if (f) cnt[f[0]] = (cnt[f[0]] || 0) + 1; }
+  return Object.entries(cnt).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+};
+const palHueKey = (c) => { const h = hexHue(c); return h < 0 ? 999 : h; };
+// a hue-sorted list spread evenly over S slots, so every selection fills the same strip and a change
+// of selection can slide each slot to its new colour instead of cutting
+const palResample = (list, S) => { const out = new Array(S), n = list.length; for (let i = 0; i < S; i++) out[i] = n ? list[Math.floor(i * n / S)] : null; return out; };
+const P_WX_KINDS = [["season", "Season"], ["time", "Time of day"], ["weather", "Weather"], ["water", "Water"]];
+// two spellings of one condition count once (the tours write both)
+const P_WX_FOLD = { "weather:sunlit": "weather:sunlight", "time:moonlit": "time:moonlight" };
+const P_NOW = new Date().getFullYear();
+const pPct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const pCap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+// a link to a work that reads as part of a sentence but is a real, focusable <a>
+const PWorkLink = ({ w, go }) => <a className="cv-p-link" href={"#/work/" + w.id} onClick={(e) => { e.preventDefault(); go("work", w.id); }}>{w.title}</a>;
+
+// everything the new modules need, from the works Portrait already holds (met = !isUnseen)
+function portraitMore(data) {
+  const met = data.metW, chase = data.chaseW, PAL = window.CANVAS_PALETTE || {}, HUNT = window.CANVAS_HUNT || {};
+  const lov = (w) => isFloored(w) || softMark(w);   // the page's "loved"
+  // A. the weather — conditions the tours name (season / time / weather / water), works met only
+  const wxK = new Set(P_WX_KINDS.map(k => k[0])); const wxT = {}; let wxBase = 0, wxBaseL = 0;
+  for (const w of met) {
+    const h = HUNT[w.id]; if (!h) continue;
+    const ts = new Set(h.filter(t => wxK.has(t.slice(0, t.indexOf(":")))).map(t => P_WX_FOLD[t] || t)); if (!ts.size) continue;
+    const l = lov(w); wxBase++; if (l) wxBaseL++;
+    for (const t of ts) { const e = wxT[t] = wxT[t] || { n: 0, l: 0 }; e.n++; if (l) e.l++; }
+  }
+  // the floor rises with the base: 8 works was 4% of the first 210, and 1 in 25 keeps the list to conditions that recur
+  const wxMin = Math.max(8, Math.ceil(wxBase * 0.04));
+  const wxRows = Object.entries(wxT).filter(([, e]) => e.n >= wxMin).map(([t, e]) => {
+    const i = t.indexOf(":"), seen = pPct(e.n, wxBase), love = pPct(e.l, wxBaseL);
+    return { kind: t.slice(0, i), term: t.slice(i + 1), n: e.n, l: e.l, seen, love, d: love - seen };
+  }).sort((a, b) => b.d - a.d || b.love - a.love || a.term.localeCompare(b.term));
+  const claim = wxRows.filter(r => Math.abs(r.d) >= 3 && r.l >= 5);
+  const pull = claim.filter(r => r.d > 0)[0] || null, push = claim.filter(r => r.d < 0).slice(-1)[0] || null;
+  const nearest = wxRows.slice().sort((a, b) => Math.abs(b.d) - Math.abs(a.d) || b.l - a.l)[0] || null;
+  const wx = { base: wxBase, baseL: wxBaseL, min: wxMin, rows: wxRows, pull, push, nearest, max: Math.max(1, ...wxRows.map(r => Math.max(r.seen, r.love))) };
+  // B. what converts — loved ÷ met per museum, movement and artist
+  const rate = (keysOf, min) => {
+    const o = {};
+    for (const w of met) for (const k of new Set(keysOf(w))) { const e = o[k] = o[k] || { k, n: 0, l: 0 }; e.n++; if (lov(w)) e.l++; }
+    return Object.values(o).filter(e => e.n >= min).map(e => ({ ...e, r: pPct(e.l, e.n) }));
+  };
+  const hi = (rows) => rows.slice().sort((a, b) => b.l / b.n - a.l / a.n || b.n - a.n).slice(0, 6);
+  const lo = (rows, top) => rows.filter(e => e.n >= 20 && !top.includes(e)).sort((a, b) => a.l / a.n - b.l / b.n || b.n - a.n).slice(0, 4);
+  const artName = {}; for (const w of met) if (!artName[w.artistId]) artName[w.artistId] = w.artist.replace(/\s*\(.*\)$/, "");
+  const musR = rate(w => seenAtIds(w).filter(id => MUS_BY_ID[id]), 15).map(e => ({ ...e, name: MUS_BY_ID[e.k].name.replace(/\s*\(.*\)$/, "") }));
+  const movR = rate(w => movsOf(w), 15).map(e => ({ ...e, name: e.k }));
+  const artR = rate(w => isAnonArtist(w.artistId) ? [] : [w.artistId], 8).map(e => ({ ...e, name: artName[e.k] }));
+  const musTop = hi(musR), movTop = hi(movR), artTop = hi(artR);
+  const cv = { mus: musTop, mov: movTop, art: artTop, movLow: lo(movR, movTop), artLow: lo(artR, artTop), nMus: musR.length, nMov: movR.length, nArt: artR.length };
+  // C. how old they were — the artist's age when the work was made (kept 12–100), works met
+  let both = 0; const ages = [];
+  for (const w of met) {
+    const a = AD.artists[w.artistId]; if (!a || typeof a.born !== "number" || typeof w.year !== "number" || !w.year) continue;
+    both++; const age = w.year - a.born; if (age < 12 || age > 100) continue;
+    ages.push({ w, age, l: lov(w) });
+  }
+  let ag = null;
+  if (ages.length) {
+    const lo5 = Math.floor(Math.min(...ages.map(a => a.age)) / 5) * 5, hi5 = Math.floor(Math.max(...ages.map(a => a.age)) / 5) * 5 + 5;
+    const bins = []; for (let a = lo5; a < hi5; a += 5) bins.push({ a, n: 0, l: 0 });
+    for (const r of ages) { const b = bins[Math.floor((r.age - lo5) / 5)]; b.n++; if (r.l) b.l++; }
+    const la = ages.filter(r => r.l).sort((a, b) => a.age - b.age || a.w.year - b.w.year);
+    const m = la.length, med = m ? (m % 2 ? la[(m - 1) / 2].age : (la[m / 2 - 1].age + la[m / 2].age) / 2) : null;
+    const max = Math.max(...bins.map(b => b.n));
+    const step = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => max / s <= 5) || 1000;
+    const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(v);
+    const young = la[0] || null, old = la.length ? la.slice().sort((a, b) => b.age - a.age || b.w.year - a.w.year)[0] : null;
+    ag = { both, kept: ages.length, loved: m, bins, lo: lo5, hi: hi5, max, ticks, med, young, old };
+  }
+  // D. lifelines — the 14 artists with the most love points (the page's ranking) who have a birth year
+  const ll = data.artists.filter(a => AD.artists[a.id] && typeof AD.artists[a.id].born === "number").slice(0, 14).map(a => {
+    const A = AD.artists[a.id], died = typeof A.died === "number" ? A.died : null;
+    const marks = met.filter(w => w.artistId === a.id && lov(w) && typeof w.year === "number" && w.year).map(w => w.year).sort((x, y) => x - y);
+    // no death year: alive if born within a long lifetime of today, else the bar ends at the last work
+    const living = died === null && A.born > P_NOW - 105;
+    const end = died !== null ? died : living ? P_NOW : Math.max(A.born + 1, ...marks);
+    return { id: a.id, name: a.name, love: a.love, born: A.born, died, living, end, marks };
+  }).sort((a, b) => a.born - b.born || a.end - b.end);
+  const lifeLo = ll.length ? Math.floor(Math.min(...ll.map(r => r.born)) / 50) * 50 : 1800;
+  const lifeHi = ll.length ? Math.max(P_NOW, ...ll.map(r => r.end)) : P_NOW;
+  // the axis is shared, but a stretch of more than a century that NO life on it covers (Leonardo, then
+  // nobody until Hokusai) is cut out and drawn as a marked break, so the crowded centuries get the width
+  const segs = []; const spans = ll.map(r => [r.born, r.end]).sort((a, b) => a[0] - b[0]);
+  let s0 = lifeLo, e0 = null;
+  for (const [b, e] of spans) {
+    if (e0 !== null && b - e0 > 100) { const cutA = Math.ceil((e0 + 1) / 50) * 50, cutB = Math.floor((b - 1) / 50) * 50; if (cutB - cutA >= 100) { segs.push([s0, cutA]); s0 = cutB; } }
+    e0 = e0 === null ? e : Math.max(e0, e);
+  }
+  segs.push([s0, lifeHi]);
+  const GAP = 24;   // the break's width, in years of the scale around it
+  const offs = []; let tot = 0; for (const [a, b] of segs) { offs.push(tot); tot += (b - a) + GAP; } tot -= GAP;
+  const lifeX = (y) => { for (let k = segs.length - 1; k >= 0; k--) if (y >= segs[k][0] || k === 0) return (offs[k] + (y - segs[k][0])) / tot * 100; return 0; };
+  const lifeTicks = []; for (const [a, b] of segs) for (let y = Math.ceil(a / 50) * 50; y <= b; y += 50) lifeTicks.push(y);
+  const breaks = segs.slice(1).map((sg, k) => ({ from: segs[k][1], to: sg[0], x: (offs[k + 1] - GAP / 2) / tot * 100 }));
+  const life = { rows: ll, lo: lifeLo, hi: lifeHi, ticks: lifeTicks, x: lifeX, breaks, segs };
+  // E. the palette by century — the centuries labelled as the century columns are
+  const byCent = {};
+  const add = (w, into) => { const p = PAL[w.id]; if (!p || !p[0] || !w.year) return; const c = Math.floor((w.year - 1) / 100) + 1; const e = byCent[c] = byCent[c] || { met: [], chase: [] }; e[into].push(p[0]); };
+  for (const w of met) add(w, "met"); for (const w of chase) add(w, "chase");
+  for (const c in byCent) { byCent[c].met.sort((a, b) => palHueKey(a) - palHueKey(b)); byCent[c].chase.sort((a, b) => palHueKey(a) - palHueKey(b)); }
+  const cents = Object.keys(byCent).map(Number).filter(c => byCent[c].met.length >= 8).sort((a, b) => a - b);
+  const pal = { all: { met: data.swatches, chase: data.chaseSwatches }, byCent, cents };
+  return { wx, cv, ag, life, pal };
+}
+
+// E. THE PALETTE, BY CENTURY (2026-12-16). The two strips (met above, still chasing beneath) are now a
+// fixed number of slots holding the selection's hue-sorted colours spread across them, and each slot's
+// colour eases (.cv-p-spectrum i transition), so switching century slides the strip to its new palette.
+// ▶ walks the centuries in order, ~1.6 s each, and stops on the last; pressing a chip stops it.
+function PortraitPalette({ pal, centLbl }) {
+  const [slots] = useState(() => (window.matchMedia && window.matchMedia("(max-width: 620px)").matches) ? 200 : 480);
+  const [sel, setSel] = useState("all");
+  const [playing, setPlaying] = useState(false);
+  const cents = pal.cents;
+  useEffect(() => {
+    if (!playing) return;
+    const i = cents.indexOf(sel);
+    if (i < 0 || i >= cents.length - 1) { setPlaying(false); return; }
+    const t = setTimeout(() => setSel(cents[i + 1]), 1600);
+    return () => clearTimeout(t);
+  }, [playing, sel]);
+  const cur = sel === "all" ? pal.all : pal.byCent[sel];
+  const metS = useMemo(() => palResample(cur.met, slots), [sel, slots]);
+  const chaseS = useMemo(() => palResample(cur.chase, slots), [sel, slots]);
+  const fams = useMemo(() => palFamilies(cur.met), [sel]);
+  const pick = (c) => { setPlaying(false); setSel(c); };
+  const play = () => { if (playing) { setPlaying(false); return; } setSel(cents[0]); setPlaying(true); };
+  return (
+    <div className="cv-p-sec">
+      <div className="cv-p-lbl">The palette of your taste</div>
+      {cents.length > 1 && (
+        <div className="cv-p-chips" role="group" aria-label="Palette by century">
+          <button type="button" className="cv-p-chip" aria-pressed={sel === "all"} onClick={() => pick("all")}>All</button>
+          {cents.map(c => <button type="button" className="cv-p-chip" key={c} aria-pressed={sel === c} onClick={() => pick(c)}>{centLbl(c)}</button>)}
+          <button type="button" className="cv-p-chip cv-p-play" aria-pressed={playing} aria-label={playing ? "Stop walking the centuries" : "Walk the centuries in order"} onClick={play}>{playing ? "■ stop" : "▶ play"}</button>
+        </div>
+      )}
+      <div className="cv-p-spectrum" data-slots={slots}>{metS.map((c, i) => <i key={i} style={{ backgroundColor: c || "#ddd6cb" }} />)}</div>
+      {pal.all.chase.length > 0 && (
+        <>
+          <div className="cv-p-lbl cv-p-lbl-chase cv-p-sublbl">Still chasing</div>
+          <div className="cv-p-spectrum cv-p-spectrum-chase" data-slots={slots}>{chaseS.map((c, i) => <i key={i} style={{ backgroundColor: c || "#ddd6cb" }} />)}</div>
+        </>
+      )}
+      <div className="cv-p-note">
+        the dominant colour of every work you've met{sel !== "all" && <> from the <b>{centLbl(sel)}</b></>}, {cur.met.length} of them, sorted across the spectrum —
+        {" "}mostly <b>{fams[0] && fams[0][0]}</b>{fams[1] && <> and <b>{fams[1][0]}</b></>}
+        {fams[2] && <>, a seam of <b>{fams[2][0]}</b></>}
+        {" "}({fams.slice(0, 3).map(([, n]) => n).join(" / ")} works)
+        {pal.all.chase.length > 0 && (cur.chase.length > 0
+          ? <>; beneath it, the {cur.chase.length} you're still chasing{sel !== "all" && " from then"}</>
+          : <>; none of the works you're still chasing is from then</>)}
+      </div>
+    </div>
+  );
+}
+
+// B. WHAT CONVERTS — the share of what you met that moved you
+function PRateList({ title, rows, onPick, low }) {
+  if (!rows.length) return null;
+  return (
+    <div className={"cv-p-ratelist" + (low ? " cv-p-ratelist-low" : "")}>
+      <div className="cv-p-lbl cv-p-sublbl">{title}</div>
+      {rows.map(r => (
+        <button type="button" className="cv-p-raterow" key={r.k} onClick={() => onPick(r)}>
+          <span className="cv-p-ratelbl">{r.name}</span>
+          <span className="cv-p-bartrack"><i style={{ width: r.r + "%" }} /></span>
+          <span className="cv-p-raten">{r.r}% · {r.l} of {r.n}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+function PortraitConverts({ cv, go }) {
+  if (!cv.mus.length && !cv.mov.length && !cv.art.length) return null;
+  return (
+    <div className="cv-p-sec">
+      <div className="cv-p-lbl">What converts</div>
+      <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 12 }}>of the works you've met, the share that moved you — loved (floored or marked) out of met, for the museums and movements where you've met 15 or more and the artists where you've met 8 or more; the bar runs from none to all</div>
+      <div className="cv-p-rates">
+        <div><PRateList title="Museums" rows={cv.mus} onPick={(r) => go("museum", r.k)} /></div>
+        <div>
+          <PRateList title="Movements" rows={cv.mov} onPick={(r) => go("wall", movSlug(r.k))} />
+          <PRateList title="Often met, seldom loved" rows={cv.movLow} low onPick={(r) => go("wall", movSlug(r.k))} />
+        </div>
+        <div>
+          <PRateList title="Artists" rows={cv.art} onPick={(r) => go("artist", r.k)} />
+          <PRateList title="Often met, seldom loved" rows={cv.artLow} low onPick={(r) => go("artist", r.k)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// C. HOW OLD THEY WERE — five-year bins; the pale shape is everything met from that age, the terracotta
+// inside it the works that moved you, on the same scale
+function PortraitAges({ ag, go }) {
+  if (!ag || !ag.loved) return null;
+  const span = ag.hi - ag.lo, X = (a) => ((a - ag.lo) / span * 100) + "%";
+  const xt = []; for (let a = Math.ceil(ag.lo / 10) * 10; a <= ag.hi; a += 10) xt.push(a);
+  const medTxt = String(ag.med);
+  const nm = (w) => w.artist.replace(/\s*\(.*\)$/, "");
+  return (
+    <div className="cv-p-sec">
+      <div className="cv-p-lbl">How old they were</div>
+      <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 10 }}>the artist's age when each work was made, from the {ag.both} works you've met that carry both the work's year and the artist's birth year ({ag.kept} of them at an age from 12 to 100) — the pale shape is everything you've met from that age, the terracotta inside it what moved you</div>
+      <p className="cv-p-prose cv-p-lead">
+        The works that moved you were made at a median age of <b>{medTxt}</b> — the youngest,
+        {" "}<PWorkLink w={ag.young.w} go={go} /> by {nm(ag.young.w)}, at <b>{ag.young.age}</b>; the oldest,
+        {" "}<PWorkLink w={ag.old.w} go={go} /> by {nm(ag.old.w)}, at <b>{ag.old.age}</b>.
+      </p>
+      <div className="cv-p-age">
+        <div className="cv-p-agey">{ag.ticks.map(v => <span key={v} style={{ bottom: (v / ag.max * 100) + "%" }}>{v}</span>)}</div>
+        <div className="cv-p-ageplot">
+          {ag.ticks.map(v => <i key={v} className="cv-p-agegrid" style={{ bottom: (v / ag.max * 100) + "%" }} />)}
+          {ag.bins.map(b => (
+            <div className="cv-p-agebin" key={b.a} data-age={b.a} data-n={b.n} data-l={b.l} style={{ left: X(b.a), width: (5 / span * 100) + "%" }}>
+              <span className="cv-p-agebar-all" style={{ height: (b.n / ag.max * 100) + "%" }} />
+              <span className="cv-p-agebar" style={{ height: (b.l / ag.max * 100) + "%" }} />
+            </div>
+          ))}
+          <div className="cv-p-agemed" style={{ left: X(ag.med + 0.5) }}><span>median {medTxt}</span></div>
+        </div>
+        <div className="cv-p-agex">{xt.map(a => <span key={a} style={{ left: X(a) }}>{a}</span>)}</div>
+      </div>
+      <div className="cv-p-note"><i className="cv-p-key" /> moved you · <i className="cv-p-key cv-p-key-pale" /> everything you've met · the scale on the left counts works; the ages along the bottom are the artist's</div>
+    </div>
+  );
+}
+
+// D. LIFELINES — birth to death on one shared axis, sorted by birth, a mark at every loved work met.
+// On a phone the chart scrolls inside its own box (as the century row does) and opens on the stretch
+// with the most marks.
+function PortraitLifelines({ life, go }) {
+  const boxRef = useRef(null);
+  useEffect(() => {
+    const e = boxRef.current; if (!e || e.scrollWidth <= e.clientWidth + 1) return;
+    const W = e.scrollWidth, cw = e.clientWidth;
+    const xs = []; for (const r of life.rows) for (const y of r.marks) xs.push(life.x(y) / 100 * W);
+    xs.sort((a, b) => a - b);
+    let best = 0, bestN = -1, j = 0;
+    // the window keeps clear of the faded 22px edges
+    for (let i = 0; i < xs.length; i++) { while (j < xs.length && xs[j] <= xs[i] + cw - 44) j++; if (j - i > bestN) { bestN = j - i; best = xs[i]; } }
+    e.scrollLeft = Math.max(0, Math.min(W - cw, best - 22));
+  }, []);
+  if (!life.rows.length) return null;
+  const X = life.x;
+  return (
+    <div className="cv-p-sec">
+      <div className="cv-p-lbl">Lifelines</div>
+      <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 10 }}>the lives of the {life.rows.length} artists whose works have moved you most (the same love points as above), birth to death on one line of years, oldest first — a mark for every work of theirs you've met and love, at the year it was made; read straight down to see who was alive together{life.breaks.length > 0 && <> (the years none of them lived, {life.breaks.map(b => b.from + "–" + b.to).join(", ")}, are cut out at the //)</>}</div>
+      <div className="cv-p-life" ref={boxRef}>
+        <div className="cv-p-life-in">
+          {life.ticks.map(y => <i key={y} className="cv-p-lifegrid" style={{ left: X(y) + "%" }} />)}
+          {life.rows.map(r => {
+            const l = X(r.born), w = X(r.end) - l, right = l > 78;
+            return (
+              <button type="button" className="cv-p-liferow" key={r.id} data-born={r.born} data-end={r.end} onClick={() => go("artist", r.id)}>
+                <span className="cv-p-lifename" style={right ? { right: (100 - X(r.end)) + "%" } : { left: l + "%" }}>
+                  <b>{r.name}</b> {r.born}–{r.died !== null ? r.died : r.living ? "" : "?"} · {r.marks.length} loved
+                </span>
+                <span className={"cv-p-lifebar" + (r.living ? " cv-p-lifebar-open" : "")} style={{ left: l + "%", width: w + "%" }} />
+                {r.marks.map((y, k) => <span key={k} className="cv-p-lifemark" style={{ left: X(y + 0.5) + "%" }} />)}
+              </button>
+            );
+          })}
+          {life.breaks.map(b => <i key={b.from} className="cv-p-lifebreak" style={{ left: b.x + "%" }} />)}
+          <div className="cv-p-lifeaxis">
+            {life.ticks.map(y => <span key={y} style={{ left: X(y) + "%" }}>{y}</span>)}
+            {life.breaks.map(b => <span key={"b" + b.from} className="cv-p-lifebreak-lbl" style={{ left: b.x + "%" }}>//</span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// A. THE WEATHER OF YOUR TASTE — share of what you've seen against share of what you love, per condition
+function PortraitWeather({ wx }) {
+  if (!wx.rows.length) return null;
+  const side = (r) => <><b>{r.seen}%</b> of what you've seen and <b>{r.love}%</b> of what you love</>;
+  let lead;
+  if (wx.pull || wx.push) {
+    lead = <>
+      {wx.pull && <>{pCap(wx.pull.term)} is {side(wx.pull)}</>}
+      {wx.pull && wx.push && "; "}
+      {wx.push && <>{wx.pull ? wx.push.term : pCap(wx.push.term)} is {side(wx.push)}</>}
+      {!wx.push && <>; nothing pulls the other way by 3 points or more</>}
+      {!wx.pull && <>; nothing pulls toward love by 3 points or more</>}.
+    </>;
+  } else if (wx.nearest) {
+    lead = <>No condition here pulls your love toward it or away from it by 3 points or more. The furthest apart is {wx.nearest.term}, {side(wx.nearest)} — {wx.baseL} of these {wx.base} works are ones you love, so the two shares can hardly part.</>;
+  }
+  const W = (v) => (v / wx.max * 100) + "%";
+  return (
+    <div className="cv-p-sec">
+      <div className="cv-p-lbl">The weather of your taste</div>
+      <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 10 }}>the seasons, hours, weather and water the tours name, in the {wx.base} works you've met that have one ({wx.baseL} of them loved); a condition shows once it is in {wx.min} or more of them, ordered by how much more you love it than you meet it</div>
+      <p className="cv-p-prose cv-p-lead">{lead}</p>
+      <div className="cv-p-wx">
+        {P_WX_KINDS.map(([k, label]) => {
+          const rows = wx.rows.filter(r => r.kind === k); if (!rows.length) return null;
+          return (
+            <div className="cv-p-wxkind" key={k}>
+              <div className="cv-p-lbl cv-p-sublbl">{label}</div>
+              {rows.map(r => (
+                <div className="cv-p-wxrow" key={r.term} data-term={r.kind + ":" + r.term}>
+                  <span className="cv-p-wxlbl">{r.term}</span>
+                  <span className="cv-p-wxpair">
+                    <span className="cv-p-wxline"><span className="cv-p-wxtrack"><i className="cv-p-wxseen" style={{ width: W(r.seen) }} /></span><span className="cv-p-wxn">{r.seen}%</span></span>
+                    <span className="cv-p-wxline"><span className="cv-p-wxtrack"><i className="cv-p-wxlove" style={{ width: W(r.love) }} /></span><span className="cv-p-wxn cv-p-wxn-love">{r.love}%</span></span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <div className="cv-p-note"><i className="cv-p-key cv-p-key-grey" /> of what you've seen · <i className="cv-p-key" /> of what you love — each bar's share is printed beside it</div>
+    </div>
+  );
+}
+
 function Portrait({ go }) {
   const PAL = window.CANVAS_PALETTE || {};
   const data = useMemo(() => {
@@ -6630,8 +7059,10 @@ function Portrait({ go }) {
       artists, found, calling, movements, movChase, movChaseOnly, centuries, swatches, chaseSwatches, families, motifs, motifsChase,
       breadth: { artists: Object.keys(perArtist).length, singles, deepId: deepEntry ? deepEntry[0] : null, deepN: deepEntry ? deepEntry[1] : 0, deepName: deepWork ? deepWork.artist.replace(/\s*\(.*\)$/, "") : "" },
       topMovement: movements[0], favArtist: artists[0],
+      metW: met, chaseW: chase,   // for portraitMore (the 2026-12-16 modules)
     };
   }, []);
+  const more = useMemo(() => portraitMore(data), [data]);
 
   const cy = (c) => c >= 1 ? c + (["th", "st", "nd", "rd"][((c % 100 - c % 10 !== 10) && c % 10 < 4) ? c % 10 : 0] || "th") : "";
   // A column is labelled by the years it holds (Portrait audit 2026-12-16, 1): century c runs
@@ -6660,23 +7091,8 @@ function Portrait({ go }) {
         {data.topMovement && <> Your eye lives in <b onClick={() => go("wall", movSlug(data.topMovement[0]))} style={{ cursor: "pointer", color: "var(--accent)" }}>{data.topMovement[0]}</b> — it accounts for more of what you love than any other movement, by far.</>}
       </p>
 
-      <div className="cv-p-sec">
-        <div className="cv-p-lbl">The palette of your taste</div>
-        <div className="cv-p-spectrum">{data.swatches.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
-        {data.chaseSwatches.length > 0 && (
-          <>
-            <div className="cv-p-lbl cv-p-lbl-chase cv-p-sublbl">Still chasing</div>
-            <div className="cv-p-spectrum cv-p-spectrum-chase">{data.chaseSwatches.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
-          </>
-        )}
-        <div className="cv-p-note">
-          the dominant colour of every work you've met, {data.swatches.length} of them, sorted across the spectrum —
-          {" "}mostly <b>{data.families[0] && data.families[0][0]}</b> and <b>{data.families[1] && data.families[1][0]}</b>
-          {data.families[2] && <>, a seam of <b>{data.families[2][0]}</b></>}
-          {" "}({data.families.slice(0, 3).map(([, n]) => n).join(" / ")} works)
-          {data.chaseSwatches.length > 0 && <>; beneath it, the {data.chaseSwatches.length} you're still chasing</>}
-        </div>
-      </div>
+      {/* the palette, switchable by century (2026-12-16) — PortraitPalette above */}
+      <PortraitPalette pal={more.pal} centLbl={centLbl} />
 
       <div className="cv-p-cols">
         <div className="cv-p-sec">
@@ -6729,8 +7145,17 @@ function Portrait({ go }) {
         </div>
       </div>
 
+      {/* 2026-12-16 modules, in the page's order: what converts carries the movements on to museums and
+          artists, how old they were follows the centuries (time again), lifelines follow the artists
+          they draw, and the weather sits before the motifs it shares the tours' terms with (the
+          motifs stay last, by the owner's call below) */}
+      <PortraitConverts cv={more.cv} go={go} />
+      <PortraitAges ag={more.ag} go={go} />
+
       {/* "Where love struck hardest" was tried here and cut (Fuad 2026-08-22) — the hit-rate
-          framing didn't earn its place. Motifs moved to the page's END, also his call. */}
+          framing didn't earn its place. Motifs moved to the page's END, also his call. A rate
+          came back on 2026-12-16 as "What converts" above, picked by him from a list: it differs
+          by saying "N of M" on every row and by a floor on M, so one loved work of one cannot lead. */}
       {/* "Breadth and depth" DISABLED "for now" (Fuad 2026-08-22) — kept in place rather than
           deleted because the framing may return; the data.breadth computation still runs. */}
       {false && (
@@ -6773,6 +7198,8 @@ function Portrait({ go }) {
           )}
         </div>
       )}
+      <PortraitLifelines life={more.life} go={go} />
+      <PortraitWeather wx={more.wx} />
       {data.motifs.length > 0 && (
         <div className="cv-p-sec">
           <div className="cv-p-lbl">What you keep looking at</div>

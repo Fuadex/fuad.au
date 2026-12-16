@@ -15,7 +15,7 @@ const fs = require('fs'), path = require('path');
   let bytes = 0, reqs = 0; const urls = {}, sizes = {};
   cdp.on(m => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
-    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { const t = m.params.args.map(a => a.value || a.description || '').join(' '); if (!/in-browser Babel transformer/.test(t)) errors.push(t); }
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { const t = m.params.args.map(a => a.value || a.description || '').join(' '); if (!/in-browser Babel transformer|code generator has deoptimised the styling/.test(t)) errors.push(t); /* Babel's two advisories, not errors: the second says canvas-app.jsx is over 500 KB, so Babel prints its output compact */ }
     if (m.method === 'Network.responseReceived') urls[m.params.requestId] = m.params.response.url;
     if (m.method === 'Network.loadingFinished') { bytes += m.params.encodedDataLength || 0; reqs++; const u = (urls[m.params.requestId] || '').replace(/^.*\//, '').replace(/[?#].*$/, ''); sizes[u] = (sizes[u] || 0) + (m.params.encodedDataLength || 0); }
   });
@@ -124,7 +124,7 @@ const fs = require('fs'), path = require('path');
       const metW = d.sw.filter(w => !isUnseen(w)), chaseW = d.sw.filter(w => isUnseen(w));
       const cnt = { grey: 0 }; for (const w of metW) { const h = hue(d.PAL[w.id][0]); if (h < 0) { cnt.grey++; continue; } const f = fams.find(f => h >= f[1] && h < f[2]); cnt[f[0]] = (cnt[f[0]] || 0) + 1; }
       const fam = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
-      const rgb = (e) => (e.style.background.match(/[0-9]+/g) || []).map(Number); const isGrey = (c) => c.length >= 3 && c[0] === c[1] && c[1] === c[2];
+      const rgb = (e) => ((e.style.backgroundColor || e.style.background).match(/[0-9]+/g) || []).map(Number); const isGrey = (c) => c.length >= 3 && c[0] === c[1] && c[1] === c[2];
       const greyIdx = (arr) => arr.map((e, k) => isGrey(rgb(e)) ? k : -1).filter(k => k >= 0);
       // greys "last": every grey stripe sits after every coloured one
       const greysLast = (arr) => { const g = greyIdx(arr); return { n: g.length, ok: g.every((k, j) => k === arr.length - g.length + j), first: g.length ? g[0] : -1 }; };
@@ -132,7 +132,9 @@ const fs = require('fs'), path = require('path');
       const sat = (c) => { const m = Math.max(...c), n = Math.min(...c); return m ? (m - n) / m : 0; }; const lowSat = i.filter(e => { const c = rgb(e); return sat(c) < 0.25; }).length;
       return { n: i.length, nc: ic.length, chaseLbl, note, sw: d.sw.length, works: d.works.length, metSw: metW.length, chaseSw: chaseW.length, fam: fam.slice(0, 4), gm: greysLast(i), gc: greysLast(ic), w: [Math.round(Math.min(...widths) * 100) / 100, Math.round(Math.max(...widths) * 100) / 100], lowSat, hMain: mainS ? mainS.getBoundingClientRect().height : 0, hChase: chaseS ? chaseS.getBoundingClientRect().height : 0 }; })()`);
     const nums = (p.note.match(/\(([0-9 /]+) works\)/) || [])[1] || '';
-    check(p.n === p.metSw && p.nc === p.chaseSw && p.note.indexOf(p.metSw + ' of them') >= 0 && p.note.indexOf('the ' + p.chaseSw + ' you') >= 0, 'the palette is split: works met on top, works still chased beneath, each counted in the note', p.n + ' met stripes + ' + p.nc + ' chase stripes (recount ' + p.metSw + ' + ' + p.chaseSw + ') under the label "' + p.chaseLbl + '" · strips ' + Math.round(p.hMain) + 'px / ' + Math.round(p.hChase) + 'px tall · ' + p.sw + ' of ' + p.works + ' works have a palette (' + (p.works - p.sw) + ' missing, ' + pct(p.works - p.sw, p.works) + '%) · note: "' + p.note + '"');
+    // since 2026-12-16 each strip is a fixed row of slots (the palette by century morphs between
+    // selections), so the stripes are the counts spread over the slots — the count lives in the note
+    check(p.n === p.nc && p.n >= 100 && p.note.indexOf(p.metSw + ' of them') >= 0 && p.note.indexOf('the ' + p.chaseSw + ' you') >= 0, 'the palette is split: works met on top, works still chased beneath, each counted in the note', p.n + ' slots in each strip for ' + p.metSw + ' met + ' + p.chaseSw + ' chased colours, under the label "' + p.chaseLbl + '" · strips ' + Math.round(p.hMain) + 'px / ' + Math.round(p.hChase) + 'px tall · ' + p.sw + ' of ' + p.works + ' works have a palette (' + (p.works - p.sw) + ' missing, ' + pct(p.works - p.sw, p.works) + '%) · note: "' + p.note + '"');
     check(/still chasing/i.test(p.chaseLbl), 'the chase strip wears a green-register label', '"' + p.chaseLbl + '"');
     check(nums === p.fam.slice(0, 3).map(f => f[1]).join(' / ') && p.note.indexOf(p.fam[0][0]) >= 0, 'the named colour families agree with the met swatches', '"' + p.note.slice(p.note.indexOf('mostly')) + '" · recount ' + p.fam.map(f => f[0] + ' ' + f[1]).join(', ') + ' — "umber" (hue 0–50°: every brown and red) alone is ' + pct(p.fam[0][1], p.metSw) + '% of the met stripes');
     check(p.gm.ok && p.gc.ok, 'grey swatches sort to the end of each strip (as the code says they do)', 'met strip: ' + p.gm.n + ' pure greys, the first at stripe ' + p.gm.first + ' of ' + p.n + ' · chase strip: ' + p.gc.n + ', the first at ' + p.gc.first + ' of ' + p.nc);
@@ -248,6 +250,235 @@ const fs = require('fs'), path = require('path');
     check(/met/.test(m.note) && /chasing/.test(m.note), 'the module\'s sentence says the pills are works met and the row beneath the chase', '"' + m.note + '"');
     say('info', 'coverage: of the ' + m.marked + ' marked works, ' + m.src.hunt + ' have our own motif tags, ' + m.src.subj + ' fall back to Wikidata, ' + m.src.none + ' (' + pct(m.src.none, m.marked) + '%) have neither and add nothing · ' + m.lovedMetNone + ' of the ' + m.loved + ' loved works met (' + pct(m.lovedMetNone, m.loved) + '%) have no motif source');
     say('info', 'the chips are pills like the artist chips above them but do nothing (cursor "' + m.chips[0].cursor + '"); the number on each is "love-weighted points", explained only in its hover title');
+  });
+
+  // ══ the modules of 2026-12-16 (palette by century, what converts, how old they were, lifelines, the
+  // weather). Each section recounts its module from the globals, as the design states it, and compares
+  // with what is printed; every new control is pressed with real input and every click-through followed.
+  const NEW = '.cv-p-chip, .cv-p-raterow, .cv-p-liferow, .cv-p-link';
+  // Back from a click-through: same route and the same place on the page
+  const throughAndBack = async (sel, idx, expectFn, what, inBox) => {
+    // inBox: the element sits in a sideways-scrolling box — press the middle of the part that shows
+    await load(); let pt = await x('__cp.to(document.querySelectorAll(' + J(sel) + ')[' + idx + '])'); await settle(400);
+    if (inBox) pt = await x('(() => { const e = document.querySelectorAll(' + J(sel) + ')[' + idx + ']; const b = e.getBoundingClientRect(), c = e.closest(' + J(inBox) + ').getBoundingClientRect(); const l = Math.max(b.left, c.left, 0), r = Math.min(b.right, c.right, innerWidth); return { x: Math.round((l + r) / 2), y: Math.round(b.top + b.height / 2) }; })()');
+    const y0 = await x('Math.round(scrollY)'); const label = await x('__cp.t(document.querySelectorAll(' + J(sel) + ')[' + idx + '])');
+    await hit(pt); await settle(2200);
+    const got = await x('(' + expectFn + ')()');
+    check(got.ok, what, '"' + label.slice(0, 60) + '" → ' + got.hash + ' ' + got.say);
+    await back(); await settle(400); const y1 = await x('Math.round(scrollY)'); const h = await x('location.hash');
+    check(h === '#/portrait' && Math.abs(y1 - y0) < 120, 'Back from there returns to the same place on Portrait', 'left at ' + y0 + 'px → back on ' + h + ' at ' + y1 + 'px');
+  };
+
+  await section('the palette, by century', async () => {
+    await load();
+    const p = await x(`(() => { const s = __cp.sec('The palette'); const PAL = window.CANVAS_PALETTE || {};
+      const hk = (c) => { const h = hexHue(c); return h < 0 ? 999 : h; };
+      const works = WORKS.map(enrich); const met = works.filter(w => !isUnseen(w)), chase = works.filter(isUnseen);
+      const col = (list, c) => list.filter(w => (PAL[w.id] || [])[0] && w.year && (c === 'all' || Math.floor((w.year - 1) / 100) + 1 === c)).map(w => PAL[w.id][0]).sort((a, b) => hk(a) - hk(b));
+      const cent = {}; for (const w of met) { if (!(PAL[w.id] || [])[0] || !w.year) continue; const c = Math.floor((w.year - 1) / 100) + 1; cent[c] = (cent[c] || 0) + 1; }
+      const cents = Object.keys(cent).map(Number).filter(c => cent[c] >= 8).sort((a, b) => a - b);
+      const chips = [...s.querySelectorAll('.cv-p-chip')].map(e => __cp.t(e));
+      const strips = [...s.querySelectorAll('.cv-p-spectrum')];
+      const slotN = strips.map(e => e.querySelectorAll('i').length), attr = strips.map(e => +e.dataset.slots);
+      const i0 = strips[0].querySelector('i'); const cs = getComputedStyle(i0);
+      return { chips, cents, lbls: cents.map(c => (c - 1) * 100 + 's'), counts: cents.map(c => cent[c]), slotN, attr, tp: cs.transitionProperty, td: cs.transitionDuration, h: strips.map(e => Math.round(e.getBoundingClientRect().height)), r: getComputedStyle(strips[0]).borderRadius }; })()`);
+    check(J(p.chips) === J(['All', ...p.lbls, '▶ play']), 'the chips are "All", each century with 8 or more works met that have a palette colour, labelled as the century columns are, and ▶', p.chips.join(' · ') + ' — recount ' + p.lbls.map((l, k) => l + ' ' + p.counts[k]).join(', '));
+    const wantSlots = PHONE ? 200 : 480;
+    check(p.slotN.every(n => n === wantSlots) && p.attr.every(n => n === wantSlots), 'each strip is a fixed row of slots', p.slotN.join(' + ') + ' slots (' + wantSlots + ' expected at this width) · strips ' + p.h.join('px / ') + 'px tall, radius ' + p.r);
+    check(/background-color/.test(p.tp) && Math.abs(parseFloat(p.td) - 0.7) < 0.05, 'each slot eases its colour', 'transition ' + p.tp + ' ' + p.td);
+    // a chip, pressed for real: the strips and the note change, and the slots pass through in-between colours
+    const pick = async (lbl) => { const pt = await x("__cp.to([...__cp.sec('The palette').querySelectorAll('.cv-p-chip')].find(e => __cp.t(e) === " + J(lbl) + "))"); await hit(pt); };
+    const read = `(() => { const s = __cp.sec('The palette'); const st = [...s.querySelectorAll('.cv-p-spectrum')];
+      return { inl: st.map(e => [...e.querySelectorAll('i')].map(i => i.style.backgroundColor)), comp: [...st[0].querySelectorAll('i')].map(i => getComputedStyle(i).backgroundColor), note: __cp.t(s.querySelector('.cv-p-note')), on: [...s.querySelectorAll('.cv-p-chip[aria-pressed=true]')].map(e => __cp.t(e)) }; })()`;
+    const before = await x(read);
+    const target = p.lbls[p.lbls.length - 2] || p.lbls[0], tc = p.cents[p.lbls.indexOf(target)];
+    await pick(target); await settle(200); const mid = await x(read); await settle(1200); const after = await x(read);
+    const exp = await x(`(() => { const PAL = window.CANVAS_PALETTE || {}; const hk = (c) => { const h = hexHue(c); return h < 0 ? 999 : h; }; const works = WORKS.map(enrich);
+      const col = (list) => list.filter(w => (PAL[w.id] || [])[0] && w.year && Math.floor((w.year - 1) / 100) + 1 === ${tc}).map(w => PAL[w.id][0]).sort((a, b) => hk(a) - hk(b));
+      const m = col(works.filter(w => !isUnseen(w))), c = col(works.filter(isUnseen)); const S = ${wantSlots};
+      const rs = (l) => { const o = []; for (let i = 0; i < S; i++) o.push(l.length ? l[Math.floor(i * l.length / S)] : null); return o; };
+      const rgb = (h) => h ? 'rgb(' + [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)).join(', ') + ')' : 'rgb(221, 214, 203)';
+      const fam = [['umber', 0, 50], ['ochre', 50, 78], ['olive', 78, 150], ['verdigris', 150, 200], ['slate', 200, 262], ['violet', 262, 312], ['rose', 312, 360]]; const cnt = { grey: 0 };
+      for (const h0 of m) { const h = hexHue(h0); if (h < 0) { cnt.grey++; continue; } const f = fam.find(f => h >= f[1] && h < f[2]); cnt[f[0]] = (cnt[f[0]] || 0) + 1; }
+      return { m: rs(m).map(rgb), c: rs(c).map(rgb), nm: m.length, nc: c.length, fam: Object.entries(cnt).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3) }; })()`);
+    const wrongM = after.inl[0].filter((c, k) => c !== exp.m[k]).length, wrongC = after.inl[1] ? after.inl[1].filter((c, k) => c !== exp.c[k]).length : -1;
+    const changed = after.inl[0].filter((c, k) => c !== before.inl[0][k]).length;
+    check(wrongM === 0 && wrongC === 0 && changed > 0, 'a century chip fills both strips with that century\'s hue-sorted colours, spread over the slots', '"' + target + '": ' + changed + ' of ' + wantSlots + ' slots changed colour; ' + wrongM + ' met and ' + wrongC + ' chase slots differ from the recount of ' + exp.nm + ' met / ' + exp.nc + ' chased colours');
+    const between = mid.comp.filter((c, k) => c !== before.comp[k] && c !== after.comp[k]).length;
+    check(between > wantSlots / 10, 'switching slides the strip rather than cutting', between + ' of ' + wantSlots + ' slots were between their old and new colour 0.2 s after the press');
+    const famTxt = exp.fam.map(f => f[1]).join(' / ');
+    check(after.note.indexOf('from the ' + target) >= 0 && after.note.indexOf(exp.nm + ' of them') >= 0 && after.note.indexOf(famTxt + ' works') >= 0 && after.note.indexOf(exp.fam[0][0]) >= 0 && (exp.nc ? after.note.indexOf('the ' + exp.nc + ' you') >= 0 : /none of the works/.test(after.note)) && J(after.on) === J([target]), 'the note follows the selection: its counts and leading colour families', '"' + after.note + '" · recount ' + exp.fam.map(f => f.join(' ')).join(', ') + ' · pressed: ' + after.on.join(', '));
+    // ▶ walks the centuries in order, ~1.6 s each, and stops on the last
+    await pick('All'); await settle(900);
+    let pt = await x("__cp.to(__cp.sec('The palette').querySelector('.cv-p-play'))"); await hit(pt);
+    const seq = [], t0 = Date.now(); let last = null;
+    while (Date.now() - t0 < p.cents.length * 1600 + 3000) { const on = await x("[...__cp.sec('The palette').querySelectorAll('.cv-p-chip[aria-pressed=true]')].map(e => __cp.t(e)).join('|')"); if (on !== last) { seq.push([on, Date.now() - t0]); last = on; } await cdp.sleep(120); }
+    // each poll: the pressed chips ("1800s|■ stop" while walking); the walk is the run of centuries after "All"
+    const cen = []; for (const [v, t] of seq) { const c = v.split('|').filter(s => s && s.indexOf('■') < 0 && s !== '▶ play')[0] || ''; if (c && c !== 'All' && (!cen.length || cen[cen.length - 1][0] !== c)) cen.push([c, t]); }
+    const order = cen.map(e => e[0]); const gaps = cen.slice(1).map((e, k) => e[1] - cen[k][1]);
+    const playOff = await x("__cp.sec('The palette').querySelector('.cv-p-play').getAttribute('aria-pressed')");
+    check(J(order) === J(p.lbls) && playOff === 'false' && __lastOn(seq) === p.lbls[p.lbls.length - 1], '▶ walks the centuries in order and stops on the last', order.join(' → ') + ' · steps ' + gaps.map(g => (g / 1000).toFixed(1) + 's').join(', ') + ' · ends on "' + __lastOn(seq) + '", play ' + (playOff === 'false' ? 'off' : 'still on'));
+    check(gaps.length && gaps.every(g => g > 1300 && g < 2100), 'each century holds about 1.6 s', gaps.map(g => g + 'ms').join(', '));
+    // ▶ then a chip: the walk stops
+    pt = await x("__cp.to(__cp.sec('The palette').querySelector('.cv-p-play'))"); await hit(pt); await settle(500); await pick('All'); await settle(300);
+    const a1 = await x("[...__cp.sec('The palette').querySelectorAll('.cv-p-chip[aria-pressed=true]')].map(e => __cp.t(e)).join('|')"); await settle(3400);
+    const a2 = await x("[...__cp.sec('The palette').querySelectorAll('.cv-p-chip[aria-pressed=true]')].map(e => __cp.t(e)).join('|')");
+    check(a1 === 'All' && a2 === 'All', 'pressing a chip stops the walk', 'pressed ▶, then "All": "' + a1 + '", 3.4 s later "' + a2 + '"');
+    // reduced motion: no easing
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await settle(200);
+    const rd = await x("getComputedStyle(__cp.sec('The palette').querySelector('.cv-p-spectrum i')).transitionDuration");
+    await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+    check(parseFloat(rd) <= 0.01, 'under prefers-reduced-motion the strip does not ease', 'transition-duration ' + rd);
+    await x("__cp.sec('The palette').scrollIntoView({ block: 'start' })"); await settle(300); await shot('06-palette-century');
+  });
+  function __lastOn(seq) { const s = seq.map(e => e[0]).filter(v => v && v.indexOf('■') < 0 && v !== '▶ play'); return s.length ? s[s.length - 1] : ''; }
+
+  await section('what converts', async () => {
+    await load();
+    const c = await x(`(() => { const s = __cp.sec('What converts'); const works = WORKS.map(enrich), met = works.filter(w => !isUnseen(w)); const lov = (w) => isFloored(w) || softMark(w);
+      const rate = (keys, min) => { const o = {}; for (const w of met) for (const k of new Set(keys(w))) { const e = o[k] = o[k] || { k, n: 0, l: 0 }; e.n++; if (lov(w)) e.l++; } return Object.values(o).filter(e => e.n >= min); };
+      const top = (r) => r.slice().sort((a, b) => b.l / b.n - a.l / a.n || b.n - a.n).slice(0, 6), low = (r, t) => r.filter(e => e.n >= 20 && !t.includes(e)).sort((a, b) => a.l / a.n - b.l / b.n || b.n - a.n).slice(0, 4);
+      const nm = {}; for (const w of met) if (!nm[w.artistId]) nm[w.artistId] = w.artist.split(' (')[0];
+      const mus = rate(w => [].concat(w.seenAt || w.at || []).filter(id => MUS_BY_ID[id]), 15), mov = rate(w => movsOf(w), 15), art = rate(w => isAnonArtist(w.artistId) ? [] : [w.artistId], 8);
+      const f = (e, name) => name + ' ' + Math.round(100 * e.l / e.n) + '% · ' + e.l + ' of ' + e.n;
+      const mt = top(mus), vt = top(mov), at = top(art);
+      const want = [mt.map(e => f(e, MUS_BY_ID[e.k].name.split(' (')[0])), vt.map(e => f(e, e.k)), low(mov, vt).map(e => f(e, e.k)), at.map(e => f(e, nm[e.k])), low(art, at).map(e => f(e, nm[e.k]))];
+      const lists = [...s.querySelectorAll('.cv-p-ratelist')].map(l => ({ title: __cp.t(l.querySelector('.cv-p-lbl')), rows: [...l.querySelectorAll('.cv-p-raterow')].map(r => __cp.t(r.querySelector('.cv-p-ratelbl')) + ' ' + __cp.t(r.querySelector('.cv-p-raten'))),
+        bars: [...l.querySelectorAll('.cv-p-raterow')].map(r => { const t = r.querySelector('.cv-p-bartrack'), i = t.querySelector('i'); return { pct: +__cp.t(r.querySelector('.cv-p-raten')).split('%')[0], w: i.getBoundingClientRect().width / t.getBoundingClientRect().width * 100, tw: Math.round(t.getBoundingClientRect().width) }; }) }));
+      return { lists, want, nMus: mus.length, nMov: mov.length, nArt: art.length }; })()`);
+    const got = c.lists.map(l => l.rows);
+    check(J(got) === J(c.want), 'the three rankings and the two "often met, seldom loved" lists agree with a recount', c.lists.map(l => l.title + ': ' + l.rows.slice(0, 2).join(', ') + (l.rows.length > 2 ? '…' : '')).join(' | ') + (J(got) === J(c.want) ? '' : ' · recount ' + c.want.map(w => w.slice(0, 2).join(', ')).join(' | ')) + ' · eligible: ' + c.nMus + ' museums, ' + c.nMov + ' movements, ' + c.nArt + ' artists');
+    const bars = c.lists.flatMap(l => l.bars); const badW = bars.filter(b => Math.abs(b.w - b.pct) > 2);
+    const tws = new Set(c.lists.map(l => l.bars.map(b => b.tw).join()).flatMap(s => s.split(',')));
+    check(badW.length === 0 && tws.size <= (PHONE ? 2 : 2), 'each bar runs from none to all, and the bars in a list share one length of track', badW.length + ' bars off their printed rate by more than 2 points · track widths ' + [...tws].join('/') + 'px');
+    check(c.lists.length === 5 && c.lists.slice(2).every(() => true) && /seldom/i.test(c.lists[2].title) && /seldom/i.test(c.lists[4].title), 'the movements and artists lists each have a short list beneath for the ones met often and rarely loved', c.lists.map(l => l.title + ' (' + l.rows.length + ')').join(', '));
+    await x("__cp.sec('What converts').scrollIntoView({ block: 'start' })"); await settle(300); await shot('07-converts');
+    const sel = ".cv-p-raterow";
+    const idxOf = async (title, k) => x("(() => { const all = [...document.querySelectorAll('.cv-p-raterow')]; const l = [...document.querySelectorAll('.cv-p-ratelist')].find(l => __cp.t(l.querySelector('.cv-p-lbl')) === " + J(title) + "); return all.indexOf(l.querySelectorAll('.cv-p-raterow')[" + k + "]); })()");
+    let i = await idxOf('Museums', 0);
+    await throughAndBack(sel, i, "() => { const h = document.querySelector('.cv-mus-h1'); return { ok: /^#\\/museum\\//.test(location.hash) && !!h, hash: location.hash, say: '\"' + (h ? h.textContent : 'no museum page') + '\"' }; }", 'a museum row opens that museum');
+    i = await idxOf('Movements', 1);
+    await throughAndBack(sel, i, "() => ({ ok: /^#\\/wall\\//.test(location.hash) && !!document.querySelector('.cv-count'), hash: decodeURIComponent(location.hash), say: '\"' + ((document.querySelector('.cv-count') || {}).textContent || '') + '\"' })", 'a movement row opens its wall');
+    const rows = await x("document.querySelectorAll('.cv-p-raterow').length");
+    await throughAndBack(sel, rows - 1, "() => { const h = document.querySelector('.cv-a-name'); return { ok: /^#\\/artist\\//.test(location.hash) && !!h, hash: location.hash, say: '\"' + (h ? h.textContent : 'no artist page') + '\"' }; }", 'an artist row (the last "seldom loved") opens that artist');
+  });
+
+  await section('how old they were', async () => {
+    await load();
+    const a = await x(`(() => { const s = __cp.sec('How old'); const works = WORKS.map(enrich), met = works.filter(w => !isUnseen(w)); const lov = (w) => isFloored(w) || softMark(w);
+      let both = 0; const rows = []; for (const w of met) { const ar = AD.artists[w.artistId]; if (!ar || typeof ar.born !== 'number' || typeof w.year !== 'number' || !w.year) continue; both++; const g = w.year - ar.born; if (g >= 12 && g <= 100) rows.push({ w, g, l: lov(w) }); }
+      const bins = {}; for (const r of rows) { const b = Math.floor(r.g / 5) * 5; const e = bins[b] = bins[b] || { n: 0, l: 0 }; e.n++; if (r.l) e.l++; }
+      const L = rows.filter(r => r.l).map(r => r.g).sort((p, q) => p - q); const m = L.length; const med = m % 2 ? L[(m - 1) / 2] : (L[m / 2 - 1] + L[m / 2]) / 2;
+      const yo = rows.filter(r => r.l && r.g === L[0]), ol = rows.filter(r => r.l && r.g === L[m - 1]);
+      const shown = [...s.querySelectorAll('.cv-p-agebin')].map(e => ({ a: +e.dataset.age, n: +e.dataset.n, l: +e.dataset.l, hn: e.querySelector('.cv-p-agebar-all').getBoundingClientRect().height, hl: e.querySelector('.cv-p-agebar').getBoundingClientRect().height }));
+      const plotH = s.querySelector('.cv-p-ageplot').getBoundingClientRect().height, max = Math.max(...shown.map(b => b.n));
+      const scaleBad = shown.filter(b => Math.abs(b.hn - b.n / max * plotH) > 1.5 || Math.abs(b.hl - b.l / max * plotH) > 1.5).length;
+      const binsBad = shown.filter(b => { const e = bins[b.a] || { n: 0, l: 0 }; return e.n !== b.n || e.l !== b.l; }).length + Object.keys(bins).filter(k => !shown.some(b => b.a === +k)).length;
+      const lead = __cp.t(s.querySelector('.cv-p-lead')), note = __cp.t(s.querySelector('.cv-p-note')), medLbl = __cp.t(s.querySelector('.cv-p-agemed'));
+      const links = [...s.querySelectorAll('.cv-p-lead a')].map(e => ({ t: __cp.t(e), href: e.getAttribute('href') }));
+      const yT = [...s.querySelectorAll('.cv-p-agey span')].map(e => __cp.t(e)), xT = [...s.querySelectorAll('.cv-p-agex span')].map(e => __cp.t(e));
+      const medX = s.querySelector('.cv-p-agemed').getBoundingClientRect().left, b0 = s.querySelector('.cv-p-ageplot').getBoundingClientRect(); const lo = Math.min(...shown.map(b => b.a)), hi = Math.max(...shown.map(b => b.a)) + 5;
+      return { both, kept: rows.length, loved: m, med, yo: yo.map(r => r.w.id + ' ' + r.g), ol: ol.map(r => r.w.id + ' ' + r.g), young: L[0], old: L[m - 1], lead, note, medLbl, links, yT, xT, binsBad, scaleBad, nb: shown.length, medPos: Math.abs((medX - b0.left) / b0.width - ((med + 0.5 - lo) / (hi - lo))) * b0.width }; })()`);
+    say('info', '"' + a.lead + '"');
+    check(a.binsBad === 0 && a.scaleBad === 0, 'each five-year bin holds what the recount says, loved and all-met on the same scale', a.nb + ' bins, ' + a.binsBad + ' disagree with the recount, ' + a.scaleBad + ' bars off their scale by more than 1.5px');
+    const medS = String(a.med);
+    check(a.lead.indexOf('median age of ' + medS) >= 0 && a.medLbl === 'median ' + medS && a.medPos < 2, 'the median age of the loved works is printed in the sentence and marked on the chart', 'recount ' + a.med + ' over ' + a.loved + ' loved works · marker "' + a.medLbl + '", ' + Math.round(a.medPos * 10) / 10 + 'px from its place');
+    const yIds = a.yo.map(s => s.split(' ')[0]), oIds = a.ol.map(s => s.split(' ')[0]);
+    check(a.links.length === 2 && yIds.includes(a.links[0].href.split('/').pop()) && oIds.includes(a.links[1].href.split('/').pop()) && a.lead.indexOf('at ' + a.young) >= 0 && a.lead.indexOf('at ' + a.old) >= 0, 'the youngest and the oldest loved work are named, as links, with their ages', a.links.map(l => '"' + l.t + '" (' + l.href + ')').join(' and ') + ' · recount youngest ' + a.young + ' (' + a.yo.join(', ') + '), oldest ' + a.old + ' (' + a.ol.join(', ') + ')');
+    check(a.note.indexOf(a.both + ' works') >= 0 && a.note.indexOf(a.kept + ' of them') >= 0, 'the note says how many works carry both dates', a.both + ' with both dates, ' + a.kept + ' at an age from 12 to 100 · "' + a.note.slice(0, 120) + '…"');
+    check(a.yT.length >= 3 && a.xT.length >= 5, 'the histogram has a scale of works and an axis of ages', 'works: ' + a.yT.join(' ') + ' · ages: ' + a.xT.join(' '));
+    await x("__cp.sec('How old').scrollIntoView({ block: 'start' })"); await settle(300); await shot('08-ages');
+    await throughAndBack('.cv-p-lead a', 0, "() => { const h = document.querySelector('.cv-r-title'); return { ok: /^#\\/work\\//.test(location.hash) && !!h, hash: location.hash, say: '\"' + (h ? h.textContent.slice(0, 60) : 'no work page') + '\"' }; }", "the youngest work's link opens that work");
+  });
+
+  await section('lifelines', async () => {
+    await load();
+    const l = await x(`(() => { const s = __cp.sec('Lifelines'); const works = WORKS.map(enrich), met = works.filter(w => !isUnseen(w)); const lov = (w) => isFloored(w) || softMark(w);
+      const by = {}; for (const w of met) { if (isAnonArtist(w.artistId)) continue; const r = by[w.artistId] = by[w.artistId] || { id: w.artistId, n: 0, pts: 0 }; r.n++; r.pts += (isFloored(w) ? 3 : 0) + (softMark(w) ? 1 : 0); }
+      const top = Object.values(by).sort((p, q) => q.pts - p.pts || q.n - p.n).filter(r => AD.artists[r.id] && typeof AD.artists[r.id].born === 'number').slice(0, 14);
+      const want = top.map(r => { const A = AD.artists[r.id]; const marks = met.filter(w => w.artistId === r.id && lov(w) && typeof w.year === 'number' && w.year).length; return { id: r.id, born: A.born, died: typeof A.died === 'number' ? A.died : null, marks }; }).sort((p, q) => p.born - q.born || (p.died === null ? 1e4 : p.died) - (q.died === null ? 1e4 : q.died));   // born together: who died first
+      const rows = [...s.querySelectorAll('.cv-p-liferow')].map(e => { const t = __cp.t(e.querySelector('.cv-p-lifename')); const bar = e.querySelector('.cv-p-lifebar').getBoundingClientRect(); return { t, born: +e.dataset.born, end: +e.dataset.end, marks: e.querySelectorAll('.cv-p-lifemark').length, l: bar.left, r: bar.right, h: e.getBoundingClientRect().height, tag: e.tagName }; });
+      const ticks = [...s.querySelectorAll('.cv-p-lifeaxis span')].map(e => __cp.t(e));
+      const box = s.querySelector('.cv-p-life'); const bx = box.getBoundingClientRect();
+      // the densest stretch: the box's visible width placed where it holds the most marks
+      const xs = [...s.querySelectorAll('.cv-p-lifemark')].map(e => e.getBoundingClientRect().left - bx.left + box.scrollLeft).sort((p, q) => p - q);
+      const inView = xs.filter(v => v >= box.scrollLeft && v <= box.scrollLeft + box.clientWidth).length; let best = 0; for (let i = 0, j = 0; i < xs.length; i++) { while (j < xs.length && xs[j] <= xs[i] + box.clientWidth) j++; best = Math.max(best, j - i); }
+      return { want, rows, ticks, sw: box.scrollWidth, cw: box.clientWidth, sl: Math.round(box.scrollLeft), inView, best, total: xs.length, side: document.documentElement.scrollWidth - innerWidth, note: __cp.t(s.querySelector('.cv-p-note')) }; })()`);
+    const txt = (w) => w.born + '–' + (w.died !== null ? w.died : '');
+    const bad = l.want.map((w, k) => { const r = l.rows[k]; return !r || r.born !== w.born || r.t.indexOf(txt(w)) < 0 || r.marks !== w.marks || r.t.indexOf(w.marks + ' loved') < 0 || (w.died !== null && r.end !== w.died) ? (w.id + ' wanted ' + txt(w) + '/' + w.marks + ', shown "' + (r ? r.t : 'nothing') + '"') : null; }).filter(Boolean);
+    check(l.rows.length === l.want.length && bad.length === 0, 'the fourteen bars are the top artists by love points with a birth year, oldest first, each with its printed years and one mark per loved work met', l.rows.map(r => r.t.split(' · ')[0]).join(' | ') + (bad.length ? ' · wrong: ' + bad.join('; ') : ''));
+    // a later birth sits further right; a later death ends further right
+    let order = 0; for (let i = 0; i < l.rows.length; i++) for (let j = 0; j < l.rows.length; j++) { const p = l.rows[i], q = l.rows[j]; if (p.born < q.born && p.l > q.l + 0.5) order++; if (p.end < q.end && p.r > q.r + 0.5) order++; }
+    check(order === 0 && l.ticks.length >= 4, 'the bars sit on one shared year axis with printed ticks', order + ' pairs out of order · ticks ' + l.ticks.join(' '));
+    check(l.rows.every(r => r.tag === 'BUTTON'), 'each row is a button', l.rows.length + ' rows, ' + Math.round(l.rows[0].h) + 'px tall');
+    if (PHONE) check(l.sw > l.cw && l.side <= 0 && l.inView >= l.best * 0.95, 'on a phone the chart scrolls inside its own box, opened on the densest stretch; the page does not', 'chart ' + l.sw + 'px in a ' + l.cw + 'px box, opened at ' + l.sl + 'px with ' + l.inView + ' of ' + l.total + ' marks in view (the densest window holds ' + l.best + ') · page side-scroll ' + l.side + 'px');
+    await x("__cp.sec('Lifelines').scrollIntoView({ block: 'start' })"); await settle(300); await shot('09-lifelines');
+    await throughAndBack('.cv-p-liferow', 1, "() => { const h = document.querySelector('.cv-a-name'); return { ok: /^#\\/artist\\//.test(location.hash) && !!h, hash: location.hash, say: '\"' + (h ? h.textContent : 'no artist page') + '\"' }; }", 'a lifeline opens that artist', '.cv-p-life');
+  });
+
+  await section('the weather of your taste', async () => {
+    await load();
+    const w = await x(`(() => { const s = __cp.sec('The weather'); const H = window.CANVAS_HUNT || {}; const K = ['season', 'time', 'weather', 'water'];
+      const met = WORKS.map(enrich).filter(w => !isUnseen(w)); const lov = (w) => isFloored(w) || softMark(w);
+      let base = 0, baseL = 0; const T = {};
+      for (const w of met) { const F = { 'weather:sunlit': 'weather:sunlight', 'time:moonlit': 'time:moonlight' }; const ts = new Set((H[w.id] || []).filter(t => K.includes(t.split(':')[0])).map(t => F[t] || t)); if (!ts.size) continue; base++; if (lov(w)) baseL++; for (const t of ts) { const e = T[t] = T[t] || { n: 0, l: 0 }; e.n++; if (lov(w)) e.l++; } }
+      const floor = Math.max(8, Math.ceil(base * 0.04)); const rows = Object.entries(T).filter(e => e[1].n >= floor).map(([t, e]) => ({ t, n: e.n, l: e.l, seen: Math.round(100 * e.n / base), love: Math.round(100 * e.l / baseL) }));
+      const shown = [...s.querySelectorAll('.cv-p-wxrow')].map(e => { const n = [...e.querySelectorAll('.cv-p-wxn')].map(x => +__cp.t(x).replace('%', '')); const tr = [...e.querySelectorAll('.cv-p-wxtrack')]; return { t: e.dataset.term, seen: n[0], love: n[1], ws: tr.map(x => x.querySelector('i').getBoundingClientRect().width / x.getBoundingClientRect().width) }; });
+      return { rows, shown, base, baseL, floor, twins: shown.filter(r => /sunlit|moonlit/.test(r.t)).length, lead: __cp.t(s.querySelector('.cv-p-lead')), note: __cp.t(s.querySelector('.cv-p-note')) }; })()`);
+    const want = new Map(w.rows.map(r => [r.t, r]));
+    const bad = w.shown.filter(s => { const r = want.get(s.t); return !r || r.seen !== s.seen || r.love !== s.love; });
+    check(w.shown.length === w.rows.length && bad.length === 0 && w.twins === 0 && w.note.includes(' ' + w.floor + ' or more'), 'every condition in 1 in 25 of the works met shows both shares, printed, as the recount says', w.shown.length + ' conditions (recount ' + w.rows.length + ', floor ' + w.floor + ' works, which the note states; ' + w.twins + ' second spellings of one condition) · ' + w.shown.slice(0, 4).map(s => s.t + ' ' + s.seen + '%/' + s.love + '%').join(', ') + '…' + (bad.length ? ' · wrong: ' + bad.map(s => s.t).join(', ') : ''));
+    // within a kind, rows run from the most love-over-seen to the least
+    const kinds = {}; for (const s of w.shown) (kinds[s.t.split(':')[0]] = kinds[s.t.split(':')[0]] || []).push(s.love - s.seen);
+    const unordered = Object.entries(kinds).filter(([, d]) => d.some((v, k) => k && v > d[k - 1])).map(([k]) => k);
+    check(unordered.length === 0, 'each kind is ordered by how much more you love it than you meet it', Object.entries(kinds).map(([k, d]) => k + ' ' + d.map(v => (v > 0 ? '+' : '') + v).join(' ')).join(' · '));
+    const mx = Math.max(...w.shown.map(s => Math.max(s.seen, s.love))); const wBad = w.shown.filter(s => Math.abs(s.ws[0] - s.seen / mx) > 0.02 || Math.abs(s.ws[1] - s.love / mx) > 0.02).length;
+    check(wBad === 0, 'the paired bars are drawn to one scale', wBad + ' bars off their printed share (full track = ' + mx + '%)');
+    // the lead: strongest pull and push, only when 3+ points and 5+ loved works
+    const cl = w.rows.map(r => ({ ...r, d: r.love - r.seen })).filter(r => Math.abs(r.d) >= 3 && r.l >= 5);
+    const pull = cl.filter(r => r.d > 0).sort((a, b) => b.d - a.d)[0], push = cl.filter(r => r.d < 0).sort((a, b) => a.d - b.d)[0];
+    const term = (r) => r.t.split(':')[1];
+    let leadOk;
+    if (pull || push) leadOk = (!pull || w.lead.toLowerCase().indexOf(term(pull) + ' is ' + pull.seen + "% of what you've seen and " + pull.love + '%') >= 0) && (!push || w.lead.toLowerCase().indexOf(term(push) + ' is ' + push.seen + '%') >= 0);
+    else { const far = w.rows.map(r => ({ ...r, d: r.love - r.seen })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0]; leadOk = /^No condition/.test(w.lead) && far && Math.abs(far.d) < 3 || false; if (far) leadOk = leadOk && w.lead.indexOf(far.seen + '% of what you') >= 0; }
+    check(leadOk, 'the lead names the strongest pull and push, and claims one only at 3 points and 5 loved works or more', '"' + w.lead + '" · recount: ' + (pull ? 'pull ' + term(pull) + ' ' + pull.seen + '→' + pull.love : 'no pull qualifies') + ', ' + (push ? 'push ' + term(push) + ' ' + push.seen + '→' + push.love : 'no push qualifies'));
+    check(w.note.indexOf(w.base + ' works') >= 0 && w.note.indexOf(w.baseL + ' of them loved') >= 0, 'the note says how many works the module rests on', w.base + ' works met with a condition, ' + w.baseL + ' of them loved');
+    await x("__cp.sec('The weather').scrollIntoView({ block: 'start' })"); await settle(300); await shot('10-weather');
+  });
+
+  await section('the new modules: layout, targets, keyboard', async () => {
+    await load();
+    const m = await x(`(() => { const secs = ['The palette', 'What converts', 'How old', 'Lifelines', 'The weather'].map(l => __cp.sec(l)).filter(Boolean);
+      const side = document.documentElement.scrollWidth - innerWidth;
+      const leafSel = '.cv-p-chip, .cv-p-ratelbl, .cv-p-raten, .cv-p-wxlbl, .cv-p-wxn, .cv-p-agey span, .cv-p-agex span, .cv-p-agemed span, .cv-p-lifename, .cv-p-lifeaxis span, .cv-p-lbl, .cv-p-note, .cv-p-lead';
+      let over = 0; const names = [], cut = [], out = [];
+      for (const s of secs) {
+        const box = s.querySelector('.cv-p-life'); const bb = box ? box.getBoundingClientRect() : null;
+        const leaves = [...s.querySelectorAll(leafSel)].map(e => ({ e, s: __cp.t(e).slice(0, 22), b: e.getBoundingClientRect() })).filter(q => q.b.width > 0 && !(bb && q.e.closest('.cv-p-life') && (q.b.right < bb.left || q.b.left > bb.right)));
+        for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) { const a = leaves[i].b, c = leaves[j].b; if (leaves[i].e.contains(leaves[j].e) || leaves[j].e.contains(leaves[i].e)) continue; const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ox > 1 && oy > 1) { over++; names.push(leaves[i].s + ' / ' + leaves[j].s); } }
+        const sb = s.getBoundingClientRect();
+        for (const q of leaves) { if (q.e.scrollWidth > q.e.clientWidth + 1 && getComputedStyle(q.e).overflow !== 'visible') cut.push(q.s); if (!q.e.closest('.cv-p-life') && (q.b.right > sb.right + 1 || q.b.left < sb.left - 1)) out.push(q.s); }
+      }
+      const ctl = secs.flatMap(s => [...s.querySelectorAll('${NEW}')]);
+      const small = ctl.filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 24 || r.width < 24); }).map(e => e.className.split(' ')[0] + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
+      const notFoc = ctl.filter(e => !(e.tagName === 'BUTTON' || (e.tagName === 'A' && e.getAttribute('href'))) || e.tabIndex < 0).length;
+      const pointerNotCtl = secs.flatMap(s => [...s.querySelectorAll('*')]).filter(e => getComputedStyle(e).cursor === 'pointer' && !e.closest('${NEW}')).length;
+      const titled = secs.reduce((n, s) => n + s.querySelectorAll('[title]').length, 0);
+      const ring = (() => { const b = ctl[0]; b.focus(); const o = getComputedStyle(b).outlineStyle + ' ' + getComputedStyle(b).outlineWidth; b.blur(); return o; })();
+      return { side, over, names: names.slice(0, 6), cut: cut.slice(0, 6), out: out.slice(0, 6), n: ctl.length, small: small.slice(0, 8), nSmall: small.length, notFoc, pointerNotCtl, titled, ring }; })()`);
+    check(m.side <= 0, 'the new modules do not make the page scroll sideways', m.side + 'px');
+    check(m.over === 0, 'no text in the new modules is printed over other text', m.over + ' pairs' + (m.names.length ? ': ' + m.names.join(' · ') : ''));
+    check(m.cut.length === 0 && m.out.length === 0, 'no text in the new modules is cut off or runs out of its module', (m.cut.concat(m.out).join(' · ')) || 'none');
+    check(m.titled === 0, 'the new modules print their numbers rather than hiding them in hover titles', m.titled + ' elements with a title');
+    check(m.notFoc === 0 && m.pointerNotCtl === 0, 'every new clickable thing is a button or link that takes focus', m.n + ' controls, ' + m.notFoc + ' not focusable, ' + m.pointerNotCtl + ' other things that look clickable');
+    if (PHONE) check(m.nSmall === 0, 'the new controls are big enough to tap', m.nSmall ? m.small.join(' · ') : 'all ' + m.n + ' are 24px or more');
+    else say('info', 'new controls under 24px in one dimension: ' + (m.small.join(' · ') || 'none'));
+    // a real Tab walk reaches each kind of new control, and shows the focus ring
+    await x("__cp.sec('The palette').querySelector('.cv-p-chip').focus(); document.activeElement.blur(); document.getElementById('cv-main').focus()");
+    const kinds = new Set(); let rings = 0;
+    for (let i = 0; i < 160 && kinds.size < 4; i++) { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await cdp.sleep(25);
+      const f = await x("(() => { const e = document.activeElement; if (!e || !e.matches(" + J(NEW) + ")) return null; return { k: String(e.className).split(' ')[0], ring: getComputedStyle(e).outlineStyle !== 'none' }; })()"); if (f) { if (!kinds.has(f.k) && f.ring) rings++; kinds.add(f.k); } }
+    check(kinds.size === 4 && rings === 4, 'Tab reaches every kind of new control and each shows the focus ring', [...kinds].join(', ') + ' · ' + rings + ' with a visible ring (' + m.ring + ')');
   });
 
   // ── H. click-throughs and Back ──

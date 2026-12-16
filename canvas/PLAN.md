@@ -335,6 +335,16 @@ used to snap to their new values each time a zoom burst committed (a city bubble
 then 52% in single frames); they now read an eased copy of the zoom (`kz`, 260 ms) and the largest
 single-frame change is 8%.
 
+A third, the next day: **nothing moves when a zoom locks in.** While the wheel or a pinch is live the
+map is only scaled (one transform on the layer); the real view is committed when the gesture rests.
+Marks that keep their size on screen were counter-scaled about their own centres, which is not where
+a fanned dot's position comes from: its place is the city centre plus a lead that is itself a
+constant number of pixels. So during the preview a halo dot sat 2–5% off its true place and a label
+up to 1.6× its offset, and each commit snapped them back — the "jump". Now every constant-size thing
+is counter-scaled about the point it hangs from (`kAbout`: the city centre for a fanned dot's lead
+and for labels, the leader's elbow for its second leg), so the preview and the commit draw the same
+picture: 0.0px on dots, at most 0.6px on a label (the audit's "nothing moves when a zoom locks in").
+
 Worth knowing, not defects: the exhibitions list is 38% of the page (47% on a phone) and sits between
 the map and the to-see list; the cities in the trip strip are not links; a city not yet walked opens
 too, to venues that have no page to click through to.
@@ -384,6 +394,34 @@ What the fixes were (an Opus subagent's work, re-run and confirmed: `portrait.js
 Worth knowing, not defects: 4% of works have no year, 12% of loved works no movement, 9% no palette; "by
 far" is printed whatever the margin (it holds today at 2.3×); a movement bar counts loved works met (155)
 while the wall it opens shows the whole movement (633).
+
+### Five more modules (2026-12-16, picked by Fuad from a list of nine)
+
+All five are computed in `portraitMore` from the works Portrait already holds, biography only (works
+met) unless a line says otherwise, and each states the count it rests on.
+
+- **The palette, by century** — chips over the two strips (All · each century with 8 or more works met
+  that have a colour · ▶ play). The strips are a fixed row of slots (480, 200 on a phone); a century's
+  hue-sorted colours are spread over the same slots and every slot eases to its new colour, so the
+  strip slides instead of cutting. ▶ walks the centuries in order, 1.6 s a step, and stops on the
+  last. The note under the strips follows the selection (counts and the three leading colour
+  families). Reduced motion: no easing.
+- **What converts** — loved ÷ met for museums and movements (15 or more met) and artists (8 or more),
+  the six highest of each, and under movements and artists the four lowest among those met 20 times
+  or more ("often met, seldom loved"). Every row prints "N of M". A hit-rate module was cut once
+  (2026-08-22, "Where love struck hardest"); this one came back by his pick, with the floor and the
+  printed counts that one lacked.
+- **How old they were** — the artist's age when each loved work was made (median, youngest, oldest,
+  a histogram in five-year bins with everything met behind and what moved you in front), from the
+  works that carry both a year and a birth year.
+- **Lifelines** — the 14 artists whose works have moved you most, birth to death on one line of years, a mark
+  for every loved work at the year it was made. 1550–1750, where none of them lived, is cut out and
+  marked //. On a phone the chart scrolls sideways inside its own box.
+- **The weather of your taste** — the seasons, hours, weather and water the tours name (`art_hunt.js`):
+  share of what was seen against share of what is loved, per condition, for conditions in 1 in 25 of
+  the works or more. Two spellings of one condition count once (sunlit/sunlight, moonlit/moonlight).
+  The lead only claims a pull of 3 points or more — today that is summer alone, 23% of what was seen
+  and 26% of what is loved; most works with a tour are loved ones, so the two shares stay close.
 
 ## Search audit (2026-12-16) — 1–16 FIXED the same day
 
@@ -448,3 +486,21 @@ the last witness, never the first:
 - **The bar keeps its question**: typing always opens the list, a pick or a click outside closes it
   without wiping the query, and Back from a result reopens the list it was picked from (15, 16). Escape
   and ✕ clear.
+
+### More like this, and the vectors behind the meaning tier (2026-12-16)
+
+- **"≈ More like this"** on a work's page (any work with a tour or a read): the ten works whose prose
+  reads closest to this one's, as a reel. Nothing is encoded — each work has one vector, the mean of
+  its passages — so the press fetches 0.35 MB (`hunt_near.bin` + `hunt_near_ids.json`), not the
+  search's 10 MB; if the search has already loaded, nothing is fetched at all.
+- **The vectors had gone stale.** `hunt_works.bin` and `art_hunt.js` were last built on 2026-08-26:
+  807 works had vectors and 631 had tour terms while the tours grew to 984 and were corrected along
+  the way (the old text still said three oranges where the tour now says four). 414 tours were
+  invisible to the meaning tier. Both are rebuilt: 1,220 works, 13,035 passages; tour terms for 1,117.
+- **`build-hunt-vectors.js`** replaces the python builder: same passages (each tour section, each
+  stop as "Title. body", each paragraph of the read), encoded with the `hunt-encoder.js` the browser
+  uses for queries, plus one mean row per work. It leaves out the tour's `beside`, which describes
+  another work. The ids file carries a signature of every passage; `--check` says whether the files
+  still match the prose, and `search.js` fails when they do not.
+- **Duty after any tours or reads apply:** `node build-hunt.js` and `node build-hunt-vectors.js`.
+

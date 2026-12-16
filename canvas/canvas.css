@@ -1087,6 +1087,11 @@ a.cv-show-row:hover .cv-show-name, a.cv-show-row:focus-visible .cv-show-name { c
 /* deep zoom (OpenSeadragon over IIIF) — a layer above the Reader/Zoom */
 .cv-r-deep { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: none; cursor: pointer; border: none; border-bottom: 1px solid transparent; padding: 0 0 2px; transition: border-color .15s ease; }
 .cv-r-deep:hover { border-bottom-color: oklch(0.66 0.14 46 / .35); }
+.cv-r-deep:disabled { color: var(--ink-faint); cursor: default; }
+/* "More like this" on a work's page: a reel of its nearest neighbours by what the tours say */
+.cv-r-near { margin-top: 22px; }
+.cv-r-near .cv-a-secl { margin: 0 0 10px; }
+.cv-r-near-none { font: italic 400 12.5px/1.5 var(--serif); color: var(--ink-faint); }
 .cv-osd { position: fixed; inset: 0; background: rgba(10,8,5,.98); z-index: 70; overflow: hidden; }
 .cv-osd-view { position: absolute; inset: 0; }
 .cv-osd-close { position: fixed; top: 16px; right: 20px; margin: 0; z-index: 2; }
@@ -1650,6 +1655,89 @@ a.cv-show-row:hover .cv-show-name, a.cv-show-row:focus-visible .cv-show-name { c
    dominated the page it introduces (Fuad 2026-08-24). Clamped down, fluid so a wide screen
    keeps a readable line. */
 .cv-portrait .cv-p-read { font-size: clamp(13px, 1.05vw, 16px); line-height: 1.55; }
+
+/* ——— PORTRAIT MODULES OF 2026-12-16: the palette by century, what converts, how old they were,
+   lifelines, the weather. Every control is a real button or link with the same focus ring; targets
+   are 24px or more; numbers are printed. ——— */
+.cv-portrait .cv-p-chip, .cv-portrait .cv-p-raterow, .cv-portrait .cv-p-liferow { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cv-portrait .cv-p-chip:focus-visible, .cv-portrait .cv-p-raterow:focus-visible, .cv-portrait .cv-p-liferow:focus-visible, .cv-portrait .cv-p-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* E. the palette: century chips + a play button; the slots ease to their new colour */
+.cv-p-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 12px; }
+.cv-portrait .cv-p-chip { font: 500 10px/1 var(--mono); letter-spacing: .06em; min-height: 26px; padding: 0 11px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-soft); display: inline-flex; align-items: center; transition: border-color .15s, background .15s, color .15s; }
+.cv-portrait .cv-p-chip:hover { border-color: var(--accent-soft); color: var(--ink); }
+.cv-portrait .cv-p-chip[aria-pressed="true"] { border-color: oklch(0.55 0.12 46); background: oklch(0.55 0.12 46 / .1); color: var(--ink); }
+.cv-portrait .cv-p-chip.cv-p-play { margin-left: 4px; }
+.cv-portrait .cv-p-chip.cv-p-play[aria-pressed="true"] { background: transparent; }
+.cv-p-spectrum i { transition: background-color .7s ease; }
+@media (prefers-reduced-motion: reduce) { .cv-p-spectrum i { transition: none; } }
+/* B. what converts: three short ranked lists */
+.cv-p-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 28px; }
+.cv-p-ratelist .cv-p-sublbl { margin-top: 0; }
+.cv-p-ratelist + .cv-p-ratelist { margin-top: 14px; }
+.cv-portrait .cv-p-raterow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 26px; padding: 2px 0; }
+.cv-p-ratelbl { flex: 0 1 112px; min-width: 0; font: 400 12.5px/1.25 var(--serif); color: var(--ink-soft); text-align: right; overflow-wrap: anywhere; }
+.cv-p-raterow:hover .cv-p-ratelbl { color: var(--accent); }
+.cv-p-raterow .cv-p-bartrack { min-width: 24px; }
+.cv-p-raten { flex: 0 0 92px; font: 500 10px/1 var(--mono); color: var(--ink-faint); white-space: nowrap; }
+.cv-p-ratelist-low .cv-p-bartrack i { background: oklch(0.6 0.02 60 / .55); }
+.cv-p-ratelist-low .cv-p-sublbl { color: var(--ink-faint); }
+/* C. how old they were */
+.cv-p-lead { max-width: 72ch; margin: 0 0 14px; }
+.cv-portrait .cv-p-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-soft); padding: 5px 0 2px; }
+.cv-portrait .cv-p-link:hover { border-bottom-color: var(--accent); }
+.cv-p-age { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: 150px auto; column-gap: 6px; }
+.cv-p-agey { position: relative; }
+.cv-p-agey span { position: absolute; right: 0; transform: translateY(50%); font: 500 9px/1 var(--mono); color: var(--ink-faint); }
+.cv-p-ageplot { position: relative; border-bottom: 1px solid var(--rule); }
+.cv-p-agegrid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(58,47,34,.12); }
+.cv-p-agebin { position: absolute; bottom: 0; top: 0; }
+.cv-p-agebar-all, .cv-p-agebar { position: absolute; bottom: 0; left: 1px; right: 1px; border-radius: 2px 2px 0 0; }
+.cv-p-agebar-all { background: rgba(58,47,34,.12); }
+.cv-p-agebar { background: oklch(0.55 0.12 46); }
+.cv-p-agemed { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--ink); }
+.cv-p-agemed span { position: absolute; top: 0; left: 5px; font: 600 9.5px/1 var(--mono); color: var(--ink); white-space: nowrap; background: var(--paper, #f6f1e8); padding: 2px 3px; }
+.cv-p-agex { grid-column: 2; position: relative; height: 16px; }
+.cv-p-agex span { position: absolute; top: 4px; transform: translateX(-50%); font: 500 9px/1 var(--mono); color: var(--ink-faint); }
+.cv-p-key.cv-p-key-pale { background: rgba(58,47,34,.12); }
+.cv-p-key.cv-p-key-grey { background: rgba(58,47,34,.28); }
+/* D. lifelines — one row per artist; on a phone the chart scrolls inside its own box */
+.cv-p-life { position: relative; }
+.cv-p-life-in { position: relative; padding-bottom: 20px; }
+.cv-p-lifegrid { position: absolute; top: 0; bottom: 20px; width: 0; border-left: 1px dashed rgba(58,47,34,.12); }
+.cv-portrait .cv-p-liferow { position: relative; display: block; width: 100%; height: 32px; }
+.cv-p-lifename { position: absolute; top: 1px; font: 400 10px/1.2 var(--mono); color: var(--ink-faint); white-space: nowrap; }
+.cv-p-lifename b { font: 600 12px/1.2 var(--serif); color: var(--ink); }
+.cv-p-liferow:hover .cv-p-lifename b { color: var(--accent); }
+.cv-p-lifebar { position: absolute; top: 18px; height: 8px; border-radius: 4px; background: oklch(0.55 0.12 46 / .28); }
+.cv-p-lifebar.cv-p-lifebar-open { border-radius: 4px 0 0 4px; background: linear-gradient(90deg, oklch(0.55 0.12 46 / .28) 70%, oklch(0.55 0.12 46 / 0)); }
+.cv-p-lifemark { position: absolute; top: 16px; height: 12px; width: 2px; margin-left: -1px; background: oklch(0.5 0.13 46); border-radius: 1px; }
+.cv-p-lifeaxis { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; }
+.cv-p-lifeaxis span { position: absolute; bottom: 0; transform: translateX(-50%); font: 500 9px/1 var(--mono); color: var(--ink-faint); }
+.cv-p-lifebreak { position: absolute; top: 0; bottom: 20px; width: 6px; margin-left: -3px; background: repeating-linear-gradient(135deg, rgba(58,47,34,.10) 0 2px, transparent 2px 5px); }
+.cv-p-lifeaxis span.cv-p-lifebreak-lbl { font-weight: 700; color: var(--ink-soft); }
+/* A. the weather: paired bars per condition, grouped by kind */
+.cv-p-wx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 34px; }
+.cv-p-wxkind .cv-p-sublbl { margin-top: 0; }
+.cv-p-wxrow { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.cv-p-wxlbl { flex: 0 0 76px; font: 400 12.5px/1.2 var(--serif); color: var(--ink-soft); text-align: right; }
+.cv-p-wxpair { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cv-p-wxline { display: flex; align-items: center; gap: 6px; }
+.cv-p-wxtrack { flex: 1; min-width: 0; height: 6px; background: rgba(0,0,0,.04); border-radius: 999px; overflow: hidden; }
+.cv-p-wxtrack i { display: block; height: 100%; border-radius: 999px; }
+.cv-p-wxseen { background: rgba(58,47,34,.28); }
+.cv-p-wxlove { background: oklch(0.55 0.12 46); }
+.cv-p-wxn { flex: 0 0 30px; font: 500 10px/11px var(--mono); color: var(--ink-faint); }
+.cv-p-wxn-love { color: oklch(0.45 0.11 46); }
+@media (max-width: 760px) {
+  .cv-p-rates, .cv-p-wx { grid-template-columns: minmax(0, 1fr); }
+  .cv-p-ratelbl { flex-basis: 120px; }
+  /* lifelines scroll sideways inside their box, like the century row; the page does not */
+  .cv-p-life { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+  .cv-p-life::-webkit-scrollbar { display: none; }
+  .cv-p-life-in { width: 880px; }
+}
 
 /* ——— reduced motion (2026-09-03) — honour the OS setting: the hover eases, the fold/chip
    animations and the smooth scrolls all collapse to instant rather than being removed, so nothing

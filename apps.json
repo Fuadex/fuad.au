@@ -190,6 +190,8 @@
         "hunt_works.bin",
         "hunt_works_scales.bin",
         "hunt_works_ids.json",
+        "hunt_near.bin",
+        "hunt_near_ids.json",
         "art_artists.js",
         "art_fallbacks.js",
         "PLATE_CHANGES.md",

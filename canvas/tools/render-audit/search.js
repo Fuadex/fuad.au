@@ -116,6 +116,32 @@ const fs = require('fs'), path = require('path');
     if (PHONE) check(sizesB.every(s => +s.split('x')[1] >= 24), 'the mode buttons are big enough to tap', sizesB.join(' · ')); else say('info', 'mode buttons ' + sizesB.join(' · ') + ' · the mode is remembered while the page lives and is named only by the placeholder');
   });
 
+  const BTN = "[...document.querySelectorAll('.cv-r-links button')].find(e => /More like this/.test(e.textContent))";
+  await section('more like this', async () => {
+    // the vectors are built by hand after a tours or reads apply; the builder knows whether they still match the prose
+    const hv = require('../../build-hunt-vectors.js');
+    check(hv.fresh, 'the tour vectors were built from the tours as they are now', hv.works.length + ' works, ' + hv.rows.length + ' passages · ' + (hv.fresh ? 'signature ' + hv.sig.slice(0, 8) + ' matches the files' : 'the files say ' + String(hv.onDisk).slice(0, 8) + ', the prose says ' + hv.sig.slice(0, 8) + ' — node build-hunt-vectors.js'));
+    const id = 'the-starry-night';
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8765/canvas/#/work/' + id }); await cdp.waitFor("!!document.querySelector('.cv-r-title')", 90000); await settle(3000);
+    const cover = await x("(() => { const I = window.CANVAS_INSPECT || {}, A = window.CANVAS_ART_ABOUT || {}; return { tours: Object.keys(I).length, reads: Object.keys(A).length, ids: [...new Set([...Object.keys(I), ...Object.keys(A)])] }; })()");
+    const have = new Set(hv.works), lack = cover.ids.filter(i => !have.has(i));
+    check(cover.ids.length > 0 && lack.length === 0, 'every work with a tour or a read can be compared', cover.tours + ' tours and ' + cover.reads + ' reads on the page, ' + lack.length + ' of those works have no vector' + (lack.length ? ' (' + lack.slice(0, 4).join(', ') + ')' : ''));
+    const n0 = sizes.length;
+    if (!(await x('!!' + BTN))) { say('FINDING', 'a work with a tour offers More like this — no such button on ' + id); return; }
+    await x(BTN + ".scrollIntoView({ block: 'center' })"); await settle(500);
+    const b = await boxOf(BTN); await press(b.x, b.y);
+    await cdp.waitFor("!!document.querySelector('.cv-r-near .cv-reel-item, .cv-r-near-none')", 30000); await settle(1500);
+    const got = await x("(() => { const s = document.querySelector('.cv-r-near'); return { titles: [...s.querySelectorAll('.cv-reel-item')].map(e => e.title), none: !!document.querySelector('.cv-r-near-none'), still: !!" + BTN + " }; })()");
+    const fetched = sizes.slice(n0).filter(f => /hunt/.test(f[0])), kb = Math.round(fetched.reduce((a, f) => a + f[1], 0) / 1024);
+    const self = await x("document.querySelector('.cv-r-title').textContent.trim()");
+    check(got.titles.length >= 6 && !got.titles.includes(self) && new Set(got.titles).size === got.titles.length, 'More like this lists other works', self + ' → ' + got.titles.slice(0, 5).map(t => t.slice(0, 32)).join(' · ') + ' (' + got.titles.length + ' works)');
+    check(kb < 1024 && !fetched.some(f => /hunt_table|hunt_works[.]bin/.test(f[0])), 'it loads only the per-work vectors, and only on the press', fetched.map(f => f[0] + ' ' + Math.round(f[1] / 1024) + ' KB').join(', ') + ' · ' + kb + ' KB in all · the search model was not fetched');
+    await x("document.querySelector('.cv-r-near .cv-reel-item').scrollIntoView({ block: 'center', inline: 'nearest' })"); await settle(500);
+    const t = await boxOf("document.querySelector('.cv-r-near .cv-reel-item')"); await press(t.x, t.y); await settle(1800);
+    const went = await x('location.hash'), fresh = await x("!document.querySelector('.cv-r-near')");
+    check(went.startsWith('#/work/') && went !== '#/work/' + id && fresh, 'a work in the list opens, and the list does not follow it there', went + ' · the new page ' + (fresh ? 'starts without a list' : 'still shows the old list'));
+  });
+
   console.log('\n' + findings.length + ' finding(s) · ' + (errors.length ? errors.length + ' page error(s): ' + [...new Set(errors)].slice(0, 3).join(' | ').slice(0, 300) : 'no page errors'));
   cdp.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(0); });
