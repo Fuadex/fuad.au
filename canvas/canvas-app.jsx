@@ -107,32 +107,23 @@ function ensureHuntModel() {
   };
   load().catch(() => { HUNT_LOADING = false; });
 }
-// cosine top-k over the prose vectors + a small exact-term boost from art_hunt.js — the
-// keyword index is a BOOST signal, never a gate (free-lexicon ruling).
+// cosine over the prose vectors, best row (paragraph OR whole text) per work, best first. The
+// plain cosine: what else is known about a work - a hunt term mined from its tour, a word of its
+// title, a Wikidata label - is weighed by the caller (cvSubjectSearch), which also decides where
+// "close" stops. (It used to add a small hunt-term boost here and stop at 40.)
 function huntSearch(query, k) {
   if (!HUNT_STATE) return null;
   const E = window.HUNT_ENCODER, H = HUNT_STATE;
   const qv = E.encode(query, H.vocab, H.table, H.scales, H.dims);
-  const HX = window.CANVAS_HUNT || {};
-  // stem query words so "snowing" boosts snow, "mountains" boosts mountain
-  const stem = w => w.replace(/ing$/, "").replace(/([^s])s$/, "$1");
-  const qWords = new Set(query.toLowerCase().split(/[^a-z-]+/).filter(Boolean).map(stem));
-  // best row (chunk OR doc grain) per work, then boost per matched hunt term (stacking —
-  // "snow" AND "mountain" both matching outranks one)
   const best = new Map();
-  for (const [s, i] of E.cosineTop(qv, H.works, H.dims, Math.min(400, H.rowWork.length))) {
+  for (const [s, i] of E.cosineTop(qv, H.works, H.dims, Math.min(600, H.rowWork.length))) {
     if (s < 0.18) break;
     const w = H.rowWork[i];
     if (s > (best.get(w) || -1)) best.set(w, s);
   }
   const out = [];
-  for (const [w, s] of best) {
-    const id = H.workIds[w];
-    let boost = 0;
-    for (const ft of (HX[id] || [])) if (qWords.has(stem(ft.split(":")[1]))) boost += 0.05;
-    out.push({ id, score: s + Math.min(boost, 0.12) });
-  }
-  out.sort((a, b) => b.score - a.score);
+  for (const [w, s] of best) out.push({ id: H.workIds[w], cos: s, score: s });
+  out.sort((a, b) => b.cos - a.cos);
   return out.slice(0, k);
 }
 
@@ -4792,6 +4783,90 @@ function layoutWorldLeaders(halos, bubbles, opt) {
   }
   return nodes;
 }
+// The map's visited-city bubbles: one per city, at the works-weighted centroid of its museums,
+// lightly relaxed. Lifted verbatim out of MapView's mount memo (2026-12-16) so Portrait can resolve
+// the chase's cities through the same bubbles the map folds them into — see wishPlace below.
+const MAP_P = (lat, lng) => [(lng + 180) / 360 * 1000, (90 - lat) / 180 * 500];
+function mapVisitedCities() {
+  const P = MAP_P;
+  const counts = {};
+  for (const w of WORKS) for (const id of (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt || w.at])) if (id) counts[id] = (counts[id] || 0) + 1;
+  const byCity = {};
+  for (const m of MUSEUMS) {
+    const d = AD.museums[m.id] || {}; if (d.lat == null) continue;
+    const [x, y] = P(d.lat, d.lng);
+    // `cc` rides along so a district folded onto this bubble can inherit the country as well as
+    // the name — see the wish-list fold below, which used to keep the district's own country.
+    const c = (byCity[m.city] = byCity[m.city] || { city: m.city, cc: m.country || "", xs: 0, ys: 0, k: 0, wxs: 0, wys: 0, wk: 0, n: 0, museums: [] });
+    const n = counts[m.id] || 0; c.xs += x; c.ys += y; c.k++; c.n += n;
+    // works-weighted accumulator: the anchor is pulled toward the museums that actually
+    // hold the canon (min weight 1 so coordinate-only venues still register), so the bubble
+    // sits on the loved-works mass rather than a plain geometric mean of every pin.
+    const wt = n + 1; c.wxs += x * wt; c.wys += y * wt; c.wk += wt;
+    c.museums.push({ id: m.id, name: m.name.replace(/\s*\(.*\)$/, ""), x, y, n });
+  }
+  // x/y = the single TRUE anchor (works-weighted centroid). The default bubble, the branch
+  // root, the viewBox framing AND the museum fan all read this one point → every layer
+  // diverges from exactly the same place (root cause of the old "emanates elsewhere" drift:
+  // the bubble used the plain mean while relaxation then nudged it, so the branch fanned from
+  // a spot the eye never saw). We keep ax/ay = this anchor and never let relaxation move it.
+  const arr = Object.values(byCity).map(c => ({ ...c, x: c.wxs / c.wk, y: c.wys / c.wk }));
+  // light relaxation only — cities rarely collide; radii are small and drift is hard-clamped to
+  // 5 units so a city can never leave its spot even where two are close (e.g. European neighbours).
+  for (const c of arr) { c.ox = c.x; c.oy = c.y; }
+  const rOf = c => cityRad(c.n);
+  for (let it = 0; it < 30; it++) {
+    let moved = false;
+    for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) {
+      const a = arr[i], b = arr[j], min = rOf(a) + rOf(b) + 0.6;
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d >= min) continue; if (d < 0.01) { dx = 0.5; dy = 0.3; d = Math.hypot(dx, dy); }
+      const push = (min - d) / d / 2; a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push; moved = true;
+    }
+    for (const c of arr) { c.x += (c.ox - c.x) * 0.3; c.y += (c.oy - c.y) * 0.3; const ex = c.x - c.ox, ey = c.y - c.oy, e = Math.hypot(ex, ey); if (e > 5) { c.x = c.ox + ex / e * 5; c.y = c.oy + ey / e * 5; } }
+    if (!moved) break;
+  }
+  const map = {}; for (const c of arr) map[c.city] = c;
+  return { list: arr, byCity: map };
+}
+// WHERE A WANTED WORK GOES — the city resolution the map's pilgrimage layer runs for every work
+// still to see, lifted out of MapView's wish memo (2026-12-16) so Portrait's "waiting in N cities"
+// is the map list's city count by construction (they read 229 vs 213 while Portrait counted raw
+// P131 names). `cities` is mapVisitedCities(). Returns the pieces MapView's loop uses; `cKey` is the
+// key of the to-see list's city row, null for a work with no city at all.
+const MAP_FOLD_R = 1.0;   // ~40 km in map units; see FAR CITIES in MapView
+// P131 sometimes names an administrative entity nobody would put on an envelope
+// ("Khamovniki District" is the Tretyakov's corner of Moscow). Only the handful that
+// actually appear in the data; everything else keeps its honest name.
+const CITY_ALIAS = { "Khamovniki District": "Moscow", "Glasgow City": "Glasgow", "Aberdeen City": "Aberdeen", "City of Edinburgh": "Edinburgh" };
+function wishPlace(w, cities) {
+  const nearVisited = (x, y) => {
+    for (const c of cities.list) if (Math.hypot(x - c.ox, y - c.oy) < MAP_FOLD_R) return c;
+    return null;
+  };
+  const mid = (Array.isArray(w.seenAt) ? w.seenAt[0] : w.seenAt) || w.at;
+  const home = homeOf(w);
+  const m = mid ? MUS_BY_ID[mid] : (home && home.museumId ? MUS_BY_ID[home.museumId] : null);
+  const venueName = m ? m.name.replace(/\s*\(.*\)$/, "") : (home ? home.name : null);
+  const rawCity = m ? m.city : (home ? home.city : null);
+  const cityName = CITY_ALIAS[rawCity] || rawCity;
+  const hasCoords = !m && home && home.lat != null;
+  const [hx, hy] = hasCoords ? MAP_P(home.lat, home.lon) : [0, 0];
+  const fold = (cityName && cities.byCity[cityName]) || (hasCoords ? nearVisited(hx, hy) : null);
+  const rawCc = (m && m.country) || (home && home.country) || "";
+  // THE LIST MUST NAME THE CITY THE MAP NAMES (Fuad 2026-09-14: "St Petersburg is displayed on
+  // map but not showed under Russia on the list"). Wikidata P131 often returns a DISTRICT rather
+  // than a city — "Leninsky City District" for a Saint Petersburg venue, the way "Khamovniki
+  // District" stands for Moscow — and the MAP already resolves that: `fold` either name-matches
+  // a visited city or folds by proximity, and the bubble is drawn under fold.city. The list keyed
+  // on the unfolded name instead, so one and the same work showed on the map as Saint Petersburg
+  // and in the list as Leninsky City District, under a Russia that appeared to hold nothing else.
+  // Take the folded identity — name AND country — wherever the map found one.
+  const cityLabel = fold ? fold.city : cityName;
+  const cc = (fold && fold.cc) || rawCc;
+  const cKey = cityLabel ? cityLabel + (cc ? ", " + String(cc).toUpperCase() : "") : null;
+  return { m, home, venueName, cityName, hasCoords, hx, hy, fold, cityLabel, cc, cKey };
+}
 function MapView({ go, city: urlCity, part }) {
   const world = window.CANVAS_WORLD || null;
   // pilgrimage disclosure state: which cities are open, plus the two folded tails
@@ -4809,7 +4884,7 @@ function MapView({ go, city: urlCity, part }) {
   const [narrow] = useState(() => !!(typeof window !== "undefined" && window.matchMedia
     && window.matchMedia("(max-width: 620px)").matches));
   const dotMul = narrow ? 2.4 : 1;
-  const P = (lat, lng) => [(lng + 180) / 360 * 1000, (90 - lat) / 180 * 500];
+  const P = MAP_P;
   const coordOf = (id) => { const d = AD.museums[id] || {}; return d.lat == null ? null : P(d.lat, d.lng); };
   const landPath = useMemo(() => (world && world.land ? world.land.join(" ") : ""), []);
   // ONE bubble per CITY at its true location (Fuad 2026-07-14). Per-museum pins overlapped badly,
@@ -4817,47 +4892,9 @@ function MapView({ go, city: urlCity, part }) {
   // city (capitals "didn't match"). A city sits exactly where it is (cities are far apart → no
   // overlap) and BRANCHES to its museums → loved/liked works on click. Works are aggregated so the
   // bubble is sized by the whole city's canon, and each city keeps its museum list for the branch.
-  const cities = useMemo(() => {
-    const counts = {};
-    for (const w of WORKS) for (const id of (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt || w.at])) if (id) counts[id] = (counts[id] || 0) + 1;
-    const byCity = {};
-    for (const m of MUSEUMS) {
-      const d = AD.museums[m.id] || {}; if (d.lat == null) continue;
-      const [x, y] = P(d.lat, d.lng);
-      // `cc` rides along so a district folded onto this bubble can inherit the country as well as
-      // the name — see the wish-list fold below, which used to keep the district's own country.
-      const c = (byCity[m.city] = byCity[m.city] || { city: m.city, cc: m.country || "", xs: 0, ys: 0, k: 0, wxs: 0, wys: 0, wk: 0, n: 0, museums: [] });
-      const n = counts[m.id] || 0; c.xs += x; c.ys += y; c.k++; c.n += n;
-      // works-weighted accumulator: the anchor is pulled toward the museums that actually
-      // hold the canon (min weight 1 so coordinate-only venues still register), so the bubble
-      // sits on the loved-works mass rather than a plain geometric mean of every pin.
-      const wt = n + 1; c.wxs += x * wt; c.wys += y * wt; c.wk += wt;
-      c.museums.push({ id: m.id, name: m.name.replace(/\s*\(.*\)$/, ""), x, y, n });
-    }
-    // x/y = the single TRUE anchor (works-weighted centroid). The default bubble, the branch
-    // root, the viewBox framing AND the museum fan all read this one point → every layer
-    // diverges from exactly the same place (root cause of the old "emanates elsewhere" drift:
-    // the bubble used the plain mean while relaxation then nudged it, so the branch fanned from
-    // a spot the eye never saw). We keep ax/ay = this anchor and never let relaxation move it.
-    const arr = Object.values(byCity).map(c => ({ ...c, x: c.wxs / c.wk, y: c.wys / c.wk }));
-    // light relaxation only — cities rarely collide; radii are small and drift is hard-clamped to
-    // 5 units so a city can never leave its spot even where two are close (e.g. European neighbours).
-    for (const c of arr) { c.ox = c.x; c.oy = c.y; }
-    const rOf = c => cityRad(c.n);
-    for (let it = 0; it < 30; it++) {
-      let moved = false;
-      for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) {
-        const a = arr[i], b = arr[j], min = rOf(a) + rOf(b) + 0.6;
-        let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-        if (d >= min) continue; if (d < 0.01) { dx = 0.5; dy = 0.3; d = Math.hypot(dx, dy); }
-        const push = (min - d) / d / 2; a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push; moved = true;
-      }
-      for (const c of arr) { c.x += (c.ox - c.x) * 0.3; c.y += (c.oy - c.y) * 0.3; const ex = c.x - c.ox, ey = c.y - c.oy, e = Math.hypot(ex, ey); if (e > 5) { c.x = c.ox + ex / e * 5; c.y = c.oy + ey / e * 5; } }
-      if (!moved) break;
-    }
-    const map = {}; for (const c of arr) map[c.city] = c;
-    return { list: arr, byCity: map };
-  }, []);
+  // The build itself lives in mapVisitedCities() (above MapView) so Portrait can resolve the chase's
+  // cities with the very code the map runs (Portrait audit 2026-12-16, 3).
+  const cities = useMemo(() => mapVisitedCities(), []);
   // pilgrimage layer: wish ("to see") works you're still chasing. FIX 2 (2026-07-17): these pink ♥
   // dots used to fan from the holding MUSEUM's raw coordinate (coordOf(mid)) with a plain golden-angle
   // spiral and NO collision pass — so a) they emanated from a point that is NOT the city bubble (the
@@ -4888,28 +4925,15 @@ function MapView({ go, city: urlCity, part }) {
     // "Altstadt-Nord" for Museum Ludwig), and taking the name literally would ghost a second
     // bubble on top of the visited city it belongs to. Anything anchoring within FOLD_R (~40 km)
     // of a visited bubble joins that bubble — comfortably under any two real cities on this map.
-    const farMap = new Map(), FOLD_R = 1.0;
-    const nearVisited = (x, y) => {
-      for (const c of cities.list) if (Math.hypot(x - c.ox, y - c.oy) < FOLD_R) return c;
-      return null;
-    };
+    // The fold itself (alias, name match, FOLD_R proximity) lives in wishPlace() above MapView, so
+    // Portrait counts the chase's cities with this exact code (Portrait audit 2026-12-16, 3).
+    const farMap = new Map(), FOLD_R = MAP_FOLD_R;
     for (const w of wishes) {
-      const mid = (Array.isArray(w.seenAt) ? w.seenAt[0] : w.seenAt) || w.at;
-      const home = homeOf(w);
-      const m = mid ? MUS_BY_ID[mid] : (home && home.museumId ? MUS_BY_ID[home.museumId] : null);
-      const venueName = m ? m.name.replace(/\s*\(.*\)$/, "") : (home ? home.name : null);
-      // P131 sometimes names an administrative entity nobody would put on an envelope
-      // ("Khamovniki District" is the Tretyakov's corner of Moscow). Only the handful that
-      // actually appear in the data; everything else keeps its honest name.
-      const CITY_ALIAS = { "Khamovniki District": "Moscow", "Glasgow City": "Glasgow", "Aberdeen City": "Aberdeen", "City of Edinburgh": "Edinburgh" };
-      const rawCity = m ? m.city : (home ? home.city : null);
-      const cityName = CITY_ALIAS[rawCity] || rawCity;
+      const place = wishPlace(w, cities);
+      const { home, venueName, cityName, hasCoords, hx, hy, fold } = place;
       // list key: the institution that houses it, so the text list reads as an itinerary
       const key = venueName ? (cityName ? cityName + " — " + venueName : venueName) : "home unknown";
       (byMus[key] = byMus[key] || []).push(w);
-      const hasCoords = !m && home && home.lat != null;
-      const [hx, hy] = hasCoords ? P(home.lat, home.lon) : [0, 0];
-      const fold = (cityName && cities.byCity[cityName]) || (hasCoords ? nearVisited(hx, hy) : null);
       if (fold) {
         (byCity[fold.city] = byCity[fold.city] || { c: fold, list: [] }).list.push({ w, venue: venueName });
       } else if (cityName && hasCoords) {
@@ -4921,19 +4945,9 @@ function MapView({ go, city: urlCity, part }) {
         if (!v) { v = { name: venueName, x: hx, y: hy, list: [] }; f.venues.set(venueName, v); }
         v.list.push(w);
       }
-      const rawCc = (m && m.country) || (home && home.country) || "";
-      // THE LIST MUST NAME THE CITY THE MAP NAMES (Fuad 2026-09-14: "St Petersburg is displayed on
-      // map but not showed under Russia on the list"). Wikidata P131 often returns a DISTRICT rather
-      // than a city — "Leninsky City District" for a Saint Petersburg venue, the way "Khamovniki
-      // District" stands for Moscow — and the MAP already resolves that: `fold` either name-matches
-      // a visited city or folds by proximity, and the bubble is drawn under fold.city. The list keyed
-      // on the unfolded name instead, so one and the same work showed on the map as Saint Petersburg
-      // and in the list as Leninsky City District, under a Russia that appeared to hold nothing else.
-      // Take the folded identity — name AND country — wherever the map found one.
-      const cityLabel = fold ? fold.city : cityName;
-      const cc = (fold && fold.cc) || rawCc;
+      // the list's city: the folded identity — name AND country (Fuad 2026-09-14, see wishPlace)
+      const { cityLabel, cc, cKey } = place;
       if (cityLabel) {
-        const cKey = cityLabel + (cc ? ", " + String(cc).toUpperCase() : "");
         let c = cityGroups.get(cKey);
         if (!c) { c = { key: cKey, city: cityLabel, cc: String(cc || "").toUpperCase(), n: 0, floored: 0, venues: new Map() }; cityGroups.set(cKey, c); }
         c.n++; if (w.floored || w.favorite) c.floored++;
@@ -6524,8 +6538,10 @@ function Portrait({ go }) {
     const loved = met.filter(w => isFloored(w) || softMark(w));
     const museums = new Set(), countries = new Set();
     for (const w of met) for (const id of (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt || w.at])) { const m = MUS_BY_ID[id]; if (m) { museums.add(m.id); countries.add(m.country); } }
-    const chaseCities = new Set();
-    for (const w of chase) { const h = homeOf(w); if (h && h.city) chaseCities.add(h.city); }
+    // the chase's cities are the MAP's cities (Portrait audit 2026-12-16, 3): the same wishPlace()
+    // fold of districts and near-duplicates the map's to-see list runs, so the two counts agree
+    const chaseCities = new Set(), mapCities = mapVisitedCities();
+    for (const w of chase) { const k = wishPlace(w, mapCities).cKey; if (k) chaseCities.add(k); }
     // artists ranked by impact — met works only
     const byArtist = {};
     for (const w of met) { if (isAnonArtist(w.artistId)) continue; const r = byArtist[w.artistId] = byArtist[w.artistId] || { id: w.artistId, name: w.artist.replace(/\s*\(.*\)$/, ""), n: 0, love: 0 }; r.n++; if (isFloored(w)) r.love += 3; if (softMark(w)) r.love += 1; }
@@ -6534,10 +6550,13 @@ function Portrait({ go }) {
     // "Calling from afar" (Fuad 2026-08-27): the same love scoring over CHASE works — wish works do
     // carry floored/liked marks from deck verdicts and imports, so this is non-empty. Excludes the
     // affinities and anyone already in `found` (a met-loved artist isn't "calling from afar").
-    const foundIds = new Set(found.map(a => a.id));
+    // Waiting to be met means NO work met (Portrait audit 2026-12-16, 8: six of the eight had been
+    // met). An artist already met who has more to see belongs to the first list instead, whose chip
+    // says how many more wait (toSee below).
     const byArtistChase = {};
     for (const w of chase) { if (isAnonArtist(w.artistId)) continue; const r = byArtistChase[w.artistId] = byArtistChase[w.artistId] || { id: w.artistId, name: w.artist.replace(/\s*\(.*\)$/, ""), n: 0, love: 0 }; r.n++; if (isFloored(w)) r.love += 3; if (softMark(w)) r.love += 1; }
-    const calling = Object.values(byArtistChase).filter(a => !AFFINITY.has(a.id) && !foundIds.has(a.id) && a.love >= 4).sort((a, b) => b.love - a.love || b.n - a.n).slice(0, 8);
+    for (const a of found) a.toSee = byArtistChase[a.id] ? byArtistChase[a.id].n : 0;
+    const calling = Object.values(byArtistChase).filter(a => !AFFINITY.has(a.id) && !byArtist[a.id] && a.love >= 4).sort((a, b) => b.love - a.love || b.n - a.n).slice(0, 8);
     // movements (loved among met)
     const movCount = {};
     // via movsOf so the labels are the cleaned ones the Wall's chips use — these bars link there
@@ -6555,10 +6574,14 @@ function Portrait({ go }) {
     const cent = {};
     for (const w of works) { if (!w.year) continue; const c = Math.floor((w.year - 1) / 100) + 1; const e = cent[c] = cent[c] || { met: 0, chase: 0 }; e[isUnseen(w) ? "chase" : "met"]++; }
     const centuries = Object.entries(cent).map(([c, v]) => ({ c: +c, met: v.met, chase: v.chase, n: v.met + v.chase })).sort((a, b) => a.c - b.c);
-    // palette spectrum — dominant swatch of every work that has one, sorted by hue
-    const swatches = [];
-    for (const w of works) { const p = PAL[w.id]; if (p && p[0]) swatches.push(p[0]); }
-    swatches.sort((a, b) => hexHue(a) - hexHue(b));
+    // palette spectrum — dominant swatch of every work that has one, sorted by hue. Met and chase
+    // are two strips (Portrait audit 2026-12-16, 6: 63% of the one strip was works not yet seen);
+    // the families below name the met strip, the taste. Greys (hue −1) sort to the END (audit 12).
+    const swatches = [], chaseSwatches = [];
+    for (const w of works) { const p = PAL[w.id]; if (p && p[0]) (isUnseen(w) ? chaseSwatches : swatches).push(p[0]); }
+    const hueKey = (c) => { const h = hexHue(c); return h < 0 ? 999 : h; };
+    swatches.sort((a, b) => hueKey(a) - hueKey(b));
+    chaseSwatches.sort((a, b) => hueKey(a) - hueKey(b));
     // the spectrum, named: cluster the swatches into hue families the caption can speak
     const famDef = [["umber", 0, 50], ["ochre", 50, 78], ["olive", 78, 150], ["verdigris", 150, 200], ["slate", 200, 262], ["violet", 262, 312], ["rose", 312, 360]];
     const famCount = { grey: 0 };
@@ -6568,7 +6591,10 @@ function Portrait({ go }) {
     // dropped (sitters and places aren't motifs) and pure atmosphere is stoplisted, or "sky"
     // wins every taste it is pointed at.
     const STOP = new Set(["sky", "cloud", "clouds", "daylight", "shadow", "grass", "standing", "sitting", "strolling", "contre-jour", "landscape"]);
-    const subjCount = {};
+    // Met and chase are counted apart (Portrait audit 2026-12-16, 5: 77% of the marked works feeding
+    // the pills were still to see): the pills are the works met, and a smaller green row beneath
+    // shows what leads among the works still chased.
+    const subjCount = {}, subjChase = {};
     // HUNT-FIRST (Fuad 2026-08-26): motifs now come from OUR OWN prose (art_hunt.js — mined
     // from tours/reads, incl. the conditions Wikidata never records: morning, nocturne, mist).
     // Wikidata P180 stays only as the fallback for works with no text yet, so coverage grows
@@ -6576,17 +6602,19 @@ function Portrait({ go }) {
     const HUNT = window.CANVAS_HUNT || {};
     for (const w of works) {
       const wt = isFloored(w) ? 3 : softMark(w) ? 1 : 0; if (!wt) continue;
+      const into = isUnseen(w) ? subjChase : subjCount;
       const h = HUNT[w.id];
       if (h) {
-        for (const ft of h) { const t = ft.split(':')[1]; if (STOP.has(t)) continue; subjCount[t] = (subjCount[t] || 0) + wt; }
+        for (const ft of h) { const t = ft.split(':')[1]; if (STOP.has(t)) continue; into[t] = (into[t] || 0) + wt; }
         continue;
       }
       const s = SUBJ[w.id]; if (!s) continue;
-      for (const d of (s.d || [])) { const raw = String(d); if (/^[A-ZÀ-Ż]/.test(raw)) continue; const t = raw.toLowerCase(); if (STOP.has(t)) continue; subjCount[t] = (subjCount[t] || 0) + wt; }
+      for (const d of (s.d || [])) { const raw = String(d); if (/^[A-ZÀ-Ż]/.test(raw)) continue; const t = raw.toLowerCase(); if (STOP.has(t)) continue; into[t] = (into[t] || 0) + wt; }
     }
     // 14 → 24 (Fuad 2026-08-26: "let 3 rows be displayed") — with the hunt terms feeding
     // this, the chip cloud earns roughly three wrapped rows at desktop width.
     const motifs = Object.entries(subjCount).sort((a, b) => b[1] - a[1]).slice(0, 24);
+    const motifsChase = Object.entries(subjChase).sort((a, b) => b[1] - a[1]).slice(0, 12);
     // breadth vs depth — the whole canon speaks here (an artist chased is still a taste)
     // same exclusion: "spans N artists" must not count the anonymous bucket as one of them, and the
     // deepest-artist line must never be able to name it.
@@ -6599,13 +6627,24 @@ function Portrait({ go }) {
       floored: met.filter(w => w.floored || w.favorite).length,
       museums: museums.size, countries: countries.size,
       chase: chase.length, chaseCities: chaseCities.size,
-      artists, found, calling, movements, movChase, movChaseOnly, centuries, swatches, families, motifs,
+      artists, found, calling, movements, movChase, movChaseOnly, centuries, swatches, chaseSwatches, families, motifs, motifsChase,
       breadth: { artists: Object.keys(perArtist).length, singles, deepId: deepEntry ? deepEntry[0] : null, deepN: deepEntry ? deepEntry[1] : 0, deepName: deepWork ? deepWork.artist.replace(/\s*\(.*\)$/, "") : "" },
       topMovement: movements[0], favArtist: artists[0],
     };
   }, []);
 
   const cy = (c) => c >= 1 ? c + (["th", "st", "nd", "rd"][((c % 100 - c % 10 !== 10) && c % 10 < 4) ? c % 10 : 0] || "th") : "";
+  // A column is labelled by the years it holds (Portrait audit 2026-12-16, 1): century c runs
+  // (c−1)·100+1 … c·100, so the 19th century (1801–1900) reads "1800s". The label used to be the
+  // century's END, a hundred years late. c ≤ 0 is BCE, the (1−c)th century BCE, labelled the same
+  // way: c = −8 holds 900–801 BCE and reads "800s" over "BCE" (c = 0, 100–1 BCE, reads "100–1").
+  const centTitle = (c) => c >= 1 ? cy(c) + " century" : cy(1 - c) + " century BCE";
+  // the BCE line hangs below its label (cv-p-centbce) so those columns keep the shared floor
+  const centLbl = (c) => c >= 1 ? (c === 1 ? "1–100" : (c - 1) * 100 + "s")
+    : <>{c === 0 ? "100–1" : -c * 100 + "s"}<span className="cv-p-centbce">BCE</span></>;
+  // on a phone the century row scrolls (Fuad 2026-08-22); it opens at the recent end, where the works are
+  const centRef = useRef(null);
+  useEffect(() => { const e = centRef.current; if (e && e.scrollWidth > e.clientWidth) e.scrollLeft = e.scrollWidth; }, []);
   const maxCent = Math.max(...data.centuries.map(c => c.n), 1);
   const maxMov = data.movements.length ? data.movements[0][1] : 1;
 
@@ -6615,18 +6654,27 @@ function Portrait({ go }) {
         You've stood in front of <b>{data.total}</b> works across <b>{data.museums}</b> museums in <b>{data.countries}</b> countries —
         {" "}<b>{data.loved}</b> of them moved you, <b>{data.floored}</b> stopped you cold.
         {data.chase > 0 && <> Another <b onClick={() => go("map")} style={{ cursor: "pointer", color: "oklch(0.45 0.12 150)" }}>{data.chase}</b> are waiting for you in <b>{data.chaseCities}</b> cities.</>}
-        {data.favArtist && <> The artist you return to most is <b onClick={() => go("artist", data.favArtist.id)} style={{ cursor: "pointer", color: "var(--accent)" }}>{data.favArtist.name}</b>.</>}
+        {/* ranked by love points over works met (floored 3, marked 1), so the sentence says that,
+            not "return to most" (Portrait audit 2026-12-16, 4) */}
+        {data.favArtist && <> The artist whose works have moved you most is <b onClick={() => go("artist", data.favArtist.id)} style={{ cursor: "pointer", color: "var(--accent)" }}>{data.favArtist.name}</b>.</>}
         {data.topMovement && <> Your eye lives in <b onClick={() => go("wall", movSlug(data.topMovement[0]))} style={{ cursor: "pointer", color: "var(--accent)" }}>{data.topMovement[0]}</b> — it accounts for more of what you love than any other movement, by far.</>}
       </p>
 
       <div className="cv-p-sec">
         <div className="cv-p-lbl">The palette of your taste</div>
         <div className="cv-p-spectrum">{data.swatches.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
+        {data.chaseSwatches.length > 0 && (
+          <>
+            <div className="cv-p-lbl cv-p-lbl-chase cv-p-sublbl">Still chasing</div>
+            <div className="cv-p-spectrum cv-p-spectrum-chase">{data.chaseSwatches.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
+          </>
+        )}
         <div className="cv-p-note">
-          every work's dominant colour, {data.swatches.length} of them, sorted across the spectrum —
+          the dominant colour of every work you've met, {data.swatches.length} of them, sorted across the spectrum —
           {" "}mostly <b>{data.families[0] && data.families[0][0]}</b> and <b>{data.families[1] && data.families[1][0]}</b>
           {data.families[2] && <>, a seam of <b>{data.families[2][0]}</b></>}
           {" "}({data.families.slice(0, 3).map(([, n]) => n).join(" / ")} works)
+          {data.chaseSwatches.length > 0 && <>; beneath it, the {data.chaseSwatches.length} you're still chasing</>}
         </div>
       </div>
 
@@ -6669,12 +6717,12 @@ function Portrait({ go }) {
               (margin-top:auto) and its bars share a baseline with the movements bars beside
               it (Fuad 2026-08-22: "align floor-wise"). */}
           <div className="cv-p-note" style={{ marginTop: 2 }}><i className="cv-p-key" /> met · <i className="cv-p-key cv-p-key-chase" /> still chasing</div>
-          <div className="cv-p-cent">
+          <div className="cv-p-cent" ref={centRef}>
             {data.centuries.map(({ c, n, met, chase }) => (
-              <div className="cv-p-centcol" key={c} title={`${cy(c)} century — ${met} met, ${chase} to see`}>
+              <div className="cv-p-centcol" key={c} title={`${centTitle(c)} — ${met} met, ${chase} to see`}>
                 {chase > 0 && <span className="cv-p-centbar cv-p-centbar-chase" style={{ height: (chase / maxCent * 100) + "%" }} />}
                 {met > 0 && <span className="cv-p-centbar" style={{ height: (met / maxCent * 100) + "%" }} />}
-                <span className="cv-p-centlbl">{c}00s</span>
+                <span className="cv-p-centlbl">{centLbl(c)}</span>
               </div>
             ))}
           </div>
@@ -6705,14 +6753,14 @@ function Portrait({ go }) {
             {data.found.map(a => (
               <div className="cv-p-foundchip" key={a.id} onClick={() => go("artist", a.id)}>
                 {AD.artists[a.id] && AD.artists[a.id].image && <LazyImg src={AD.artists[a.id].image} alt="" />}
-                <div><b>{a.name}</b><span>{a.n} work{a.n > 1 ? "s" : ""} · {a.love} pts</span></div>
+                <div><b>{a.name}</b><span>{a.n} work{a.n > 1 ? "s" : ""} · {a.love} pts{a.toSee > 0 && <em className="cv-p-chipchase"> · {a.toSee} more to see</em>}</span></div>
               </div>
             ))}
           </div>
           {data.calling.length > 0 && (
             <>
               <div className="cv-p-lbl cv-p-lbl-chase" style={{ marginTop: 22 }}>Calling from afar</div>
-              <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 12 }}>the artists your chase-list loves hardest — waiting to be met, ranked the same way</div>
+              <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 12 }}>the artists your chase-list loves hardest, none of them met yet — ranked the same way</div>
               <div className="cv-p-found">
                 {data.calling.map(a => (
                   <div className="cv-p-foundchip cv-p-foundchip-chase" key={a.id} onClick={() => go("artist", a.id)}>
@@ -6728,12 +6776,22 @@ function Portrait({ go }) {
       {data.motifs.length > 0 && (
         <div className="cv-p-sec">
           <div className="cv-p-lbl">What you keep looking at</div>
-          <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 12 }}>the things depicted in the works you love, weighted by how hard they hit</div>
+          <div className="cv-p-note" style={{ marginTop: 0, marginBottom: 12 }}>the things depicted in the works you've met and love, weighted by how hard they hit — and beneath, what leads in the works you're still chasing</div>
           <div className="cv-p-motifs">
             {data.motifs.map(([t, n]) => (
               <span className="cv-p-motif" key={t} title={`${n} love-weighted points`}>{t}<i>{n}</i></span>
             ))}
           </div>
+          {data.motifsChase.length > 0 && (
+            <>
+              <div className="cv-p-lbl cv-p-lbl-chase cv-p-sublbl">Still chasing</div>
+              <div className="cv-p-motifs cv-p-motifs-chase">
+                {data.motifsChase.map(([t, n]) => (
+                  <span className="cv-p-motif cv-p-motif-chase" key={t} title={`${n} love-weighted points`}>{t}<i>{n}</i></span>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -6887,7 +6945,17 @@ function homeHang(all) {
 // Mobile: icon-only button expands to a full-width input.
 
 // fold: NFD + strip combining marks → case-insensitive diacritic-insensitive substring match
-const fold = (s) => (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+// NFD + \p{M} strips ACCENTS (é → e, ń → n) but a stroke or a ligature is its own letter and has no
+// decomposition: "szal" could not find Szał uniesień, "chelmonski" not Chełmoński, "fjaestad" not
+// Fjæstad — 78 works (search audit 2026-12-16, 10). They are mapped by hand, after lower-casing.
+const FOLD_STROKE = { "ł": "l", "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ð": "d", "þ": "th", "ı": "i" };
+const fold = (s) => (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[łøæœßđðþı]/g, (c) => FOLD_STROKE[c]);
+// the words of a string, folded; and a light singular, so "dogs" and "dog" are one question
+const srchWords = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+const srchStem = (w) => (w.length > 4 && w.endsWith("ies")) ? w.slice(0, -3) + "y"
+  : (w.length > 4 && /(ch|sh|ss|x|z)es$/.test(w)) ? w.slice(0, -2)
+  : (w.length > 3 && w.endsWith("s") && !/(ss|us|is)$/.test(w)) ? w.slice(0, -1) : w;
+const SRCH_STOP = new Set(["the", "a", "an", "of", "in", "on", "at", "and", "or", "with", "to", "by", "for", "is", "are", "its", "his", "her", "from"]);
 
 // SUBJECT SEARCH (art_subjects.js — Wikidata depicts P180 + genre P136). Covers 1,100 of 1,868
 // works. Only this layer is trusted: mining the reads for subjects was built, measured at ~30%
@@ -6933,7 +7001,7 @@ const subjTokenSet = (id) => {
   const labels = [...(s.d || []), ...(s.g || [])].map(fold);
   if (!labels.length) return null;
   const toks = new Set(labels);                       // keeps multi-word labels: "still life"
-  for (const l of labels) for (const word of l.split(/[^a-z0-9]+/)) if (word.length > 2) toks.add(word);
+  for (const l of labels) for (const word of l.split(/[^a-z0-9]+/)) if (word.length > 2) { toks.add(word); toks.add(srchStem(word)); }
   return toks;
 };
 
@@ -6956,9 +7024,21 @@ const SEARCH_INDEX = (() => {
       // subjects are a TOKEN SET, kept separate so a title match still outranks a subject match —
       // searching "venus" should lead with the painting called Venus, not everything depicting her
       stok: subjTokenSet(w.id),
+      year: w.year || null,
+      // words, for matching by the START of a word in any field (Names) and by title word (Subjects)
+      tw: srchWords(w.title), aw: srchWords(w.artist), mw: srchWords(musNames + " " + w.venues.map(v => v.city || "").join(" ")),
+      tf: srchWords(w.title.replace(/^TBC — /, "")).join(" "),
+      ttok: new Set(srchWords(w.title).map(srchStem)),
     };
   });
 })();
+const SRCH_BY_ID = new Map(SEARCH_INDEX.map(it => [it.id, it]));
+// every museum, whether or not a work is logged there — by its name and by its city (search audit
+// 12: "tokyo" offered 2 of Tokyo's 12 museums, and 38 museums could never be found at all)
+const MUSEUM_SEARCH_INDEX = MUSEUMS.map(m => {
+  const name = m.name.replace(/\s*\(.*\)$/, "");
+  return { kind: "museum", id: m.id, title: name, artist: m.city || "", imgGrid: null, nw: srchWords(name), cw: srchWords(m.city || "") };
+});
 
 // artists are searchable too (Fuad 2026-07-24): one entry per canon artist, portrait thumb
 // where Wikidata has one, routed to the artist page (#/artist/<id>).
@@ -6976,131 +7056,180 @@ const ARTIST_SEARCH_INDEX = (() => {
       kind: "artist", id: r.id, title: name,
       artist: `${r.n} ${r.n === 1 ? "work" : "works"} in the canon${a.desc ? " · " + a.desc : ""}`,
       imgGrid: a.image ? a.image.replace(/width=\d+/, "width=160") : null,
-      hay: fold(name),
+      hay: fold(name), nw: srchWords(name),
     };
   });
 })();
 
+// SUBJECTS — what a picture shows, or what it is like (search audit 2026-12-16, 1-9).
+// Four witnesses, in the order they are trusted (Fuad 2026-12-16: "the best and most accurate stuff
+// ends up being in our tours … the labelled works tend to be labelled a bit meh on Wikidata"):
+//   the tour's MEANING  - cosine between the query and the work's own prose (huntSearch)
+//   the tour's TERMS    - hunt terms mined from that prose (art_hunt.js: motif:cat, weather:snow …)
+//   the TITLE           - every word of the query is a word of the title. Half the collection has
+//                         neither a tour nor a Wikidata subject; its title is all there is to go on,
+//                         and Subjects used to ignore titles altogether ("fuji": 11 of 194 Hokusais)
+//   WIKIDATA            - depicts / genre labels. The weakest: it ranks a work without a tour
+//                         below a titled one, and a work WITH a tour that the tour does not connect
+//                         to the word goes last - listed, never dropped (it used to vanish).
+// Words are compared in the singular, so "dogs" is "dog". A meaning-only match must be CLOSE: within
+// 0.10 of the best for a single word (a lone noun embeds loosely - "cat" used to bring up Monet's
+// water lilies), 0.20 for a phrase, and never when the best is under 0.36 (nonsense tops out near
+// 0.32, so "xyzzy plugh" now says nothing was found instead of listing forty works).
+function cvSubjectSearch(q) {
+  const needle = fold(q).trim();
+  const words = srchWords(q).filter(w => w.length > 1 && !SRCH_STOP.has(w));
+  if (!words.length) return { rows: [], meaning: false };
+  const stems = words.map(srchStem), phrase = stems.join(" "), single = stems.length === 1;
+  // the singular's entry first, so "flowers" widens exactly as "flower" does
+  const phraseSyn = (SUBJ_SYN[phrase] || SUBJ_SYN[needle] || []).map(fold);
+  const syn = stems.map((st, i) => [...new Set([st, ...((SUBJ_SYN[st] || SUBJ_SYN[words[i]] || []).map(fold))])]);
+  const wdOf = (it) => {
+    if (!it.stok) return null;
+    if (it.stok.has(needle) || it.stok.has(phrase)) return [phrase];
+    const ph = phraseSyn.filter(t => it.stok.has(t)); if (ph.length) return ph.slice(0, 3);
+    const got = [];
+    for (const alts of syn) { const m = alts.find(t => it.stok.has(t)); if (!m) return null; got.push(m); }
+    return got;
+  };
+  const titleOf = (it) => stems.every(st => it.ttok.has(st));
+  const HX = window.CANVAS_HUNT || {};
+  const kwOf = (id) => {
+    const out = [];
+    for (const ft of (HX[id] || [])) {
+      const tw = srchWords(ft.slice(ft.indexOf(":") + 1)).map(srchStem);
+      if (tw.length && tw.every(w => stems.includes(w))) out.push(tw.join(" "));
+    }
+    return [...new Set(out)];
+  };
+  const why = (kw, ti, wd, cos) => kw.length ? "in its tour: " + kw.join(", ") : ti ? "in the title" : wd ? "Wikidata: " + wd.join(", ") : cos ? "close in meaning" : "";
+  const scored = new Map();
+  let meaning = false;
+  if (HUNT_STATE && needle.length >= 3) {
+    meaning = true;
+    const hits = huntSearch(single ? stems[0] : q, 240) || [];
+    const top = hits.length ? hits[0].cos : 0;
+    const near = top >= 0.36, floor = Math.max(0.30, top - (single ? 0.10 : 0.20));
+    for (const h of hits) {
+      const it = SRCH_BY_ID.get(h.id); if (!it) continue;
+      const kw = kwOf(h.id), ti = titleOf(it), wd = wdOf(it);
+      if (!kw.length && !ti && !wd && !(near && h.cos >= floor)) continue;
+      scored.set(h.id, { it, score: h.cos + (kw.length ? 0.15 : 0) + (ti ? 0.15 : 0) + (wd ? 0.05 : 0), why: why(kw, ti, wd, true) });
+    }
+  }
+  const prose = HUNT_STATE ? (HUNT_STATE.idSet || (HUNT_STATE.idSet = new Set(HUNT_STATE.workIds))) : null;
+  for (const it of SEARCH_INDEX) {
+    if (scored.has(it.id)) continue;
+    const kw = kwOf(it.id), ti = titleOf(it), wd = wdOf(it);
+    if (!kw.length && !ti && !wd) continue;
+    const toured = !!(prose && prose.has(it.id));
+    scored.set(it.id, { it, score: kw.length ? 0.42 : ti ? 0.45 + (wd ? 0.04 : 0) : toured ? 0.2 : 0.33, why: why(kw, ti, wd, false) });
+  }
+  const rows = [...scored.values()].sort((a, b) => b.score - a.score).map(r => ({ kind: "work", ...r.it, via: "subject", why: r.why }));
+  return { rows, meaning };
+}
+
+// NAMES — what a thing is called (search audit 2026-12-16, 10-14). Every word of the query must
+// START a word of the title, the artist, the museum or its city - so the words may come from
+// different fields ("van gogh starry", "monet water lilies"), and three letters buried inside a
+// word no longer count ("nga" used to match Bengalian, Hungary and Sangallo). Works are ordered by
+// how the title answers: the whole title, its opening words, all the words in it, title and artist
+// between them, the artist alone, the museum alone. Museums and artists are searched as lists of
+// their own, not through the works that happened to match first. If nothing starts with the query
+// at all, the old substring match is the fallback, so a fragment still finds something.
+function cvNameSearch(q) {
+  const words = srchWords(q);
+  if (!words.length) return { artists: [], museums: [], works: [] };
+  const phrase = words.join(" ");
+  const pre = (arr, w) => arr.some(x => x.startsWith(w));
+  const all = (arr) => words.every(w => pre(arr, w));
+  const works = [];
+  for (const it of SEARCH_INDEX) {
+    let sc = 0;
+    if (all(it.tw)) sc = it.tf === phrase ? 6 : it.tf.startsWith(phrase) ? 5 : 4;
+    else if (all(it.aw)) sc = 3;
+    else if (words.every(w => pre(it.tw, w) || pre(it.aw, w))) sc = 3.5;
+    else if (words.every(w => pre(it.tw, w) || pre(it.aw, w) || pre(it.mw, w))) sc = 1;
+    if (sc) works.push({ kind: "work", ...it, sc });
+  }
+  works.sort((a, b) => b.sc - a.sc);          // stable: the hand canon's order inside a rank
+  const artists = ARTIST_SEARCH_INDEX.filter(a => all(a.nw));
+  const museums = MUSEUM_SEARCH_INDEX.filter(m => words.every(w => pre(m.nw, w) || pre(m.cw, w)))
+    .sort((a, b) => (all(b.nw) ? 1 : 0) - (all(a.nw) ? 1 : 0));
+  if (!works.length && !artists.length && !museums.length) {
+    const needle = fold(q).trim();
+    for (const it of SEARCH_INDEX) if (it.hay.includes(needle)) works.push({ kind: "work", ...it, sc: 0 });
+    for (const a of ARTIST_SEARCH_INDEX) if (a.hay.includes(needle)) artists.push(a);
+  }
+  return { artists, museums, works };
+}
+
 function SearchBar({ go }) {
-  // The bar is always present now (Fuad 2026-08-19: "an actual search bar ready to go"); `open`
+  // The bar is always present now (Fuad 2026-08-19: "an actual search bar ready to go"); "open"
   // survives only to gate the results panel and to be the thing "/" and Cmd-K focus.
   const [open, setOpen] = useState(true);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   // TWO INTENTS, kept apart — the same split Rotation draws between Names and Themes. "names"
   // searches what a thing IS CALLED (title, artist, museum); "subjects" searches what a picture
-  // CONTAINS or IS (Wikidata depicts + genre). Muddling them makes both worse: a subject query
-  // buries its hits under coincidental title matches, and a name query gets padded with works
-  // that merely depict the word.
+  // CONTAINS or IS LIKE (its tour, its title, Wikidata). Muddling them makes both worse.
   const [mode, setMode] = useState("names");
+  const [more, setMore] = useState(false);     // "show all N": the whole list instead of its first page
   const huntGen = useLazyGen();   // re-run results when the hunt model lands mid-typing
   const inputRef = useRef(null);
   const wrapRef = useRef(null);
+  const leftFrom = useRef(null);  // the page a result was opened from: Back to it reopens the list
 
-  const results = useMemo(() => {
-    const needle = fold(q);
-    if (!needle || needle.length < 1) return [];
-    // SUBJECTS mode: only what the picture contains or is. No title/artist matching at all, so the
-    // list is not padded with works that merely happen to have the word in their name, and it can
-    // run deeper than the 12 a name search wants.
-    if (mode === "subjects") {
-      // SEMANTIC TIER (2026-08-26): once the hunt model has loaded (search-bar focus kicks
-      // it), free-text queries rank the whole read corpus by meaning — "quiet snow at dusk"
-      // works. Until it loads (or if it failed), the Wikidata-token tier below answers
-      // exactly as before. The keyword hunt index rides inside huntSearch as a boost only.
-      const terms = expandQuery(needle).map(fold);
-      if (HUNT_STATE && needle.length >= 3) {
-        const hits = huntSearch(q, 40);
-        if (hits && hits.length) {
-          const byId = new Map(SEARCH_INDEX.map(it => [it.id, it]));
-          const out = [];
-          for (const h of hits) {
-            const it = byId.get(h.id);
-            if (it) out.push({ kind: "work", ...it, via: "hunt" });
-          }
-          if (out.length) {
-            // PER-WORK FALLBACK (Fuad 2026-09-28: "if no tour then wikidata as fallback"). The meaning
-            // tier only knows works with our own prose (~800); before this, once it loaded, the ~1,000
-            // works known only by their Wikidata subjects vanished from Subjects mode. Works WITHOUT
-            // prose now answer from their Wikidata tokens, listed after the ranked meaning hits.
-            // Works that DO have prose are left to the meaning tier alone, as designed.
-            if (!HUNT_STATE.idSet) HUNT_STATE.idSet = new Set(HUNT_STATE.workIds);
-            let extra = 0;
-            for (const it of SEARCH_INDEX) {
-              if (extra >= 40) break;
-              if (HUNT_STATE.idSet.has(it.id) || !it.stok || !terms.some(t => it.stok.has(t))) continue;
-              out.push({ kind: "work", ...it, via: "subject" });
-              extra++;
-            }
-            return out;
-          }
-        }
-      }
-      const out = [];
-      for (const it of SEARCH_INDEX) {
-        if (!it.stok || !terms.some(t => it.stok.has(t))) continue;
-        out.push({ kind: "work", ...it, via: "subject" });
-        if (out.length >= 60) break;
-      }
-      return out;
-    }
-    // NAMES mode: what a thing is called. Subjects are deliberately absent — they have their own
-    // mode now, and mixing them here was padding name searches with coincidental depictions.
-    const hits = [];
-    const musHits = new Map();                 // museumId → museum name (deduped)
-    for (const it of SEARCH_INDEX) {
-      // mark whether the match came from museum-name only
-      const inTitle = fold(it.title).includes(needle) || fold(it.artist).includes(needle);
-      const inMus = fold(it.musNames).includes(needle);
-      if (inTitle || inMus) {
-        hits.push({ kind: "work", ...it });
-        if (inMus && !inTitle) {
-          // surface museum as a dedicated result too
-          for (let i = 0; i < it.musIds.length; i++) {
-            const mid = it.musIds[i];
-            if (!musHits.has(mid)) musHits.set(mid, true);
-          }
-        }
-      }
-      if (hits.length >= 20) break;
-    }
-    // deduplicate museum hits and prepend them when search term matches a museum name directly
-    const musResults = [];
-    for (const [mid] of musHits) {
-      const mn = MUS_BY_ID[mid];
-      if (mn && fold(mn.name).includes(needle)) {
-        musResults.push({ kind: "museum", id: mid, title: mn.name.replace(/\s*\(.*\)$/, ""), artist: mn.city, imgGrid: null });
-      }
-    }
-    // artist hits lead (they're the broadest destination), then museums, then works
-    const artistResults = ARTIST_SEARCH_INDEX.filter(a => a.hay.includes(needle)).slice(0, 3);
-    return [...artistResults, ...musResults, ...hits].slice(0, 12);
+  // found = everything that matches; results = the rows on screen (a first page, or all of it)
+  const found = useMemo(() => {
+    if (!fold(q).trim()) return null;
+    if (mode === "subjects") { const r = cvSubjectSearch(q); return { works: r.rows, artists: [], museums: [], meaning: r.meaning }; }
+    return cvNameSearch(q);
   }, [q, mode, huntGen]);
+  const PAGE = mode === "subjects" ? 40 : 12;
+  const results = useMemo(() => {
+    if (!found) return [];
+    if (more) return [...found.artists, ...found.museums, ...found.works.slice(0, 400)];
+    return [...found.artists.slice(0, 3), ...found.museums.slice(0, 6), ...found.works.slice(0, PAGE)];
+  }, [found, more, PAGE]);
+  const total = found ? found.artists.length + found.museums.length + found.works.length : 0;
+  // rows that would read exactly alike (70 works share a title and artist with another - five
+  // Nymphéas, three Water Lilies): those also say where the work was seen
+  const twinKeys = useMemo(() => {
+    const n = {}; for (const r of results) if (r.kind === "work") { const k = r.title + "|" + r.artist + "|" + (r.year || ""); n[k] = (n[k] || 0) + 1; }
+    return new Set(Object.keys(n).filter(k => n[k] > 1));
+  }, [results]);
+  const plural = (n, w) => n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s");
 
-  // reset selection when results change
-  useEffect(() => { setSel(0); }, [results]);
+  // a new question starts from its first page, with the first row selected
+  useEffect(() => { setSel(0); setMore(false); }, [q, mode]);
 
-  // close on click-outside
+  // close on click-outside — the question stays in the bar (it used to be wiped, so the list a
+  // work was picked from could not be had back without typing it again: search audit 13)
   useEffect(() => {
     if (!open) return;
-    const handler = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
-        setOpen(false); setQ("");
-      }
-    };
+    const handler = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false); };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
+  // Back from a result returns to the list it was picked from
+  useEffect(() => {
+    const on = () => { if (leftFrom.current != null && (location.hash || "") === leftFrom.current) { leftFrom.current = null; setOpen(true); } };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
   const openResult = (r) => {
+    leftFrom.current = location.hash || "";
+    setOpen(false);
     if (r.kind === "museum") { go("museum", r.id); }   // straight to the venue page, not the index
     else if (r.kind === "artist") { go("artist", r.id); }
     else { go("work", r.id); }
-    setOpen(false); setQ("");
   };
 
   const onKeyDown = (e) => {
     if (e.key === "Escape") { setOpen(false); setQ(""); return; }
+    if (!open) { setOpen(true); return; }
     if (results.length === 0) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => Math.min(s + 1, results.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setSel(s => Math.max(s - 1, 0)); }
@@ -7131,11 +7260,14 @@ function SearchBar({ go }) {
           type="search"
           /* the placeholder is the only signpost that subject search exists, so it names what the
              active mode will actually match rather than describing search in general */
-          placeholder={mode === "subjects" ? "sea, dogs, landscape, battle…" : "title, artist, museum…"}
+          placeholder={mode === "subjects" ? "sea, dogs, quiet snow at dusk…" : "title, artist, museum…"}
           value={q}
-          onChange={e => setQ(e.target.value)}
+          /* typing always shows the list: after a pick the bar keeps focus with its list shut, and
+             a new question used to show nothing until the bar was clicked away from and back */
+          onChange={e => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={onKeyDown}
           onFocus={() => { setOpen(true); ensureHuntModel(); }}
+          onClick={() => setOpen(true)}
           autoComplete="off"
           autoCorrect="off"
           spellCheck="false"
@@ -7147,19 +7279,26 @@ function SearchBar({ go }) {
           {/* mode toggle lives IN the panel, not in the header — the header bar stays a bar, and
               the choice appears exactly when there is a result set to re-cast. */}
           <div className="cv-search-modes">
-            <button data-on={mode === "names"} onMouseDown={e => { e.preventDefault(); setMode("names"); setSel(0); }}>Names</button>
-            <button data-on={mode === "subjects"} onMouseDown={e => { e.preventDefault(); setMode("subjects"); setSel(0); }}>Subjects</button>
+            <button data-on={mode === "names"} onMouseDown={e => { e.preventDefault(); setMode("names"); }}>Names</button>
+            <button data-on={mode === "subjects"} onMouseDown={e => { e.preventDefault(); setMode("subjects"); }}>Subjects</button>
             <span className="cv-search-modehint">
-              {mode === "subjects" ? "what a picture shows or is" : "title · artist · museum"}
+              {mode === "subjects" ? "what a picture shows, or is like" : "title · artist · museum · city"}
             </span>
           </div>
-          {results.length === 0 && (
+          {total === 0 && (
             <div className="cv-search-empty">
               {mode === "subjects"
-                /* be specific about the limit rather than implying the work does not exist —
-                   time of day and mood are absent from the source, not from the collection */
-                ? <>Nothing catalogued as “{q.trim()}”. Subjects come from Wikidata, which records things and genres — not times of day, weather or mood.</>
-                : <>No title, artist or museum matches “{q.trim()}”.</>}
+                ? <>Nothing here shows or reads as “{q.trim()}”. Subjects looks in the tours, the titles and Wikidata's subjects — try the plain word for the thing, or a few words for the scene.</>
+                : <>No title, artist, museum or city begins with “{q.trim()}”.</>}
+            </div>
+          )}
+          {/* how long the list is, before it is read (search audit 13: "monet" matched 195 works and
+              showed 12, with no count and no way to the rest) */}
+          {total > 0 && (
+            <div className="cv-search-count">
+              {mode === "subjects" ? plural(found.works.length, "work")
+                : [found.works.length ? plural(found.works.length, "work") : "", found.artists.length ? plural(found.artists.length, "artist") : "", found.museums.length ? plural(found.museums.length, "museum") : ""].filter(Boolean).join(" · ")}
+              {results.length < total ? <> · the first {results.length}</> : null}
             </div>
           )}
           {results.map((r, i) => (
@@ -7172,12 +7311,20 @@ function SearchBar({ go }) {
               <span className="cv-search-hit-text">
                 <span className="cv-search-hit-title">{r.title}</span>
                 <span className="cv-search-hit-sub">{r.kind === "museum" ? "Museum · " : r.kind === "artist" ? "Artist · " : ""}{r.artist}
-                  {/* say WHY a work with an unrelated title surfaced — searching "ocean" returning
-                      "Impression, Sunrise" only makes sense once you can see it matched on subject */}
-                  {r.via === "subject" && r.subj && <span className="cv-search-why"> · {r.subj.split(" ").slice(0, 6).join(" ")}</span>}</span>
+                  {/* the year tells twins apart (70 works share a title and artist with another) */}
+                  {r.kind === "work" && r.year ? " · " + r.year : ""}
+                  {r.kind === "work" && twinKeys.has(r.title + "|" + r.artist + "|" + (r.year || "")) ? " · " + (r.musNames || "not yet seen") : ""}
+                  {/* say WHY a work with an unrelated title surfaced — every Subjects row carries its
+                      witness now: the tour, the title, Wikidata, or closeness in meaning alone */}
+                  {r.why && <span className="cv-search-why"> · {r.why}</span>}</span>
               </span>
             </div>
           ))}
+          {results.length < total && (
+            <button type="button" className="cv-search-more" onMouseDown={e => { e.preventDefault(); setMore(true); }}>
+              show all {total.toLocaleString("en-US")}
+            </button>
+          )}
         </div>
       )}
     </div>

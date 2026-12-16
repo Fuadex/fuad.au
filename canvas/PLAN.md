@@ -339,7 +339,7 @@ Worth knowing, not defects: the exhibitions list is 38% of the page (47% on a ph
 the map and the to-see list; the cities in the trip strip are not links; a city not yet walked opens
 too, to venues that have no page to click through to.
 
-## Portrait audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks)
+## Portrait audit (2026-12-16) — rows 1–6, 8, 11, 12 FIXED the same day; 7, 9, 10, 13 open
 
 Run with `tools/render-audit/portrait.js` at 1440px and 344px (written by an Opus subagent to the same
 contract; re-run and confirmed: 28 ok / 13 findings on desktop, 25 ok / 18 on a phone). No page errors.
@@ -363,11 +363,29 @@ and their scores; every click-through, and Back returning to the same scroll; an
 | 12 | greys sort first, the code says last | 35 pure greys open the spectrum (hue −1 in an ascending sort) |
 | 13 | phone tap targets | eleven bars 16px tall; the three links in the opening paragraph 17px |
 
+What the fixes were (an Opus subagent's work, re-run and confirmed: `portrait.js` 37 ok / 5 findings at
+1440px, 38 ok / 7 at 344px — all of them the open rows; `map.js` still 0 findings):
+
+- **A column is labelled by the years it holds** (1): 1801–1900 reads "1800s"; BCE columns say BCE and
+  have proper titles (11).
+- **On a phone the century row scrolls again** (2): 30px columns, the page does not scroll sideways, and
+  the row opens on the recent centuries (the faded edge is on the left, where the hidden ones are).
+- **Portrait and the Map count the chase's cities from one function** (3): the Map's city resolution was
+  lifted to module level (`mapVisitedCities`, `wishPlace`, `CITY_ALIAS`, `MAP_FOLD_R`) and both call it —
+  213 on both, by construction.
+- **The favourite-artist sentence says what its ranking is** (4): "The artist whose works have moved you
+  most is …".
+- **Met and still-chasing are kept apart** (5, 6): the palette is two strips (met on top, "still chasing"
+  beneath, each count in the note; greys sort last — 12); the motifs are the top 24 among works met, with
+  a smaller green row of the chase's top 12.
+- **"Calling from afar" holds only artists with no work met** (8); an artist already met who has more to
+  see says so on his chip in "Who your eye chose".
+
 Worth knowing, not defects: 4% of works have no year, 12% of loved works no movement, 9% no palette; "by
 far" is printed whatever the margin (it holds today at 2.3×); a movement bar counts loved works met (155)
 while the wall it opens shows the whole movement (633).
 
-## Search audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks)
+## Search audit (2026-12-16) — 1–16 FIXED the same day
 
 Run with `tools/render-audit/search.js` at 1440px and 344px (16 findings at each; no page errors). The bar
 is typed into with real input; what Subjects SHOULD return is recounted in the page from the same data.
@@ -394,5 +412,39 @@ arrows and Enter; "/" from anywhere.
 | 15 | after a pick the bar goes quiet | it keeps focus but its list stays shut: typing a new query shows nothing until the bar is clicked away from and back |
 | 16 | Back from a work loses the search | the query is cleared on every pick |
 
-Worth knowing: matching in Names is by substring anywhere ("nga" → 11 rows, all from inside words such
-as Bengalian and Hungary); the first focus on the bar fetches 8.7 MB (by the 2026-08-26 ruling: only on focus).
+Worth knowing: the first focus on the bar fetches 8.7 MB (by the 2026-08-26 ruling: only on focus).
+
+What the fixes were (`search.js` tests each: 18 ok / 0 findings at 1440px, 19 ok / 0 at 344px). The rule
+behind the Subjects ones is Fuad's of the same day — "the best and most accurate stuff ends up being in our
+tours … the labelled works tend to be labelled a bit meh on Wikidata" — so the tours lead and Wikidata is
+the last witness, never the first:
+
+- **Subjects weighs four witnesses** (`cvSubjectSearch`): the tour's meaning (cosine against the work's own
+  prose), the tour's terms (`art_hunt.js`: motif, setting, weather, water, time, season, figures), the
+  title (every query word is a word of the title), and Wikidata's labels. Score = cosine + 0.15 for a tour
+  term + 0.15 for the title + 0.05 for Wikidata; a work the meaning tier did not bring is placed by its
+  best witness (tour term 0.42, title 0.45, Wikidata alone 0.33 — or 0.20, last, when the work HAS a tour
+  that does not connect it to the word). Nothing labelled is dropped any more (1–4): all 1,355 labelled
+  works for twenty nouns are listed, 93% of first-ten rows rest on a tour term or the title, and the half
+  of the collection with neither tour nor label is reachable by its title ("fuji" 11 → 20).
+- **Words are compared in the singular** (`srchStem`), and a single word is embedded in the singular, so
+  dog and dogs are one list (5).
+- **A meaning-only match must be close**: within 0.10 of the best for one word, 0.20 for a phrase, and never
+  when the best is under 0.36 — nonsense tops out near 0.32, so it now gets the empty message (6); "cat"
+  leads with six works that show a cat, each saying why (7).
+- **Every row says why it is there** — "in its tour: snow", "in the title", "Wikidata: marine", "close in
+  meaning" — and the empty message describes the search as it is (8, 9).
+- **`fold` maps the letters that are not accents** (ł ø æ œ ß đ ð þ): szal, chelmonski and fjaestad find
+  their works, on the Wall's filter too (10).
+- **Names matches by the start of a word, in any field** (`cvNameSearch`): "van gogh starry" and "monet
+  water lilies" work; works are ordered by how the title answers (the whole title, its opening, all words
+  in it, title and artist between them, artist, museum). When nothing starts with the query the old
+  substring match still answers (11).
+- **Museums and artists are lists of their own**: every museum is searchable by name or city, with or
+  without a work ("tokyo" → its museums) (12).
+- **The list says how long it is** — "195 works · 1 artist · 1 museum · the first 14" — and "show all"
+  gives the rest (13). A work row carries its year, and rows that would still read alike say where the
+  work was seen (14).
+- **The bar keeps its question**: typing always opens the list, a pick or a click outside closes it
+  without wiping the query, and Back from a result reopens the list it was picked from (15, 16). Escape
+  and ✕ clear.

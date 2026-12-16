@@ -1395,6 +1395,12 @@ a.cv-show-row:hover .cv-show-name, a.cv-show-row:focus-visible .cv-show-name { c
 .cv-search-modes button[data-on="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .cv-search-modehint { font: italic 400 11px/1.3 var(--serif); color: var(--ink-faint); margin-left: auto; }
 .cv-search-empty { padding: 14px 14px 16px; font: italic 400 12.5px/1.55 var(--serif); color: var(--ink-soft); }
+/* how many matched, and the way to the rest */
+.cv-search-count { padding: 8px 14px 6px; font: 500 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); border-bottom: 1px solid var(--rule); }
+.cv-search-more { display: block; width: 100%; padding: 12px 14px; border: 0; border-top: 1px solid var(--rule); background: none; cursor: pointer;
+  font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); text-align: left; }
+.cv-search-more:hover { background: rgba(120,90,50,.07); }
+@media (max-width: 620px) { .cv-search-modes button { min-height: 30px; padding: 0 12px; } .cv-search-more { padding: 14px; } }
 .cv-search-box { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
 .cv-search-input { font: 500 10.5px/1 var(--mono); letter-spacing: .08em; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); width: 260px; max-width: 100%; outline: none; transition: border-color .15s; flex-shrink: 1; min-width: 80px; }
 .cv-search-input:hover { border-color: var(--ink-faint); }
@@ -1530,6 +1536,27 @@ a.cv-show-row:hover .cv-show-name, a.cv-show-row:focus-visible .cv-show-name { c
 .cv-p-foundchip img { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; filter: grayscale(.3); }
 .cv-p-foundchip b { font: 600 13px/1.2 var(--serif); color: var(--ink); display: block; }
 .cv-p-foundchip span { font: 500 9.5px/1.3 var(--mono); color: var(--ink-faint); }
+/* PORTRAIT AUDIT FIXES (2026-12-16). The met / still-chasing split reaches the palette, the motifs
+   and the artist chips: the chase strip, pills and "N more to see" wear the chase register above. */
+.cv-p-sublbl { font-size: 9px; margin: 12px 0 6px; }
+.cv-p-spectrum.cv-p-spectrum-chase { height: 22px; box-shadow: 0 2px 8px rgba(40,28,14,.12); opacity: .9; }
+.cv-p-motif.cv-p-motif-chase { font-size: 11px; padding: 4px 10px; color: oklch(0.45 0.03 150); border-color: oklch(0.55 0.03 150 / .35); background: transparent; }
+.cv-p-motifs-chase { gap: 6px; }
+.cv-p-chipchase { font-style: normal; color: oklch(0.55 0.03 150); }
+/* a BCE label's second line hangs below it, so the column's bars keep the row's shared floor */
+.cv-p-centlbl { position: relative; white-space: nowrap; }
+.cv-p-centbce { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); padding-top: 2px; }
+/* CENTURIES SCROLL ON A PHONE, restored. The 2026-08-22 phone rule (in the 760px block above) gave
+   each column flex: 0 0 30px, but the base `.cv-p-centcol { flex: 1 }` comes later in the file and
+   won, squeezing 18 columns to 10.6px with their labels printed over each other. Restated here,
+   after the base rule. The row opens scrolled to the recent end (Portrait's centRef), so the faded
+   edge is the LEADING one, where the hidden centuries are; the extra floor room is the BCE line. */
+@media (max-width: 760px) {
+  .cv-p-cent { gap: 7px; padding-bottom: 14px;
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 26px), transparent 100%);
+            mask-image: linear-gradient(to left, #000 calc(100% - 26px), transparent 100%); }
+  .cv-p-centcol { flex: 0 0 30px; min-width: 0; }
+}
 
 /* ——— HighlightPeek — looking at a collection highlight the canon doesn't hold ——— */
 /* Deliberately not the full Reader: there is no read, no venue history and no study to show, so

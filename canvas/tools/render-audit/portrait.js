@@ -55,14 +55,17 @@ const fs = require('fs'), path = require('path');
       const loved = met.filter(mark), floored = met.filter(isFloored);
       const mus = new Set(), cc = new Set(); let metNoMus = 0;
       for (const w of met) { let any = false; for (const id of [].concat(w.seenAt || w.at || [])) { const m = MUS_BY_ID[id]; if (m) { any = true; mus.add(m.id); cc.add(m.country); } } if (!any) metNoMus++; }
-      const chaseCity = new Set(); let chaseNoHome = 0; for (const w of chase) { const h = homeOf(w); if (h && h.city) chaseCity.add(h.city); else chaseNoHome++; }
+      // the chase's cities as the MAP resolves them (2026-12-16: one source of truth, wishPlace — the
+      // map's own fold of districts and near-duplicates); the raw P131 names are kept to report the gap
+      const chaseCity = new Set(), chaseRaw = new Set(); let chaseNoHome = 0; const mc = mapVisitedCities();
+      for (const w of chase) { const h = homeOf(w); if (h && h.city) chaseRaw.add(h.city); else chaseNoHome++; const k = wishPlace(w, mc).cKey; if (k) chaseCity.add(k); }
       const tally = (set) => { const o = {}; for (const w of set) { if (isAnonArtist(w.artistId)) continue; const r = o[w.artistId] = o[w.artistId] || { id: w.artistId, n: 0, pts: 0, fl: 0 }; r.n++; r.pts += pts(w); if (isFloored(w)) r.fl++; } return Object.values(o); };
       const metA = tally(met), chaseA = tally(chase);
       const movL = {}, movC = {}; for (const w of loved) for (const m of movsOf(w)) movL[m] = (movL[m] || 0) + 1; for (const w of chase) for (const m of movsOf(w)) movC[m] = (movC[m] || 0) + 1;
       const cent = {}; let noYear = 0; for (const w of works) { if (typeof w.year !== 'number' || !w.year) { noYear++; continue; } const c = Math.floor((w.year - 1) / 100) + 1; const e = cent[c] = cent[c] || { met: 0, chase: 0, lo: Infinity, hi: -Infinity }; e[isUnseen(w) ? 'chase' : 'met']++; e.lo = Math.min(e.lo, w.year); e.hi = Math.max(e.hi, w.year); }
       const PAL = window.CANVAS_PALETTE || {}; const sw = works.filter(w => (PAL[w.id] || [])[0]);
       const HUNT = window.CANVAS_HUNT || {}, SUBJ = window.CANVAS_SUBJECTS || {};
-      return { works, met, chase, loved, floored, mus: mus.size, cc: cc.size, metNoMus, chaseCity: chaseCity.size, chaseNoHome, metA, chaseA, movL, movC, cent, noYear, sw, PAL, HUNT, SUBJ, pts, mark, aff: new Set(window.CANVAS_AFFINITY || []) };
+      return { works, met, chase, loved, floored, mus: mus.size, cc: cc.size, metNoMus, chaseCity: chaseCity.size, chaseRaw: chaseRaw.size, chaseNoHome, metA, chaseA, movL, movC, cent, noYear, sw, PAL, HUNT, SUBJ, pts, mark, aff: new Set(window.CANVAS_AFFINITY || []) };
     },
   }; })()`;
   const load = async (hash) => {
@@ -96,13 +99,15 @@ const fs = require('fs'), path = require('path');
       const top = d.metA.slice().sort((a, b) => b.pts - a.pts || b.n - a.n); const byN = d.metA.slice().sort((a, b) => b.n - a.n); const byFl = d.metA.slice().sort((a, b) => b.fl - a.fl);
       const nm = (id) => { const w = WORKS.find(w => w.artistId === id); return w ? w.artist.replace(/\\s*\\(.*\\)$/, '') : id; };
       const mov = Object.entries(d.movL).sort((a, b) => b[1] - a[1]);
-      return { text: __cp.t(p), b, met: d.met.length, mus: d.mus, cc: d.cc, loved: d.loved.length, fl: d.floored.length, chase: d.chase.length, chaseCity: d.chaseCity, chaseNoHome: d.chaseNoHome, metNoMus: d.metNoMus,
+      return { text: __cp.t(p), b, met: d.met.length, mus: d.mus, cc: d.cc, loved: d.loved.length, fl: d.floored.length, chase: d.chase.length, chaseCity: d.chaseCity, chaseRaw: d.chaseRaw, chaseNoHome: d.chaseNoHome, metNoMus: d.metNoMus,
         top: top.slice(0, 3).map(a => nm(a.id) + ' ' + a.n + ' works/' + a.pts + ' pts'), byN: byN.slice(0, 3).map(a => nm(a.id) + ' ' + a.n), topN: nm(top[0].id), rankN: byN.findIndex(a => a.id === top[0].id) + 1, byFl: nm(byFl[0].id) + ' ' + byFl[0].fl,
         mov: mov.slice(0, 2), lovedNoMov: d.loved.filter(w => !movsOf(w).length).length }; })()`);
     say('info', '"' + r.text + '"');
     check(r.b[0] == r.met && r.b[1] == r.mus && r.b[2] == r.cc && r.b[3] == r.loved && r.b[4] == r.fl, 'the counts in the first sentence agree with the data', 'printed ' + r.b.slice(0, 5).join(' / ') + ' · recount: ' + r.met + ' works met, ' + r.mus + ' museums, ' + r.cc + ' countries, ' + r.loved + ' marked, ' + r.fl + ' floored' + (r.metNoMus ? ' (' + r.metNoMus + ' met works name no registered museum and add to no museum count)' : ''));
-    check(r.b[5] == r.chase && r.b[6] == r.chaseCity, 'the chase sentence agrees with the data', 'printed ' + r.b[5] + ' in ' + r.b[6] + ' cities · recount ' + r.chase + ' in ' + r.chaseCity + ' cities — ' + r.chaseNoHome + ' of the ' + r.chase + ' (' + pct(r.chaseNoHome, r.chase) + '%) have no known home city and sit in no city');
-    check(r.rankN === 1, '"the artist you return to most" is the one returned to most', '"' + r.b[7] + '" — ranked by love points (floored 3, marked 1): ' + r.top.join(', ') + ' · by works met: ' + r.byN.join(', ') + ' — ' + r.topN + ' is #' + r.rankN + ' by works met; most floored: ' + r.byFl);
+    check(r.b[5] == r.chase && r.b[6] == r.chaseCity, 'the chase sentence agrees with the data', 'printed ' + r.b[5] + ' in ' + r.b[6] + ' cities · recount ' + r.chase + ' in ' + r.chaseCity + ' cities as the map folds them (' + r.chaseRaw + ' raw home-city names) — ' + r.chaseNoHome + ' of the ' + r.chase + ' (' + pct(r.chaseNoHome, r.chase) + '%) have no known home city');
+    // the favourite artist is ranked by love points over works met; the sentence must say that, not "return to"
+    const favS = (r.text.match(/The artist [^.]*? is /) || [''])[0];
+    check(r.b[7] === r.topN && /moved you most/.test(favS) && !/return/.test(favS), 'the favourite-artist sentence says what its ranking is', '"' + favS + r.b[7] + '" — ranked by love points over works met (floored 3, marked 1): ' + r.top.join(', ') + ' · by works met: ' + r.byN.join(', ') + ' (' + r.topN + ' is #' + r.rankN + '); most floored: ' + r.byFl);
     const ratio = r.mov[1] ? Math.round(r.mov[0][1] / r.mov[1][1] * 10) / 10 : 0;
     check(r.b[8] === r.mov[0][0], 'the movement the eye "lives in" is the top movement among loved works', '"' + r.b[8] + '" · recount ' + r.mov.map(m => m[0] + ' ' + m[1]).join(', '));
     say('info', '"by far" is printed whatever the margin (the sentence has no condition on it); today it is ' + ratio + '× the runner-up, so true now · ' + r.lovedNoMov + ' of the ' + r.loved + ' loved works (' + pct(r.lovedNoMov, r.loved) + '%) carry no movement at all and cannot count toward any');
@@ -110,21 +115,27 @@ const fs = require('fs'), path = require('path');
 
   // ── C. palette ──
   await section('the palette of your taste', async () => {
-    const p = await x(`(() => { const d = __cp.data(); const s = __cp.sec('The palette'); const i = [...s.querySelectorAll('.cv-p-spectrum i')]; const note = __cp.t(s.querySelector('.cv-p-note'));
+    // two strips since 2026-12-16: the works met on top (the taste), the works still chased beneath
+    // under a green label; each hue-sorted with pure greys last, and the note gives both counts
+    const p = await x(`(() => { const d = __cp.data(); const s = __cp.sec('The palette'); const strips = [...s.querySelectorAll('.cv-p-spectrum')]; const mainS = strips.find(e => !e.classList.contains('cv-p-spectrum-chase')), chaseS = strips.find(e => e.classList.contains('cv-p-spectrum-chase'));
+      const i = mainS ? [...mainS.querySelectorAll('i')] : [], ic = chaseS ? [...chaseS.querySelectorAll('i')] : []; const note = __cp.t(s.querySelector('.cv-p-note'));
+      const chaseLbl = chaseS && chaseS.previousElementSibling && chaseS.previousElementSibling.classList.contains('cv-p-lbl-chase') ? __cp.t(chaseS.previousElementSibling) : '';
       const hue = (c) => hexHue(c); const fams = [['umber', 0, 50], ['ochre', 50, 78], ['olive', 78, 150], ['verdigris', 150, 200], ['slate', 200, 262], ['violet', 262, 312], ['rose', 312, 360]];
-      const cnt = { grey: 0 }; for (const w of d.sw) { const h = hue(d.PAL[w.id][0]); if (h < 0) { cnt.grey++; continue; } const f = fams.find(f => h >= f[1] && h < f[2]); cnt[f[0]] = (cnt[f[0]] || 0) + 1; }
+      const metW = d.sw.filter(w => !isUnseen(w)), chaseW = d.sw.filter(w => isUnseen(w));
+      const cnt = { grey: 0 }; for (const w of metW) { const h = hue(d.PAL[w.id][0]); if (h < 0) { cnt.grey++; continue; } const f = fams.find(f => h >= f[1] && h < f[2]); cnt[f[0]] = (cnt[f[0]] || 0) + 1; }
       const fam = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
       const rgb = (e) => (e.style.background.match(/[0-9]+/g) || []).map(Number); const isGrey = (c) => c.length >= 3 && c[0] === c[1] && c[1] === c[2];
-      const greyIdx = i.map((e, k) => isGrey(rgb(e)) ? k : -1).filter(k => k >= 0);
-      const widths = i.map(e => e.getBoundingClientRect().width); const metSw = d.sw.filter(w => !isUnseen(w)).length;
+      const greyIdx = (arr) => arr.map((e, k) => isGrey(rgb(e)) ? k : -1).filter(k => k >= 0);
+      // greys "last": every grey stripe sits after every coloured one
+      const greysLast = (arr) => { const g = greyIdx(arr); return { n: g.length, ok: g.every((k, j) => k === arr.length - g.length + j), first: g.length ? g[0] : -1 }; };
+      const widths = i.map(e => e.getBoundingClientRect().width);
       const sat = (c) => { const m = Math.max(...c), n = Math.min(...c); return m ? (m - n) / m : 0; }; const lowSat = i.filter(e => { const c = rgb(e); return sat(c) < 0.25; }).length;
-      return { n: i.length, note, sw: d.sw.length, works: d.works.length, metSw, met: d.met.length, fam: fam.slice(0, 4), greyIdx: greyIdx.slice(0, 3).concat(greyIdx.length > 3 ? ['…'] : []), greys: greyIdx.length, w: [Math.round(Math.min(...widths) * 100) / 100, Math.round(Math.max(...widths) * 100) / 100], lowSat }; })()`);
+      return { n: i.length, nc: ic.length, chaseLbl, note, sw: d.sw.length, works: d.works.length, metSw: metW.length, chaseSw: chaseW.length, fam: fam.slice(0, 4), gm: greysLast(i), gc: greysLast(ic), w: [Math.round(Math.min(...widths) * 100) / 100, Math.round(Math.max(...widths) * 100) / 100], lowSat, hMain: mainS ? mainS.getBoundingClientRect().height : 0, hChase: chaseS ? chaseS.getBoundingClientRect().height : 0 }; })()`);
     const nums = (p.note.match(/\(([0-9 /]+) works\)/) || [])[1] || '';
-    check(p.n === p.sw && p.note.indexOf(String(p.sw)) >= 0, 'the spectrum draws the number of swatches it states', p.n + ' stripes · note says "' + (p.note.match(/[0-9]+ of them/) || [''])[0] + '" · ' + p.sw + ' of ' + p.works + ' works have a palette (' + (p.works - p.sw) + ' missing, ' + pct(p.works - p.sw, p.works) + '%)');
-    check(nums === p.fam.slice(0, 3).map(f => f[1]).join(' / ') && p.note.indexOf(p.fam[0][0]) >= 0, 'the named colour families agree with the swatches', '"' + p.note.slice(p.note.indexOf('mostly')) + '" · recount ' + p.fam.map(f => f[0] + ' ' + f[1]).join(', ') + ' — "umber" (hue 0–50°: every brown and red) alone is ' + pct(p.fam[0][1], p.sw) + '% of the stripes');
-    check(p.metSw === p.sw, '"the palette of your taste" is drawn from what you met', p.sw + ' stripes, of which ' + p.metSw + ' are works met and ' + (p.sw - p.metSw) + ' (' + pct(p.sw - p.metSw, p.sw) + '%) works still to see — the movements and the opening read keep the two apart; this module does not, and its note says "every work"');
-    const greyAt = p.greyIdx.length ? p.greyIdx[0] : -1;
-    check(p.greys === 0 || greyAt > p.n * 0.9, 'grey swatches sort to the end of the spectrum (as the code says they do)', p.greys + ' pure greys, the first at stripe ' + greyAt + ' of ' + p.n + ' (' + p.greyIdx.join(', ') + ') — hue −1 sorts first in an ascending sort');
+    check(p.n === p.metSw && p.nc === p.chaseSw && p.note.indexOf(p.metSw + ' of them') >= 0 && p.note.indexOf('the ' + p.chaseSw + ' you') >= 0, 'the palette is split: works met on top, works still chased beneath, each counted in the note', p.n + ' met stripes + ' + p.nc + ' chase stripes (recount ' + p.metSw + ' + ' + p.chaseSw + ') under the label "' + p.chaseLbl + '" · strips ' + Math.round(p.hMain) + 'px / ' + Math.round(p.hChase) + 'px tall · ' + p.sw + ' of ' + p.works + ' works have a palette (' + (p.works - p.sw) + ' missing, ' + pct(p.works - p.sw, p.works) + '%) · note: "' + p.note + '"');
+    check(/still chasing/i.test(p.chaseLbl), 'the chase strip wears a green-register label', '"' + p.chaseLbl + '"');
+    check(nums === p.fam.slice(0, 3).map(f => f[1]).join(' / ') && p.note.indexOf(p.fam[0][0]) >= 0, 'the named colour families agree with the met swatches', '"' + p.note.slice(p.note.indexOf('mostly')) + '" · recount ' + p.fam.map(f => f[0] + ' ' + f[1]).join(', ') + ' — "umber" (hue 0–50°: every brown and red) alone is ' + pct(p.fam[0][1], p.metSw) + '% of the met stripes');
+    check(p.gm.ok && p.gc.ok, 'grey swatches sort to the end of each strip (as the code says they do)', 'met strip: ' + p.gm.n + ' pure greys, the first at stripe ' + p.gm.first + ' of ' + p.n + ' · chase strip: ' + p.gc.n + ', the first at ' + p.gc.first + ' of ' + p.nc);
     say('info', 'each stripe is ' + p.w.join('–') + 'px wide; ' + p.lowSat + ' of ' + p.n + ' stripes (' + pct(p.lowSat, p.n) + '%) are under 25% saturation, so the band reads mostly as brown whatever the hue order');
     await x("__cp.sec('The palette').scrollIntoView({ block: 'start' })"); await settle(300); await shot('02-palette');
   });
@@ -162,20 +173,34 @@ const fs = require('fs'), path = require('path');
       const cents = Object.entries(d.cent).map(([k, v]) => ({ c: +k, ...v })).sort((a, b) => a.c - b.c);
       const wrong = cols.map((col, k) => ({ col, e: cents[k] })).filter(({ col, e }) => !e || col.title.indexOf(e.met + ' met, ' + e.chase + ' to see') < 0);
       const label = cents.map((e, k) => ({ lbl: cols[k] ? cols[k].lbl : '', lo: e.lo, hi: e.hi }));
-      const mis = label.filter(q => { const m = q.lbl.match(/^(-?[0-9]+)00s$/); if (!m) return true; if (+m[1] < 0) return false; const base = +m[1] * 100; return !(q.lo >= base && q.hi <= base + 99); });
+      // 2026-12-16 ruling: a column is labelled by the years it holds, so the column of 1801–1900 reads
+      // "1800s" (a label "N00s" holds N01…N00+100); a BCE column reads "N00s BCE" and holds
+      // −(N+100)…−(N+1) — the (N/100+1)th century BCE, e.g. "800s BCE" holds 900–801 BCE
+      // the first century of each era has no "N00s" and is labelled by its range ("1–100", "100–1 BCE")
+      const range = (q) => { const r = q.lbl.match(/^([0-9]+)–([0-9]+)( ?BCE)?$/); if (!r) return null; const a = r[3] ? -r[1] : +r[1], b = r[3] ? -r[2] : +r[2]; return q.lo >= a && q.hi <= b; };
+      const mis = label.filter(q => { const rg = range(q); if (rg !== null) return !rg; const m = q.lbl.match(/^([0-9]+)00s( ?BCE)?$/); if (!m) return true; const base = +m[1] * 100;
+        if (m[2]) return !(q.lo >= -(base + 100) && q.hi <= -(base + 1)); return !(q.lo >= base + 1 && q.hi <= base + 100); });
+      const misL = mis.map(q => '"' + q.lbl + '" holds ' + q.lo + '–' + q.hi);
       const ex = label.filter(q => /^1[89]00s$/.test(q.lbl));
-      const blank = cols.filter(col => /^ century/.test(col.title)).map(col => col.lbl + ' "' + col.title + '"');
+      const bce = cols.filter(col => /BCE/.test(col.lbl)).map(col => col.lbl + ' "' + col.title + '"');
+      const blank = cols.filter(col => /^ century/.test(col.title) || (/BCE/.test(col.lbl) && !/century BCE/.test(col.title))).map(col => col.lbl + ' "' + col.title + '"');
+      const box0 = box.getBoundingClientRect(); const atEnd = box.scrollWidth <= box.clientWidth + 1 || box.scrollLeft >= box.scrollWidth - box.clientWidth - 2;
+      const shown = cols.filter(col => col.lb.left >= box0.left - 1 && col.lb.right <= box0.right + 1).map(col => col.lbl);
       const n = d.works.length; const y1900 = d.works.filter(w => w.year === 1900).length; const y18 = d.works.filter(w => w.year >= 1800 && w.year <= 1899).length;
       const lblFont = cols.length ? getComputedStyle(s.querySelector('.cv-p-centlbl')).fontSize : '';
       const axis = s.querySelectorAll('.cv-p-cent [class*=axis], .cv-p-cent [class*=tick]').length;
       const tiny = cols.filter(col => col.bh.length && Math.max(...col.bh) <= 2.5).length;
-      return { cols: cols.length, over, pairs: pairs.slice(0, 5), wrong: wrong.length, mis: mis.length, misEx: ex.map(q => q.lbl + ' holds ' + q.lo + '–' + q.hi), blank, noYear: d.noYear, n, y1900, y18, lblFont, axis, tiny, hidden: cols.filter(col => !col.vis).length, scrollW: box.scrollWidth, clientW: box.clientWidth, colW: Math.round(Math.min(...[...s.querySelectorAll('.cv-p-centcol')].map(e => e.getBoundingClientRect().width)) * 10) / 10, colFlex: getComputedStyle(s.querySelector('.cv-p-centcol')).flex, maxN: Math.max(...cents.map(e => e.met + e.chase)) }; })()`);
+      return { cols: cols.length, over, pairs: pairs.slice(0, 5), wrong: wrong.length, mis: mis.length, misL, misEx: ex.map(q => q.lbl + ' holds ' + q.lo + '–' + q.hi), blank, bce, atEnd, scrollL: Math.round(box.scrollLeft), shown, noYear: d.noYear, n, y1900, y18, lblFont, axis, tiny, hidden: cols.filter(col => !col.vis).length, scrollW: box.scrollWidth, clientW: box.clientWidth, colW: Math.round(Math.min(...[...s.querySelectorAll('.cv-p-centcol')].map(e => e.getBoundingClientRect().width)) * 10) / 10, colFlex: getComputedStyle(s.querySelector('.cv-p-centcol')).flex, maxN: Math.max(...cents.map(e => e.met + e.chase)) }; })()`);
     check(c.wrong === 0, 'each century column\'s hover text agrees with the data', c.cols + ' columns, ' + c.wrong + ' disagree · ' + c.noYear + ' works (' + pct(c.noYear, c.n) + '%) have no year and are on no column');
-    check(c.mis === 0, 'each column\'s label names the years it holds', c.mis + ' of ' + c.cols + ' labels miss their own works: ' + c.misEx.join(' · ') + ' — the column whose hover title says "19th century" is labelled "1900s": the label is the century\'s END, so every label reads a hundred years late (1801–1899 under "1900s", only the ' + c.y1900 + ' works of 1900 itself belong there)');
-    check(c.blank.length === 0, 'every column says which century it is', c.blank.join(' · ') || 'all named');
+    check(c.mis === 0, 'each column\'s label names the years it holds', c.mis + ' of ' + c.cols + ' labels miss their own works' + (c.misL.length ? ': ' + c.misL.slice(0, 4).join(' · ') : '') + ' · ' + c.misEx.join(' · '));
+    check(c.blank.length === 0, 'every column says which century it is', (c.blank.join(' · ') || 'all named') + (c.bce.length ? ' · BCE: ' + c.bce.join(' · ') : ''));
     check(c.axis > 0, 'the histogram has a scale', 'no axis or tick marks; the bars\' numbers exist only in hover titles (tallest column ' + c.maxN + ' works) · ' + c.tiny + ' columns are 1–3 works drawn at the 2px floor' + (PHONE ? ' — and a phone has no hover' : ''));
     check(c.over === 0, 'the century labels can be read', c.over + ' neighbouring labels printed over each other (' + c.pairs.join(', ') + ') at ' + c.lblFont);
-    if (PHONE) check(c.colW >= 29, 'the century row keeps 30px columns and scrolls (owner, 2026-08-22)', 'columns are ' + c.colW + 'px wide (computed flex "' + c.colFlex + '"), the row is ' + c.scrollW + 'px inside ' + c.clientW + 'px — ' + c.hidden + ' of ' + c.cols + ' columns off-screen');
+    if (PHONE) {
+      const sideNow = await x('document.documentElement.scrollWidth - innerWidth');
+      check(c.colW >= 29 && c.scrollW > c.clientW && sideNow <= 0, 'the century row keeps 30px columns and scrolls, the page does not (owner, 2026-08-22)', 'columns are ' + c.colW + 'px wide (computed flex "' + c.colFlex + '"), the row is ' + c.scrollW + 'px inside ' + c.clientW + 'px — ' + c.hidden + ' of ' + c.cols + ' columns off-screen · page side-scroll ' + sideNow + 'px');
+      check(c.atEnd, 'the century row opens scrolled to the recent centuries', 'scrollLeft ' + c.scrollL + ' of ' + (c.scrollW - c.clientW) + ' · in view: ' + c.shown.join(' '));
+    }
     await x("__cp.sec('Across the').scrollIntoView({ block: 'start' })"); await settle(300); await shot('04-centuries');
   });
 
@@ -183,16 +208,20 @@ const fs = require('fs'), path = require('path');
   await section('who your eye chose / calling from afar', async () => {
     const a = await x(`(() => { const d = __cp.data(); const s = __cp.sec('Who your eye'); const chips = [...s.querySelectorAll('.cv-p-foundchip')].map(e => ({ name: __cp.t(e.querySelector('b')), meta: __cp.t(e.querySelector('span')), chase: e.classList.contains('cv-p-foundchip-chase'), img: e.querySelector('img') ? (e.querySelector('img').complete && e.querySelector('img').naturalWidth > 0) : null, tab: e.tabIndex, h: e.getBoundingClientRect().height }));
       const nm = (id) => { const w = WORKS.find(w => w.artistId === id); return w ? w.artist.replace(/\\s*\\(.*\\)$/, '') : id; };
-      const found = d.metA.filter(r => !d.aff.has(r.id) && r.pts >= 4).sort((a, b) => b.pts - a.pts || b.n - a.n).slice(0, 14); const fIds = new Set(found.map(r => r.id));
-      const calling = d.chaseA.filter(r => !d.aff.has(r.id) && !fIds.has(r.id) && r.pts >= 4).sort((a, b) => b.pts - a.pts || b.n - a.n).slice(0, 8);
+      // 2026-12-16 ruling: "Calling from afar" is artists with NO work met; a met artist with more to
+      // see stays in the first list, whose chip says how many more wait
+      const metIds = new Map(d.metA.map(r => [r.id, r])), chaseBy = new Map(d.chaseA.map(r => [r.id, r]));
+      const found = d.metA.filter(r => !d.aff.has(r.id) && r.pts >= 4).sort((a, b) => b.pts - a.pts || b.n - a.n).slice(0, 14);
+      const calling = d.chaseA.filter(r => !d.aff.has(r.id) && !metIds.has(r.id) && r.pts >= 4).sort((a, b) => b.pts - a.pts || b.n - a.n).slice(0, 8);
       const f = (r) => nm(r.id) + ' ' + r.n + ' work' + (r.n > 1 ? 's' : '') + ' · ' + r.pts + ' pts';
-      // a "calling" artist who has been met already
-      const metIds = new Map(d.metA.map(r => [r.id, r])); const callMet = calling.filter(r => metIds.has(r.id)).map(r => nm(r.id) + ' (' + metIds.get(r.id).n + ' met, ' + metIds.get(r.id).pts + ' pts met)');
+      const fMore = (r) => f(r) + (chaseBy.has(r.id) ? ' · ' + chaseBy.get(r.id).n + ' more to see' : '');
+      // a "calling" artist (as shown) who has been met already
+      const byName = new Map(d.metA.map(r => [nm(r.id), r])); const callMet = chips.filter(c => c.chase && byName.has(c.name)).map(c => c.name + ' (' + byName.get(c.name).n + ' met, ' + byName.get(c.name).pts + ' pts met)');
       const affNames = [...d.aff].map(nm);
-      return { chips, found: found.map(f), calling: calling.map(f), callMet, aff: affNames }; })()`);
+      return { chips, found: found.map(fMore), calling: calling.map(f), callMet, aff: affNames }; })()`);
     const got = a.chips.filter(c => !c.chase).map(c => c.name + ' ' + c.meta), gotC = a.chips.filter(c => c.chase).map(c => c.name + ' ' + c.meta);
-    check(J(got) === J(a.found), '"Who your eye chose" is the top fourteen loved artists outside the named ones', got.length + ' chips' + (J(got) === J(a.found) ? ', ranked and counted as the data says' : ' · shown ' + got.join(', ') + ' · recount ' + a.found.join(', ')) + ' · the named ones (affinity, excluded): ' + a.aff.join(', '));
-    check(J(gotC) === J(a.calling), '"Calling from afar" is the top eight chase-list artists, ranked the same way', gotC.length + ' chips' + (J(gotC) === J(a.calling) ? ', as the data says' : ' · shown ' + gotC.join(', ') + ' · recount ' + a.calling.join(', ')));
+    check(J(got) === J(a.found), '"Who your eye chose" is the top fourteen loved artists outside the named ones, each saying how many more wait', got.length + ' chips' + (J(got) === J(a.found) ? ', ranked and counted as the data says' : ' · shown ' + got.join(', ') + ' · recount ' + a.found.join(', ')) + ' · the named ones (affinity, excluded): ' + a.aff.join(', '));
+    check(J(gotC) === J(a.calling), '"Calling from afar" is the top eight chase-list artists with no work met, ranked the same way', gotC.length + ' chips' + (J(gotC) === J(a.calling) ? ', as the data says' : ' · shown ' + gotC.join(', ') + ' · recount ' + a.calling.join(', ')));
     check(a.callMet.length === 0, 'an artist "waiting to be met" has not been met', a.callMet.length + ' of ' + gotC.length + ' have works already met: ' + a.callMet.join(', '));
     const noImg = a.chips.filter(c => c.img === null).map(c => c.name), broken = a.chips.filter(c => c.img === false).map(c => c.name);
     say('info', 'portraits: ' + (a.chips.length - noImg.length) + ' of ' + a.chips.length + ' chips carry one' + (noImg.length ? ' (none for ' + noImg.join(', ') + ')' : '') + (broken.length ? ' · not loaded after scroll: ' + broken.join(', ') : '') + ' · chip height ' + Math.round(a.chips[0].h) + 'px, tabIndex ' + a.chips[0].tab);
@@ -201,17 +230,22 @@ const fs = require('fs'), path = require('path');
 
   // ── G. motifs ──
   await section('what you keep looking at', async () => {
-    const m = await x(`(() => { const d = __cp.data(); const s = __cp.sec('What you keep'); const chips = [...s.querySelectorAll('.cv-p-motif')].map(e => ({ t: __cp.t(e.firstChild), n: +__cp.t(e.querySelector('i')), cursor: getComputedStyle(e).cursor }));
+    // 2026-12-16 ruling: the pills come from works MET only; a smaller green row beneath holds the
+    // twelve motifs that lead among the works still chased, scored the same way
+    const m = await x(`(() => { const d = __cp.data(); const s = __cp.sec('What you keep'); const rd = (e) => ({ t: __cp.t(e.firstChild), n: +__cp.t(e.querySelector('i')), cursor: getComputedStyle(e).cursor, fs: parseFloat(getComputedStyle(e).fontSize) });
+      const chips = [...s.querySelectorAll('.cv-p-motif:not(.cv-p-motif-chase)')].map(rd), chaseChips = [...s.querySelectorAll('.cv-p-motif-chase')].map(rd);
+      const chaseRow = s.querySelector('.cv-p-motifs-chase'); const chaseLbl = chaseRow && chaseRow.previousElementSibling && chaseRow.previousElementSibling.classList.contains('cv-p-lbl-chase') ? __cp.t(chaseRow.previousElementSibling) : ''; const note = __cp.t(s.querySelector('.cv-p-note'));
       const STOP = new Set(['sky', 'cloud', 'clouds', 'daylight', 'shadow', 'grass', 'standing', 'sitting', 'strolling', 'contre-jour', 'landscape']);
-      const marked = d.works.filter(d.mark); const cnt = {}, cntMet = {}; const src = { hunt: 0, subj: 0, none: 0 }; let all = 0, fromChase = 0;
+      const marked = d.works.filter(d.mark); const cntMet = {}, cntChase = {}; const src = { hunt: 0, subj: 0, none: 0 };
       for (const w of marked) { const k = isFloored(w) ? 3 : 1; const terms = []; const h = d.HUNT[w.id]; if (h) { src.hunt++; for (const ft of h) terms.push(ft.split(':')[1]); } else { const sj = d.SUBJ[w.id]; if (sj && (sj.d || []).length) { src.subj++; for (const q of sj.d) { const r = String(q); if (!/^[A-ZÀ-Ż]/.test(r)) terms.push(r.toLowerCase()); } } else src.none++; }
-        for (const t of terms) { if (STOP.has(t)) continue; cnt[t] = (cnt[t] || 0) + k; all += k; if (isUnseen(w)) fromChase += k; else cntMet[t] = (cntMet[t] || 0) + k; } }
-      const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 24); const topMet = Object.entries(cntMet).sort((a, b) => b[1] - a[1]).slice(0, 24).map(e => e[0]);
+        const into = isUnseen(w) ? cntChase : cntMet; for (const t of terms) { if (STOP.has(t)) continue; into[t] = (into[t] || 0) + k; } }
+      const top = Object.entries(cntMet).sort((a, b) => b[1] - a[1]).slice(0, 24), topChase = Object.entries(cntChase).sort((a, b) => b[1] - a[1]).slice(0, 12);
       const lovedMetNone = d.loved.filter(w => !d.HUNT[w.id] && !((d.SUBJ[w.id] || {}).d || []).length).length;
-      const drop = top.filter(e => !topMet.includes(e[0])).map(e => e[0]);
-      return { chips, top, marked: marked.length, chaseMarked: marked.filter(isUnseen).length, src, share: Math.round(100 * fromChase / all), lovedMetNone, loved: d.loved.length, drop, firstMet: topMet.slice(0, 5) }; })()`);
-    check(J(m.chips.map(c => [c.t, c.n])) === J(m.top), 'the motif chips are the top 24, scored right', m.chips.slice(0, 6).map(c => c.t + ' ' + c.n).join(', ') + '…');
-    check(m.chaseMarked === 0, '"the things depicted in the works you love" come from works you love', m.marked + ' marked works feed it, ' + m.chaseMarked + ' (' + pct(m.chaseMarked, m.marked) + '%) of them still to see — those give ' + m.share + '% of the points; on met works alone the top would start ' + m.firstMet.join(', ') + (m.drop.length ? ' and ' + m.drop.join(', ') + ' would leave the 24' : ''));
+      const shared = topChase.filter(e => top.some(q => q[0] === e[0])).length;
+      return { chips, chaseChips, chaseLbl, note, top, topChase, shared, marked: marked.length, markedMet: marked.filter(w => !isUnseen(w)).length, chaseMarked: marked.filter(isUnseen).length, src, lovedMetNone, loved: d.loved.length }; })()`);
+    check(J(m.chips.map(c => [c.t, c.n])) === J(m.top), 'the motif pills are the top 24 among works met, scored right', m.chips.length + ' pills from the ' + m.markedMet + ' marked works met: ' + m.chips.slice(0, 6).map(c => c.t + ' ' + c.n).join(', ') + '…' + (J(m.chips.map(c => [c.t, c.n])) === J(m.top) ? '' : ' · recount ' + m.top.slice(0, 6).map(e => e.join(' ')).join(', ')));
+    check(J(m.chaseChips.map(c => [c.t, c.n])) === J(m.topChase) && /still chasing/i.test(m.chaseLbl) && m.chaseChips.every(c => c.fs < m.chips[0].fs), 'the chase\'s motifs are a smaller green row of their own, the top 12 among works still chased', m.chaseChips.length + ' pills under "' + m.chaseLbl + '" from the ' + m.chaseMarked + ' marked works still to see (' + (m.chaseChips[0] ? m.chaseChips[0].fs : 0) + 'px vs ' + m.chips[0].fs + 'px): ' + m.chaseChips.slice(0, 6).map(c => c.t + ' ' + c.n).join(', ') + '… · ' + m.shared + ' of the 12 also lead among the met');
+    check(/met/.test(m.note) && /chasing/.test(m.note), 'the module\'s sentence says the pills are works met and the row beneath the chase', '"' + m.note + '"');
     say('info', 'coverage: of the ' + m.marked + ' marked works, ' + m.src.hunt + ' have our own motif tags, ' + m.src.subj + ' fall back to Wikidata, ' + m.src.none + ' (' + pct(m.src.none, m.marked) + '%) have neither and add nothing · ' + m.lovedMetNone + ' of the ' + m.loved + ' loved works met (' + pct(m.lovedMetNone, m.loved) + '%) have no motif source');
     say('info', 'the chips are pills like the artist chips above them but do nothing (cursor "' + m.chips[0].cursor + '"); the number on each is "love-weighted points", explained only in its hover title');
   });
