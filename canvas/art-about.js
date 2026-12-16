@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "joseph-vernet-moonlight": {
+  "about": "This moonlit harbour began as an order Vernet wrote into his ledger in 1771: by letter, the banker Henry Hoare asked for two pictures for Lord Arundell, a moonlight and a sea storm, at 200 pounds each.",
+  "deep": "The fire under the moon was an ingredient buyers ordered. In the register where Vernet entered his commissions, one client asked for a moonlight with a rock pierced through and some fire, another for fires along the beach. Those orders were for other canvases, but the fire came on a list first. This canvas confines it. The flames colour the few people under the tent and the cliff, and their light does not travel down the beach: the haulers at the boat are lit from the sky. The smoker on his rock sits at that limit with a fire of his own, his pipe tilted toward the flames, a small glow at its bowl.",
+  "by": "Opus 5.5"
+ },
+ "frans-snyders-still-life-with-flowers-grapes-and-small-game-birds": {
+  "about": "Snyders made this small panel about 1615, some six years back in Antwerp from Italy and a few years married; his association with Rubens had first shown in a still life he painted into a Rubens picture.",
+  "deep": "This ledge of fruit, flowers and birds exists twice more: a version on copper by Snyders, nearly the same size, and a panel copy by Jan Fyt after this picture, whereabouts unknown. Sale catalogues have confused the two panels' histories, and small, unspecified differences in the gold footed dish, a tazza, and one vine branch tell them apart. Our reading: a composition like this was made more than once, so what makes this panel itself is its handling at the smallest scale. The tazza's stem shows that scale. Between handles ending in beaked heads, its medallion holds a face smaller than a grape, its features a few dark dots and pale flecks.",
+  "by": "Opus 5.5"
+ },
+ "franz-marc-weasels-at-play": {
+  "about": "From 1910 the Berlin industrialist Bernhard Koehler paid Marc 200 marks a month and received paintings in return. This oil of two red weasels playing among coloured trunks, painted the year after, later belonged to Koehler's son.",
+  "deep": "The deer can be painted, Marc wrote, as Pisanello did, but he might also want to paint the deer feeling; and who had painted a rose's blooming? The painters of India, he answered. The notes are loose sheets, not letters, printed after his death, dated by his editors probably to 1911–12, and they name no picture. To give the predicate of living things, what they do, remained, he wrote, an unsolved problem. Set beside this canvas, they fit what it leaves out: neither weasel has an eye, and each is one bent red shape. A strip of yellow hill over green grass parts the hanging head from the raised one.",
+  "by": "Opus 5.5"
+ },
+ "jan-willem-pieneman-the-battle-of-waterloo": {
+  "about": "In 1821 Pieneman spent some four months in London painting many of the officers seen here round Wellington: the duke readied a room in his house, listed the sitters and had his horse Copenhagen brought to town.",
+  "deep": "A printed description sold to paying visitors fixed the picture's moment at half past seven in the evening: an aide gallops up with word of the Prussians, and the news is said to run through the ranks like an electric shock. The picture's printed key names him Fremantle: the rider left of Wellington who holds his black hat aloft by its brim. The staff's faces show little of the news. Most officers turn to us three-quarters or more, with two in profile, and A.A.E. Vels Heijn, in a 1972 essay, called it a posed picture, where the news barely touches those present. Fremantle turns his face to us, his eyes on the commander.",
+  "by": "Opus 5.5"
+ },
+ "aelbert-cuyp-a-chief-merchant-of-the-voc-with-his-wife-and-a": {
+  "about": "The ships have been identified from the names on their sterns; most left Batavia on 1 December 1640, ten years or more before the painting was made. Long called Aelbert Cuyp's, it is now assigned to his circle.",
+  "deep": "Under the sky at upper right lie the remains of two putti, small winged children strewing flowers from a basket over the ships, and none of it can be seen now. An infrared study in 2017, which can show paint lying beneath the visible surface, found them. They had been painted on top of the first sky and were at some point partly removed and elsewhere painted over. With that blessing gone from the sky, the ships are singled out by a gesture. From under the parasol the man's cane reaches toward the fleet and stops far short of it. Its metal tip ends in bare grey cloud.",
+  "by": "Opus 5.5"
+ },
+ "adriaan-de-lelie-the-art-gallery-of-jan-gildemeester-jansz": {
+  "about": "Jan Gildemeester, merchant and Portugal's consul-general in Amsterdam, bought a house on the Herengracht in 1792 and hung his pictures in its garden room; two years later he had Adriaan de Lelie paint him there among visitors.",
+  "deep": "One of the thieves who stole Nicolaes Berchem's Italian harbour in 1981 said it had been burned. When Gildemeester's pictures were sold in 1800, the sale catalogue described it with left and right swapped, and it went unidentified here until 2002. Every traced picture from these walls shows de Lelie painted it closely enough to be recognised two centuries on; for this one, his small copy may now be among the best witnesses. It hangs in the bottom row of the long left wall, its lower right corner behind the tall young man's crooked arm. What it shows is a statue on a tall pedestal, with a couple to its right under a dark parasol.",
+  "by": "Opus 5.5"
+ },
+ "lambert-sustris-mars-venus-and-cupid": {
+  "about": "About 1548 Lambert Sustris, an Amsterdam painter who had lived in Venice many years, accompanied his master Titian to Augsburg, where this canvas of three gods was probably painted, perhaps for one of the city's Fugger family.",
+  "deep": "Mars is missing from an early written account of this canvas. In 1683 the painter Charles Le Brun drew up the inventory of the French king's pictures, and his entry gives a Venus lying on a bed holding two pigeons, and a little Cupid, with no warrior. In 2009 the picture was still titled Venus and Cupid; Mars leads the title now. The entry names what the light gathers: the bed, the two bodies, the birds. Mars walks in the dimmer depth at the room's opening, small, with the lawn at his back. The scalloped rim of his shield already crosses in front of the dark upright at the right.",
+  "by": "Opus 5.5"
+ },
+ "utagawa-hiroshige-hydrangea-and-kingfisher": {
+  "about": "The ō-tanzaku or large poem-card format, a third of a standard sheet, gave Hiroshige a tall strip for a run of bird-and-flower woodblock prints, each with a poem, about 1832–34. Two publishers sold this design.",
+  "deep": "The verse in three columns at the left is about the flower, not the bird, and its middle line can be read two ways: told to bloom in water, or not blooming in water. No poet is recorded. One published translation gives \"Hydrangea though told to bloom in water, it feels so distant\", another \"Hydrangeas / They do not bloom in water / Yet, seem to hold it\". Its last word, mizukusashi, means standoffish in the dictionary, literally smelling of water. Read with the picture, the verse turns on water, and the sheet prints a water bird diving, with no water anywhere. The beak's coral tip points into open ground, above and left of the nearest leaf.",
+  "by": "Opus 5.5"
+ },
+ "edvard-munch-at-the-deathbed": {
+  "about": "Count Harry Kessler's diary for January 1895 has Munch living in a students' den in Charlottenburg, the living room cleared as a studio, unfinished paintings against the walls; this oil-and-tempera canvas is from that year.",
+  "deep": "Two years before this oil, Munch showed the same deathbed in a pastel whose title ends on the word Fever, and in it the sick person's delirium was made visible. Critics, Arne Eggum reports, ridiculed it; people thought it absurd to show such delirium as a real sight. Here the fever's visions have been taken out of the room, and the room is left. Of this oil Eggum writes that every outward symbol, masks and skeletons among them, was removed, the bed now drawing attention to the emptiness arching over the dying person. Above the bed's far board the red wall rises bare of figure and object, with only a few darker streaks of red.",
+  "by": "Opus 5.5"
+ },
+ "hans-gude-mountain-landscape": {
+  "about": "Gude signed and dated this upland lake with a hunter in 1876, while teaching landscape at Karlsruhe, where he and his class brought weekly sketches solving set problems, like large shadow masses and small parts of light.",
+  "deep": "English open-air painters who copied what they saw that day, Gude wrote, knew nothing of painting from memory; he had learned to pile up studies and colour sketches until a subject could be mastered without nature there to consult. The passage, from his memoir, private notes for his family printed in 1899, concerns a journey of 1862, not this canvas, and his biographer's list of his journeys to Norway has no entry for 1876. The link is ours: this lake looks put together, each part whole in one even light, man and dog at rest. Even the slab at lower right, a part such studies could supply, has pale lichen in ragged, separate islands.",
+  "by": "Opus 5.5"
+ },
  "amedeo-modigliani-max-jacob": {
   "about": "Baptised a Catholic in 1915, Picasso his godfather, the poet Max Jacob took the name Cyprien, and a year or two later sat for his friend Modigliani: dark jacket, white shirt, bow tie, lids seemingly lowered.",
   "deep": "Under pink lids that seem lowered, the eyes are dark fill alone, and the face is made from paint that never pretends to be skin. Its sitter, the poet Max Jacob, was the painter's friend, and on the essayist Jeffrey Meyers's account Jacob argued, in a preface to his book Le Cornet à dés, that a work exists in its own right, not in relation to reality, and talked such ideas over with Modigliani. The portrait may have taken him at his word. Black lines drawn over flat orange settle the features. The nose's thin bridge line, on our right, stops halfway, leaving the rest to a plane of dull brown.",
