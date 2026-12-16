@@ -347,8 +347,23 @@ const LIKED_BUCKET_COLOR = {   // hue per derived bucket — tuned to the app's 
 function LikedRange({ label, lo, hi, min, max, onChange, fmt, hist, meanPos }) {
   const active = lo > min || hi < max;
   const pct = v => ((v - min) / (max - min)) * 100;
-  const clampLo = v => onChange([Math.min(v, hi), hi]);
-  const clampHi = v => onChange([lo, Math.max(v, lo)]);
+  // HANDLES MAY CROSS (Liked audit 2026-12-16, item 3). Each input used to be clamped to its own
+  // side, so once the two met (70–70) only the handle on top could be grabbed and it could only
+  // move inward: the band never widened again. Now the inputs are just two handles: whichever one
+  // moves, the band is [smaller, larger], and `firstIsLo` records which input currently holds the
+  // lower end. From a met pair, the direction of the drag (or arrow key) decides — right widens
+  // upward, left widens downward — with mouse, touch and keyboard alike, because the browser's own
+  // range input does the moving.
+  const [firstIsLo, setFirstIsLo] = React.useState(true);
+  const move = (isFirst, v) => {
+    const other = (isFirst === firstIsLo) ? hi : lo;            // the value of the handle NOT moving
+    if (v !== other && (v < other) !== (isFirst === firstIsLo)) setFirstIsLo(f => !f);  // it crossed
+    onChange([Math.min(v, other), Math.max(v, other)]);
+  };
+  const v1 = firstIsLo ? lo : hi, v2 = firstIsLo ? hi : lo;
+  // which input holds lo → the old z-order rule (lift lo above hi once it is past the midpoint)
+  const loOnTop = pct(lo) > 50;
+  const z1 = (firstIsLo ? loOnTop : !loOnTop) ? 4 : 3, z2 = z1 === 4 ? 3 : 4;
   return (
     <div style={{ flex: "1 1 200px", minWidth: 170 }}>
       <div className="r-mono" style={{ fontSize: 9.5, letterSpacing: ".1em", textTransform: "uppercase", color: active ? "var(--accent)" : "var(--ink-faint)", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
@@ -370,8 +385,8 @@ function LikedRange({ label, lo, hi, min, max, onChange, fmt, hist, meanPos }) {
             DOM-later so it paints ON TOP; once the lo thumb crosses into the upper half it sits under
             the hi input's (invisible) track and becomes ungrabbable. Lift lo above hi whenever it's
             past the midpoint so BOTH thumbs stay draggable across the whole range. */}
-        <input type="range" className="lt-range" style={{ zIndex: pct(lo) > 50 ? 4 : 3 }} min={min} max={max} value={lo} onChange={e => clampLo(+e.target.value)} />
-        <input type="range" className="lt-range" style={{ zIndex: pct(lo) > 50 ? 3 : 4 }} min={min} max={max} value={hi} onChange={e => clampHi(+e.target.value)} />
+        <input type="range" className="lt-range" style={{ zIndex: z1 }} min={min} max={max} value={v1} onChange={e => move(true, +e.target.value)} />
+        <input type="range" className="lt-range" style={{ zIndex: z2 }} min={min} max={max} value={v2} onChange={e => move(false, +e.target.value)} />
       </div>
     </div>
   );
@@ -614,7 +629,8 @@ function LikedRow({ r, legendByCode, famById, go, navable, albumCover }) {
   const bucketLetter = (leg.label || "?").charAt(0).toUpperCase();
   return (
     <div className="lk-row" style={{ display: "flex", alignItems: "center", gap: 10, height: 52, padding: "0 4px", borderBottom: "1px solid var(--rule)", cursor: canNav ? "pointer" : "default" }}
-      onClick={canNav ? () => go("track", r.key) : undefined}>
+      onClick={canNav ? () => go("track", r.key) : undefined}
+      {...(canNav ? window.rKb(() => go("track", r.key)) : {})}>
       {/* left miniatures: round artist thumb (auto-resolved by GenCover) + square album cover.
           GenCover paints a generated gradient underneath, so an unresolved thumb reads as a tasteful
           placeholder — never a broken-image icon. */}
@@ -643,35 +659,94 @@ function LikedRow({ r, legendByCode, famById, go, navable, albumCover }) {
     </div>
   );
 }
+// ── the page's state in the URL (Liked audit 2026-12-16, item 2) ─────────────────────────────────
+// "#liked/b=canon&o=plays&q=metal…" — the same "#view/params" shape Explore and Records use, so the
+// router's parseHash needs nothing new (it hands the params over as the id, which this view reads
+// from location itself). replaceState only, so the filters never fill the Back stack. Only what
+// differs from the default is written, so the untouched page is a bare "#liked".
+//   b bucket · f families (by name, ";"-joined) · sg subgenre · v vocals · o sort · i=1 inverted ·
+//   q search · t bands ("energy_20_70.dance_60_98") · k keys ("0.9") · m mode · d which tuner
+//   dictates (sliders | dna) · sh shape target (six 0..1000) · tl tolerance % · at first row in view
+const LK_SORTS = ["plays", "first-new", "artist", "tempo", "energy", "mood", "neglect", "obscure", "closest"];
+function lkReadHash() {
+  const m = (window.location.hash || "").match(/^#liked\/(.*)$/);
+  let p; try { p = new URLSearchParams(m ? m[1] : ""); } catch (e) { p = new URLSearchParams(""); }
+  const g = (k) => p.get(k) || "";
+  const bands = {};
+  for (const part of g("t").split(".")) {
+    const [k, a, b] = part.split("_");
+    if (LK_DNA_AXES.some(ax => ax.k === k) && Number.isFinite(+a) && Number.isFinite(+b) && a !== "" && b !== "") bands[k] = [Math.min(+a, +b), Math.max(+a, +b)];
+  }
+  const sh = g("sh").split(".").map(Number);
+  const tl = +g("tl");
+  return {
+    bucket: g("b") || "all",
+    fams: new Set(g("f") ? g("f").split(";").filter(Boolean) : []),
+    sub: g("sg"),
+    vocals: LK_VOCALS.some(([k]) => k === g("v")) ? g("v") : "any",
+    sort: LK_SORTS.includes(g("o")) ? g("o") : "first-new",
+    inv: g("i") === "1",
+    q: g("q"),
+    bands,
+    keys: new Set(g("k").split(".").filter(s => /^[0-9]+$/.test(s)).map(Number).filter(n => n >= 0 && n < 12)),
+    mode: ["major", "minor"].includes(g("m")) ? g("m") : "any",
+    arb: ["sliders", "dna"].includes(g("d")) ? g("d") : null,
+    target: sh.length === 6 && sh.every(n => Number.isFinite(n) && n >= 0 && n <= 1000) ? sh.map(n => n / 1000) : null,
+    tol: tl >= 5 && tl <= 60 ? tl / 100 : 0.25,
+    at: Math.max(0, Math.floor(+g("at") || 0)),
+  };
+}
+function lkHashOf(s) {
+  const p = [];
+  if (s.bucket !== "all") p.push(["b", s.bucket]);
+  if (s.fams.size) p.push(["f", [...s.fams].sort().join(";")]);
+  if (s.sub) p.push(["sg", s.sub]);
+  if (s.vocals !== "any") p.push(["v", s.vocals]);
+  if (s.sort !== "first-new") p.push(["o", s.sort]);
+  if (s.inv) p.push(["i", "1"]);
+  if (s.q) p.push(["q", s.q]);
+  if (s.bandsOut.length) p.push(["t", s.bandsOut.map(([k, lo, hi]) => k + "_" + lo + "_" + hi).join(".")]);
+  if (s.keys.size) p.push(["k", [...s.keys].sort((a, b) => a - b).join(".")]);
+  if (s.mode !== "any") p.push(["m", s.mode]);
+  if (s.arb) p.push(["d", s.arb]);
+  if (s.arb === "dna" && s.target) p.push(["sh", s.target.map(v => Math.round(v * 1000)).join(".")]);
+  if (Math.round(s.tol * 100) !== 25) p.push(["tl", String(Math.round(s.tol * 100))]);
+  if (s.at > 0) p.push(["at", String(s.at)]);
+  return "#liked" + (p.length ? "/" + new URLSearchParams(p).toString() : "");
+}
 function LikedView({ go }) {
+  const [init] = React.useState(lkReadHash);   // what the URL asked for when the page opened
   const [ready, setReady] = React.useState(!!window.ROTATION_LIKED_META);
   const [failed, setFailed] = React.useState(false);
   const [mediaReady, setMediaReady] = React.useState(!!window.ROTATION_MEDIA);
   const [taReady, setTaReady] = React.useState(!!window.ROTATION_TRACKAUDIO);   // extra DNA axes (lazy)
   const [restReady, setRestReady] = React.useState(() => !!(window.ROTATION && window.ROTATION._restLoaded));  // deferred bundle → R.expById (explorable-artist vx for the vocals filter)
-  const [q, setQ] = React.useState("");
-  const [bucket, setBucket] = React.useState("all");
+  const [q, setQ] = React.useState(init.q);
+  const [bucket, setBucket] = React.useState(init.bucket);
   // DEFAULT "newest" (Fuad 2026-09-14). The natural direction of "first-new" IS newest-first (see
   // the SORT_DIRS table), so no invert is needed — the page opens on what you liked most recently
   // rather than on the all-time play ranking, which the rest of the site already answers.
-  const [sort, setSort] = React.useState("first-new");
-  const [inv, setInv] = React.useState(false);   // transient invert of the active sort's direction (reset when sort changes)
-  const [fams, setFams] = React.useState(() => new Set());   // selected family ids (empty = all)
-  const [subFilter, setSubFilter] = React.useState("");      // subgenre label ("" = any)
-  const [vocals, setVocals] = React.useState("any");         // vocals dimension — ALWAYS-ON class (any/male/female/mixed/nb/instrumental), independent of DNA/sliders arbitration
+  const [sort, setSort] = React.useState(init.sort);
+  const [inv, setInv] = React.useState(init.inv);   // transient invert of the active sort's direction (reset when sort changes)
+  const [fams, setFams] = React.useState(init.fams);   // selected family NAMES (empty = all) — names, not ids, so a URL survives a rebuild that renumbers the families
+  const [subFilter, setSubFilter] = React.useState(init.sub);      // subgenre label ("" = any)
+  const [vocals, setVocals] = React.useState(init.vocals);         // vocals dimension — ALWAYS-ON class (any/male/female/mixed/nb/instrumental), independent of DNA/sliders arbitration
   // The standalone tempo/energy/mood handles were removed 2026-08-12 — the DNA tuner's tempo/energy
   // bands + valence(positivity) axis fully replace them. Their filter now lives entirely in the bands.
   const [tuneOpen, setTuneOpen] = React.useState(true);      // DNA tuner panel OPEN BY DEFAULT (owner)
-  const [bands, setBands] = React.useState(() => ({}));      // { axisKey: [lo, hi] } — absent = full range (no filter)
-  const [keySel, setKeySel] = React.useState(() => new Set()); // selected pitch classes 0..11 (empty = any)
-  const [mode, setMode] = React.useState("any");             // any | major | minor
+  const [bands, setBands] = React.useState(init.bands);      // { axisKey: [lo, hi] } — absent = full range (no filter)
+  const [keySel, setKeySel] = React.useState(init.keys); // selected pitch classes 0..11 (empty = any)
+  const [mode, setMode] = React.useState(init.mode);             // any | major | minor
   // ── mode arbitration (owner 2026-08-12): ONE filter system dictates at a time, last-touched wins.
   //    null = neither engaged yet (both idle). Touching a band/key/mode → 'sliders'; dragging a radar
   //    vertex or the tolerance → 'dna'. The INACTIVE system keeps its values (dimmed, not reset).
-  const [arbMode, setArbMode] = React.useState(null);        // null | 'sliders' | 'dna'
-  const [target, setTarget] = React.useState(null);          // draggable radar TARGET (6-array 0..1); null until seeded
-  const [tol, setTol] = React.useState(0.25);                // distance tolerance 0.05..0.60 (default ~25%)
+  const [arbMode, setArbMode] = React.useState(init.target || init.arb !== "dna" ? init.arb : null);        // null | 'sliders' | 'dna'
+  const [target, setTarget] = React.useState(init.arb === "dna" ? init.target : null);          // draggable radar TARGET (6-array 0..1); null until seeded
+  const [tol, setTol] = React.useState(init.tol);                // distance tolerance 0.05..0.60 (default ~25%)
   const [win, setWin] = React.useState({ start: 0, end: 60 });   // rendered row window
+  const [atRow, setAtRow] = React.useState(init.at);            // first row in view, mirrored to the URL
+  const pendingAt = React.useRef(init.at > 0 ? init.at : null);  // a row offset from the URL, waiting for the list to be tall enough
+  const atTimer = React.useRef(0);
   const scrollRef = React.useRef(null);
   const tuneRef = React.useRef(null);   // the DNA panel (now under the results) — header pill jumps here
 
@@ -706,6 +781,8 @@ function LikedView({ go }) {
   const legendByCode = React.useMemo(() => Object.fromEntries(legend.map(l => [l.code, l])), [legend.length]);
   const famList = (window.ROTATION_LIKED_FAMS || []);
   const famById = React.useMemo(() => Object.fromEntries(famList.map(f => [f.i, f])), [famList.length]);
+  // the selected families as ids — what every row test reads (the state itself holds names)
+  const famIdSet = React.useMemo(() => new Set(famList.filter(f => fams.has(f.family)).map(f => f.i)), [fams, famList.length]);
   const subsByArtist = window.ROTATION_LIKED_SUBS || {};
 
   // set of media track keys (slug(artist)~slug(track)) that exist → those rows are clickable
@@ -759,10 +836,14 @@ function LikedView({ go }) {
     if (M && R) for (const t of M.tracks) { const k = R.slug(M.artists[t[1]]) + "~" + R.slug(t[0]); if (!nameByKey.has(k)) nameByKey.set(k, [M.artists[t[1]], t[0]]); }
     const deslug = s => s.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
     const out = [];
+    let ord = 0;   // position in the saved-tracks source, which is in save order (newest first)
     for (const key in META) {
       const meta = META[key];
       const ix = key.indexOf("~");
-      const pair = nameByKey.get(key);
+      // real names: the media index for scrobbled saves, else the source's own [artist, title] that
+      // build-data ships in slot 10 for saves never scrobbled; the de-slugged key is the last resort
+      // (Liked audit 2026-12-16, item 5: non-Latin titles had come out as their slug code).
+      const pair = nameByKey.get(key) || (Array.isArray(meta[10]) && meta[10][0] && meta[10][1] ? meta[10] : null);
       const artist = pair ? pair[0] : deslug(key.slice(0, ix));
       const track = pair ? pair[1] : deslug(key.slice(ix + 1));
       const leg = legendByCode[meta[3]] || { key: "mid" };
@@ -786,7 +867,7 @@ function LikedView({ go }) {
       const taOk = ta && ta.length >= 15;   // 16-field rows carry features; 4-field rows are featureless
       const _sub = subsByArtist[aSlug] || "";
       const _fam = (window.ROTATION_LIKED_FAMS || []).find(f => f.i === meta[4]);
-      out.push({ key, meta, artist, track, album, albumCover, aSlug, albumSlug, bucketKey: leg.key,
+      out.push({ key, meta, ord: ord++, ym: meta[9] || "", artist, track, album, albumCover, aSlug, albumSlug, bucketKey: leg.key,
         famId: meta[4], sub: _sub,
         // SEARCH HAYSTACK (Fuad 2026-08-21) — artist + title + subgenre + genre family, folded once
         // here rather than rebuilt inside the three separate filters that need it. Adding the
@@ -853,34 +934,6 @@ function LikedView({ go }) {
   const hasKey = React.useMemo(() => rows.some(r => r.pkey != null), [rows]);
   const hasMode = React.useMemo(() => rows.some(r => r.pmode != null), [rows]);
 
-  // bucket counts (over the full set, unfiltered by search) for the chip labels
-  const counts = React.useMemo(() => {
-    const c = { all: rows.length };
-    for (const r of rows) c[r.bucketKey] = (c[r.bucketKey] || 0) + 1;
-    return c;
-  }, [rows]);
-
-  // family counts + subgenre option list — live-scoped to the CURRENT non-genre filters (bucket +
-  // search), so the chip numbers reflect what a family click would actually surface.
-  const genreBase = React.useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return rows.filter(r => (bucket === "all" || r.bucketKey === bucket) &&
-      (!needle || r._hay.includes(needle)));
-  }, [rows, q, bucket]);
-  const famCounts = React.useMemo(() => {
-    const c = {}; for (const r of genreBase) if (r.famId != null) c[r.famId] = (c[r.famId] || 0) + 1;
-    return c;
-  }, [genreBase]);
-  const subOptions = React.useMemo(() => {
-    // subgenres present among rows whose family is selected (or all rows if no family picked)
-    const m = new Map();
-    for (const r of genreBase) {
-      if (fams.size && (r.famId == null || !fams.has(r.famId))) continue;
-      if (r.sub) m.set(r.sub, (m.get(r.sub) || 0) + 1);
-    }
-    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [genreBase, fams]);
-
   // DNA tuner: which axis bands are actually narrowed off the corpus min..max (an engaged band = a
   // filter). A band initialized to [corpus.lo, corpus.hi] is inert; it only bites once a handle moves.
   const activeBands = React.useMemo(() => {
@@ -898,54 +951,76 @@ function LikedView({ go }) {
   const dictating = arbMode;   // null | 'sliders' | 'dna'
   const anyTuneActive = dictating != null && (dictating === "sliders" ? slidersEngaged : true);
 
-  // filtered list. Only the DICTATING system applies (plus the always-on bucket/genre/search filters).
-  // hiddenNoData counts rows dropped ONLY because they lack audio data while a DNA system dictates.
-  const { list: filtered, hiddenNoData } = React.useMemo(() => {
+  // filtered list + every chip number, in one pass. Only the DICTATING tuner system applies (plus the
+  // always-on bucket/genre/vocals/search filters). hiddenNoData counts rows dropped ONLY because they
+  // lack audio data while a DNA system dictates.
+  // FACETED COUNTS (Liked audit 2026-12-16, item 6): a chip's number is what pressing it would show —
+  // the rows of that bucket / family / subgenre that pass every OTHER filter group (bucket, family,
+  // subgenre, vocals, search, tuner) as they stand. The bucket numbers used to count the whole
+  // library and the family numbers ignored vocals, subgenre and the tuner, so with Female on
+  // "Punk/Hardcore 461" pressed to 94.
+  const { list: filtered, hiddenNoData, counts, famCounts, subCounts } = React.useMemo(() => {
     const needle = q.trim().toLowerCase();
     let hidden = 0;
     const useSliders = dictating === "sliders";
     const useDna = dictating === "dna" && target != null;
-    let list = rows.filter(r => {
-      if (bucket !== "all" && r.bucketKey !== bucket) return false;
-      if (needle && !r._hay.includes(needle)) return false;
-      if (fams.size && (r.famId == null || !fams.has(r.famId))) return false;
-      if (subFilter && r.sub !== subFilter) return false;
+    const counts = { all: 0 }, famCounts = {}, subCounts = new Map();
+    const list = [];
+    for (const r of rows) {
+      const pb = bucket === "all" || r.bucketKey === bucket;
+      const pq = !needle || r._hay.includes(needle);
+      const pf = !famIdSet.size || (r.famId != null && famIdSet.has(r.famId));
+      const ps = !subFilter || r.sub === subFilter;
       // vocals dimension — ALWAYS-ON (like bucket/genre/search), independent of DNA/sliders arbitration.
       // Rows whose artist has no vx are excluded only while a vocals option is active (no-data convention).
-      if (vocalsActive && !lkVocalsPass(vxBySlug.get(r.aSlug), vocals)) return false;
+      const pv = !vocalsActive || lkVocalsPass(vxBySlug.get(r.aSlug), vocals);
+      let pt = true, noData = false;
       if (useSliders) {
-        const noData = r.tempo == null && r.energy == null;
-        if (noData) { hidden++; return false; }   // hide featureless rows when a band is engaged
-        // DNA bands: each active band excludes rows outside [lo,hi]. Missing datum on THAT axis excludes
-        // the row (the vocals-filter convention) — but only because the band is engaged.
-        for (const { ax, lo, hi } of activeBands) {
-          const v = ax.get(r);
-          if (v == null || v < lo || v > hi) return false;
-        }
-        if (keyActive && (r.pkey == null || !keySel.has(r.pkey))) return false;
-        if (modeActive) {
-          if (r.pmode == null) return false;
-          if (mode === "major" && r.pmode !== 1) return false;
-          if (mode === "minor" && r.pmode !== 0) return false;
+        if (r.tempo == null && r.energy == null) { pt = false; noData = true; }   // hide featureless rows when a band is engaged
+        else {
+          // DNA bands: each active band excludes rows outside [lo,hi]. Missing datum on THAT axis excludes
+          // the row (the vocals-filter convention) — but only because the band is engaged.
+          for (const { ax, lo, hi } of activeBands) {
+            const v = ax.get(r);
+            if (v == null || v < lo || v > hi) { pt = false; break; }
+          }
+          if (pt && keyActive && (r.pkey == null || !keySel.has(r.pkey))) pt = false;
+          if (pt && modeActive) {
+            if (r.pmode == null) pt = false;
+            else if (mode === "major" && r.pmode !== 1) pt = false;
+            else if (mode === "minor" && r.pmode !== 0) pt = false;
+          }
         }
       } else if (useDna) {
         // target-shape filter: keep rows whose normalized distance to the target ≤ tolerance. Rows
         // missing any radar-axis datum can't be distance-compared → excluded (no-data convention, but
         // ONLY because DNA dictates).
         const vec = lkRowVec(r);
-        if (vec == null) { hidden++; return false; }
-        if (lkTargetDist(vec, target) > tol) return false;
+        if (vec == null) { pt = false; noData = true; }
+        else if (lkTargetDist(vec, target) > tol) pt = false;
       }
-      return true;
-    });
-    const s = list.slice();
+      const rest = pq && pv && pt;               // the groups no chip row owns
+      if (pf && ps && rest) { counts.all++; counts[r.bucketKey] = (counts[r.bucketKey] || 0) + 1; }
+      if (pb && ps && rest && r.famId != null) famCounts[r.famId] = (famCounts[r.famId] || 0) + 1;
+      if (pb && pf && rest && r.sub) subCounts.set(r.sub, (subCounts.get(r.sub) || 0) + 1);
+      if (pb && pq && pf && ps && pv) {
+        if (!pt) { if (noData) hidden++; continue; }
+        list.push(r);
+      }
+    }
+    const s = list;
     if (sort === "closest" && useDna) s.sort((a, b) => {
       const va = lkRowVec(a), vb = lkRowVec(b);
       return (va ? lkTargetDist(va, target) : Infinity) - (vb ? lkTargetDist(vb, target) : Infinity);
     });
     else if (sort === "plays") s.sort((a, b) => b.meta[1] - a.meta[1] || a.artist.localeCompare(b.artist));
-    else if (sort === "first-new") s.sort((a, b) => (b.meta[2] || 0) - (a.meta[2] || 0) || b.meta[1] - a.meta[1]);
-    else if (sort === "first-old") s.sort((a, b) => (a.meta[2] || 9999) - (b.meta[2] || 9999) || b.meta[1] - a.meta[1]);
+    // NEWEST = the month the row shows (Liked audit 2026-12-16, item 1). It used to rank by the year
+    // of the first scrobble, then plays, beside a column of SAVE months, so the first screen read
+    // 2026.08, 2026.04, 2026.06… and every never-played save sat at the very end. Now: the month
+    // column, newest first; inside a month the order of the saved-tracks source, which is the order
+    // the songs were saved in (newest first). A save with no month at all (never played and older
+    // than the save-date pull) has nothing to rank by and waits at the tail in both directions.
+    else if (sort === "first-new") s.sort((a, b) => (!a.ym) - (!b.ym) || (a.ym < b.ym ? 1 : a.ym > b.ym ? -1 : 0) || a.ord - b.ord);
     else if (sort === "artist") s.sort((a, b) => a.artist.localeCompare(b.artist) || a.track.localeCompare(b.track));
     else if (sort === "tempo") s.sort((a, b) => (a.tempo == null) - (b.tempo == null) || (a.tempo || 0) - (b.tempo || 0));
     else if (sort === "energy") s.sort((a, b) => (a.energy == null) - (b.energy == null) || (b.energy || 0) - (a.energy || 0));
@@ -956,29 +1031,50 @@ function LikedView({ go }) {
     // ranks by what YOU did with the track; this ranks by what everyone else did, so the tracks
     // nobody streams come first. The uncovered quarter parks at the tail like tempo/energy nulls.
     else if (sort === "obscure") s.sort((a, b) => (a.pop == null) - (b.pop == null) || (a.pop || 0) - (b.pop || 0));
-    else if (sort === "neglect") s.sort((a, b) => lkFade(a) - lkFade(b) || (a.meta[2] || 9999) - (b.meta[2] || 9999));
+    // NEGLECT (Liked audit 2026-12-16, item 7): a save never played at all is the most neglected
+    // there is, so those lead, oldest save first — by the source's save order, which is the save
+    // month where one is known and the only clue where it is not (they have no first year, so the
+    // old year tie-break left all of them tied). Below them, the fade rate as before.
+    else if (sort === "neglect") s.sort((a, b) => (!!b.meta[1] === !!a.meta[1] ? 0 : a.meta[1] ? 1 : -1)
+      || (!a.meta[1] ? b.ord - a.ord : lkFade(a) - lkFade(b) || (a.meta[2] || 9999) - (b.meta[2] || 9999) || b.ord - a.ord));
     // INVERT flips the active sort's direction. Rows lacking the sort datum (tempo/energy null) are
     // parked last by the comparators above via the `(x == null)` primer; reversing would float them to
     // the top, so keep those no-data rows pinned to the tail and only reverse the rows that HAVE data.
     // `dated` must be a FRESH array even when nothing is dataless (Fuad 2026-08-20: inverting newest
     // or plays returned an empty list). The old form aliased `s` itself in that case, so `s.length = 0`
-    // emptied the very array the next line was about to spread. Only tempo and energy escaped it,
-    // because their filter happened to allocate. first-new joins them: a row with no year is parked at
-    // the tail by `|| 0` in the comparator, and should stay there rather than head the inverted list.
+    // emptied the very array the next line was about to spread. first-new joins them: a row with no
+    // save month is parked at the tail, and should stay there rather than head the inverted list.
     if (inv) {
       const lacks = (r) => sort === "tempo" ? r.tempo == null
         : sort === "energy" ? r.energy == null
         : sort === "mood" ? r.valence == null
         : sort === "obscure" ? r.pop == null
-        : sort === "first-new" ? !r.meta[2]
-        : false;   // `neglect` derives from plays + firstYear, both 100% populated — no tail to pin
+        : sort === "first-new" ? !r.ym
+        : false;   // `neglect` ranks every row (never-played by save order) — no tail to pin
       const dataless = s.filter(lacks);
       const dated = s.filter(r => !lacks(r));
       dated.reverse();
       s.length = 0; s.push(...dated, ...dataless);
     }
-    return { list: s, hiddenNoData: hidden };
-  }, [rows, q, bucket, sort, inv, fams, subFilter, vocals, vocalsActive, vxBySlug, dictating, target, tol, activeBands, keyActive, modeActive, keySel, mode]);
+    return { list: s, hiddenNoData: hidden, counts, famCounts, subCounts };
+  }, [rows, q, bucket, sort, inv, famIdSet, subFilter, vocals, vocalsActive, vxBySlug, dictating, target, tol, activeBands, keyActive, modeActive, keySel, mode]);
+
+  // the subgenre menu: which subgenres it offers is scoped as before (bucket + search + the picked
+  // families); the number beside each is faceted like the chips (see above).
+  const genreBase = React.useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return rows.filter(r => (bucket === "all" || r.bucketKey === bucket) &&
+      (!needle || r._hay.includes(needle)));
+  }, [rows, q, bucket]);
+  const subOptions = React.useMemo(() => {
+    // subgenres present among rows whose family is selected (or all rows if no family picked)
+    const m = new Set();
+    for (const r of genreBase) {
+      if (famIdSet.size && (r.famId == null || !famIdSet.has(r.famId))) continue;
+      if (r.sub) m.add(r.sub);
+    }
+    return [...m].map(s => [s, subCounts.get(s) || 0]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [genreBase, famIdSet, subCounts]);
 
   // how many rows the ACTIVE vocals filter drops purely for lacking artist vx — the same "N without
   // data" honesty as the audio sliders. Counts rows passing the OTHER always-on filters (bucket/genre/
@@ -990,12 +1086,12 @@ function LikedView({ go }) {
     for (const r of rows) {
       if (bucket !== "all" && r.bucketKey !== bucket) continue;
       if (needle && !r._hay.includes(needle)) continue;
-      if (fams.size && (r.famId == null || !fams.has(r.famId))) continue;
+      if (famIdSet.size && (r.famId == null || !famIdSet.has(r.famId))) continue;
       if (subFilter && r.sub !== subFilter) continue;
       if (vxBySlug.get(r.aSlug) === undefined) n++;
     }
     return n;
-  }, [rows, q, bucket, fams, subFilter, vocals, vocalsActive, vxBySlug]);
+  }, [rows, q, bucket, famIdSet, subFilter, vocals, vocalsActive, vxBySlug]);
 
   // seed the draggable TARGET from the current liked aggregate ONCE audio data is present (before the
   // user has touched it). Re-seeds only while still untouched (arbMode !== 'dna') so it tracks the
@@ -1009,9 +1105,32 @@ function LikedView({ go }) {
 
   // windowing: render only rows near the viewport. ROW_H must match the row height in LikedRow.
   const ROW_H = 52, PAD = 18, OVERSCAN = 12;
-  React.useEffect(() => { setWin({ start: 0, end: 60 }); if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [q, bucket, sort, inv, fams, subFilter, vocals, dictating, activeBands, keyActive, modeActive, target, tol]);
-  // drop a subgenre selection that the current family set no longer offers
-  React.useEffect(() => { if (subFilter && !subOptions.some(([s]) => s === subFilter)) setSubFilter(""); }, [subOptions, subFilter]);
+  // back to the top when the CHOICE changes — keyed on what the reader set, not on derived values
+  // that move while the data streams in (the bands' corpus ranges, the shape's first seed), or a
+  // row offset restored from the URL would be thrown away as the last shard landed.
+  const filterSig = JSON.stringify([q, bucket, sort, inv, [...fams].sort(), subFilter, vocals, dictating, bands,
+    [...keySel].sort((a, b) => a - b), mode, dictating === "dna" ? target : null, tol]);
+  const sigRef = React.useRef(filterSig);
+  React.useEffect(() => {
+    if (sigRef.current === filterSig) return;
+    sigRef.current = filterSig; pendingAt.current = null;
+    setWin({ start: 0, end: 60 }); setAtRow(0); if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [filterSig]);
+  // a row offset from the URL (reload, or Back from a song): applied once every shard that can
+  // change the list has landed and the list is tall enough to hold it
+  const allIn = ready && mediaReady && taReady && restReady;
+  React.useEffect(() => {
+    const at = pendingAt.current, w = scrollRef.current;
+    if (at == null || !allIn || !w) return;
+    pendingAt.current = null;
+    const st = Math.min(at, Math.max(0, filtered.length - 1)) * ROW_H;
+    w.scrollTop = st;
+    const real = w.scrollTop, h = w.clientHeight || 600;
+    setWin({ start: Math.max(0, Math.floor(real / ROW_H) - OVERSCAN), end: Math.ceil((real + h) / ROW_H) + OVERSCAN });
+  }, [allIn, filtered]);
+  // drop a subgenre selection that the current family set no longer offers (once there are rows to
+  // offer anything — before liked-meta lands the menu is empty and would clear a subgenre from the URL)
+  React.useEffect(() => { if (rows.length && subFilter && !subOptions.some(([s]) => s === subFilter)) setSubFilter(""); }, [rows.length, subOptions, subFilter]);
   // "closest" sort only exists while DNA dictates — fall back to plays if the shape stops dictating
   React.useEffect(() => { if (sort === "closest" && dictating !== "dna") setSort("plays"); }, [sort, dictating]);
   const onScroll = React.useCallback(e => {
@@ -1019,7 +1138,33 @@ function LikedView({ go }) {
     const start = Math.max(0, Math.floor(st / ROW_H) - OVERSCAN);
     const end = Math.ceil((st + h) / ROW_H) + OVERSCAN;
     setWin(w => (w.start === start && w.end === end) ? w : { start, end });
+    // the first row in view goes to the URL once the scrolling stops
+    clearTimeout(atTimer.current);
+    atTimer.current = setTimeout(() => setAtRow(Math.round(st / ROW_H)), 250);
   }, []);
+  React.useEffect(() => () => clearTimeout(atTimer.current), []);
+  // the state → the URL (replaceState: no history spam). Only while this page owns the hash.
+  const hashNow = (at) => lkHashOf({ bucket, fams, sub: subFilter, vocals, sort, inv, q,
+    bandsOut: activeBands.map(({ ax, lo, hi }) => [ax.k, lo, hi]).concat(
+      // a band from the URL whose axis has not loaded yet still belongs in it
+      Object.keys(bands).filter(k => !liveAxes.some(ax => ax.k === k)).map(k => [k, bands[k][0], bands[k][1]])),
+    keys: keySel, mode, arb: arbMode, target, tol, at });
+  const hashTarget = hashNow(atRow);
+  React.useEffect(() => {
+    if (!(window.location.hash || "").startsWith("#liked")) return;
+    if ((window.location.hash || "") !== hashTarget) window.history.replaceState(null, "", hashTarget);
+  }, [hashTarget]);
+  // opening a song: write the exact list offset first, so the page Back returns to is this one
+  // (the app remembers where a page was left by its hash)
+  const goRow = React.useCallback((view, id) => {
+    const w = scrollRef.current;
+    if (w && (window.location.hash || "").startsWith("#liked")) {
+      clearTimeout(atTimer.current);
+      const h = hashNow(Math.round(w.scrollTop / ROW_H));
+      if ((window.location.hash || "") !== h) window.history.replaceState(null, "", h);
+    }
+    go(view, id);
+  });
 
   if (failed && !ready) return (
     <div className="r-view">
@@ -1028,7 +1173,7 @@ function LikedView({ go }) {
   );
   if (!ready && !window.ROTATION_LIKED_META) return <div className="r-view"><div className="r-rest-wait r-mono">loading your liked songs…</div></div>;
 
-  const CHIPS = [["all", "All"], ...legend.map(l => [l.key, l.label])].filter(([k]) => k === "all" || counts[k]);
+  const CHIPS = [["all", "All"], ...legend.map(l => [l.key, l.label])].filter(([k]) => k === "all" || counts[k] || bucket === k);
   const total = filtered.length;
   const vis = filtered.slice(win.start, win.end);
 
@@ -1161,6 +1306,19 @@ function LikedView({ go }) {
              which is worth it on a wide row where the button costs nothing; here it buys a
              flicker at the price of a standing gap, so on mobile the flicker wins. */
           .lk-quiet .lk-resettune:not(.lk-tuneon) { display: none; }
+          /* TAP TARGETS (Liked audit 2026-12-16, item 9): chips were 23px tall and the slider
+             handles 15×15px. Chips get a 30px floor here only, so the desktop tuner keeps its height.
+             Each handle's hit area grows to 28×28 while the dot drawn inside it stays 15px: the
+             input is widened by half the extra on each side, so the handle's centre still travels
+             exactly the old track and the fill bar stays under it; the box keeps its 20px slot. */
+          .lk-quiet .r-chip.link { min-height: 30px; }
+          .lk-quiet .lt-range { top: -4px; height: 28px; left: -6.5px; width: calc(100% + 13px) !important; }
+          .lk-quiet .lt-range::-webkit-slider-runnable-track { height: 28px; }
+          .lk-quiet .lt-range::-moz-range-track { height: 28px; }
+          .lk-quiet .lt-range::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: 0; border: 0; box-shadow: none;
+            background: radial-gradient(circle, var(--accent) 0 5.5px, var(--bg) 6px 7.5px, transparent 8px); }
+          .lk-quiet .lt-range::-moz-range-thumb { width: 28px; height: 28px; border: 0; box-shadow: none;
+            background: radial-gradient(circle, var(--accent) 0 5.5px, var(--bg) 6px 7.5px, transparent 8px); }
         }
       `}</style>
       {/* section pair hidden on Liked (Fuad 2026-09-22), un-reversing the A11 up-nav return:
@@ -1176,6 +1334,7 @@ function LikedView({ go }) {
         </div>
         {/* header "tune DNA" chip — the panel now lives UNDER the results, so this is a jump/collapse
             control: click scrolls down to the panel (opening it if collapsed); the chevron collapses it. */}
+        <div className="lk-tunebox" style={{ display: "flex", gap: 4, alignItems: "stretch", flexShrink: 0 }}>
         <button onClick={() => {
             setTuneOpen(true);
             requestAnimationFrame(() => { if (tuneRef.current) tuneRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -1183,8 +1342,14 @@ function LikedView({ go }) {
           title="jump to the audio-DNA tuner (below the songs)"
           style={{ display: "inline-flex", alignItems: "center", gap: 5, textTransform: "none" }}>
           <span className="lk-tunelbl">tune DNA</span><span className="lk-tuneabbr">DNA</span> {anyTuneActive ? <span style={{ opacity: .7 }}>· {dictating === "dna" ? "shape" : (activeBands.length + (keyActive ? 1 : 0) + (modeActive ? 1 : 0)) + " on"}</span> : null}
-          <span onClick={e => { e.stopPropagation(); setTuneOpen(o => !o); }} title={tuneOpen ? "collapse" : "expand"} style={{ opacity: .8 }}>{tuneOpen ? "▾" : "▸"}</span>
         </button>
+        {/* collapse / expand: its own button beside the pill (Liked audit 2026-12-16, item 4). It used
+            to be a 6×13px arrow inside the pill, and on a phone a tap on the word "DNA" landed on it
+            and folded the tuner away instead of jumping to it. */}
+        <button onClick={() => setTuneOpen(o => !o)} className="r-chip link lk-tunepill lk-tunefold"
+          title={tuneOpen ? "collapse the tuner" : "expand the tuner"} aria-label={tuneOpen ? "collapse the tuner" : "expand the tuner"} aria-expanded={tuneOpen}
+          style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 28, padding: "0 8px", textTransform: "none" }}>{tuneOpen ? "▾" : "▸"}</button>
+        </div>
       </div>
       {/* bucket chips with counts — the ✕ at the right of THIS row resets the DNA tune (shown only when
           a band/key/mode is active), keeping the row uncluttered (the standalone handles are gone).
@@ -1230,17 +1395,17 @@ function LikedView({ go }) {
       {/* genre family chips (multi-select) + subgenre dropdown scoped to the selection */}
       {famList.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10, alignItems: "center" }}>
-          {famList.filter(f => famCounts[f.i]).sort((a, b) => famCounts[b.i] - famCounts[a.i]).map(f => {
-            const on = fams.has(f.i);
+          {famList.filter(f => famCounts[f.i] || fams.has(f.family)).sort((a, b) => (famCounts[b.i] || 0) - (famCounts[a.i] || 0)).map(f => {
+            const on = fams.has(f.family);
             const c = "oklch(0.7 0.12 " + f.hue + ")";
             return (
               <button key={f.i} className={"r-chip link lk-famchip" + (on ? " on" : "")} style={{ textTransform: "none", "--gc": c, color: on ? undefined : c }}
-                onClick={() => setFams(s => { const n = new Set(s); n.has(f.i) ? n.delete(f.i) : n.add(f.i); return n; })}>
+                onClick={() => setFams(s => { const n = new Set(s); n.has(f.family) ? n.delete(f.family) : n.add(f.family); return n; })}>
                 {/* both labels ship and CSS picks one — same idiom as the bucket pip below, and it
                     keeps the swap a pure layout concern with no width measuring in JS */}
                 <span className="lk-fam-full">{f.family}</span>
                 <span className="lk-fam-abbr">{LK_FAM_ABBR[f.family] || f.family}</span>
-                {" "}<span style={{ opacity: .6 }}>{famCounts[f.i]}</span>
+                {" "}<span style={{ opacity: .6 }}>{famCounts[f.i] || 0}</span>
               </button>
             );
           })}
@@ -1292,7 +1457,7 @@ function LikedView({ go }) {
             ? <div className="r-mono" style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--ink-faint)", textAlign: "center" }}>no saved songs match.</div>
             : <div style={{ height: total * ROW_H, position: "relative" }}>
                 <div style={{ position: "absolute", top: win.start * ROW_H, left: 0, right: 0 }}>
-                  {vis.map(r => <LikedRow key={r.key} r={r} legendByCode={legendByCode} famById={famById} go={go} navable={navKeys.has(r.key)} albumCover={r.albumCover} />)}
+                  {vis.map(r => <LikedRow key={r.key} r={r} legendByCode={legendByCode} famById={famById} go={goRow} navable={navKeys.has(r.key)} albumCover={r.albumCover} />)}
                 </div>
               </div>}
         </div>

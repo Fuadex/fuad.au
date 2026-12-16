@@ -797,5 +797,14 @@
     ],
     "bio": "pale are a post-black metal band from Tokyo, formed in 2016. Over a run of EPs - Demo EP (2017), EP (2018) and Two (2019, alongside the single Dakhme) - they folded shrieked black metal into luminous post-rock builds, a blend they carried onto their first full-length, Our Hearts in Your Heaven (2025).",
     "note": "Last.fm name-page is a many-band pile (German Aachen indie band dominated: mbid eb33f4e4, Aachen origin, indie/german tags, Deezer photo). Correct entity = the Tokyo post-black metal group (MB 4e73ae06, begin 2016, Our Hearts in Your Heaven 2025 - the scrobbled album). artist-mb/origins/bios/stats/tag-cache/deezer-artist-img repointed by hand 2026-12-11; this pin keeps refetches honest. Deezer artist 120410702 (album 692673581 verified)."
+  },
+  "Sim": {
+    "clearLife": true,
+    "origin": {
+      "country": "JP",
+      "area": "Kanagawa",
+      "city": ""
+    },
+    "note": "SiM, the Japanese reggae-punk band (seen live; touring the UK in 2027). MusicBrainz matched the French comedian Sim (1926-2009), so the band read as a soloist who died in 2009 - counted 'gone' in the Gigs ledger while holding tour dates - and sat in France on the map. artist-mb.json still holds the comedian's releases (debut 1974); a pinned mbid and a refetch are owed."
   }
 }

@@ -58,11 +58,12 @@ const fs = require('fs'), path = require('path');
       const fams = window.ROTATION_LIKED_FAMS || [], subs = window.ROTATION_LIKED_SUBS || {}, LVX = window.ROTATION_LIKED_VX || {}, leg = window.ROTATION_LIKED_LEGEND || [];
       const names = new Map(); for (const t of M.tracks) { const k = R.slug(M.artists[t[1]]) + '~' + R.slug(t[0]); if (!names.has(k)) names.set(k, [M.artists[t[1]], t[0]]); }
       const deslug = s => s.replace(/-/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase());
-      const out = [];
-      for (const key in META) { const m = META[key], ix = key.indexOf('~'), aSlug = key.slice(0, ix), p = names.get(key);
+      const out = []; let ord = 0;
+      // names: the media index, else the source's own [artist, title] that liked-meta carries in slot 10 for saves never scrobbled
+      for (const key in META) { const m = META[key], ix = key.indexOf('~'), aSlug = key.slice(0, ix), inM = names.get(key), p = inM || (Array.isArray(m[10]) && m[10][0] && m[10][1] ? m[10] : null);
         let ta = TA[key]; if (!(ta && ta.length >= 15) && LAX[key]) ta = LAX[key]; const ok = ta && ta.length >= 15;
         const fam = fams.find(f => f.i === m[4]); const e = (R.expById && R.expById[aSlug]) || (R.byId && R.byId[aSlug]);
-        const row = { key, m, aSlug, artist: p ? p[0] : deslug(aSlug), track: p ? p[1] : deslug(key.slice(ix + 1)), named: !!p,
+        const row = { key, m, aSlug, artist: p ? p[0] : deslug(aSlug), track: p ? p[1] : deslug(key.slice(ix + 1)), named: !!inM, srcNamed: !inM && !!p, ord: ord++,
           bucket: (leg.find(l => l.code === m[3]) || { key: 'mid' }).key, famId: m[4], family: fam ? fam.family : '', sub: subs[aSlug] || '',
           plays: m[1] || 0, year: m[2] || 0, ym: m[9] || '', tempo: m[5], energy: m[6], valence: m[7],
           dance: ok ? ta[8] : null, acoustic: ok ? ta[6] : null, instr: ok ? ta[9] : null, tempoN: ok ? ta[7] : null, loudRaw: ok ? ta[10] : null, speech: ok ? ta[11] : null, live: ok ? ta[12] : null, pop: ok ? ta[1] : null, pkey: ok ? ta[13] : null, pmode: ok ? ta[14] : null,
@@ -96,16 +97,19 @@ const fs = require('fs'), path = require('path');
       return { track: tt.getAttribute('title'), artist: lk.t(e.querySelector('.lk-title .r-mono span')), nums: lk.t(sp[0]), bucket: sp[1] ? sp[1].getAttribute('title') : '', plays: lk.t(sp[2]), ym: lk.t(sp[3]), top: Math.round(e.getBoundingClientRect().top), pointer: getComputedStyle(e).cursor === 'pointer', tab: e.tabIndex }; }),
     // the DOM rows matched to data rows by exact artist + title (never R.matchKey: it folds non-Latin titles together)
     matched: () => { const used = new Set(); return lk.dom().map(d => { const c = (lk._byName.get(d.artist + '\\u0001' + d.track) || []).find(r => !used.has(r.key)); if (c) used.add(c.key); return c ? Object.assign({ d }, c) : { d, miss: true }; }); },
-    slider: (label) => { const box = [...document.querySelectorAll('.lk-dna-sliders > div')].find(b => lk.t(b.firstChild.firstChild) === label); if (!box) return null; const ins = box.querySelectorAll('input'); let r = ins[0].getBoundingClientRect();
-      if (r.top < 40 || r.bottom > innerHeight - 40) { box.scrollIntoView({ block: 'center' }); r = ins[0].getBoundingClientRect(); }   /* on a phone the ten bands are one tall column */
-      const lo = +ins[0].value, hi = +ins[1].value, min = +ins[0].min, max = +ins[0].max; const px = (v) => Math.round(r.left + 7.5 + (v - min) / (max - min) * (r.width - 15));
-      return { label: lk.t(box.firstChild.lastChild), lo, hi, min, max, l: r.left, w: r.width, y: Math.round(r.top + r.height / 2), loX: px(lo), hiX: px(hi), zLo: +ins[0].style.zIndex, zHi: +ins[1].style.zIndex, thumb: 15 }; },
+    // a band's two handles. The inputs may cross (either one can hold the lower end), so lo/hi are the smaller/larger value.
+    // Geometry comes from the 20px slot the inputs sit in: a handle's centre travels 7.5px in from each end of it at every width.
+    slider: (label) => { const box = [...document.querySelectorAll('.lk-dna-sliders > div')].find(b => lk.t(b.firstChild.firstChild) === label); if (!box) return null; const ins = box.querySelectorAll('input'); let r = ins[0].parentElement.getBoundingClientRect();
+      if (r.top < 40 || r.bottom > innerHeight - 40) { box.scrollIntoView({ block: 'center' }); r = ins[0].parentElement.getBoundingClientRect(); }   /* on a phone the ten bands are one tall column */
+      const a = +ins[0].value, b = +ins[1].value, lo = Math.min(a, b), hi = Math.max(a, b), loIn = a <= b ? 0 : 1, min = +ins[0].min, max = +ins[0].max; const px = (v) => Math.round(r.left + 7.5 + (v - min) / (max - min) * (r.width - 15));
+      const ib = ins[0].getBoundingClientRect();
+      return { label: lk.t(box.firstChild.lastChild), lo, hi, min, max, l: r.left, w: r.width, y: Math.round(r.top + r.height / 2), loX: px(lo), hiX: px(hi), zLo: +ins[loIn].style.zIndex, zHi: +ins[1 - loIn].style.zIndex, hitW: Math.round(ib.height) }; },
   }; lk.build(); return true; })()`;
 
   const loadWait = "document.querySelectorAll('.lk-row').length >= 5 && !!window.ROTATION_TRACKAUDIO && !!window.ROTATION_MEDIA && !!(window.ROTATION && window.ROTATION._restLoaded) && document.querySelectorAll('.lk-dna-sliders input').length >= 8";
   const load = async (hash) => {
     for (let attempt = 1; attempt <= 3; attempt++) {
-      await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8765/rotation/#' + (hash || 'liked') });
+      await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8765/rotation/#' + (hash || 'liked') });   /* cdp.js goes by way of about:blank */
       const ok = await cdp.waitFor(loadWait, attempt === 1 ? 60000 : 90000);
       if (ok) { await settle(1500); await x(BOOT); if (attempt > 1) say('info', '(a page load had to be retried — attempt ' + attempt + ')'); return true; }
     }
@@ -149,12 +153,18 @@ const fs = require('fs'), path = require('path');
 
   // ── B. names ──
   await section('row names', async () => {
-    const r = await x(`(() => { const rows = __lk.rows(); const un = rows.filter(r => !r.named); const hash = un.filter(r => /^a-[0-9a-z]{4,}$/.test(r.key.split('~')[1]) || /^a-[0-9a-z]{4,}$/.test(r.aSlug));
-      return { un: un.length, hash: hash.length, eg: hash.slice(0, 3).map(r => r.artist + ' — ' + r.track), egKey: hash[0] ? hash[0].key : '', egUn: un.filter(r => !hash.includes(r)).slice(0, 3).map(r => r.artist + ' — ' + r.track) }; })()`);
-    say('info', r.un + ' saves are not in the media index, so their names are de-slugged from the key (e.g. ' + r.egUn.join(' · ') + ')');
-    if (r.hash) { await search(r.egKey.split('~')[1].slice(2)); const d = await x('__lk.dom().slice(0, 2)'); await shot('02-slug-names'); await search('');
-      check(false, 'every row names its song in words', r.hash + ' rows have a non-Latin title or artist that the slug turned into a code, and the row shows the code: ' + d.map(q => '"' + q.track + '" by "' + q.artist + '"').join(' · ') + ' (others: ' + r.eg.join(' · ') + ')'); }
-    else say('ok', 'no row shows a slug code for a name');
+    const r = await x(`(() => { const rows = __lk.rows(); const un = rows.filter(r => !r.named);
+      const hashKey = un.filter(r => /^a-[0-9a-z]{4,}$/.test(r.key.split('~')[1]) || /^a-[0-9a-z]{4,}$/.test(r.aSlug));
+      // a row "shows a code" when nothing names it (neither the media index nor the source's slot 10), so its name is the key
+      // de-slugged, and the key is a code ("a-1gqi13s" → "A 1gqi13s"); a real artist "A Void" named by the media index is not one
+      const coded = hashKey.filter(r => !r.srcNamed);
+      return { un: un.length, src: un.filter(r => r.srcNamed).length, hashKey: hashKey.length, coded: coded.length, eg: coded.slice(0, 3).map(r => r.artist + ' — ' + r.track), egKey: hashKey[0] ? hashKey[0].key : '', egHash: hashKey.slice(0, 3).map(r => r.artist + ' — ' + r.track) }; })()`);
+    say('info', r.un + ' saves are not in the media index; ' + r.src + ' of them are named from the saved-tracks source (liked-meta slot 10), the rest de-slugged from the key');
+    // the page itself: find a save whose key is a code, and read what its row shows
+    let d = [];
+    if (r.egKey) { await search(r.egKey.split('~')[1].slice(2)); d = await x('__lk.dom().slice(0, 2)'); if (!d.length) { const nm = await x(`__lk.rows().find(q => q.key === ${J(r.egKey)}).track`); await search(nm); d = await x('__lk.dom().slice(0, 2)'); } await shot('02-slug-names'); await search(''); }
+    const [ka, kt] = (r.egKey || '~').split('~').map(p => p.replace(/-/g, ' ')); const domCoded = d.filter(q => q.track.toLowerCase() === kt || q.artist.toLowerCase() === ka);
+    check(r.coded === 0 && domCoded.length === 0, 'every row names its song in words, none with a slug code', r.hashKey + ' saves have a code for a key (non-Latin names); ' + r.coded + ' rows would show a code' + (r.eg.length ? ' (' + r.eg.join(' · ') + ')' : '') + ' · on the page, the save keyed ' + r.egKey + ' reads ' + (d.length ? d.map(q => '"' + q.track + '" by "' + q.artist + '"').join(' · ') : '(not found)') + ' · others: ' + r.egHash.join(' · '));
   });
 
   // ── C. bucket chips ──
@@ -173,18 +183,23 @@ const fs = require('fs'), path = require('path');
     const fam = await x("__lk.t(document.querySelector('.lk-famchip .lk-fam-full'))");
     await press(famChip(fam)); const c2 = await x("[...document.querySelectorAll('.lk-buckets button')].map(b => __lk.t(b))");
     const canonChip = c2.find(s => /^Canon /.test(s)); await press(chip('Canon')); const cl = await x('__lk.countLine()');
-    check(+canonChip.split(' ').pop() === cl.shown, 'with a genre family on, a bucket chip\'s number is what pressing it shows', 'family "' + fam + '" on: chip reads "' + canonChip + '", pressing it shows ' + cl.shown + ' (the family chips beside it DO follow the bucket — their numbers change when a bucket is picked)');
-    await press(chip('All')); await press(famChip(fam));
+    check(+canonChip.split(' ').pop() === cl.shown, 'with a genre family on, a bucket chip\'s number is what pressing it shows', 'family "' + fam + '" on: chip reads "' + canonChip + '", pressing it shows ' + cl.shown);
+    // and the family chips beside it, with that bucket on: press the second family alone
+    const fc = await x("[...document.querySelectorAll('.lk-famchip')].map(b => ({ fam: __lk.t(b.querySelector('.lk-fam-full')), n: +__lk.t(b).split(' ').pop(), on: b.classList.contains('on') }))");
+    const other = fc.find(q => !q.on);
+    await press(famChip(fam)); await press(famChip(other.fam)); const cl2 = await x('__lk.countLine()');
+    check(other.n === cl2.shown, 'with a bucket on, a family chip\'s number is what pressing it shows', 'Canon on: "' + other.fam + ' ' + other.n + '", pressing it (alone) shows ' + cl2.shown);
+    await press(famChip(other.fam)); await press(chip('All'));
   });
 
   // ── D. sorts ──
   await section('sorts', async () => {
     // value per sort, and the direction it should run in natural order
-    const SORTS = [['plays', 'plays', -1], ['newest', 'year', -1], ['a–z', 'artist', 1], ['tempo', 'tempo', 1], ['energy', 'energy', -1], ['mood', 'valence', -1], ['obscure', 'pop', 1], ['neglect', 'fade', 1]];
+    const SORTS = [['plays', 'plays', -1], ['newest', 'ym', -1], ['a–z', 'artist', 1], ['tempo', 'tempo', 1], ['energy', 'energy', -1], ['mood', 'valence', -1], ['obscure', 'pop', 1], ['neglect', 'fade', 1]];
     for (const [label, field, dir] of SORTS) {
       for (const inv of [false, true]) {
         if (!inv) await press(sortBtn(label)); else await press("[...document.querySelectorAll('.r-view .r-seg button')].find(b => b.title === 'invert sort direction')");
-        const r = await x(`(() => { const NOW = new Date().getUTCFullYear(); const val = (q) => ${J(field)} === 'fade' ? q.plays / Math.max(1, NOW - (q.year || NOW) + 1) : ${J(field)} === 'artist' ? q.artist : q[${J(field)}];
+        const r = await x(`(() => { const NOW = new Date().getUTCFullYear(); const val = (q) => { const v = ${J(field)} === 'fade' ? q.plays / Math.max(1, NOW - (q.year || NOW) + 1) : ${J(field)} === 'artist' ? q.artist : q[${J(field)}]; return v === '' ? null : v; };
           const m = __lk.matched().filter(q => !q.miss); const d = ${dir} * (${inv} ? -1 : 1); let breaks = 0, eg = '';
           const vs = m.map(val).filter(v => v != null);
           for (let i = 1; i < vs.length; i++) { const a = vs[i - 1], b = vs[i]; const s = typeof a === 'string' ? a.localeCompare(b) : a - b; if (s * d > 0) { breaks++; if (!eg) eg = a + ' then ' + b; } }
@@ -192,11 +207,13 @@ const fs = require('fs'), path = require('path');
           return { n: m.length, breaks, eg, first: vs.slice(0, 4).map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v).join(', '), inv2, ym: m.map(q => q.d.ym).slice(0, 8) }; })()`);
         check(r.breaks === 0, 'sort "' + label + '"' + (inv ? ' inverted (' + r.inv2 + ')' : '') + ' orders the rows by ' + field, r.n + ' rows read · ' + field + ' runs ' + r.first + '…' + (r.breaks ? ' · ' + r.breaks + ' out of order, e.g. ' + r.eg : ''));
         if (label === 'newest' && !inv) {
-          const s = await x(`(() => { const m = __lk.matched(); let breaks = 0; for (let i = 1; i < m.length; i++) if (m[i].d.ym && m[i - 1].d.ym && m[i].d.ym > m[i - 1].d.ym) breaks++;
+          // the month column runs newest first, every save of the newest month (never-played ones too) leads, and inside a month the
+          // rows keep the saved-tracks source's order (the order they were saved in)
+          const s = await x(`(() => { const m = __lk.matched().filter(q => !q.miss); let breaks = 0, ordBreaks = 0; for (let i = 1; i < m.length; i++) { if (m[i].d.ym && m[i - 1].d.ym && m[i].d.ym > m[i - 1].d.ym) breaks++; if (m[i].ym === m[i - 1].ym && m[i].ord < m[i - 1].ord) ordBreaks++; }
             const all = __lk.rows().map(r => r.ym).filter(Boolean).sort(); const newest = all[all.length - 1]; const nNew = __lk.rows().filter(r => r.ym === newest);
-            const onTop = m.filter(q => q.d.ym === newest).length; const never = nNew.filter(r => !r.year).length;
-            return { breaks, ym: m.slice(0, 8).map(q => q.d.ym).join(' '), newest, nNew: nNew.length, onTop, n: m.length, never, word: (() => { const e = document.querySelector('.lk-row'); const sp = [...e.children].filter(c => c.tagName === 'SPAN'); return sp[sp.length - 1].title || ''; })() }; })()`);
-          check(s.breaks === 0 && s.onTop >= Math.min(s.n, s.nNew) - s.never, '"newest" puts the most recent saves first, by the month each row shows', 'the month column on the first screen reads ' + s.ym + ' (' + s.breaks + ' steps go back up) · ' + s.nNew + ' songs were saved in ' + s.newest + ', ' + s.onTop + ' of them in the first ' + s.n + ' rows · the sort ranks by the year of the first scrobble (meta[2]), then by plays; the column shows "' + s.word.split(' ')[0] + '" months · ' + s.never + ' of the ' + s.newest + ' saves have never been played and sit at the very end');
+            const onTop = m.filter(q => q.d.ym === newest).length; const never = nNew.filter(r => !r.plays).length; const neverTop = m.filter(q => q.d.ym === newest && !q.plays).length;
+            return { breaks, ordBreaks, ym: m.slice(0, 8).map(q => q.d.ym).join(' '), newest, nNew: nNew.length, onTop, n: m.length, never, neverTop }; })()`);
+          check(s.breaks === 0 && s.ordBreaks === 0 && s.onTop === Math.min(s.n, s.nNew) && s.neverTop === Math.min(s.never, s.n), '"newest" puts the most recent saves first, by the month each row shows', 'the month column on the first screen reads ' + s.ym + ' (' + s.breaks + ' steps go back up, ' + s.ordBreaks + ' out of save order inside a month) · ' + s.nNew + ' songs were saved in ' + s.newest + ', ' + s.onTop + ' of them in the first ' + s.n + ' rows, including ' + s.neverTop + ' of its ' + s.never + ' never-played saves');
           await shot('03-newest');
         }
         if (inv) {
@@ -207,11 +224,15 @@ const fs = require('fs'), path = require('path');
         }
       }
     }
-    // neglect: "74 saves have never been played … age breaks the tie and the longest-ignored lead"
+    // neglect: the never-played are the most neglected — they lead, oldest save first (the source list is in save order, so a later
+    // position is an older save; where a save month is known it must agree)
     await press(sortBtn('neglect'));
-    const ng = await x(`(() => { const m = __lk.matched().filter(q => !q.miss); const zero = m.filter(q => q.plays === 0); const yms = zero.map(q => q.ym); let sorted = true; for (let i = 1; i < yms.length; i++) if (yms[i] && yms[i - 1] && yms[i] < yms[i - 1]) sorted = false;
-      return { zero: __lk.rows().filter(r => r.plays === 0).length, zeroNoYear: __lk.rows().filter(r => r.plays === 0 && !r.year).length, first: yms.slice(0, 10).join(' '), sorted, n: m.length }; })()`);
-    check(ng.sorted, '"neglect" breaks the tie among never-played saves by how long they have been saved', ng.zero + ' saves have 0 plays, ' + ng.zeroNoYear + ' of them with no first year, so they all tie at 0 and the year tie-break has nothing to read: their save months on the first screen run ' + ng.first);
+    const ng = await x(`(() => { const m = __lk.matched().filter(q => !q.miss); const zero = __lk.rows().filter(r => r.plays === 0);
+      const lead = m.slice(0, Math.min(m.length, zero.length)); const allZero = lead.every(q => q.plays === 0);
+      let ordBreaks = 0, ymBreaks = 0; for (let i = 1; i < lead.length; i++) { if (lead[i].ord > lead[i - 1].ord) ordBreaks++; if (lead[i].ym && lead[i - 1].ym && lead[i].ym < lead[i - 1].ym) ymBreaks++; }
+      const shows = (() => { const e = document.querySelector('.lk-row'); const sp = [...e.children].filter(c => c.tagName === 'SPAN'); return __lk.t(sp[sp.length - 2]) + ' / ' + (sp[sp.length - 1].title || __lk.t(sp[sp.length - 1])); })();
+      return { zero: zero.length, zeroNoYm: zero.filter(r => !r.ym).length, n: lead.length, allZero, ordBreaks, ymBreaks, first: lead.slice(0, 8).map(q => q.d.ym || '·').join(' '), shows }; })()`);
+    check(ng.allZero && ng.ordBreaks === 0 && ng.ymBreaks === 0, '"neglect" leads with the never-played saves, oldest save first', ng.zero + ' saves have 0 plays (' + ng.zeroNoYm + ' with no save month known) · the first ' + ng.n + ' rows are ' + (ng.allZero ? 'all never-played' : 'NOT all never-played') + ', ' + ng.ordBreaks + ' out of save order, ' + ng.ymBreaks + ' going back in save month · months run ' + ng.first + ' · the first row shows "' + ng.shows + '"');
     await press(sortBtn('newest'));
   });
 
@@ -257,7 +278,10 @@ const fs = require('fs'), path = require('path');
     await press(vchip('Female'));
     const fc = await x("[...document.querySelectorAll('.lk-famchip')].map(b => ({ fam: __lk.t(b.querySelector('.lk-fam-full')), n: +__lk.t(b).split(' ').pop() }))");
     const f0 = fc[0]; await press(famChip(f0.fam)); const c = await x('__lk.countLine()');
-    check(c.shown === f0.n, 'with a vocals option on, a family chip\'s number is what pressing it shows', 'vocals Female on: "' + f0.fam + ' ' + f0.n + '", pressing it shows ' + c.shown + ' (the family numbers ignore vocals; they follow only the bucket and the search)');
+    check(c.shown === f0.n, 'with a vocals option on, a family chip\'s number is what pressing it shows', 'vocals Female on: "' + f0.fam + ' ' + f0.n + '", pressing it shows ' + c.shown);
+    // with the family and Female on, the bucket chips: press one
+    const bc = await x("[...document.querySelectorAll('.lk-buckets button')].map(b => __lk.t(b)).find(s => /^Lived-in /.test(s)) || ''");
+    if (bc) { await press(chip('Lived-in')); const c3 = await x('__lk.countLine()'); check(+bc.split(' ').pop() === c3.shown, 'with a family and a vocals option on, a bucket chip\'s number is what pressing it shows', f0.fam + ' + Female on: "' + bc + '", pressing it shows ' + c3.shown); await press(chip('All')); }
     await press(famChip(f0.fam)); await press(vchip('Female'));
   });
 
@@ -315,8 +339,17 @@ const fs = require('fs'), path = require('path');
   await section('tuner: thumbs that meet', async () => {
     await x("document.querySelector('.lk-dna-sliders').scrollIntoView({ block: 'center' })"); await settle(400);
     let s = await x("__lk.slider('energy')"); const at = (v) => Math.round(s.l + 7.5 + (v - s.min) / (s.max - s.min) * (s.w - 15));
-    await drag(s.loX, s.y, at(70), s.y); await settle(400); s = await x("__lk.slider('energy')");
-    await drag(s.hiX, s.y, at(70) - 30, s.y); await settle(500); s = await x("__lk.slider('energy')");
+    const key = async (k, code) => { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code: k, windowsVirtualKeyCode: code }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: code }); await settle(120); };
+    // bring both handles to one value v: drag each there (the handles may cross, so not past it), then a key press or two to
+    // land exactly when the pixel grid is a step off
+    const meet = async (v) => {
+      s = await x("__lk.slider('energy')"); await drag(s.loX, s.y, at(v), s.y); await settle(400);
+      s = await x("__lk.slider('energy')"); await drag(s.hiX, s.y, at(v), s.y); await settle(400);
+      for (let i = 0; i < 4; i++) { s = await x("__lk.slider('energy')"); if (s.lo === v && s.hi === v) break;
+        const off = await x(`(() => { const ins = [...[...document.querySelectorAll('.lk-dna-sliders > div')].find(b => __lk.t(b.firstChild.firstChild) === 'energy').querySelectorAll('input')]; const e = ins.find(q => +q.value !== ${v}); if (!e) return 0; e.focus(); return +e.value - ${v}; })()`);
+        if (off) await key(off > 0 ? 'ArrowLeft' : 'ArrowRight', off > 0 ? 37 : 39); }
+      s = await x("__lk.slider('energy')"); await x('document.activeElement && document.activeElement.blur()'); };
+    await meet(70);
     const met = { lo: s.lo, hi: s.hi };
     const r = await cmp({ bands: { energy: [s.lo, s.hi] } }, 'energy narrowed to one value (' + s.lo + '–' + s.hi + ')');
     await shot('07-thumbs-met');
@@ -325,11 +358,17 @@ const fs = require('fs'), path = require('path');
     check(s2.hi >= 85, 'from a band of one value, dragging right widens it', 'thumbs met at ' + met.lo + '–' + met.hi + ' (right half: the lower thumb is lifted on top, z ' + s.zLo + ' over ' + s.zHi + '); a drag from there to 90 leaves "' + s2.label + '"');
     await press("[...document.querySelectorAll('.lk-resettune')].find(b => b.offsetParent)");
     await x("document.querySelector('.lk-dna-sliders').scrollIntoView({ block: 'center' })"); await settle(400);
-    s = await x("__lk.slider('energy')");
-    await drag(s.hiX, s.y, at(20), s.y); await settle(400); s = await x("__lk.slider('energy')");
-    await drag(s.loX, s.y, at(20) + 30, s.y); await settle(400); s = await x("__lk.slider('energy')"); const met2 = s.lo + '–' + s.hi;
+    await meet(20); const met2 = s.lo + '–' + s.hi;
     await drag(s.loX, s.y, at(5), s.y); await settle(500); const s4 = await x("__lk.slider('energy')");
-    check(s4.lo <= 10, 'from a band of one value on the left half, dragging left widens it', 'thumbs met at ' + met2 + '; a drag from there to 5 leaves "' + s4.label + '"');
+    check(s4.lo <= 10 && s4.hi >= 18, 'from a band of one value on the left half, dragging left widens it', 'thumbs met at ' + met2 + '; a drag from there to 5 leaves "' + s4.label + '"');
+    await press("[...document.querySelectorAll('.lk-resettune')].find(b => b.offsetParent)");
+    // the keyboard: meet the handles at 60, then the arrow keys on the handle that has focus
+    await x("document.querySelector('.lk-dna-sliders').scrollIntoView({ block: 'center' })"); await settle(400);
+    await meet(60); const met3 = s.lo + '–' + s.hi;
+    const focusTop = "(() => { const ins = [...[...document.querySelectorAll('.lk-dna-sliders > div')].find(b => __lk.t(b.firstChild.firstChild) === 'energy').querySelectorAll('input')]; const top = ins.slice().sort((a, b) => +b.style.zIndex - +a.style.zIndex)[0]; top.focus(); return document.activeElement === top; })()";
+    await x(focusTop); for (let i = 0; i < 3; i++) await key('ArrowRight', 39); const k1 = await x("__lk.slider('energy')");
+    await x(focusTop); for (let i = 0; i < 6; i++) await key('ArrowLeft', 37); const k2 = await x("__lk.slider('energy')");
+    check(met3 === '60–60' && k1.lo === 60 && k1.hi === 63 && k2.lo < 60 && k2.hi >= 60, 'from a band of one value, the arrow keys widen it in the direction pressed', 'met at ' + met3 + ' · three right arrows: "' + k1.label + '" · then six left arrows on the top handle: "' + k2.label + '"');
     await press("[...document.querySelectorAll('.lk-resettune')].find(b => b.offsetParent)");
   });
 
@@ -358,11 +397,13 @@ const fs = require('fs'), path = require('path');
     check(cl.br === 0, '"closest" orders by distance to the shape', 'distances ' + cl.first + (cl.br ? ' · ' + cl.br + ' out of order' : ''));
     // tolerance to its extremes
     await x("document.querySelector('.lk-dnagroup').scrollIntoView({ block: 'center' })"); await settle(400);
-    const tb = await x("(() => { const i = [...document.querySelectorAll('.lk-dnagroup input')][0]; const b = i.getBoundingClientRect(); return { l: b.left, w: b.width, y: Math.round(b.top + b.height / 2), v: +i.value }; })()");
+    const tolBox = "(() => { const i = [...document.querySelectorAll('.lk-dnagroup input')][0]; const b = i.parentElement.getBoundingClientRect(); return { l: b.left, w: b.width, y: Math.round(b.top + b.height / 2), v: +i.value }; })()";
+    let tb = await x(tolBox);
     const tx = (val) => Math.round(tb.l + 7.5 + (val - 5) / 55 * (tb.w - 15));
     await drag(tx(tb.v), tb.y, tx(5) - 20, tb.y); await settle(700);
     const lo = await x("({ c: __lk.countLine(), t: __lk.t([...document.querySelectorAll('.lk-dnagroup .r-mono')].find(e => /tolerance/.test(e.textContent))) })");
     say('info', 'tolerance at its floor: "' + lo.t + '" → "' + lo.c.text.split(' · ')[0] + '"');
+    tb = await x(tolBox);   // the shape group's notes change height as the count changes, so read the slot again
     await drag(tx(5), tb.y, tx(60) + 20, tb.y); await settle(700);
     const hi = await x("({ c: __lk.countLine(), t: __lk.t([...document.querySelectorAll('.lk-dnagroup .r-mono')].find(e => /tolerance/.test(e.textContent))) })");
     say('info', 'tolerance at its ceiling: "' + hi.t + '" → "' + hi.c.text.split(' · ')[0] + '"');
@@ -381,38 +422,54 @@ const fs = require('fs'), path = require('path');
   // ── K. header pill and collapse ──
   await section('tune pill', async () => {
     await x('window.scrollTo(0, 0)'); await settle(300);
-    const g = await x("(() => { const p = document.querySelector('.lk-tunepill'); const b = p.getBoundingClientRect(); const c = [...p.querySelectorAll('span')].find(s => /[▾▸]/.test(s.textContent)).getBoundingClientRect(); window.__clk = []; document.addEventListener('click', e => window.__clk.push(__lk.t(e.target).slice(0, 12)), true); return { w: Math.round(b.width), h: Math.round(b.height), cw: Math.round(c.width), ch: Math.round(c.height), gap: Math.round(c.left - (b.left + b.width / 2)), word: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2).textContent }; })()");
+    const g = await x("(() => { const p = document.querySelector('.lk-tunepill'); const b = p.getBoundingClientRect(); const c = document.querySelector('.lk-tunefold'); const cb = c ? c.getBoundingClientRect() : null; window.__clk = []; document.addEventListener('click', e => window.__clk.push(__lk.t(e.target).slice(0, 12)), true); return { w: Math.round(b.width), h: Math.round(b.height), fold: cb ? { w: Math.round(cb.width), h: Math.round(cb.height), gap: Math.round(cb.left - b.right) } : null, word: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2).textContent }; })()");
     await press("document.querySelector('.lk-tunepill')"); await settle(900);
     const y = await x("(() => { const e = document.querySelector('.lk-dnagroup'); return e ? Math.round(e.getBoundingClientRect().top) : null; })()"); const clk = await x('window.__clk.join(",")');
-    check(y != null && y >= 0 && y < H, 'a ' + (PHONE ? 'tap' : 'click') + ' on the middle of the header pill jumps to the tuner', y == null ? 'it COLLAPSED the tuner instead: the press landed on "' + g.word + '" in a ' + g.w + 'x' + g.h + 'px pill, and the click went to "' + clk + '" — the ' + g.cw + 'x' + g.ch + 'px collapse chevron ' + g.gap + 'px to its right' : 'tuner top at ' + y + 'px after the press');
+    check(y != null && y >= 0 && y < H, 'a ' + (PHONE ? 'tap' : 'click') + ' on the middle of the header pill jumps to the tuner', y == null ? 'it COLLAPSED the tuner instead: the press landed on "' + g.word + '" in a ' + g.w + 'x' + g.h + 'px pill, and the click went to "' + clk + '"' : 'pill ' + g.w + 'x' + g.h + 'px, the press landed on "' + g.word + '"; tuner top at ' + y + 'px after it');
     await x('window.scrollTo(0, 0)'); await settle(300);
-    if (y == null) { await x("[...document.querySelectorAll('.lk-tunepill span')].find(s => /[▾▸]/.test(s.textContent)).click()"); await settle(600); }
-    await press("[...document.querySelectorAll('.lk-tunepill span')].find(s => /[▾▸]/.test(s.textContent))"); await settle(600);
+    if (y == null) { await x("document.querySelector('.lk-tunefold').click()"); await settle(600); }
+    await press("document.querySelector('.lk-tunefold')"); await settle(600);
     const open = await x("!!document.querySelector('.lk-dnagroup')");
-    const chev = await x("(() => { const s = [...document.querySelectorAll('.lk-tunepill span')].find(s => /[▾▸]/.test(s.textContent)); const b = s.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), t: s.textContent }; })()");
-    check(!open, 'the pill\'s chevron collapses the tuner', (open ? 'still open' : 'collapsed') + ' · the chevron is a ' + chev.w + 'x' + chev.h + 'px target inside the pill');
-    if (!open) await press("[...document.querySelectorAll('.lk-tunepill span')].find(s => /[▾▸]/.test(s.textContent))");
+    const big = g.fold && g.fold.w >= 28 && g.fold.h >= (PHONE ? 30 : 20);
+    check(!open && big && g.fold.gap >= 2, 'a separate button beside the pill collapses the tuner', (open ? 'still open' : 'collapsed') + ' · the collapse button is ' + (g.fold ? g.fold.w + 'x' + g.fold.h + 'px, ' + g.fold.gap + 'px clear of the pill' : 'missing'));
+    if (!open) { await press("document.querySelector('.lk-tunefold')"); }
+    const reopened = await x("!!document.querySelector('.lk-dnagroup')");
+    check(reopened, 'the same button opens it again', reopened ? 'open' : 'still collapsed');
   });
 
   // ── L. state: URL, reload, Back ──
   await section('state', async () => {
     await load();
+    const h0 = await x('location.hash');
+    check(h0 === '#liked', 'the untouched page is a bare #liked', h0);
     await press(chip('Canon')); await press(sortBtn('plays')); await search('metal');
-    await x("(() => { const w = __lk.well(); w.scrollTop = 52 * 30; w.dispatchEvent(new Event('scroll')); })()"); await settle(500);
+    await x("(() => { const w = __lk.well(); w.scrollTop = 52 * 30; w.dispatchEvent(new Event('scroll')); })()"); await settle(700);
     const b4 = await x("({ hash: location.hash, c: __lk.countLine().shown, wellTop: Math.round(__lk.well().scrollTop), first: __lk.dom()[0] })");
-    check(b4.hash !== '#liked', 'a filter, a sort and a search are written into the URL', 'after Canon + plays + "metal": ' + b4.hash);
+    check(/b=canon/.test(b4.hash) && /o=plays/.test(b4.hash) && /q=metal/.test(b4.hash), 'a filter, a sort and a search are written into the URL', 'after Canon + plays + "metal": ' + b4.hash);
     await cdp.send('Page.reload', {}); await cdp.waitFor(loadWait, 60000); await settle(1500); await x(BOOT);
-    const rl = await x("({ c: __lk.countLine(), q: document.querySelector('.r-view input[placeholder^=\"search\"]').value, on: __lk.t(document.querySelector('.lk-buckets button.on')) })");
-    check(rl.c.shown === b4.c, 'a reload keeps them', 'before ' + b4.c + ' rows; after reload "' + rl.c.text.split(' · ')[0] + '", bucket "' + rl.on + '", search "' + rl.q + '"');
+    const rl = await x("({ c: __lk.countLine(), q: document.querySelector('.r-view input[placeholder^=\"search\"]').value, on: __lk.t(document.querySelector('.lk-buckets button.on')), sort: __lk.t([...document.querySelectorAll('.r-view .r-seg button')].find(b => b.dataset.on === 'true')), wellTop: Math.round(__lk.well().scrollTop), hash: location.hash })");
+    check(rl.c.shown === b4.c && rl.q === 'metal' && /^Canon/.test(rl.on) && rl.sort === 'plays', 'a reload keeps them', 'before ' + b4.c + ' rows; after reload "' + rl.c.text.split(' · ')[0] + '", bucket "' + rl.on + '", sort "' + rl.sort + '", search "' + rl.q + '", list at ' + rl.wellTop + 'px (was ' + b4.wellTop + ')');
+    // the rest of the state: a family, a vocals option, an inverted sort and a tuner band, through a reload
+    await search(''); await press(chip('All'));
+    const fam = await x("__lk.t(document.querySelector('.lk-famchip .lk-fam-full'))");
+    await press(famChip(fam)); await press(vchip('Male')); await press(sortBtn('tempo')); await press(sortBtn('tempo'));
+    await x("document.querySelector('.lk-dna-sliders').scrollIntoView({ block: 'center' })"); await settle(400);
+    let s = await x("__lk.slider('energy')"); await drag(s.hiX, s.y, Math.round(s.l + 7.5 + 0.6 * (s.w - 15)), s.y); await settle(700); s = await x("__lk.slider('energy')");
+    const b5 = await x("({ hash: location.hash, c: __lk.countLine().shown, first: __lk.dom().slice(0, 3).map(q => q.track).join(' | ') })");
+    await cdp.send('Page.reload', {}); await cdp.waitFor(loadWait, 60000); await settle(1500); await x(BOOT);
+    const s5 = await x("__lk.slider('energy')");
+    const r5 = await x("({ c: __lk.countLine().shown, first: __lk.dom().slice(0, 3).map(q => q.track).join(' | '), fam: [...document.querySelectorAll('.lk-famchip.on')].map(b => __lk.t(b.querySelector('.lk-fam-full'))).join(','), vox: __lk.t(document.querySelector('.lk-vocalsrow button.on')), inv: __lk.t([...document.querySelectorAll('.r-view .r-seg button')].find(b => b.title === 'invert sort direction')) })");
+    check(r5.c === b5.c && r5.first === b5.first && r5.fam === fam && r5.vox === 'Male' && s5.label === s.label, 'a reload keeps a family, a vocals option, an inverted sort and a tuner band', b5.hash + ' → after reload ' + r5.c + ' rows (was ' + b5.c + '), family "' + r5.fam + '", vocals "' + r5.vox + '", sort "' + r5.inv + '", energy band "' + s5.label + '" (was "' + s.label + '")');
     // back from a song page
+    await load();
     await press(chip('Canon')); await press(sortBtn('plays')); await search('metal');
     await x("(() => { const w = __lk.well(); w.scrollTop = 52 * 30; w.dispatchEvent(new Event('scroll')); })()"); await settle(500);
     const pre = await x("(() => { const rows = [...document.querySelectorAll('.lk-row')].filter(e => getComputedStyle(e).cursor === 'pointer'); const wb = __lk.well().getBoundingClientRect(); const e = rows.find(q => { const b = q.getBoundingClientRect(); return b.top > wb.top + 10 && b.bottom < wb.bottom - 10; }); const b = e.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 3), y: Math.round(b.top + b.height / 2), wellTop: Math.round(__lk.well().scrollTop), c: __lk.countLine().shown, pageY: Math.round(scrollY) }; })()");
     await tapAt(pre.x, pre.y); await cdp.waitFor("location.hash.startsWith('#track')", 8000); await settle(1200);
     const th = await x('decodeURIComponent(location.hash)');
     await x('history.back()'); await cdp.waitFor(loadWait, 30000); await settle(1800); await x(BOOT);
-    const af = await x("({ c: __lk.countLine(), wellTop: Math.round(__lk.well().scrollTop), on: __lk.t(document.querySelector('.lk-buckets button.on')), pageY: Math.round(scrollY) })");
-    check(af.c.shown === pre.c && Math.abs(af.wellTop - pre.wellTop) < 60, 'Back from a song page returns to the same filters and the same place in the list', 'opened ' + th.slice(0, 50) + ' from row ' + Math.round(pre.wellTop / 52) + ' of ' + pre.c + ' (Canon · plays · "metal"); Back shows "' + af.c.text.split(' · ')[0] + '", bucket "' + af.on + '", list scrolled to ' + af.wellTop + 'px (was ' + pre.wellTop + ')');
+    const af = await x("({ c: __lk.countLine(), wellTop: Math.round(__lk.well().scrollTop), on: __lk.t(document.querySelector('.lk-buckets button.on')), pageY: Math.round(scrollY), hash: location.hash })");
+    check(af.c.shown === pre.c && Math.abs(af.wellTop - pre.wellTop) < 60 && Math.abs(af.pageY - pre.pageY) < 60, 'Back from a song page returns to the same filters and the same place in the list', 'opened ' + th.slice(0, 50) + ' from row ' + Math.round(pre.wellTop / 52) + ' of ' + pre.c + ' (Canon · plays · "metal"); Back shows "' + af.c.text.split(' · ')[0] + '", bucket "' + af.on + '", list scrolled to ' + af.wellTop + 'px (was ' + pre.wellTop + '), page at ' + af.pageY + 'px (was ' + pre.pageY + ') · ' + af.hash);
   });
 
   // ── M. rows: click, keyboard, hover ──
@@ -421,7 +478,14 @@ const fs = require('fs'), path = require('path');
     const r = await x(`(() => { const rows = __lk.rows(); const M = window.ROTATION_MEDIA, R = window.ROTATION; const keys = new Set(); for (const t of M.tracks) keys.add(R.slug(M.artists[t[1]]) + '~' + R.slug(t[0]));
       const nav = rows.filter(q => keys.has(q.key)).length; const d = __lk.dom(); return { nav, n: rows.length, dn: d.length, ptr: d.filter(q => q.pointer).length, tab: d.filter(q => q.tab >= 0).length, roles: document.querySelectorAll('.lk-row[role], .lk-row a').length }; })()`);
     say('info', r.nav + ' of ' + r.n + ' rows open a song page; the other ' + (r.n - r.nav) + ' are plain text (saved, never scrobbled or not in the media index)');
-    check(r.tab > 0 || r.roles > 0, 'the rows that open a song page can be reached from the keyboard', r.ptr + ' of ' + r.dn + ' rows on screen show a hand cursor and open on click; ' + r.tab + ' take focus, none has a role or a link');
+    check(r.tab === r.ptr && r.ptr > 0, 'the rows that open a song page can be reached from the keyboard', r.ptr + ' of ' + r.dn + ' rows on screen show a hand cursor and open on click; ' + r.tab + ' take focus, ' + r.roles + ' carry a role');
+    // Tab from the search field lands on the sort buttons, then the rows; focus a row and press Enter, then Space on another
+    const kb = async (k, code) => { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code: k === ' ' ? 'Space' : k, windowsVirtualKeyCode: code, text: k === ' ' ? ' ' : undefined }); if (k === ' ') await cdp.send('Input.dispatchKeyEvent', { type: 'char', key: k, text: ' ' }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k === ' ' ? 'Space' : k, windowsVirtualKeyCode: code }); };
+    const fr = await x("(() => { const e = [...document.querySelectorAll('.lk-row')].find(q => q.getAttribute('role') === 'button'); if (!e) return null; e.focus(); return { focused: document.activeElement === e, ring: getComputedStyle(e).outlineStyle, track: e.querySelector('.lk-title > div').getAttribute('title') }; })()");
+    let hEnter = '', hSpace = '';
+    if (fr) { await kb('Enter', 13); await cdp.waitFor("location.hash.startsWith('#track')", 6000); hEnter = await x('decodeURIComponent(location.hash)'); await x('history.back()'); await cdp.waitFor(loadWait, 30000); await settle(1200); await x(BOOT);
+      await x("(() => { const e = [...document.querySelectorAll('.lk-row')].filter(q => q.getAttribute('role') === 'button')[1]; e.focus(); })()"); await kb(' ', 32); await cdp.waitFor("location.hash.startsWith('#track')", 6000); hSpace = await x('decodeURIComponent(location.hash)'); await x('history.back()'); await cdp.waitFor(loadWait, 30000); await settle(1200); await x(BOOT); }
+    check(fr && fr.focused && /^#track/.test(hEnter) && /^#track/.test(hSpace), 'a focused row opens its song on Enter and on Space', fr ? '"' + fr.track + '" took focus (outline ' + fr.ring + '); Enter went to ' + (hEnter || 'nowhere').slice(0, 40) + ', Space on the next row to ' + (hSpace || 'nowhere').slice(0, 40) : 'no row has a button role');
     // what a row's numbers mean is only in tooltips
     const t = await x("(() => { const e = document.querySelector('.lk-row'); return [...e.querySelectorAll('[title]')].map(q => q.getAttribute('title')).slice(0, 6); })()");
     say('info', 'a row explains itself only through tooltips: ' + t.map(s => '"' + s + '"').join(' · '));
@@ -448,14 +512,23 @@ const fs = require('fs'), path = require('path');
       const mods = [['header', '.lk-head'], ['buckets', '.lk-buckets'], ['vocals', '.lk-vocalsrow'], ['families', '.lk-famchip'], ['search', 'input[placeholder^="search"]'], ['sorts', '.r-seg'], ['list', '.lk-row'], ['tuner', '.lk-dnagroup'], ['bands', '.lk-dna-sliders']].map(([n, s]) => { const e = view.querySelector(s); return e ? { n, top: Math.round(e.getBoundingClientRect().top + scrollY) } : null; }).filter(Boolean).sort((a, b) => a.top - b.top);
       const clipped = [...view.querySelectorAll('*')].filter(e => e.children.length === 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis' && e.clientWidth > 0).map(e => __lk.t(e).slice(0, 40));
       const small = [...view.querySelectorAll('button, select, input, .lk-row')].map(e => ({ e, b: e.getBoundingClientRect() })).filter(q => q.b.width > 0 && (q.b.height < 24 || q.b.width < 24));
-      const sc = {}; small.forEach(q => { const k = q.e.tagName.toLowerCase() + (q.e.type === 'range' ? '[range: thumb 15x15]' : '.' + (String(q.e.className).split(' ').slice(-1)[0] || '')) + ' ' + Math.round(q.b.width) + 'x' + Math.round(q.b.height); sc[k] = (sc[k] || 0) + 1; });
+      const sc = {}; small.forEach(q => { const k = q.e.tagName.toLowerCase() + (q.e.type === 'range' ? '[range]' : '.' + (String(q.e.className).split(' ').slice(-1)[0] || '')) + ' ' + Math.round(q.b.width) + 'x' + Math.round(q.b.height); sc[k] = (sc[k] || 0) + 1; });
       const rails = ['.lk-buckets', '.lk-vocalsrow'].map(s => { const e = view.querySelector(s); return s + ' ' + e.scrollWidth + '/' + e.clientWidth; });
       const wide = [...view.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= innerWidth + 1) return false; let p = e.parentElement; while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o !== 'visible') return false; p = p.parentElement; } return true; }).map(e => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]).slice(0, 5);
       return { order: mods.map(m => m.n + ' @' + m.top).join(' · '), clipped: [...new Set(clipped)], small: Object.entries(sc).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => v + '× ' + k), side: document.documentElement.scrollWidth - innerWidth, docH: document.documentElement.scrollHeight, rails, wide, wellH: Math.round(__lk.well().getBoundingClientRect().height) }; })()`);
     say('info', 'order down the page: ' + l.order + ' · list well ' + l.wellH + 'px · document ' + l.docH + 'px');
     check(l.side <= 0 && l.wide.length === 0, 'nothing is wider than the viewport', l.side + 'px sideways scroll' + (l.wide.length ? ' · past the edge: ' + l.wide.join(', ') : ''));
     say('info', 'text cut off with an ellipsis on the first screen (song titles and artist lines; the full text is in each one\'s tooltip): ' + l.clipped.length + (l.clipped.length ? ' — e.g. ' + l.clipped.slice(0, 4).map(s => '"' + s + '"').join(' · ') : ''));
-    if (PHONE) { check(l.small.length === 0, 'controls are big enough to tap', l.small.join(' · ')); say('info', 'chip rails (scroll / visible width): ' + l.rails.join(' · ')); }
+    if (PHONE) {
+      const t = await x("(() => { const v = document.querySelector('.r-view'); const chips = [...v.querySelectorAll('.r-chip.link')].filter(e => e.getBoundingClientRect().width > 0); const ins = [...v.querySelectorAll('input[type=range]')].filter(e => e.getBoundingClientRect().width > 0); return { chipMin: Math.min(...chips.map(e => Math.round(e.getBoundingClientRect().height))), chips: chips.length, inMin: Math.min(...ins.map(e => Math.round(e.getBoundingClientRect().height))), ins: ins.length }; })()");
+      check(l.small.length === 0 && t.chipMin >= 30 && t.inMin >= 28, 'controls are big enough to tap', t.chips + ' chips, the shortest ' + t.chipMin + 'px tall · ' + t.ins + ' slider inputs, each handle\'s hit area ' + t.inMin + 'px tall' + (l.small.length ? ' · under 24px: ' + l.small.join(' · ') : ''));
+      // a finger 11px above and 11px right of the energy band's upper handle (outside the 15px dot, inside a 28px hit area) still grabs it
+      await x("document.querySelector('.lk-dna-sliders').scrollIntoView({ block: 'center' })"); await settle(400);
+      let s = await x("__lk.slider('energy')"); const tx = Math.round(s.l + 7.5 + 0.5 * (s.w - 15));
+      await drag(s.hiX - 0, s.y - 11, tx, s.y - 11); await settle(600); const s2 = await x("__lk.slider('energy')");
+      check(s2.hi <= 55 && s2.hi >= 45, 'a finger 11px off a slider handle\'s centre still moves it', 'energy band "' + s.label + '" → "' + s2.label + '" after a drag that started 11px above the upper handle');
+      await press("[...document.querySelectorAll('.lk-resettune')].find(b => b.offsetParent)");
+      say('info', 'chip rails (scroll / visible width): ' + l.rails.join(' · ')); }
     else say('info', 'controls under 24px in one dimension: ' + (l.small.join(' · ') || 'none'));
     await shot('09-layout-top'); await x('window.scrollTo(0, document.documentElement.scrollHeight)'); await settle(600); await shot('10-layout-bottom'); await x('window.scrollTo(0, 0)');
   });

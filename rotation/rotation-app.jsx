@@ -232,7 +232,7 @@ function RotationApp() {
                 {v === "explore" && <ExploreView t={t} go={go} setPop={setPop} seed={route.id} />}
                 {v === "shelves" && <ShelvesView go={go} seed={route.id} />}
                 {v === "calendar" && <CalendarView go={go} seed={route.id} />}
-                {v === "gigs" && <GigsView go={go} />}
+                {v === "gigs" && <GigsView go={go} seed={route.id} />}
                 {v === "spotify" && <SpotifyView go={go} />}
                 {v === "liked" && <LikedView go={go} />}
                 {v === "lab" && <LabView />}

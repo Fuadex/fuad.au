@@ -1506,6 +1506,33 @@ expand in **+40** increments; the "still to catch" and "seen & loved" buckets ea
 **+12** increments. `seenTop` is built from up to 60 artists. Genre cascade, event map,
 D/W/M calendar cross-filters remain as shipped 2026-07-06.
 
+Rules set by the 2026-12-16 audit (`tools/render-audit/gigs.js` tests each):
+- **A night is not a set.** setlist.fm files one row per act, so `GIGS.total` counts SETS; the
+  page counts nights (distinct dates, `GIGS.nights`) and prints sets beside them wherever the two
+  differ — the lead, the tiles, the year headers, the city bars. Songs and hours are floors: only
+  sets with a setlist have songs to count, and the caption says how many do.
+- **Counts come from the dates still ahead.** `tm-tour-lazy.js` is built once a day; the page
+  drops every date before today on the reader's clock (`e.u`, the last day of a multi-day run,
+  keeps a run live) and counts the headline and the market chips from what is left. A market chip
+  shows the artists pressing it will list, under the other filters that are on.
+- **The filters live in the URL** — `#gigs/mk=tokyo;g=f3;s=12;k=2027-03;gr=w;c=JP|Tokyo;r=50;u=1;o=next;cd=0;n=60`
+  (`gvParseSeed`; only non-defaults are written, with replaceState). `GigsView` takes the route id
+  as `seed`; a seed that changes under a mounted page is re-applied.
+- **The map picks the city from what is drawn** (`onMapClick` in `TourMap`). A dot whose centre
+  is inside a bigger dot's radius is `data-under` at that zoom — fainter, no pointer events — so
+  the big dot answers for its own area; radii are constant on screen, so zooming in parts them.
+  A click on no dot goes to the nearest within 7px (22px for touch). There are no per-dot hit
+  pads. Under 700px the map uses a taller viewBox (`TMAP_VB_TALL`, read by `useTourMapNav`
+  through a ref) and dots 2.2× the size.
+- **A dead soloist does not tour.** In the build, a date joined by NAME only to an artist on
+  record as a deceased Person is dropped as a namesake (both the Ticketmaster and the Japan
+  lane); a join by MusicBrainz id is kept. When the life-span itself is the wrong entity, the fix
+  is a `clearLife` pin.
+- **Keyboard**: `gvKb(fn, on)` — `window.rKb` plus stopPropagation, because Gigs nests clickable
+  things. The calendar strip is one tab stop walked with the arrow keys; map dots are not stops.
+- **Phone (≤700px)**: first pages are shorter (10 tour rows, 6 tiles) and the timeline pages ten
+  nights at a time; on wider screens it still prints every night.
+
 ### 2026-08 wave (vocals · filters · status · reads plumbing)
 - **Vocals dimension.** `vocals.json` = ordered multi-value vocalist genders per artist
   (never-guess pipeline: MB lineup extraction → high-confidence knowledge only → web
@@ -1538,6 +1565,13 @@ D/W/M calendar cross-filters remain as shipped 2026-07-06.
   Saves come from `spotify-liked-src.json` (newest block prepended by hand when new saves are
   added); real save months in `liked-added.json`; saves with no resolvable Spotify id wait in
   `liked-pending.json` (not read by the build).
+  Since the 2026-12-16 audit (`tools/render-audit/liked.js`): the view's state rides the URL
+  (`#liked/b=canon&o=plays&q=…&at=30` — `lkReadHash` / `lkHashOf`; families by NAME; `at` is the
+  first row in view, so Back from a song lands where it left); chip numbers are faceted (each
+  counted with every other filter group applied, in the pass that builds the list); "newest"
+  orders by the save month the row shows; "neglect" leads with never-played saves; a range's two
+  handles may cross; and `liked-meta.js` rows gain an optional slot 10, `[artist, title]`, on
+  saves that were never scrobbled — the media index cannot name those.
 - **Artist status.** Reactivated badge = pins ledger (`react:true` — Linkin Park 2017→2024,
   Alice in Chains 2002→2005, Nevermore 2011→2025, Bleach ~2009→performing again) OR the
   derived path (disbanded group + upcoming TM dates); `tmExclude` guards wrong-entity TM

@@ -4611,21 +4611,50 @@ function TourCal({ events, gran, setGran, selKey, setSelKey, keyOf, radiusSeg })
     if (i > 0 && k.slice(0, 7) === arr[i - 1].k.slice(0, 7)) return null;
     return (mo === 1 || i === 0) ? `${MONS[mo - 1]} '${k.slice(2, 4)}` : MONS[mo - 1];
   };
+  // KEYBOARD (Gigs audit 10). A tab stop per bar would be four hundred of them in the day view, so
+  // the strip is ONE stop: the arrows walk the bars that hold dates, Enter picks, Escape clears.
+  const [cur, setCur] = React.useState(-1);
+  const stripRef = React.useRef(null);
+  React.useEffect(() => { setCur(-1); }, [gran, buckets.length]);
+  React.useEffect(() => {
+    const el = cur >= 0 && stripRef.current ? stripRef.current.children[cur] : null;
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [cur]);
+  const onStripKey = (e) => {
+    const k = e.key;
+    if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Enter" && k !== " " && k !== "Escape") return;
+    e.preventDefault();
+    if (k === "Escape") { setSelKey(null); return; }
+    if (k === "Enter" || k === " ") { const b = buckets[cur]; if (b && b.n) setSelKey(selKey === b.k ? null : b.k); return; }
+    const step = k === "ArrowRight" ? 1 : -1;
+    let i = cur < 0 ? (step > 0 ? -1 : buckets.length) : cur;
+    do { i += step; } while (i >= 0 && i < buckets.length && !buckets[i].n);
+    if (i >= 0 && i < buckets.length) setCur(i);
+  };
+  const onStripFocus = () => {
+    if (cur >= 0) return;
+    const at = selKey ? buckets.findIndex(b => b.k === selKey) : -1;
+    setCur(at >= 0 ? at : buckets.findIndex(b => b.n > 0));
+  };
+  const unit = gran === "d" ? "day" : gran === "w" ? "week" : "month";
   return (
     <div className="gv-tcal">
       <div className="gv-tcal-head">
         <span className="r-mono gv-tcal-hint">
-          {selKey ? <>filtering <b>{selKey}</b> · <em onClick={() => setSelKey(null)}>clear ✕</em></>
-            : <>when — <span className="r-fine">click</span><span className="r-coarse">tap</span> a {gran === "d" ? "day" : gran === "w" ? "week" : "month"} to filter</>}
+          {cur >= 0 && buckets[cur] ? <><b>{buckets[cur].k}</b> · {buckets[cur].n} event{buckets[cur].n !== 1 ? "s" : ""} — ← → move · enter {selKey === buckets[cur].k ? "clears" : "picks"} this {unit}</>
+            : selKey ? <>filtering <b>{selKey}</b> · <em onClick={() => setSelKey(null)} {...gvKb(() => setSelKey(null))}>clear ✕</em></>
+            : <>when — <span className="r-fine">click</span><span className="r-coarse">tap</span> a {unit} to filter</>}
         </span>
         {radiusSeg}
         <div className="r-seg r-seg-sm">
           {["d", "w", "m"].map(k => <button key={k} data-on={gran === k} onClick={() => { setGran(k); setSelKey(null); }}>{k}</button>)}
         </div>
       </div>
-      <div className="gv-tcal-strip">
+      <div className="gv-tcal-strip" ref={stripRef} tabIndex={0} role="group"
+        aria-label={"upcoming dates by " + unit + " — arrow keys move, Enter filters to one, Escape clears"}
+        onKeyDown={onStripKey} onFocus={onStripFocus} onBlur={() => setCur(-1)}>
         {buckets.map((b, i) => (
-          <div key={b.k} className="gv-tcal-col" data-on={selKey === b.k}
+          <div key={b.k} className="gv-tcal-col" data-on={selKey === b.k} data-cur={i === cur || undefined}
             onClick={() => b.n && setSelKey(selKey === b.k ? null : b.k)}
             title={`${b.k} · ${b.n} event${b.n !== 1 ? "s" : ""}`}>
             <i style={{ height: Math.max(b.n ? 3 : 1, Math.round(b.n / mx * 40)) }} data-z={!b.n} />
@@ -4646,6 +4675,10 @@ function TourCal({ events, gran, setGran, selKey, setSelKey, keyOf, radiusSeg })
 // writing each circle's r attribute; and a hover readout. VB is the static viewBox this projection
 // lives in ("0 70 1000 315"). MINK/MAXK bound the zoom.
 const TMAP_VB = { x: 0, y: 70, w: 1000, h: 315 };
+// A PHONE'S BOX (Gigs audit 5). At 344px the 1000×315 box drew a map 286×90px — a strip too short
+// to aim at. The same width in a 1000×620 box is 286×177px: the region the map opens on gets twice
+// the height, and at full zoom-out the world sits in the middle of it with sea above and below.
+const TMAP_VB_TALL = { x: 0, y: -82, w: 1000, h: 620 };
 // MAXK 14 -> 60 (Fuad 2026-09-13). The projection puts 360 degrees of longitude across the 1000-unit
 // viewBox, so k is directly a scale on that: 14 showed ~26 degrees, about 1,800km at European
 // latitude, which is continental — two cities 100km apart sat 5% of the width from each other and a
@@ -4653,7 +4686,11 @@ const TMAP_VB = { x: 0, y: 70, w: 1000, h: 315 };
 // Safe at that depth because every drawn thing already counter-scales by rk: dot radii, route stroke
 // widths and the selection ring are all divided by it, so nothing balloons as you go in.
 const TMAP_MINK = 1, TMAP_MAXK = 60;
-function useTourMapNav(svgRef, gRef, dotSel, ready) {
+function useTourMapNav(svgRef, gRef, dotSel, ready, vb) {
+  // the viewBox the svg is drawn in. A ref, not the constant: fit() and the listeners below are
+  // created once, and a phone's map uses a taller box than a desktop's (see TourMap).
+  const vbRef = React.useRef(vb || TMAP_VB); vbRef.current = vb || TMAP_VB;
+  const VB = () => vbRef.current;
   const [tf, setTf] = React.useState({ k: 1, x: 0, y: 0 });   // committed g transform
   const tfRef = React.useRef(tf);
   React.useEffect(() => { tfRef.current = tf; }, [tf]);
@@ -4699,15 +4736,15 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
     let w = x1 - x0, h = y1 - y0;
     const padX = Math.max(w * 0.18, 40), padY = Math.max(h * 0.18, 40);
     x0 -= padX; y0 -= padY; w += padX * 2; h += padY * 2;
-    const aspect = TMAP_VB.w / TMAP_VB.h;
+    const aspect = VB().w / VB().h;
     if (w / h < aspect) { const nw = h * aspect; x0 -= (nw - w) / 2; w = nw; }
     else { const nh = w / aspect; y0 -= (nh - h) / 2; h = nh; }
     w = Math.max(w, 120); h = Math.max(h, 120 / aspect);   // don't over-zoom a single city
     // the transform that maps that bbox onto the whole viewBox: k frames the box, translate centers it
-    const k1 = clampK(TMAP_VB.w / w);
+    const k1 = clampK(VB().w / w);
     const bcx = x0 + w / 2, bcy = y0 + h / 2;
     const target = k1 === TMAP_MINK ? { k: 1, x: 0, y: 0 }
-      : { k: k1, x: (TMAP_VB.x + TMAP_VB.w / 2) - bcx * k1, y: (TMAP_VB.y + TMAP_VB.h / 2) - bcy * k1 };
+      : { k: k1, x: (VB().x + VB().w / 2) - bcx * k1, y: (VB().y + VB().h / 2) - bcy * k1 };
     fitTf.current = target; setDrifted(false);
     cancelAnimationFrame(rafRef.current);
     const from = pending.current || tfRef.current, t0 = performance.now(), dur = 420;
@@ -4724,7 +4761,7 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
   const resetView = React.useCallback((allDots) => { cancelAnimationFrame(rafRef.current); fitTf.current = { k: 1, x: 0, y: 0 }; setDrifted(false); pending.current = null; setTf({ k: 1, x: 0, y: 0 }); if (gRef.current) gRef.current.setAttribute("transform", "translate(0 0) scale(1)"); }, []);
 
   // client (cx,cy) → viewBox coords for this svg's static viewBox
-  const toVB = (cx, cy) => { const r = svgRef.current.getBoundingClientRect(); return [TMAP_VB.x + (cx - r.left) / r.width * TMAP_VB.w, TMAP_VB.y + (cy - r.top) / r.height * TMAP_VB.h]; };
+  const toVB = (cx, cy) => { const r = svgRef.current.getBoundingClientRect(); return [VB().x + (cx - r.left) / r.width * VB().w, VB().y + (cy - r.top) / r.height * VB().h]; };
 
   // FISHEYE — grow the dots nearest the cursor by writing each circle's r attribute (transforms on
   // SVG <g> proved unreliable across browsers). Tuned SUBTLE (Fuad 2026-07-12): small radius,
@@ -4737,7 +4774,7 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
   const R_PX = 55, FISH_MAXK = 1.35, HOVER_K = 1.8, EASE = 0.28;
   const easeRef = React.useRef(0);      // rAF handle for the easing loop
   const writeR = (g, k, tk) => {
-    const c = g.querySelector("circle"); if (!c) return;
+    const c = g.querySelector(".gv-tmap-dot") || g.querySelector("circle"); if (!c) return;
     const r0 = +g.dataset.r0 || +c.getAttribute("r");
     c.setAttribute("r", ((r0 / (tk || 1)) * k).toFixed(2));
   };
@@ -4767,8 +4804,8 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
       if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) { resetAll(svg); return; }
       const t = pending.current || tfRef.current;
       // px → viewBox units, then ÷k for model (pre-transform) units the dots' data-cx/cy live in
-      const pxToVx = TMAP_VB.w / rect.width, pxToVy = TMAP_VB.h / rect.height;
-      const vx = TMAP_VB.x + (cx - rect.left) * pxToVx, vy = TMAP_VB.y + (cy - rect.top) * pxToVy;
+      const pxToVx = VB().w / rect.width, pxToVy = VB().h / rect.height;
+      const vx = VB().x + (cx - rect.left) * pxToVx, vy = VB().y + (cy - rect.top) * pxToVy;
       const mvx = (vx - t.x) / t.k, mvy = (vy - t.y) / t.k;
       const rx = R_PX * pxToVx / t.k, ry = R_PX * pxToVy / t.k;   // fisheye radius stays ~constant on screen
       // pass 1: find the dot the cursor is actually ON (screen-space hit against rendered radius)
@@ -4780,10 +4817,10 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
       const hidden = (g) => g.dataset.r0 !== undefined && +g.dataset.r0 === 0;
       let hoverG = null, hoverD = Infinity;
       for (const g of svg.querySelectorAll(dotSel)) {
-        if (hidden(g)) continue;
+        if (hidden(g) || g.dataset.under === "true") continue;   // a dot under a bigger one is not a hover target
         const bx = +g.dataset.cx, by = +g.dataset.cy;
-        const sx = rect.left + ((bx * t.k + t.x) - TMAP_VB.x) / pxToVx;
-        const sy = rect.top + ((by * t.k + t.y) - TMAP_VB.y) / pxToVy;
+        const sx = rect.left + ((bx * t.k + t.x) - VB().x) / pxToVx;
+        const sy = rect.top + ((by * t.k + t.y) - VB().y) / pxToVy;
         const rScreen = ((+g.dataset.r0 || 4) / t.k) / pxToVx * t.k; // r0/t.k model units → screen px
         const d = Math.hypot(sx - cx, sy - cy);
         if (d <= Math.max(rScreen + 4, 11) && d < hoverD) { hoverD = d; hoverG = g; }
@@ -4829,7 +4866,7 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
       const d = drag.current;
       if (!d) { runFisheye(e.clientX, e.clientY); return; }   // no drag → fisheye owns the move
       const r = svg.getBoundingClientRect();
-      const dx = (e.clientX - d.x) / r.width * TMAP_VB.w, dy = (e.clientY - d.y) / r.height * TMAP_VB.h;
+      const dx = (e.clientX - d.x) / r.width * VB().w, dy = (e.clientY - d.y) / r.height * VB().h;
       // tap slop is pointer-aware (Fuad 2026-11-05): a finger wobbles well past the mouse's
       // 5px Manhattan budget during an honest tap, which marked it "moved" and swallowed the
       // dot's onClick — the "takes a few taps" bug. 14 Manhattan ≈ a 10px-diagonal finger slip.
@@ -4861,7 +4898,7 @@ function useTourMapNav(svgRef, gRef, dotSel, ready) {
     else drag.current = null;   // a second finger landed → switch from pan to pinch
   };
   const onLeave = () => { const svg = svgRef.current; if (svg) resetAll(svg); };
-  const zoom = (f) => { cancelAnimationFrame(rafRef.current); pending.current = null; const nt = zoomAround(TMAP_VB.x + TMAP_VB.w / 2, TMAP_VB.y + TMAP_VB.h / 2, f, tfRef.current); writeTf(nt); setTf(nt); };
+  const zoom = (f) => { cancelAnimationFrame(rafRef.current); pending.current = null; const nt = zoomAround(VB().x + VB().w / 2, VB().y + VB().h / 2, f, tfRef.current); writeTf(nt); setTf(nt); };
   return { tf, moved, hovRef, drifted, fit, resetView, zoom, onDown, onLeave };
 }
 
@@ -4878,7 +4915,11 @@ const TMAP_REGIONS = {
   warsaw: { x0: 455, y0: 75, x1: 605, y1: 160 },
   tokyo:  { x0: 855, y0: 130, x1: 920, y1: 175 },
 };
-function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focus, radius }) {
+function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focus, radius, narrow }) {
+  const vb = narrow ? TMAP_VB_TALL : TMAP_VB;
+  // dots are sized in viewBox units, and a phone shows a third as many pixels per unit: a
+  // one-date city drew 1.8px across. Scaled up there so the smallest is about 4px.
+  const ds = narrow ? 2.2 : 1;
   const [world, setWorld] = React.useState(window.ROTATION_WORLD || null);
   const [worldGone, setWorldGone] = React.useState(false);   // world-map.js settled with no data (audit B2 2026-09-22)
   const [off, setOff] = React.useState(() => new Set());   // "cc|city" keys toggled OFF via a chip
@@ -4903,7 +4944,7 @@ function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focu
     for (const c of arr) { c.hue = c.hues.size ? [...c.hues.entries()].sort((a, b) => b[1] - a[1])[0][0] : null; c.r = 2 + Math.sqrt(c.n) * 1.15; }
     return arr.sort((a, b) => b.n - a.n);
   }, [events]);
-  const nav = useTourMapNav(svgRef, gRef, ".gv-tmap-hit", !!world);
+  const nav = useTourMapNav(svgRef, gRef, ".gv-tmap-hit", !!world, vb);
   const { tf } = nav;
   // start zoomed on TOKYO (Fuad 2026-11-04: living in Japan now — supersedes the 2026-07-14
   // Berlin default), and fly to a market region whenever a market chip above the map is
@@ -4912,14 +4953,55 @@ function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focu
   React.useEffect(() => {
     if (didInit.current || !world || !cities.length) return;
     didInit.current = true;
-    const b = TMAP_REGIONS.tokyo;
+    // a market read from the URL opens the map on that market instead (focus is set before the
+    // world outline has loaded, so the effect below cannot do it)
+    const b = (focus && TMAP_REGIONS[focus.id]) || TMAP_REGIONS.tokyo;
+    regionRef.current = b;
     nav.fit([{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y1 }], cities);
   }, [world, cities]);
+  const regionRef = React.useRef(TMAP_REGIONS.tokyo);
   React.useEffect(() => {
     if (!focus || !world) return;
     const b = TMAP_REGIONS[focus.id];
-    if (b) nav.fit([{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y1 }], cities);
+    if (b) { regionRef.current = b; nav.fit([{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y1 }], cities); }
   }, [focus]);
+  // the box changed shape (a rotation, a resized window): frame the same region again
+  const vbWas = React.useRef(vb);
+  React.useEffect(() => {
+    if (vbWas.current === vb) return;
+    vbWas.current = vb;
+    if (!didInit.current || !world) return;
+    const b = regionRef.current;
+    nav.fit([{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y1 }], cities);
+  }, [vb]);
+  // WHICH CITY A CLICK MEANS (Gigs audit 5). At the zoom the map opens on, Tokyo's dot (141 dates,
+  // 25px) has nineteen one- and two-date cities drawn ON it — Kawagoe, Sagamihara, Yokohama — and
+  // each of those also carried an invisible touch pad nine units across: 80% of the big dot answered
+  // for another city and its centre selected Kawagoe. Two rules now:
+  //   1. a dot whose CENTRE lies inside a bigger dot is "under" it at this zoom (see `under` in
+  //      dotEls): drawn fainter, takes no pointer, so the big dot's tooltip, hover and click are all
+  //      the big dot's. Zoom in and the centres part — radii are constant on screen — and it is its
+  //      own target again. The radius control (50 km) is the other way to take the neighbours in.
+  //   2. one handler on the map decides from what is drawn: the click belongs to the dot it is
+  //      inside (the smallest, if two overlap — the one painted on top); a click on no dot goes to
+  //      the nearest within a short reach, longer for a finger than a mouse; further is the sea.
+  const ptrKind = React.useRef("mouse");
+  const onMapClick = (e) => {
+    if (nav.moved.current) return;
+    const svg = svgRef.current; if (!svg) return;
+    const px = e.clientX, py = e.clientY;
+    let inside = null, near = null;
+    for (const el of svg.querySelectorAll(".gv-tmap-dot")) {
+      if (el.dataset.empty === "true" || el.dataset.off === "true" || el.dataset.under === "true") continue;
+      const b = el.getBoundingClientRect(); if (!b.width) continue;
+      const r = b.width / 2, d = Math.hypot(px - (b.left + r), py - (b.top + r));
+      if (d <= r) { if (!inside || r < inside.r) inside = { k: el.dataset.key, r }; }
+      else if (!near || d - r < near.edge) near = { k: el.dataset.key, edge: d - r };
+    }
+    const reach = ptrKind.current === "touch" ? 22 : 7;
+    const hit = inside ? inside.k : (near && near.edge <= reach ? near.k : null);
+    if (hit) setCity(city === hit ? null : hit);
+  };
   // toggling a chip excludes that city AND animates the view to fit the remaining ones (reusing the
   // exact fit/clamp/ease code). Never allow ALL off — keep the last city on.
   const toggle = (k) => setOff(s => {
@@ -4967,34 +5049,45 @@ function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focu
     // draw the small ones last so a big bubble never sits on top of a small neighbour
     return [...m.values()].sort((a, b) => b.n - a.n);
   }, [cities, events, allEvents]);
-  const dotEls = React.useMemo(() => dotCities.map(c => {
+  const dotEls = React.useMemo(() => {
+    // dotCities runs biggest first. A dot is "under" a bigger one when its centre is inside that
+    // one's drawn radius (r0 / rk in map units). Only a dot that is itself on top can cover another,
+    // so a chain (A on B on C) never strands A with nothing answering for it.
+    const r0Of = (c) => c.n > 0 ? (base + Math.sqrt(c.n) * 1.15) * ds : 0;
+    const tops = [], under = new Map();
+    for (const c of dotCities) {
+      if (!c.n || off.has(c.k)) continue;
+      let cover = null;
+      for (const t of tops) if (Math.hypot(c.x - t.x, c.y - t.y) * rk < t.r0) { cover = t; break; }
+      if (cover) { under.set(c.k, cover); cover.n1++; } else tops.push({ x: c.x, y: c.y, r0: r0Of(c), k: c.k, city: c.city, n1: 0 });
+    }
+    const topOf = new Map(tops.map(t => [t.k, t]));
+    return dotCities.map(c => {
     const on = !off.has(c.k) && c.n > 0;
     const col = c.hue != null ? `oklch(0.63 0.17 ${c.hue})` : "var(--accent)";
-    const r0 = c.n > 0 ? base + Math.sqrt(c.n) * 1.15 : 0;
+    const r0 = r0Of(c);
+    const cov = under.get(c.k), top = topOf.get(c.k);
     return (
-      <g key={c.k} className="gv-tmap-hit" data-cx={c.x} data-cy={c.y} data-r0={r0.toFixed(2)}
+      <g key={c.k} className="gv-tmap-hit" data-cx={c.x} data-cy={c.y} data-r0={r0.toFixed(2)} data-under={cov ? "true" : undefined}
         style={{ opacity: c.n === 0 ? 0 : on ? 1 : 0.14 }}>
         {/* Overview map convention (rotation-worldmap mp-bub): family hue at oklch(0.63 0.17), a
             stroke in the SAME colour rather than an ink ring, .34 fill lifting to .72 when hovered or
             selected, stroke thickening with it. Stroke widths ride CSS vars so they counter-scale with
             zoom the way the radius does, and hover stays in CSS so panning never re-renders the dots.
             (Fuad 2026-09-13: "match Overview’s map style".) */}
-        {/* invisible touch halo (Fuad 2026-11-05): a one-event city renders ~3px — hopeless as a
-            finger target. The halo pads every dot's hit area to at least ~9 viewBox px without
-            changing what's drawn; it shares the dot's click handler and sits UNDER the visible
-            circle so dense clusters still resolve to the nearest drawn dot first. */}
-        {on && <circle cx={c.x} cy={c.y} r={Math.max(r0, 9) / rk} fill="transparent" stroke="none"
-          onClick={(e) => { if (!nav.moved.current) setCity(city === c.k ? null : c.k); e.stopPropagation(); }} />}
-        <circle className="gv-tmap-dot" data-on={city === c.k} data-empty={c.n === 0}
+        {/* no click handler and no touch pad here: the map's own onMapClick picks the city, from
+            the drawn circles (the per-dot pads of 2026-11-05 buried the big dots — see there) */}
+        <circle className="gv-tmap-dot" data-key={c.k} data-on={city === c.k} data-empty={c.n === 0} data-off={!on && c.n > 0 ? "true" : undefined}
+          data-under={cov ? "true" : undefined}
           cx={c.x} cy={c.y} r={r0 / rk}
           fill={col} stroke={col}
-          style={{ "--sw0": (0.7 / rk).toFixed(3), "--sw1": (1.6 / rk).toFixed(3) }}
-          onClick={(e) => { if (!nav.moved.current && on) setCity(city === c.k ? null : c.k); e.stopPropagation(); }}>
-          <title>{c.city} ({c.cc}) · {c.n} event{c.n !== 1 ? "s" : ""} — click to filter</title>
+          style={{ "--sw0": (0.7 / rk).toFixed(3), "--sw1": (1.6 / rk).toFixed(3) }}>
+          <title>{c.city} ({c.cc}) · {c.n} event{c.n !== 1 ? "s" : ""} — click to filter{top && top.n1 > 0 ? ` · ${top.n1} smaller ${top.n1 === 1 ? "city sits" : "cities sit"} on this dot: zoom in to pick one, or pick this and widen the radius` : ""}</title>
         </circle>
       </g>
     );
-  }), [dotCities, city, off, rk]);
+    });
+  }, [dotCities, city, off, rk, ds]);
   const hiEls = React.useMemo(() => {
     if (!hiPath) return null;
     return (<React.Fragment>
@@ -5021,8 +5114,8 @@ function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focu
             still free in both axes once the gesture has started horizontally, two-finger pinch is
             untouched, and the +/−/⟲ buttons remain the precise path. (Same three-way as the shelf
             scrubber, audit B5.) */}
-        <svg ref={svgRef} className="gv-tmap" viewBox="0 70 1000 315" role="img" aria-label="upcoming events map — pinch or scroll to zoom, drag to pan, tap a city to filter"
-          onPointerDown={nav.onDown} onPointerLeave={nav.onLeave}
+        <svg ref={svgRef} className="gv-tmap" viewBox={vb.x + " " + vb.y + " " + vb.w + " " + vb.h} role="img" aria-label="upcoming events map — pinch or scroll to zoom, drag to pan, tap a city to filter"
+          onPointerDown={(e) => { ptrKind.current = e.pointerType || "mouse"; nav.onDown(e); }} onPointerLeave={nav.onLeave} onClick={onMapClick}
           style={{ cursor: "grab", touchAction: "pan-y" }}>
           <g ref={gRef} transform={`translate(${tf.x} ${tf.y}) scale(${tf.k})`}>
             {landEls}
@@ -5050,15 +5143,47 @@ function TourMap({ events, allEvents, city, setCity, hiPath, hiHue, routes, focu
   );
 }
 
-function TourSection({ go, gigDate }) {
+// THE TOUR FILTERS IN THE URL (2026-12-16, Gigs audit 6). "#gigs/mk=tokyo;g=f3;k=2027-03;o=next":
+// market, genre key, subgenre, calendar bucket (+ its d/w/m grain), city (+ radius), not-seen, the
+// sort, the countdown chip and how far the list was paged. Only what differs from the default is
+// written, so the bare page stays "#gigs". parseHash has already URI-decoded the whole id.
+const gvParseSeed = (seed) => {
+  const o = {};
+  for (const p of String(seed || "").split(";")) { const i = p.indexOf("="); if (i > 0) o[p.slice(0, i)] = p.slice(i + 1); }
+  return o;
+};
+// Enter / Space on a click-only element, like window.rKb — but it also stops the key at this
+// element, because Gigs nests clickable things (a song inside a set row, an act inside a night's
+// head) and the key would otherwise fire the row underneath as well.
+const gvKb = (fn, on) => on === false ? {} : ({ role: "button", tabIndex: 0,
+  onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(e); } } });
+// phone-width flag that follows a resize or a rotation
+function useGvNarrow(px) {
+  const q = "(max-width: " + px + "px)";
+  const [n, setN] = React.useState(() => { try { return window.matchMedia(q).matches; } catch (e) { return false; } });
+  React.useEffect(() => {
+    let m; try { m = window.matchMedia(q); } catch (e) { return; }
+    const on = () => setN(m.matches);
+    if (m.addEventListener) m.addEventListener("change", on); else m.addListener(on);
+    return () => { if (m.removeEventListener) m.removeEventListener("change", on); else m.removeListener(on); };
+  }, []);
+  return n;
+}
+function TourSection({ go, gigDate, seed, narrow }) {
   const R = window.ROTATION;
+  const sd = React.useMemo(() => gvParseSeed(seed), []);
+  const baseLimit = narrow ? 10 : 20;   // a phone row is 86–140px tall; twenty of them is 2,500px before the next section
   const [tour, setTour] = React.useState(window.ROTATION_TOUR || null);
-  const [limit, setLimit] = React.useState(20);   // expand by +40 per click (Fuad 2026-07-18)
-  const [gran, setGran] = React.useState("m");
-  const [selKey, setSelKey] = React.useState(null);   // calendar bucket ("2026-08" / week-start / day)
-  const [city, setCity] = React.useState(null);       // "CC|City" from a map dot
-  const [gkey, setGkey] = React.useState(null);       // genre-cascade key ("f"+famI | "t:Metal" | "?")
-  const [sub, setSub] = React.useState(null);         // genre-cascade subgenre index
+  const [limit, setLimit] = React.useState(+sd.n > 0 ? +sd.n : baseLimit);   // expand by +40 per click (Fuad 2026-07-18)
+  const [gran, setGran] = React.useState(sd.gr === "d" || sd.gr === "w" ? sd.gr : "m");
+  const [selKey, setSelKey] = React.useState(sd.k || null);   // calendar bucket ("2026-08" / week-start / day)
+  const [city, setCity] = React.useState(sd.c || null);       // "CC|City" from a map dot
+  const [gkey, setGkey] = React.useState(sd.g || null);       // genre-cascade key ("f"+famI | "t:Metal" | "?")
+  const [sub, setSub] = React.useState(sd.s != null && isFinite(+sd.s) ? +sd.s : null);   // genre-cascade subgenre index
+  // today, on the reader's clock (UTC would hold yesterday "upcoming" until 9am in Japan). Every
+  // count and row below is taken from dates that are today or later: the tour file is built once
+  // a day, so between builds it still carries dates that have gone (Gigs audit 7).
+  const todayStr = (() => { const n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); })();
   const [hi, setHi] = React.useState(null);           // hovered artist id → tour path on the map
   const [checked, setChecked] = React.useState(() => new Set());  // artists whose routes are mapped
   const toggleCheck = (id) => setChecked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -5092,15 +5217,18 @@ function TourSection({ go, gigDate }) {
       else if (a.tmGenre) { gkey = "t:" + a.tmGenre; gname = a.tmGenre; ghue = hueOf("tm" + a.tmGenre); }
       else { gkey = "?"; gname = "genre unknown"; ghue = null; }
       const aug = { ...a, prim, famI, gkey, gname, ghue, hue: rec ? rec.hue : hueOf(a.name) };
-      for (const e of a.events) out.push({ a: aug, e });
+      // e.u = last day of a run that spans several (the Japan lane); it is live until that day
+      for (const e of a.events) if ((e.u || e.d) >= todayStr) out.push({ a: aug, e });
     }
     return out;
-  }, [tour]);
+  }, [tour, todayStr]);
+  // the headline's count: artists with a date still ahead — counted here, not read from the build
+  const liveCount = React.useMemo(() => new Set(flat.map(x => x.a.id)).size, [flat]);
   // SEEN FILTER (Fuad 2026-09-13): "all" or only artists never caught live. Applied to `flat`
   // itself rather than to each view, so the map, the calendar, the genre cascade and the list all
   // narrow together — a genre pill counting acts the list will not show would be its own bug.
   // R.GIGS.gigs is the attended-concert log; 182 distinct artistIds across 185 shows.
-  const [seenFilt, setSeenFilt] = React.useState("all");   // all | unseen
+  const [seenFilt, setSeenFilt] = React.useState(sd.u ? "unseen" : "all");   // all | unseen
   const seenIds = React.useMemo(() => {
     const s = new Set();
     for (const g of ((R.GIGS && R.GIGS.gigs) || [])) if (g.artistId) s.add(g.artistId);
@@ -5109,12 +5237,12 @@ function TourSection({ go, gigDate }) {
   // MARKET FILTER (Fuad 2026-11-05): a market chip is a toggle — click Sydney/Tokyo/Berlin to
   // narrow everything to that market's events, click again to clear. Applied to `pool` itself,
   // like the seen filter above, so the map, calendar, cascade and list all narrow together.
-  const [mkt, setMkt] = React.useState(null);             // market id, or null = all markets
+  const [mkt, setMkt] = React.useState(sd.mk || null);    // market id, or null = all markets
   const pool = React.useMemo(() => flat.filter(x =>
     (seenFilt !== "unseen" || !seenIds.has(x.a.id)) && (mkt == null || x.e.mkt === mkt)),
     [flat, seenFilt, seenIds, mkt]);
   const byGenre = (x) => sub != null ? x.a.prim === sub : gkey != null ? x.a.gkey === gkey : true;
-  const [mktFocus, setMktFocus] = React.useState(null);   // market chip clicked → TourMap flies there
+  const [mktFocus, setMktFocus] = React.useState(sd.mk ? { id: sd.mk, t: 0 } : null);   // market chip clicked → TourMap flies there
   // MARKS: Japan-lane events carry their concerts-tokyo.json row id + mark (e.id / e.st). The
   // want / skip / undo buttons were phased out (Fuad 2026-11-05); rows already marked "want" keep
   // their star, and wantDates still flags nights where two want-shows collide.
@@ -5127,7 +5255,7 @@ function TourSection({ go, gigDate }) {
   // so Milan takes in Rho's fairground halls and Tokyo its Yokohama/Saitama arenas. 0 = the city
   // alone. byCity feeds the calendar, the cascade and the list, so they all widen together, and
   // the map draws the ring. Steps: 50 (metro), 150 (regional), 400 km (an intercity trip).
-  const [radKm, setRadKm] = React.useState(0);
+  const [radKm, setRadKm] = React.useState([50, 150, 400].indexOf(+sd.r) >= 0 && sd.c ? +sd.r : 0);
   const cityLL = React.useMemo(() => {
     if (!city) return null;
     for (const x of flat) if ((x.e.cc + "|" + x.e.city) === city && x.e.ll) return x.e.ll;
@@ -5154,8 +5282,8 @@ function TourSection({ go, gigDate }) {
   // LIST SORT (Fuad 2026-12-11): most played (the standing order) vs soonest — who of this slice
   // is on a stage next. Soonest ranks each artist by their first upcoming date WITHIN the current
   // filters (events[] is already date-sorted); ties go to the bigger act.
-  const [sortBy, setSortBy] = React.useState("plays");
-  const [until, setUntil] = React.useState(true);   // the "today / in N days" chip — toggleable (Fuad 2026-12-11)
+  const [sortBy, setSortBy] = React.useState(sd.o === "next" ? "next" : "plays");
+  const [until, setUntil] = React.useState(sd.cd !== "0");   // the "today / in N days" chip — toggleable (Fuad 2026-12-11)
   const artists = React.useMemo(() => {
     const m = new Map();
     for (const x of pool) {
@@ -5170,13 +5298,27 @@ function TourSection({ go, gigDate }) {
       // that have already happened, and a bare events[0] sort surfaced a month-old show at #1.
       // Local date, not toISOString (UTC would hold yesterday "upcoming" until 9am JST). An
       // artist with only past dates sinks ("~" > any digit), plays breaking ties throughout.
-      const now = new Date();
-      const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-      for (const r of arr) { r.next = "~"; for (const e of r.events) if (e.d >= today) { r.next = e.d; break; } }
+      // a run that is already under way (e.d before today, e.u not) counts as today
+      for (const r of arr) { r.next = "~"; for (const e of r.events) if ((e.u || e.d) >= todayStr) { r.next = e.d < todayStr ? todayStr : e.d; break; } }
       return arr.sort((p, q) => p.next < q.next ? -1 : p.next > q.next ? 1 : q.plays - p.plays);
     }
     return arr.sort((p, q) => q.plays - p.plays);
   }, [pool, gkey, sub, city, radKm, selKey, gran, sortBy]);
+  // WHAT A MARKET CHIP WOULD LIST (Gigs audit 3). The chips used to print the scan's "matched"
+  // figure — Sydney 298, Tokyo 553, Berlin 1665 — a count of raw event rows before the VIP-package
+  // tiers were merged and the past dates dropped, which matched neither the artists nor the dates
+  // on the page (pressing Tokyo listed 117). A chip now carries the number of artists pressing it
+  // will list, with every other filter that is on still applied; the dates ride its tooltip.
+  const mktCount = React.useMemo(() => {
+    const m = new Map();
+    for (const x of flat) {
+      if (seenFilt === "unseen" && seenIds.has(x.a.id)) continue;
+      if (!byGenre(x) || !byCity(x) || !byTime(x)) continue;
+      let r = m.get(x.e.mkt); if (!r) m.set(x.e.mkt, r = { a: new Set(), n: 0 });
+      r.a.add(x.a.id); r.n++;
+    }
+    return m;
+  }, [flat, seenFilt, seenIds, gkey, sub, city, radKm, cityLL, selKey, gran]);
   // routes are opt-in per artist via the row checkboxes (drawing every band at once was a mess —
   // Fuad). Each checked artist's FULL itinerary (within the genre/time filter, all cities) is drawn.
   // HOISTED ABOVE THE EARLY RETURN (2026-09-22): this memo and the page-reset effect below sat
@@ -5193,7 +5335,52 @@ function TourSection({ go, gigDate }) {
     }
     return [...byA.values()].filter(r => r.pts.length >= 2);
   }, [mapEvents, checked]);
-  React.useEffect(() => { setLimit(20); }, [gkey, sub, city, radKm, selKey, gran, mkt, sortBy]);   // fresh slice or order → back to the first page
+  // fresh slice or order → back to the first page. Not on mount: a page count read from the URL
+  // has to survive it, or Back from an artist lands above where the reader was.
+  const limSig = [gkey, sub, city, radKm, selKey, gran, mkt, sortBy, seenFilt].join("|");
+  const _limSig = React.useRef(limSig);
+  React.useEffect(() => {
+    if (_limSig.current === limSig) return;
+    _limSig.current = limSig; setLimit(baseLimit);
+  }, [limSig]);
+  // mirror the filters into the URL (replaceState — no history spam), as Explore and Records do
+  const _urlMounted = React.useRef(false);
+  const _urlWrote = React.useRef(seed || "");
+  React.useEffect(() => {
+    if (!_urlMounted.current) { _urlMounted.current = true; if (seed) return; }
+    if (!(window.location.hash || "").startsWith("#gigs")) return;
+    const p = [];
+    if (mkt) p.push("mk=" + encodeURIComponent(mkt));
+    if (gkey != null) p.push("g=" + encodeURIComponent(gkey));
+    if (sub != null) p.push("s=" + sub);
+    if (selKey) p.push("k=" + encodeURIComponent(selKey));
+    if (gran !== "m") p.push("gr=" + gran);
+    if (city) p.push("c=" + encodeURIComponent(city));
+    if (city && radKm) p.push("r=" + radKm);
+    if (seenFilt === "unseen") p.push("u=1");
+    if (sortBy === "next") p.push("o=next");
+    if (!until) p.push("cd=0");
+    if (limit > baseLimit) p.push("n=" + limit);
+    const target = "#gigs" + (p.length ? "/" + p.join(";") : "");
+    try { _urlWrote.current = decodeURIComponent(target.slice(6)); } catch (e) { _urlWrote.current = target.slice(6); }
+    if ((window.location.hash || "") !== target) window.history.replaceState(null, "", target);
+  }, [mkt, gkey, sub, selKey, gran, city, radKm, seenFilt, sortBy, until, limit]);
+  // the hash changed under a mounted page (the Gigs tab pressed again, Back onto another slice, a
+  // hand-edited link): take the filters from it. A seed this page wrote itself is not news.
+  React.useEffect(() => {
+    if ((seed || "") === _urlWrote.current) return;
+    const o = gvParseSeed(seed);
+    _urlWrote.current = seed || "";
+    const n = { mk: o.mk || null, g: o.g || null, s: o.s != null && isFinite(+o.s) ? +o.s : null, k: o.k || null,
+      gr: o.gr === "d" || o.gr === "w" ? o.gr : "m", c: o.c || null,
+      r: [50, 150, 400].indexOf(+o.r) >= 0 && o.c ? +o.r : 0, u: o.u ? "unseen" : "all", o: o.o === "next" ? "next" : "plays" };
+    setMkt(n.mk); setGkey(n.g); setSub(n.s); setSelKey(n.k); setGran(n.gr); setCity(n.c); setRadKm(n.r);
+    setSeenFilt(n.u); setSortBy(n.o); setUntil(o.cd !== "0");
+    if (n.mk) setMktFocus({ id: n.mk, t: Date.now() });
+    // the page count is the link's: mark this slice as already paged so the reset above leaves it
+    _limSig.current = [n.g, n.s, n.c, n.r, n.k, n.gr, n.mk, n.o, n.u].join("|");
+    setLimit(+o.n > 0 ? +o.n : baseLimit);
+  }, [seed]);
   const T = R.TOUR;
   if (!T) return null;
   const hiArt = hi ? artists.find(a => a.id === hi) : null;
@@ -5202,12 +5389,11 @@ function TourSection({ go, gigDate }) {
   const shown = artists.slice(0, limit);
   // days-until chip (trial, Fuad 2026-12-11) — rides the first date from today forward on every
   // row, both sorts. Same local-date framing as the soonest sort above (UTC is wrong until 9am JST).
-  const todayStr = (() => { const n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); })();
   const daysTo = (d) => {
     const a = todayStr.split("-"), b = d.split("-");
     return Math.round((new Date(+b[0], +b[1] - 1, +b[2]) - new Date(+a[0], +a[1] - 1, +a[2])) / 864e5);
   };
-  const untilTxt = (n) => n === 0 ? "today" : n === 1 ? "tomorrow" : n <= 60 ? `in ${n} days` : `in ${Math.round(n / 30.44)} mo`;
+  const untilTxt = (n) => n < 0 ? "on now" : n === 0 ? "today" : n === 1 ? "tomorrow" : n <= 60 ? `in ${n} days` : `in ${Math.round(n / 30.44)} mo`;
   // 2026-09-22 (audit B6) — the map's per-stop readout. Every dot carries a <title> ("London (GB)
   // · 391 events") and a native tooltip is a HOVER, so a phone could select a city and never read
   // the count it just selected. The foot line under the map already swaps by state, so the selected
@@ -5246,7 +5432,7 @@ function TourSection({ go, gigDate }) {
           not a filter, it is provenance for everything below it, so it belongs beside the headline
           count and out of the chip flow. */}
       <div className="gv-title gv-title-split">
-        <span>{anyFilt ? <>{artists.length} of {T.artistCount} artists match.</> : <>{T.artistCount} artists from your rotation have upcoming dates.</>}</span>
+        <span>{anyFilt ? <>{artists.length} of {liveCount} artists match.</> : <>{liveCount} artists from your rotation have upcoming dates.</>}</span>
         <span className="gv-tour-fetched">{T.warn ? <>checked {T.checked} · data from {T.fetched}</> : <>checked {T.fetched} · refreshed weekly</>}</span>
       </div>
       {T.warn && (
@@ -5255,18 +5441,24 @@ function TourSection({ go, gigDate }) {
         </div>
       )}
       <div className="gv-tour-meta">
-        {T.markets.map(m => (
-          <span key={m.id} className="gv-tour-mkt" data-stale={!!m.stale} data-on={mkt === m.id} role="button"
-            aria-pressed={mkt === m.id} style={{ cursor: "pointer" }}
-            onClick={() => { if (mkt === m.id) { setMkt(null); } else { setMkt(m.id); setMktFocus({ id: m.id, t: Date.now() }); } }}
-            title={`${mkt === m.id ? `showing only ${m.label} — click to clear` : `filter the list and map to ${m.label} (flies the map there)`} · ${m.scanned} events scanned within ${m.radiusKm} km${m.stale ? " — this market returned nothing on the last pull; showing last good data" : ""}${m.id === "tokyo" ? " — Japan dates come from the daily e+/Creativeman concert agent, not Ticketmaster (no Japan inventory there)" : ""}`}>
-            {m.label} <b>{m.matched}</b>{mkt === m.id ? " ✕" : ""}{m.stale ? " ⚠" : ""}
-          </span>
-        ))}
+        {T.markets.map(m => {
+          const mc = mktCount.get(m.id), na = mc ? mc.a.size : 0, nd = mc ? mc.n : 0;
+          const pick = () => { if (mkt === m.id) { setMkt(null); } else { setMkt(m.id); setMktFocus({ id: m.id, t: Date.now() }); } };
+          return (
+            <span key={m.id} className="gv-tour-mkt" data-stale={!!m.stale} data-on={mkt === m.id}
+              aria-pressed={mkt === m.id} style={{ cursor: "pointer" }} onClick={pick} {...gvKb(pick)}
+              title={`${na} artist${na !== 1 ? "s" : ""} with ${nd} date${nd !== 1 ? "s" : ""} within ${m.radiusKm} km of ${m.label}${anyFilt ? ", in the slice picked" : ""} — ${mkt === m.id ? "click to clear" : "click to list them (flies the map there)"}${m.stale ? " · this market returned nothing on the last pull; showing last good data" : ""}${m.id === "tokyo" ? " · Japan dates come from the daily e+/Creativeman concert agent, not Ticketmaster (no Japan inventory there)" : ` · picked from ${fmt(m.scanned)} events scanned`}`}>
+              {m.label} <b>{na}</b>{mkt === m.id ? " ✕" : ""}{m.stale ? " ⚠" : ""}
+            </span>
+          );
+        })}
         {chips.map(([lbl, clear], i) => (
-          <span key={lbl + i} className="gv-tour-chip" onClick={clear}>{lbl} ✕</span>
+          <span key={lbl + i} className="gv-tour-chip" onClick={clear} {...gvKb(clear)}>{lbl} ✕</span>
         ))}
-        {anyFilt &&<span className="gv-tour-chip gv-tour-chip-all" onClick={() => { setGkey(null); setSub(null); setCity(null); setRadKm(0); setSelKey(null); setSeenFilt("all"); setMkt(null); }}>clear all</span>}
+        {anyFilt && (() => {
+          const clearAll = () => { setGkey(null); setSub(null); setCity(null); setRadKm(0); setSelKey(null); setSeenFilt("all"); setMkt(null); };
+          return <span className="gv-tour-chip gv-tour-chip-all" onClick={clearAll} {...gvKb(clearAll)}>clear all</span>;
+        })()}
         {/* pinned right on this row; margin-left:auto rather than a wrapper so it still wraps with
             the rest when the market chips run long */}
         <div className="r-seg r-seg-sm gv-tour-seen">
@@ -5293,11 +5485,11 @@ function TourSection({ go, gigDate }) {
         <div className="r-card gv-tmap-card">
           {/* allEvents is the UNFILTERED pool — the map builds its dot key set from it so a genre
               click moves radii instead of unmounting circles. See the note above dotCities. */}
-          <TourMap events={mapEvents} allEvents={pool} city={city} setCity={setCity} hiPath={hiPath} hiHue={hiArt ? hiArt.hue : 40} routes={checkedRoutes} focus={mktFocus} radius={radGeo} />
+          <TourMap events={mapEvents} allEvents={pool} city={city} setCity={setCity} hiPath={hiPath} hiHue={hiArt ? hiArt.hue : 40} routes={checkedRoutes} focus={mktFocus} radius={radGeo} narrow={narrow} />
           <div className="gv-tmap-foot">
             <span className="r-mono gv-tmap-hint">{hiArt ? <>tracing <b>{hiArt.name}</b>'s route — dots numbered in date order</>
-              : checked.size ? <>mapping <b>{(checkedRoutes || []).length}</b> route{(checkedRoutes || []).length !== 1 ? "s" : ""} — tick artists below to add · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setChecked(new Set())}>clear ✕</em></>
-              : cityRead ? <><b>{cityRead.name}</b> ({cityRead.cc}){radKm > 0 ? <> +{radKm} km</> : null} — {cityRead.n} event{cityRead.n !== 1 ? "s" : ""}{radKm > 0 && cityRead.m > 1 ? <> across {cityRead.m} cities</> : null} in this slice · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setCity(null)}>clear ✕</em></>
+              : checked.size ? <>mapping <b>{(checkedRoutes || []).length}</b> route{(checkedRoutes || []).length !== 1 ? "s" : ""} — tick artists below to add · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setChecked(new Set())} {...gvKb(() => setChecked(new Set()))}>clear ✕</em></>
+              : cityRead ? <><b>{cityRead.name}</b> ({cityRead.cc}){radKm > 0 ? <> +{radKm} km</> : null} — {cityRead.n} event{cityRead.n !== 1 ? "s" : ""}{radKm > 0 && cityRead.m > 1 ? <> across {cityRead.m} cities</> : null} in this slice · <em style={{ cursor: "pointer", color: "var(--accent)" }} onClick={() => setCity(null)} {...gvKb(() => setCity(null))}>clear ✕</em></>
               : <>where — <span className="r-fine">scroll to zoom · drag to pan · click a city to filter</span><span className="r-coarse">pinch to zoom · drag sideways to pan · tap a city to filter</span> · tick artists below to draw their tour routes</>}</span>
           </div>
           {/* the radius control rides the calendar's head row, in line with the d/w/m seg —
@@ -5321,7 +5513,7 @@ function TourSection({ go, gigDate }) {
             // the row's first-from-today date (identity, not e.d — duplicate dates exist). Under
             // the soonest sort the visible three START here, else the ranking date could hide
             // behind stale rows the weekly feed keeps; stale-only rows keep their full list.
-            const upIdx = a.events.findIndex(e => e.d >= todayStr);
+            const upIdx = a.events.findIndex(e => (e.u || e.d) >= todayStr);
             const up = upIdx >= 0 ? a.events[upIdx] : null;
             const evs = sortBy === "next" && upIdx > 0 ? a.events.slice(upIdx) : a.events;
             return (
@@ -5330,7 +5522,7 @@ function TourSection({ go, gigDate }) {
                 <label className="gv-check" title={multi ? "map this artist's tour route on the map above" : "only one mapped date — no route to draw"} onClick={(e) => e.stopPropagation()}>
                   {multi ? <input type="checkbox" checked={checked.has(a.id)} onChange={() => toggleCheck(a.id)} /> : <span className="gv-check-dot" />}
                 </label>
-                <div className="gv-tour-a" data-link={known} onClick={() => known && go("artist", a.id)}>
+                <div className="gv-tour-a" data-link={known} onClick={() => known && go("artist", a.id)} {...gvKb(() => go("artist", a.id), known)}>
                   <GenCover hue={a.hue} name={a.name} size={40} radius={4} />
                   <div style={{ minWidth: 0 }}>
                     {/* the microphone rides with the NAME (Fuad 2026-08-19), not down in the
@@ -5354,7 +5546,8 @@ function TourSection({ go, gigDate }) {
                       data-next={sortBy === "next" && e === up ? "true" : undefined}>
                       <span className="gv-tour-d">{gigDate(e.d, false)}</span>
                       {until && e === up ? <span className="gv-tour-until">{untilTxt(daysTo(e.d))}</span> : null}
-                      <span className="gv-tour-w">{e.v}{e.city ? `, ${e.city}` : ""}{e.cc ? ` (${e.cc})` : ""}{e.ev && e.ev.toLowerCase().indexOf(a.name.toLowerCase()) < 0 ? ` — ${e.ev}` : ""}</span>
+                      {/* 199 of 3,080 dates carry no venue: the line then starts at the city, not at a comma */}
+                      <span className="gv-tour-w">{[e.v, e.city].filter(Boolean).join(", ")}{e.cc ? ` (${e.cc})` : ""}{e.ev && e.ev.toLowerCase().indexOf(a.name.toLowerCase()) < 0 ? ` — ${e.ev}` : ""}</span>
                       {e.st === "want" && <span className="gv-mark-star" title={wantDates.get(e.d) > 1 ? "marked want — but it clashes with another want-show this night" : "marked want"}>{wantDates.get(e.d) > 1 ? "⚡" : "★"}</span>}
                       {e.url ? <span className="gv-tour-out">↗</span> : null}
                     </a>
@@ -5366,8 +5559,8 @@ function TourSection({ go, gigDate }) {
           })}
           {!artists.length && <div className="r-mono" style={{ color: "var(--ink-faint)", padding: 18, textAlign: "center" }}>nothing matches this slice — clear a filter.</div>}
         </div>
-        {artists.length > 20 && (
-          <button className="gv-tour-all" onClick={() => setLimit(l => l >= artists.length ? 20 : l + 40)}>
+        {artists.length > baseLimit && (
+          <button className="gv-tour-all" onClick={() => setLimit(l => l >= artists.length ? baseLimit : l + 40)}>
             {limit >= artists.length ? "show fewer" : `show ${Math.min(40, artists.length - limit)} more · ${limit} of ${artists.length}`}
           </button>
         )}
@@ -5378,8 +5571,13 @@ function TourSection({ go, gigDate }) {
   );
 }
 
-function GigsView({ go }) {
+function GigsView({ go, seed }) {
   const R = window.ROTATION, G = R.GIGS;
+  // phone width: the long lists page in shorter steps there (Gigs audit 9 — the page was 17,411px
+  // tall at 344px, half of it the timeline). Declared above the guard below: it is a hook.
+  const narrow = useGvNarrow(700);
+  const PG = narrow ? 6 : 12;          // first page of the tile sections
+  const NIGHTS_PG = 10;                // nights per page of the timeline, on a phone
   if (!G || !G.gigs || !G.gigs.length) return (
     <div style={{ maxWidth: 720, margin: "60px auto", textAlign: "center", color: "var(--ink-soft)" }}>No attended concerts yet.</div>
   );
@@ -5391,7 +5589,6 @@ function GigsView({ go }) {
   const openArtist = (id) => artistHasPage(id) && go("artist", id);
   const years = [...new Set(G.gigs.map(g => g.year))].sort((a, b) => b - a);
   const span = G.firstGig.slice(0, 4) + "–" + G.lastGig.slice(0, 4);
-  const maxCity = Math.max(...G.cityList.map(c => c.count));
 
   // the set of artistIds Fuad has actually STOOD in the crowd for — factored cleanly so a later
   // iteration can hand it to the map filters. Bucket list = his most-played artists NOT in it.
@@ -5400,7 +5597,7 @@ function GigsView({ go }) {
   // not their position within this filtered queue — TON is #5 overall even if 3rd here.
   // all vs ACTIVE (default — no point queueing for Type O Negative, Fuad 2026-07-14)
   const [bucketMode, setBucketMode] = React.useState("active");
-  const [bucketShown, setBucketShown] = React.useState(12);   // expand by +12 per click (Fuad 2026-07-18)
+  const [bucketShown, setBucketShown] = React.useState(PG);   // expand by +12 per click (Fuad 2026-07-18)
   // YEAR SCRUB (Fuad 2026-08-06) — same control as the Overview map's year slider. null = all
   // time (rank = overall top-artists rank); a year re-ranks the queue by THAT year's plays
   // (a.yp is the sparse per-year map), so "who owned my 2013 and I still never caught them".
@@ -5408,7 +5605,7 @@ function GigsView({ go }) {
   const [yrIdx, setYrIdx] = React.useState(null);
   const [yrPlay, setYrPlay] = React.useState(false);
   const bucketYear = yrIdx == null ? null : bucketYears[yrIdx];
-  React.useEffect(() => { setBucketShown(12); }, [bucketMode, bucketYear]);
+  React.useEffect(() => { setBucketShown(PG); }, [bucketMode, bucketYear]);
   React.useEffect(() => {
     if (!yrPlay || !bucketYears.length) return;
     const t = setInterval(() => setYrIdx(i => {
@@ -5437,11 +5634,15 @@ function GigsView({ go }) {
       .sort((x, z) => z.plays - x.plays);
   }, [seenIds, bucketMode, bucketYear]);
 
-  const [seenShown, setSeenShown] = React.useState(12);   // Seen & loved: expand by +12 per click (Fuad 2026-07-18)
-  const [strangeShown, setStrangeShown] = React.useState(12);   // Passed through: same +12 pager (Fuad 2026-08-20)
+  const [seenShown, setSeenShown] = React.useState(PG);   // Seen & loved: expand by +12 per click (Fuad 2026-07-18)
+  const [strangeShown, setStrangeShown] = React.useState(PG);   // Passed through: same +12 pager (Fuad 2026-08-20)
+  const [nightsShown, setNightsShown] = React.useState(NIGHTS_PG);   // the timeline's pager (phone only)
   // TIME AT CONCERTS — an honest back-of-envelope: songs heard live × ~4.2 min a song.
   const SONG_MIN = 4.2;
   const crowdHours = Math.round(G.songsSeen * SONG_MIN / 60);
+  // both are FLOORS (Gigs audit 2): only the sets with a setlist on record have songs to count
+  const withSetlist = React.useMemo(() => G.gigs.filter(g => g.songCount > 0).length, []);
+  const noSetlist = G.total - withSetlist;
   // ── THE TIMELINE, grouped by night ─────────────────────────────────────────────
   // Acts within a night are ordered by how much you actually play them (lifetime scrobbles),
   // falling back to set length — that's what makes Tool rather than Maple's Pet Dinosaur the
@@ -5464,8 +5665,22 @@ function GigsView({ go }) {
       };
     }).sort((a, b) => b.date.localeCompare(a.date));
   }, []);
-  const GigRow = ({ g, noDate }) => (
-    <div className="gv-gig" data-link={artistHasPage(g.artistId)} onClick={() => openArtist(g.artistId)}>
+  // NIGHTS, NOT SETS (Gigs audit 1). setlist.fm files one row per ACT, so a festival day is a dozen
+  // rows; the page called every row a "show" — "235 shows" for 53 nights out, and a festival city
+  // reading 43. The night is the unit a person counts in; sets ride beside it wherever they differ.
+  const nightsByYear = React.useMemo(() => { const m = {}; for (const n of nights) m[n.year] = (m[n.year] || 0) + 1; return m; }, [nights]);
+  const cityRows = React.useMemo(() => {
+    const dates = new Map();
+    for (const g of G.gigs) { if (!g.city) continue; const k = g.countryCode + "|" + g.city; if (!dates.has(k)) dates.set(k, new Set()); dates.get(k).add(g.date); }
+    return G.cityList.map(c => Object.assign({}, c, { nights: (dates.get(c.countryCode + "|" + c.city) || new Set()).size }))
+      .sort((a, b) => (b.nights - a.nights) || (b.count - a.count));
+  }, []);
+  const maxCityNights = Math.max(1, ...cityRows.map(c => c.nights));
+  const plural = (n, w) => fmt(n) + " " + w + (n === 1 ? "" : "s");
+  // tab: false keeps a row out of the tab order while its night is folded shut
+  const GigRow = ({ g, noDate, tab }) => (
+    <div className="gv-gig" data-link={artistHasPage(g.artistId)} onClick={() => openArtist(g.artistId)}
+      {...gvKb(() => openArtist(g.artistId), artistHasPage(g.artistId) && tab !== false)}>
       <div className="gv-gig-date" title={g.approx ? "approximate — exact day unknown" : undefined}>{noDate ? "" : gigDate(g.date, true)}</div>
       <span className="gv-gig-dot" style={{ background: `oklch(0.68 0.16 ${g.hue})` }} />
       <div className="gv-gig-main">
@@ -5478,7 +5693,8 @@ function GigsView({ go }) {
           <div className="gv-gig-songs" onClick={(e) => e.stopPropagation()}>
             heard live, in your rotation: {g.knownSongs.map((s, j) => (
               <React.Fragment key={s.title}>{j > 0 ? ", " : ""}
-                <b data-link={true} onClick={() => go("track", g.artistId + "~" + R.slug(s.title))}>{s.title}</b>
+                <b data-link={true} onClick={() => go("track", g.artistId + "~" + R.slug(s.title))}
+                  {...gvKb(() => go("track", g.artistId + "~" + R.slug(s.title)), tab !== false)}>{s.title}</b>
               </React.Fragment>
             ))}{g.knownCount > g.knownSongs.length ? ` +${g.knownCount - g.knownSongs.length}` : ""}
           </div>
@@ -5491,7 +5707,8 @@ function GigsView({ go }) {
     </div>
   );
   const Tile = ({ a, sub }) => (
-    <div className="gv-tile" data-link={artistHasPage(a.artistId)} onClick={() => openArtist(a.artistId)}>
+    <div className="gv-tile" data-link={artistHasPage(a.artistId)} onClick={() => openArtist(a.artistId)}
+      {...gvKb(() => openArtist(a.artistId), artistHasPage(a.artistId))}>
       <GenCover hue={a.hue} name={a.artist} size={40} radius={4} />
       <div style={{ minWidth: 0 }}>
         <div className="gv-tile-name">{a.artist}</div>
@@ -5510,18 +5727,21 @@ function GigsView({ go }) {
             of it; the shape of the line was the rest. */}
         {/* "In the crowd." retired (Fuad 2026-09-13) — the kicker above already names the page */}
         <p className="gv-lead">
-          <b>{G.total}</b> shows — {G.artists} artists across {G.cities} cities in {G.countries} countries, {span}.
-          {" "}{fmt(G.songsSeen)} songs played to you live; <b>{G.inLibrary}</b> of these acts are in your rotation.
+          <b>{nights.length}</b> nights out — <b>{G.total}</b> sets by {G.artists} artists across {G.cities} cities in {G.countries} countries, {span}.
+          {" "}At least {fmt(G.songsSeen)} songs played to you live; <b>{G.inLibrary}</b> of these acts are in your rotation.
         </p>
         <div className="gv-stats">
-          {[["shows", G.total], ["artists", G.artists], ["hours in crowds", crowdHours], ["songs seen", G.songsSeen]].map(([l, n]) => (
-            <div key={l} className="gv-stat"><div className="gv-stat-n">{fmt(n)}</div><div className="gv-stat-l">{l}</div></div>
+          {[["nights out", fmt(nights.length)], ["sets", fmt(G.total)], ["artists", fmt(G.artists)], ["songs, at least", fmt(G.songsSeen)]].map(([l, n]) => (
+            <div key={l} className="gv-stat"><div className="gv-stat-n">{n}</div><div className="gv-stat-l">{l}</div></div>
           ))}
         </div>
-        <div className="gv-crowd-cap">≈ {fmt(crowdHours)} h in crowds · {fmt(G.songsSeen)} songs seen × ~4 min + change</div>
+        <div className="gv-crowd-cap">
+          {fmt(G.songsSeen)} songs are the {fmt(withSetlist)} sets with a setlist on record · ≈ {fmt(crowdHours)} h of music at ~4 min a song
+          {noSetlist > 0 ? <> · the other {fmt(noSetlist)} sets have no setlist, so both figures are floors</> : null}
+        </div>
       </header>
 
-      <TourSection go={go} gigDate={gigDate} />
+      <TourSection go={go} gigDate={gigDate} seed={seed} narrow={narrow} />
 
       {/* LIVE BUCKET LIST — your most-played artists you've never stood in a crowd for. A queue,
           not a chart: numbered, plays shown, each tile opens the artist page. (seenIds is factored
@@ -5551,7 +5771,8 @@ function GigsView({ go }) {
           </div>
           <div className="gv-bucket">
             {bucketList.slice(0, bucketShown).map(({ a, rank, plays }) => (
-              <div key={a.id} className="gv-bucket-row" data-link={artistHasPage(a.id)} onClick={() => openArtist(a.id)}>
+              <div key={a.id} className="gv-bucket-row" data-link={artistHasPage(a.id)} onClick={() => openArtist(a.id)}
+                {...gvKb(() => openArtist(a.id), artistHasPage(a.id))}>
                 <span className="gv-bucket-n">{rank}</span>
                 <GenCover hue={a.hue} name={a.name} size={34} radius={4} image={a.thumb || a.image} />
                 <div style={{ minWidth: 0 }}>
@@ -5566,8 +5787,8 @@ function GigsView({ go }) {
               You caught everyone you played in {bucketYear}.
             </div>
           )}
-          {bucketList.length > 12 && (
-            <button className="gv-tour-all" onClick={() => setBucketShown(n => n >= bucketList.length ? 12 : n + 12)}>
+          {bucketList.length > PG && (
+            <button className="gv-tour-all" onClick={() => setBucketShown(n => n >= bucketList.length ? PG : n + 12)}>
               {bucketShown >= bucketList.length ? "show fewer" : `show 12 more · ${Math.min(bucketShown, bucketList.length)} of ${bucketList.length}`}
             </button>
           )}
@@ -5580,7 +5801,8 @@ function GigsView({ go }) {
         const c = G.coverage;
         const openArt = (id) => artistHasPage(id) && go("artist", id);
         const Chip = ({ e, sub, accent }) => (
-          <span className="gv-led-chip" data-link={artistHasPage(e[1])} onClick={() => openArt(e[1])} title={`${fmt(e[2])} plays`}>
+          <span className="gv-led-chip" data-link={artistHasPage(e[1])} onClick={() => openArt(e[1])} title={`${fmt(e[2])} plays`}
+            {...gvKb(() => openArt(e[1]), artistHasPage(e[1]))}>
             {e[0]}{sub ? <small style={accent ? { color: accent } : undefined}> {sub}</small> : null}
           </span>
         );
@@ -5599,7 +5821,7 @@ function GigsView({ go }) {
             <div className="gv-stats" style={{ maxWidth: 700, gridTemplateColumns: "repeat(4, 1fr)" }}>
               {[["seen live", c.seen, "you stood in their crowd"],
                 ["still possible", c.open, "active, or at least not on record as ended"],
-                ["gone for good", c.gone, "disbanded or deceased, no dates anywhere"],
+                ["gone for good", c.gone, "disbanded or deceased"],
                 ["second chances", c.chance, "on record as done — yet back: touring now, or reformed after a breakup"]].map(([l, n, tip]) => (
                 <div key={l} className="gv-stat" title={tip}><div className="gv-stat-n">{n}</div><div className="gv-stat-l">{l}</div></div>
               ))}
@@ -5638,8 +5860,8 @@ function GigsView({ go }) {
           <div className="gv-tiles">
             {G.seenTop.slice(0, seenShown).map(a => <Tile key={a.artistId} a={a} sub={(x) => `${fmt(x.plays)} plays`} />)}
           </div>
-          {G.seenTop.length > 12 && (
-            <button className="gv-tour-all" onClick={() => setSeenShown(n => n >= G.seenTop.length ? 12 : n + 12)}>
+          {G.seenTop.length > PG && (
+            <button className="gv-tour-all" onClick={() => setSeenShown(n => n >= G.seenTop.length ? PG : n + 12)}>
               {seenShown >= G.seenTop.length ? "show fewer" : `show 12 more · ${Math.min(seenShown, G.seenTop.length)} of ${G.seenTop.length}`}
             </button>
           )}
@@ -5671,8 +5893,8 @@ function GigsView({ go }) {
               </div>
             ))}
           </div>
-          {G.strangers.length > 12 && (
-            <button className="gv-tour-all" onClick={() => setStrangeShown(n => n >= G.strangers.length ? 12 : n + 12)}>
+          {G.strangers.length > PG && (
+            <button className="gv-tour-all" onClick={() => setStrangeShown(n => n >= G.strangers.length ? PG : n + 12)}>
               {strangeShown >= G.strangers.length ? "show fewer" : `show 12 more · ${Math.min(strangeShown, G.strangers.length)} of ${G.strangers.length}`}
             </button>
           )}
@@ -5684,11 +5906,11 @@ function GigsView({ go }) {
           <div className="gv-label">Where</div>
           <div className="gv-title">The cities that put you in a crowd.</div>
           <div className="gv-cities">
-            {G.cityList.map(c => (
+            {cityRows.map(c => (
               <div key={c.countryCode + c.city} id={"gv-city-" + (c.countryCode + "|" + c.city).replace(/[^a-z0-9]/gi, "")} className="gv-city">
                 <span className="gv-city-name">{c.city} <small>{c.country}</small></span>
-                <div className="gv-city-bar"><i style={{ width: (c.count / maxCity * 100) + "%" }} /></div>
-                <span className="gv-city-n">{c.count}</span>
+                <div className="gv-city-bar"><i style={{ width: (c.nights / maxCityNights * 100) + "%" }} /></div>
+                <span className="gv-city-n">{plural(c.nights, "night")}{c.count > c.nights ? <small> · {plural(c.count, "set")}</small> : null}</span>
               </div>
             ))}
           </div>
@@ -5708,18 +5930,19 @@ function GigsView({ go }) {
             <button data-on={expandAll} onClick={() => setExpandAll(true)}>everything</button>
           </div>
         </div>
-        {years.map(y => (
+        {(() => { const vis = narrow ? nights.slice(0, nightsShown) : nights; return years.filter(y => vis.some(n => n.year === y)).map(y => (
           <div key={y} className="gv-year-block">
-            <div className="gv-year">{y}<span>{G.byYear[y]} {G.byYear[y] === 1 ? "show" : "shows"}</span></div>
+            <div className="gv-year">{y}<span>{plural(nightsByYear[y], "night")}{G.byYear[y] > nightsByYear[y] ? " · " + plural(G.byYear[y], "set") : ""}</span></div>
             <div className="gv-gigs">
-              {nights.filter(n => n.year === y).map(n => {
+              {vis.filter(n => n.year === y).map(n => {
                 const open = expandAll || !!openDays[n.date];
                 // one act that night → the original row, songs and all. Nothing to compact.
                 if (n.acts.length === 1) return <GigRow key={n.date} g={n.acts[0]} />;
                 const top = n.acts.slice(0, 4), rest = n.acts.length - top.length;
                 return (
                   <div key={n.date} className="gv-night" data-open={open}>
-                    <div className="gv-gig gv-night-head" data-link={true} onClick={() => setOpenDays(o => ({ ...o, [n.date]: !open }))}>
+                    <div className="gv-gig gv-night-head" data-link={true} aria-expanded={open} onClick={() => setOpenDays(o => ({ ...o, [n.date]: !open }))}
+                      {...gvKb(() => setOpenDays(o => ({ ...o, [n.date]: !open })))}>
                       <div className="gv-gig-date" title={n.acts[0].approx ? "approximate — exact day unknown" : undefined}>{gigDate(n.date, true)}</div>
                       <span className="gv-night-dots">
                         {n.acts.slice(0, 4).map((a, i) => <i key={i} style={{ background: `oklch(0.68 0.16 ${a.hue})` }} />)}
@@ -5730,7 +5953,8 @@ function GigsView({ go }) {
                             <React.Fragment key={a.artist + i}>
                               {i > 0 ? <span className="gv-night-sep"> · </span> : null}
                               <span className="gv-night-act" data-link={artistHasPage(a.artistId)}
-                                onClick={(e) => { if (artistHasPage(a.artistId)) { e.stopPropagation(); openArtist(a.artistId); } }}>{a.artist}</span>
+                                onClick={(e) => { if (artistHasPage(a.artistId)) { e.stopPropagation(); openArtist(a.artistId); } }}
+                                {...gvKb(() => openArtist(a.artistId), artistHasPage(a.artistId))}>{a.artist}</span>
                             </React.Fragment>
                           ))}
                           {rest > 0 ? <span className="gv-night-more"> + {rest} more</span> : null}
@@ -5757,7 +5981,7 @@ function GigsView({ go }) {
                                     {byAid[aid].map(([title], j) => (
                                       <React.Fragment key={title}>
                                         {j > 0 ? ", " : ""}
-                                        <b data-link={true} onClick={() => go("track", aid + "~" + R.slug(title))}>{title}</b>
+                                        <b data-link={true} onClick={() => go("track", aid + "~" + R.slug(title))} {...gvKb(() => go("track", aid + "~" + R.slug(title)))}>{title}</b>
                                       </React.Fragment>
                                     ))}
                                     <span className="gv-night-live-by"> · {byAid[aid][0][1]}</span>
@@ -5785,7 +6009,7 @@ function GigsView({ go }) {
                       <div className="gv-night-acts">
                         {n.acts.map((g, i) => (
                           <div key={g.artist + i} className="gv-night-act-row" style={{ "--i": Math.min(i, 11) }}>
-                            <GigRow g={g} noDate />
+                            <GigRow g={g} noDate tab={open} />
                           </div>
                         ))}
                       </div>
@@ -5795,10 +6019,21 @@ function GigsView({ go }) {
               })}
             </div>
           </div>
-        ))}
+        )); })()}
+        {narrow && nights.length > NIGHTS_PG && (
+          <button className="gv-tour-all" onClick={() => setNightsShown(n => n >= nights.length ? NIGHTS_PG : n + NIGHTS_PG)}>
+            {nightsShown >= nights.length ? "show fewer" : `show ${Math.min(NIGHTS_PG, nights.length - nightsShown)} more nights · ${Math.min(nightsShown, nights.length)} of ${nights.length}`}
+          </button>
+        )}
       </section>
 
-      <div className="gv-foot">Attended-show data from your setlist.fm profile · {G.fetched}</div>
+      {/* the pull date alone read as "nothing since": shows after it are entered by hand
+          (gigs-manual.json), so the newest night is named too (Gigs audit 8) */}
+      <div className="gv-foot">
+        Attended shows from your setlist.fm profile, pulled {G.fetched}
+        {G.manual > 0 ? <> · {plural(G.manual, "set")} added by hand</> : G.lastGig > G.fetched ? <> · later nights added by hand</> : null}
+        {" "}· newest night {gigDate(G.lastGig)}
+      </div>
 
       <style>{`
         /* GigsView renders its own root (not inside .r-view), so it carries the app gutter itself
@@ -5844,6 +6079,8 @@ function GigsView({ go }) {
         .gv-tile[data-link="true"] { cursor: pointer; }
         .gv-tile[data-link="true"]:hover { border-color: var(--rule-2); }
         .gv-tile-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* a tile has no page of its own to read a cut name on ("Passed through"), so its name wraps */
+        .gv-tile > div > .gv-tile-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
         /* Only the row carrying a mic becomes a flex row. Three other views use .gv-tile-name with
            bare text and rely on the truncation above, so the flex treatment is opt-in rather than
            applied to the class: with ellipsis on the container the glyph sits inside the clipped
@@ -5853,12 +6090,13 @@ function GigsView({ go }) {
         .gv-seen-mic { font-size: 11px; flex: none; opacity: .9; cursor: default; }
         .gv-tile-sub { font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .gv-cities { display: grid; gap: 8px; max-width: 560px; }
-        .gv-city { display: grid; grid-template-columns: 150px 1fr 34px; gap: 12px; align-items: center; }
+        .gv-city { display: grid; grid-template-columns: 150px 1fr 128px; gap: 12px; align-items: center; }
         .gv-city-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .gv-city-name small { color: var(--ink-faint); font-size: 11px; }
         .gv-city-bar { height: 7px; background: var(--bg-3); border-radius: 4px; overflow: hidden; }
         .gv-city-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
-        .gv-city-n { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); text-align: right; }
+        .gv-city-n { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); text-align: right; white-space: nowrap; }
+        .gv-city-n small { font-size: 9.5px; color: var(--ink-faint); }
         .gv-year-block { margin-bottom: 6px; }
         .gv-year { display: flex; align-items: baseline; gap: 12px; font-family: var(--serif); font-size: 24px; margin: 22px 2px 8px; }
         .gv-year span { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
@@ -5954,7 +6192,9 @@ function GigsView({ go }) {
         .gv-tour-ev a:hover { color: var(--accent); }
         .gv-tour-ev a[data-dead="true"] { pointer-events: none; }
         .gv-tour-d { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; flex: none; }
-        .gv-tour-w { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* wraps instead of ending in an ellipsis nothing could open (Gigs audit 9: 7 rows cut at
+           1440px, 41 at 344px) — a long festival billing takes a second line */
+        .gv-tour-w { min-width: 0; overflow-wrap: anywhere; }
         .gv-tour-ev a[data-next="true"] .gv-tour-d { color: var(--ink); font-weight: 700; }
         .gv-tour-until { flex: none; font-family: var(--mono); font-size: 9.5px; color: var(--accent); white-space: nowrap; letter-spacing: .04em; }
         .gv-tour-out { flex: none; font-size: 10px; color: var(--ink-faint); }
@@ -6032,6 +6272,8 @@ function GigsView({ go }) {
         .gv-tmap-dot:hover, .gv-tmap-dot[data-on="true"] { fill-opacity: .72; stroke-width: var(--sw1); }
         /* a city with nothing under the current filter stays mounted at r=0 so it can grow back */
         .gv-tmap-dot[data-empty="true"] { pointer-events: none; }
+        /* sits on a bigger dot at this zoom: the big one answers (see onMapClick) */
+        .gv-tmap-dot[data-under="true"] { pointer-events: none; fill-opacity: .16; stroke-opacity: .55; }
         @media (prefers-reduced-motion: reduce) {
           .gv-tmap-hit, .gv-tmap-dot { transition: none; }
         }
@@ -6047,7 +6289,12 @@ function GigsView({ go }) {
         .gv-tcal-hint { flex: 1; font-size: 8.5px; color: var(--ink-faint); letter-spacing: .05em; }
         .gv-tcal-hint em { font-style: normal; color: var(--accent); cursor: pointer; }
         .gv-tcal-hint b { color: var(--ink-soft); }
-        .gv-tcal-strip { display: flex; align-items: flex-end; gap: 1px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+        /* columns stretch to the strip's height, so a month with three dates is as easy to hit as
+           the tallest one (its bar still stands on the floor: the column is a bottom-aligned flex) */
+        .gv-tcal-strip { display: flex; align-items: stretch; gap: 1px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; min-height: 56px; border-radius: 3px; }
+        .gv-tcal-strip:focus-visible { outline: 1.5px solid var(--accent-dim); outline-offset: 3px; }
+        .gv-tcal-col[data-cur] i { opacity: 1; outline: 1.5px solid var(--accent); outline-offset: 1px; }
+        .gv-tcal-hint em[role="button"], .gv-tmap-hint em[role="button"] { border-radius: 3px; }
         .gv-tcal-col { flex: 1 0 8px; min-width: 8px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; cursor: pointer; }
         .gv-tcal-col i { display: block; background: var(--accent); opacity: .55; border-radius: 2px 2px 0 0; transition: opacity .15s; }
         .gv-tcal-col i[data-z="true"] { background: var(--bg-3); opacity: 1; }
@@ -6093,9 +6340,29 @@ function GigsView({ go }) {
         @media (max-width: 700px) {
           .gv-stats { grid-template-columns: 1fr 1fr; }
           .gv-tiles { grid-template-columns: 1fr; }
-          .gv-city { grid-template-columns: 110px 1fr 30px; }
+          .gv-city { grid-template-columns: 96px 1fr 62px; gap: 8px; }
+          .gv-city-n small { display: block; }
+          /* fingers: a date line, a route tick and a calendar bar were 15–18px targets */
+          .gv-tour-ev { gap: 0; }
+          .gv-tour-ev a { padding: 7px 0; min-height: 30px; box-sizing: border-box; }
+          .gv-check { min-width: 30px; min-height: 30px; padding-top: 0; margin: -4px 0 0 -6px; }
+          .gv-check input { width: 18px; height: 18px; }
+          .gv-tour-row { grid-template-columns: 26px 1fr; }
+          .gv-tcal-col { flex-basis: 24px; min-width: 24px; }   /* fourteen months no longer fit: the strip scrolls sideways, as the week and day views always have */
+          .gv-tcal-strip { min-height: 64px; }
+          .gv-casc-cap { padding: 9px 0; margin-bottom: 2px; }
+          /* with a city picked the head holds the hint, the radius steps and d/w/m: 344px is not
+             wide enough for the three in a row (the hint was squeezed to one word a line and the
+             d/w/m seg ran off the card) */
+          .gv-tcal-head { flex-wrap: wrap; }
+          .gv-tcal-hint { flex: 1 0 100%; }
+          /* a 4px track with a 28px band around it that takes the finger */
+          .gv-slider { box-sizing: content-box; padding: 12px 0; background-clip: content-box; }
+          .gv-tour-mkt, .gv-tour-chip { padding: 7px 12px; }
+          .gv-gpill { padding: 7px 12px; }
+          .gv-led-chip { padding: 7px 11px; }
+          .gv-tmap-zoom button { width: 32px; height: 32px; }
           .gv-gig { grid-template-columns: 64px 8px 1fr; }
-          .gv-tour-row { grid-template-columns: 22px 1fr; }
           .gv-tour-row .gv-tour-ev { grid-column: 2; }
           .gv-gig-meta { grid-column: 3; justify-content: flex-start; margin-top: 4px; }
           .gv-gig-date { font-size: 10px; }

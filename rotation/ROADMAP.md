@@ -177,7 +177,7 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
-**Gigs audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+**Gigs audit (2026-12-16) — 1–10 FIXED the same day.** Run with
 `tools/render-audit/gigs.js` at 1440px and 344px. No page errors. What agrees with the data: the opening
 sentence recounted from the shows; the tour list's order, its "not seen", "soonest", countdown, market,
 genre and month filters and the +40 pager; ticket links (https, new tab, noopener); the route drawn for a
@@ -203,7 +203,22 @@ seen); 5 of the first 12 "Still to catch" rows are artists with dates in "On tou
 say so; city rows and "Passed through" tiles are not clickable; the map opens on one region (74 of 299
 dots) by design.
 
-**Liked audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+What the fixes were (`gigs.js` now tests each: 52 ok / 0 findings at 1440px, 55 ok / 0 at 344px):
+
+| # | Fix |
+|---|---|
+| 1 | nights and sets are counted apart everywhere: "53 nights out — 235 sets by 228 artists"; tiles nights / sets / artists / songs; year headers "22 nights · 147 sets"; the city bars count nights, with sets beside them where they differ |
+| 2 | songs and hours are labelled as floors: "At least 1,488 songs", and the caption says they come from the 131 sets with a setlist on record and that 104 sets have none |
+| 3 | a market chip carries the number of artists pressing it will list, with every other filter still applied (Sydney 165 · Tokyo 116 · Berlin 584); the dates and the scan size ride its tooltip |
+| 4 | a date with no venue starts at its city ("København S (DK)"), not at a comma |
+| 5 | the map decides a click from what is drawn. A dot whose centre lies inside a bigger dot is "under" it at that zoom: drawn fainter, takes no pointer, so the big dot's tooltip, hover and click are its own (Tokyo: 80% answering for another city → 12%; 0% on a phone); the tooltip says how many cities sit on it. Zoom in and they part. A click on no dot goes to the nearest within 7px (22px for a finger). The per-dot invisible touch pads of 2026-11-05 are gone — they were also what the hover lens had been growing instead of the dots. A phone gets a taller map (286×177px, was 286×90) and dots 2.2× the size |
+| 6 | the tour filters are in the URL: `#gigs/mk=tokyo;g=f3;k=2027-03;o=next` — market, genre, subgenre, calendar bucket and grain, city and radius, not-seen, sort, countdown, pages shown. A reload, a shared link, Back from an artist and a hand-edited hash all return to the slice |
+| 7 | every count is taken from dates that are today or later on the reader's clock (the file is built once a day). The "gone for good" act was a namesake: the build now drops a date joined by name only to a deceased soloist (i_o). SiM had the opposite fault — a touring band whose life-span had matched a French comedian who died in 2009 — fixed with a `clearLife` + origin pin (its `artist-mb.json` releases are still the comedian's: a pinned mbid and a refetch are owed) |
+| 8 | the footer names the pull date, the sets added by hand, and the newest night |
+| 9 | venue lines wrap instead of ending in an ellipsis; tile names wrap. On a phone the tour list opens on 10 rows, the tile sections on 6, the timeline pages 10 nights at a time (page 17,411px → 9,426px); date lines, route ticks, calendar bars, chips, pills and zoom buttons are 24px or more in both directions |
+| 10 | every clickable row, tile, chip and night head takes focus and answers Enter / Space (`gvKb`, which also stops the key at a nested target); rows inside a night that is folded shut stay out of the tab order; the calendar is one tab stop — arrows walk the bars that hold dates, Enter picks, Escape clears. The map's dots are not tab stops (three hundred of them); the market chips and filters reach the same slices |
+
+**Liked audit (2026-12-16) — 1–9 FIXED the same day.** Run with
 `tools/render-audit/liked.js` at 1440px and 344px (written by an Opus subagent to the same contract; re-run
 and confirmed line for line). No page errors. What agrees with the data: the header count; every bucket and
 family chip with nothing else on; the rows left by every bucket, family, subgenre, vocals option and search;
@@ -226,6 +241,20 @@ Coverage: 475 saves (13%) have no tempo, energy or mood; 943 (25%) no vocals dat
 chip reaches them; 123 are not in the media index (the never-played ones) and cannot be opened. Weight:
 opening fetches 13.4 MB — media-index 7.6 (names, covers and links for 3,624 rows) and track-audio 3.6, which
 adds audio data for only 131 saves that `liked-meta.js` does not already carry.
+
+What the fixes were (an Opus subagent's work, re-run and confirmed: `liked.js` 89 ok / 0 findings at 1440px, 90 ok / 0 at 344px):
+
+| # | Fix |
+|---|---|
+| 1 | "newest" orders by the month the row shows, newest first, then by save order inside a month; never-played saves sort with their month. The 105 saves with no save month and no scrobble wait at the tail |
+| 2 | the page's state is in the URL — `#liked/b=canon&o=plays&q=metal&at=30`: bucket, families (by name, so a rebuild that renumbers them does not break a link), subgenre, vocals, sort and invert, search, the tuner's bands, key, mode and shape, and the first row in view. A reload and Back from a song return to the same list at the same place |
+| 3 | the two handles of a range may pass each other, so from a band of one value the direction of the drag (or arrow key) decides which end moves |
+| 4 | the tuner's collapse arrow is its own button beside the "DNA" pill; a tap on the pill jumps to the tuner |
+| 5 | `liked-meta.js` carries the real `[artist, title]` (slot 10) for the 123 saves never scrobbled, and the row uses it when the media index has no name — no slug codes |
+| 6 | every chip's number is counted with all the other filter groups applied, in the same pass that builds the list. A selected chip stays on screen at 0 so it can be unselected |
+| 7 | "neglect" leads with the never-played saves, oldest save first |
+| 8 | rows that open a song take focus and open on Enter / Space |
+| 9 | under 760px chips are at least 30px tall and each slider handle has a 28px hit area (the drawn dot stays 15px) |
 
 **Overview audit (2026-12-16) — 2–14 FIXED; 1 left by Fuad's word (the data is coming back).** Run with
 `tools/render-audit/survey.js overview` and `overview.js` at 1440px and 344px. No page errors, failed
