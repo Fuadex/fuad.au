@@ -4792,7 +4792,7 @@ function layoutWorldLeaders(halos, bubbles, opt) {
   }
   return nodes;
 }
-function MapView({ go, city: urlCity }) {
+function MapView({ go, city: urlCity, part }) {
   const world = window.CANVAS_WORLD || null;
   // pilgrimage disclosure state: which cities are open, plus the two folded tails
   const [openCountry, setOpenCountry] = useState(() => new Set());
@@ -5408,6 +5408,13 @@ function MapView({ go, city: urlCity }) {
   // works you saw there (hover a work for a preview, click to open). Pure geometry in map units;
   // focusing auto-zooms the viewBox to frame the branch. (Fuad 2026-07-14)
   const [focus, setFocus] = useState(null);
+  // WHAT AN OPENED CITY SHOWS (map audit 4). It used to show one thing - the works already seen
+  // there, loved or liked - under a legend that still said "not yet met", while the city's works
+  // still to see (180 in Paris) were in no view of it. An opened walked city now has two faces and
+  // a switch between them: "seen" (the default) and "tosee". The face rides the route as its third
+  // segment - "#/map/Paris/2" is Paris, still to see - so a reload and Back keep it.
+  const mode = part === 2 ? "tosee" : "seen";
+  const TOSEE_CAP = 48;   // dots per museum in the "still to see" face; the list below the map has them all
   const preFocusVb = React.useRef(null);
   // ——— collision-relaxed radial fan (fix 2). Seed each child on a golden-angle spiral out of the
   // parent (guarantees an even, non-symmetrical spread that adapts to count), then run a few
@@ -5645,11 +5652,24 @@ function MapView({ go, city: urlCity }) {
     // (relaxFan seeds a spiral; even the visited branch never used the museums' true coordinates),
     // so the only real differences are the source lists and that a far venue has no museum page
     // to click through to.
-    if (focus.startsWith("far:")) {
-      const f = wishFarByKey[focus.slice(4)]; if (!f) return null;
+    const isFar = focus.startsWith("far:");
+    const cv = isFar ? null : cities.byCity[focus];
+    if (!isFar && !cv) return null;
+    // a walked city's works still to see: the same city -> venue -> works shape the list below the
+    // map is built from. A venue that is one of the city's walked museums keeps its page; the rest
+    // are venues not yet walked. Each venue shows its strongest TOSEE_CAP (the lists arrive sorted
+    // loved-first) - Washington holds 771 wanted works, most of them in one building.
+    const wc = cv ? (wishCities.find(q => q.city === cv.city && q.cc === cv.cc) || wishCities.find(q => q.city === cv.city)) : null;
+    const toSeeN = wc ? wc.n : 0;
+    const toSee = (cv && mode === "tosee" && wc) ? {
+      x: cv.x, y: cv.y, r: cityRad(cv.n), city: cv.city,
+      venues: wc.venues.map(v => { const m = cv.museums.find(q => q.name === v.name); return { id: m ? m.id : null, name: v.name, list: v.list.slice(0, TOSEE_CAP), total: v.list.length }; }),
+    } : null;
+    if (isFar || toSee) {
+      const f = isFar ? wishFarByKey[focus.slice(4)] : toSee; if (!f) return null;
       const cityR = f.r;
       const musR = (m) => 3.0 + Math.min(m.n, 8) * 0.16;
-      const venues = f.venues.map(v => ({ id: null, name: v.name, n: v.list.length, list: v.list }));
+      const venues = f.venues.map(v => ({ id: v.id || null, name: v.name, n: v.list.length, list: v.list, total: v.total || v.list.length }));
       const mFan = relaxFan(f.x, f.y, venues, {
         minR: cityR + musR({ n: 0 }) + 0.4, step: 1.3, sep: 1.4, seedAng: -Math.PI / 2,
         parentR: cityR, gap: 0.8, rOf: musR,
@@ -5672,10 +5692,18 @@ function MapView({ go, city: urlCity }) {
         reach = Math.max(reach, Math.hypot(nd.x - f.x, nd.y - f.y) + nd.mr + 5.2);
         for (const wn of nd.wnodes) reach = Math.max(reach, Math.hypot(wn.x - f.x, wn.y - f.y) + wn.r);
       }
-      return { c: { x: f.x, y: f.y, city: f.city }, nodes, cityR, reach, far: true };
+      let seenN = 0;
+      if (cv) { const ids = new Set(cv.museums.map(m => m.id)); for (const w of WORKS.map(enrich)) if (!w.wish && (isFloored(w) || softMark(w)) && (Array.isArray(w.seenAt) ? w.seenAt : [w.seenAt]).some(id => ids.has(id))) seenN++; }
+      return { c: { x: f.x, y: f.y, city: f.city }, nodes, cityR, reach, far: isFar, mode: "tosee", seenN, toSeeN: isFar ? f.n : toSeeN,
+        capped: venues.some(v => v.total > v.list.length) };
     }
-    const c = cities.byCity[focus]; if (!c) return null;
-    const museums = c.museums.filter(m => m.n > 0);
+    const c = cv;
+    // EVERY museum walked, not only the ones with a work logged (map audit 6, 7). The bubble's
+    // tooltip counted them all - Paris "9 museums", Tokyo "12" - and the opened city drew 8, and a
+    // city where nothing had been logged (thirteen of them, grey) had nothing to open to at all, so
+    // its hand cursor led nowhere. A museum with no work logged is a hollow node: it still has a
+    // page to click through to.
+    const museums = c.museums.slice();
     const nm = museums.length || 1;
     const enriched = WORKS.map(enrich);
     // museum fan: starts CLOSE to the city bubble (minR) and adapts — length/angle fall out of the
@@ -5725,8 +5753,8 @@ function MapView({ go, city: urlCity }) {
       reach = Math.max(reach, Math.hypot(nd.x - c.x, nd.y - c.y) + nd.mr + 5.2 /* label */);
       for (const wn of nd.wnodes) reach = Math.max(reach, Math.hypot(wn.x - c.x, wn.y - c.y) + wn.r);
     }
-    return { c, nodes, cityR, reach };
-  }, [focus, wishFarByKey]);
+    return { c, nodes, cityR, reach, mode: "seen", seenN: nodes.reduce((n, nd) => n + nd.nw, 0), toSeeN };
+  }, [focus, wishFarByKey, mode]);
   // ——— divergence transition (fix 5). grow ramps 0→1 on focus (museums/works ease-OUT of the city
   // bubble) and 1→0 on collapse (they retract back into it). Per-node stagger is applied at render
   // time from the node index so museums unfurl in sequence, then their works. rAF drives it so the
@@ -5753,8 +5781,10 @@ function MapView({ go, city: urlCity }) {
   // (a click, the trip strip) and every way out (the arrow, Escape, a click on open map, Back)
   // just changes the hash, and the effect below follows it.
   const urlFocus = (() => { if (!urlCity) return null; try { return decodeURIComponent(urlCity); } catch (e) { return urlCity; } })();
-  const setHashCity = (f) => { cvDidNavigate = true; location.hash = f ? "/map/" + encodeURIComponent(f) : "/map"; };
-  const focusOk = (f) => !!f && (f.indexOf("far:") === 0 ? !!wishFarByKey[f.slice(4)] : !!(cities.byCity[f] && cities.byCity[f].n));
+  const setHashCity = (f, toSee) => { cvDidNavigate = true; location.hash = f ? "/map/" + encodeURIComponent(f) + (toSee ? "/2" : "") : "/map"; };
+  const focusOk = (f) => !!f && (f.indexOf("far:") === 0 ? !!wishFarByKey[f.slice(4)] : !!cities.byCity[f]);
+  // a walked city opens on what you saw there - unless nothing was logged and something waits
+  const openOnMap = (name) => { const c = cities.byCity[name]; setHashCity(name, !!(c && !c.n && wishTotals[name])); };
   const clearTok = React.useRef(0);
   const doFocus = (f) => {
     clearTok.current++;                                   // a close still easing out is called off
@@ -5767,12 +5797,20 @@ function MapView({ go, city: urlCity }) {
     setHover(null); commit(preFocusVb.current || HOME); animateGrow(0);
     setTimeout(() => { if (clearTok.current === tok) setFocus(null); }, 440);
   };
-  const focusCity = (c) => setHashCity(c.city);
+  const focusCity = (c) => openOnMap(c.city);
   const focusFar = (f) => setHashCity("far:" + f.key);
   React.useEffect(() => {
     const want = focusOk(urlFocus) ? urlFocus : null;
     if (want) doFocus(want); else if (focus) doClear();
   }, [urlFocus]);
+  // the other face of the same city: grow it out again and frame it afresh
+  const modeWas = React.useRef(mode);
+  React.useEffect(() => {
+    if (modeWas.current === mode) return;
+    modeWas.current = mode;
+    if (!focus) return;
+    setHover(null); setGrow(0); animateGrow(1, 0); framePending.current = true;
+  }, [mode]);
   // FIX 2 (2026-07-17): frame the focused viewBox from the fan's MEASURED reach (branch.reach), not a
   // formula, so the whole fan fits with a small pad and no dot spills off the country. Runs the frame
   // once per fresh focus (framePending guards against re-frames on unrelated re-renders / hover).
@@ -5805,7 +5843,7 @@ function MapView({ go, city: urlCity }) {
   const farKeyAt = new Map(wishFar.map(f => [f.x + "|" + f.y, f.key]));
   const ownerOf = (mk) => mk.far
     ? (farKeyAt.has(mk.bx + "|" + mk.by) ? "far:" + farKeyAt.get(mk.bx + "|" + mk.by) : undefined)
-    : (cities.byCity[mk.city] && cities.byCity[mk.city].n ? "city:" + mk.city : undefined);
+    : (cities.byCity[mk.city] ? "city:" + mk.city : undefined);
   const actAt = (cx, cy, kind) => {
     const svg = svgRef.current; if (!svg) return false;
     const reach = kind === "touch" ? 22 : 6;
@@ -5838,14 +5876,14 @@ function MapView({ go, city: urlCity }) {
     } else h = smallest(inside) || nearest(hits);
     if (!h) return false;
     const i = h.act.indexOf(":"), ty = h.act.slice(0, i), id = h.act.slice(i + 1);
-    if (ty === "city") setHashCity(id);
+    if (ty === "city") openOnMap(id);
     else if (ty === "far") setHashCity("far:" + id);
     else if (ty === "work") go("work", id);
     else if (ty === "museum") go("museum", id);
     return true;
   };
   const openFromStrip = (nm) => {
-    setHashCity(nm);
+    openOnMap(nm);
     const w = document.querySelector(".cv-map-wrap"); if (w && w.scrollIntoView) w.scrollIntoView({ block: "center", behavior: "smooth" });
   };
   React.useEffect(() => {
@@ -6007,6 +6045,14 @@ function MapView({ go, city: urlCity }) {
               to one side */}
           {!focus && !sameVb(vb, HOME) && <button type="button" onClick={() => commit(HOME)} aria-label="Back to the whole world" title="Back to the whole world">⌂</button>}
         </div>
+        {focus && branch && !branch.far && branch.toSeeN > 0 && (
+          <div className="cv-map-mode" role="group" aria-label={"what to show of " + branch.c.city}>
+            <button type="button" data-on={branch.mode === "seen"} onClick={() => setHashCity(focus)}
+              title={"the works you loved or liked in " + branch.c.city + ", by museum"}>seen here <b>{branch.seenN}</b></button>
+            <button type="button" data-on={branch.mode === "tosee"} onClick={() => setHashCity(focus, true)}
+              title={"the works in " + branch.c.city + " you have not met yet, by where they live"}>still to see <b>{branch.toSeeN}</b></button>
+          </div>
+        )}
         <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
           onMouseDown={onDown} onMouseMove={onMove} onMouseUp={stop} onClick={onMapClick}
           onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchCancel}
@@ -6046,12 +6092,12 @@ function MapView({ go, city: urlCity }) {
             const cr = cityRad(c.n);
             const [fx, fy, fs] = fish(c.x, c.y, cr);
             return (
-              <g key={c.city} className="cv-pin" data-act={c.n ? "city:" + c.city : undefined} style={{ cursor: "pointer" }}>
+              <g key={c.city} className="cv-pin" data-act={"city:" + c.city} style={{ cursor: "pointer" }}>
                 <circle className="cv-cscale" cx={fx} cy={fy} r={cr * fs * k * dotMul * bubZoom}
                   fill={c.n ? "oklch(0.55 0.13 46 / .82)" : "rgba(58,47,34,.45)"} stroke="#f4ecdf" strokeWidth={0.6 * k} />
                 {/* the halo is capped, so the city's real want-to-see total is stated here rather
                     than implied by a count of dots that is deliberately not all of them */}
-                <title>{c.city} — {c.n} work{c.n !== 1 ? "s" : ""} seen · {c.museums.length} museum{c.museums.length !== 1 ? "s" : ""}{wishTotals[c.city] ? ` · ${wishTotals[c.city]} still to see` : ""}{c.n ? " · click to open" : ""}</title>
+                <title>{c.city} — {c.n} work{c.n !== 1 ? "s" : ""} seen · {c.museums.length} museum{c.museums.length !== 1 ? "s" : ""}{wishTotals[c.city] ? ` · ${wishTotals[c.city]} still to see` : ""} · click to open</title>
                 {/* CITY LABEL (Fuad 2026-08-24: "the name of the city always above the city blob
                     it represents", and "make sure it doesn't obfuscate the dots"). Two changes:
                     it is no longer gated on size or the lens — every city is named, always — and
@@ -6193,7 +6239,7 @@ function MapView({ go, city: urlCity }) {
                     const [fx, fy, fs] = fish(wx0, wy0);
                     return (
                       <g key={nd.m.id + "-w" + j} className="cv-wishpin" style={{ opacity: wg }} data-act={"work:" + wn.w.id}
-                        onMouseEnter={e => setHover({ w: wn.w, mx: e.clientX, my: e.clientY, venue: nd.m.name, city: branch.c.city, seen: !branch.far })}
+                        onMouseEnter={e => setHover({ w: wn.w, mx: e.clientX, my: e.clientY, venue: nd.m.name, city: branch.c.city, seen: branch.mode === "seen" })}
                         onMouseMove={e => setHover(h => h && h.w === wn.w ? { ...h, mx: e.clientX, my: e.clientY } : h)}
                         onMouseLeave={() => setHover(null)}>
                         <path d={bow(mx, my, fx, fy, 0.16, 1.4)} fill="none" stroke="rgba(58,47,34,.26)" strokeWidth={0.3 * k} />
@@ -6202,7 +6248,7 @@ function MapView({ go, city: urlCity }) {
                         <circle className="cv-cscale" cx={fx} cy={fy} r={wn.r * fs * k * dotMul}
                           fill={branch.far
                             ? (unseenRank(wn.w) === 2 ? "oklch(0.45 0.14 150 / .92)" : "oklch(0.6 0.11 130 / .9)")
-                            : (wn.w.floored ? "oklch(0.55 0.19 18 / .92)" : "oklch(0.62 0.12 52 / .9)")} stroke="#f7efe2" strokeWidth={0.4 * k} />
+                            : ((branch.mode === "tosee" ? unseenRank(wn.w) === 2 : wn.w.floored) ? "oklch(0.55 0.19 18 / .92)" : "oklch(0.62 0.12 52 / .9)")} stroke="#f7efe2" strokeWidth={0.4 * k} />
                       </g>
                     );
                   });
@@ -6230,7 +6276,8 @@ function MapView({ go, city: urlCity }) {
                     <g key={"m" + (nd.m.id || nd.m.name)} className="cv-mus" style={{ opacity: g, cursor: nd.m.id ? "pointer" : "default" }}
                       data-act={nd.m.id ? "museum:" + nd.m.id : "none:"}>
                       <circle className="cv-cscale" cx={fx} cy={fy} r={nd.mr * fs * k}
-                        fill={branch.far ? "oklch(0.45 0.1 150 / .92)" : "oklch(0.5 0.14 46 / .95)"} stroke="#f4ecdf" strokeWidth={0.7 * k} />
+                        fill={!nd.m.id ? "oklch(0.45 0.1 150 / .92)" : (branch.mode === "seen" && !nd.m.n) ? "#f4ecdf" : "oklch(0.5 0.14 46 / .95)"}
+                        stroke={(nd.m.id && branch.mode === "seen" && !nd.m.n) ? "oklch(0.5 0.14 46 / .95)" : "#f4ecdf"} strokeWidth={((nd.m.id && branch.mode === "seen" && !nd.m.n) ? 1.1 : 0.7) * k} />
                       <text className="cv-map-mlabel cv-cscale" x={lx} y={ly + (inward > 0 ? 1.9 : 0) * k}
                         textAnchor="middle" style={{ fontSize: 7.6 * k, strokeWidth: 1.6 * k }}>{nd.m.name}</text>
                     </g>
@@ -6264,6 +6311,29 @@ function MapView({ go, city: urlCity }) {
           {regions.map(r => <button type="button" key={r[0]} onClick={() => flyTo(r)}>{r[0]}</button>)}
         </div>
       )}
+      {/* THE LEGEND IS OF WHAT IS ON THE MAP NOW (map audit 4): the world, an opened city's seen
+          face, its still-to-see face, or a city not yet walked - four different sets of marks, and
+          one fixed legend described only the first. */}
+      {branch ? (
+        <div className="cv-map-legend" data-of={branch.far ? "far" : branch.mode}>
+          {branch.far ? (<>
+            <span><i className="lg-farwish" /> loved, not yet met</span>
+            <span><i className="lg-farlike" /> liked, not yet met</span>
+            <span><i className="lg-farmus" /> where it lives, not yet walked</span>
+          </>) : branch.mode === "tosee" ? (<>
+            <span><i className="lg-wish" /> loved, not yet met</span>
+            <span><i className="lg-like" /> liked, not yet met</span>
+            <span><i className="lg-mus" /> a museum you've walked</span>
+            {branch.nodes.some(nd => !nd.m.id) && <span><i className="lg-farmus" /> one you have not</span>}
+            {branch.capped && <span className="cv-map-legend-note">the strongest {TOSEE_CAP} per museum — all {branch.toSeeN} are in the list below</span>}
+          </>) : (<>
+            <span><i className="lg-wish" /> loved, seen here</span>
+            <span><i className="lg-like" /> liked, seen here</span>
+            <span><i className="lg-mus" /> a museum you've walked</span>
+            {branch.nodes.some(nd => !nd.m.n) && <span><i className="lg-hollow" /> walked, no work logged</span>}
+          </>)}
+        </div>
+      ) : (
       <div className="cv-map-legend">
         <span><i className="lg-seen" /> museums you've walked</span>
         <span><i className="lg-empty" /> walked, no work logged</span>
@@ -6272,6 +6342,7 @@ function MapView({ go, city: urlCity }) {
         <span><i className="lg-like" /> liked, not yet met</span>
         <span><i className="lg-farwish" /><i className="lg-farlike" /> loved · liked, where you have not walked</span>
       </div>
+      )}
       <div className="cv-trips">
         {/* each walked city that can be opened is a button (map audit 14): the keyboard's way to a
             city - 198 bubbles as tab stops would be a trap - and a second way in for a mouse */}
@@ -6279,7 +6350,7 @@ function MapView({ go, city: urlCity }) {
           <div className="cv-trip-row" key={y}>
             <span className="cv-trip-year">{y}</span>
             <span className="cv-trip-cities">{names.map((nm, i) => {
-              const c = cities.byCity[nm], opens = !!(c && c.n);
+              const c = cities.byCity[nm], opens = !!c;
               return (
                 <React.Fragment key={nm}>{i > 0 ? " · " : ""}{opens
                   ? <button type="button" className="cv-trip-city" onClick={() => openFromStrip(nm)} title={"open " + nm + " on the map"}>{nm}</button>
@@ -7139,7 +7210,7 @@ function App() {
           : bg.view === "museum" ? <MuseumView museumId={bg.id} go={go} key={bg.id} />
           : bgView === "museums" ? <Museums go={go} />
           : bgView === "portrait" ? <Portrait go={go} />
-          : (bgView === "map" || bgView === "pilgrimage") ? <MapView go={go} city={bgView === "map" ? bg.id : null} />
+          : (bgView === "map" || bgView === "pilgrimage") ? <MapView go={go} city={bgView === "map" ? bg.id : null} part={bgView === "map" ? bg.part : 1} />
           : bg.view === "artist" ? <ArtistView artistId={bg.id} go={go} key={bg.id} />
           : bgView === "artists" ? <Artists go={go} />
           : <Wall go={go} styleIds={bg.view === "wall" ? bg.id : null} />}

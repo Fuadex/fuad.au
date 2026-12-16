@@ -83,6 +83,10 @@ const fs = require('fs'), path = require('path');
     const orphan = Object.entries(d.fills).filter(([k]) => !lg.has(k));
     check(orphan.length === 0, 'every colour on the map is in the legend', 'legend: ' + [...new Set(d.legend.map(l => l.label))].join(' | ') + ' · drawn without an entry: ' + (orphan.map(([k, v]) => v.n + '× ' + v.what + ' (' + k + ')').join(' · ') || 'none'));
     if (d.empty.length) check(d.emptyCursor !== 'pointer' || d.emptyOpens === d.empty.length, 'a city that shows a hand cursor opens', d.empty.length + ' walked cities have no work logged (' + d.empty.slice(0, 6).join(', ') + '…): grey, cursor "' + d.emptyCursor + '", ' + d.emptyOpens + ' of them open on a click');
+    if (d.empty.length) { const name = d.empty[0]; const p = await x('__cm.at(' + J(name) + ')');
+      if (PHONE) await tap(p.x, p.y); else await click(p.x, p.y); await settle(2000);
+      const g = await x("({ hash: decodeURIComponent(location.hash), focused: __cm.focused(), mus: document.querySelectorAll('.cv-mus').length, dots: document.querySelectorAll('.cv-branch .cv-wishpin').length, face: (document.querySelector('.cv-map-legend') || {}).dataset ? document.querySelector('.cv-map-legend').dataset.of : '' })");
+      check(g.focused && g.mus > 0, 'a city with no work logged opens to its museums', name + ' → ' + g.hash + ' · ' + g.mus + ' museums, ' + g.dots + ' works, showing "' + g.face + '"'); await load(); }
   });
 
   // ── C. hover ──
@@ -142,14 +146,28 @@ const fs = require('fs'), path = require('path');
       await x('__cm.open(' + J(city) + ')'); await settle(2300);
       const v = await x(view); if (!v) { say('FINDING', city + ' did not open'); continue; }
       check(v.museums.length === before.museums, city + ': the opened city shows the museums its tooltip counts', 'tooltip "' + before.museums + ' museums" · drawn ' + v.museums.length + ' (' + v.museums.join(', ') + ')');
-      check(v.collide.length === 0 && v.cityHidden.length === 0, city + ': museum names can be read', v.collide.length + ' of ' + v.museums.length + ' names run into another name or a museum\'s dot (' + v.collide.slice(0, 5).join(', ') + ')' + (v.cityHidden.length ? ' · the city\'s own name is under ' + v.cityHidden.join(', ') : ''));
-      check(v.share >= 25, city + ': the opened city uses the frame', 'the city, its museums and its works take ' + v.size + 'px of the ' + v.frame + 'px map — ' + v.share + '% of it');
+      say('info', city + ': ' + v.collide.length + ' of ' + v.museums.length + ' museum names run into another name or a museum dot' + (v.cityHidden.length ? ', and the name of the city is under ' + v.cityHidden.length + ' of them' : '') + ' · the fan takes ' + v.size + 'px of the ' + v.frame + 'px map (' + v.share + '%) — the fan is kept as it is, on the owner word of 2026-12-16');
       // what the dots are, here
-      const dot = await x("(() => { const g = document.querySelector('.cv-branch .cv-wishpin'); if (!g) return null; const b = __cm.box(g.querySelector('circle')); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w * 10) / 10 }; })()");
+      const dot = await x("(() => { const g = [...document.querySelectorAll('.cv-branch .cv-wishpin')].find(q => { const r = __cm.box(q.querySelector('circle')); const e = document.elementFromPoint(r.x, r.y); return e && e.closest('.cv-wishpin') === q; }); if (!g) return null; const b = __cm.box(g.querySelector('circle')); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w * 10) / 10 }; })()");
       if (dot && !PHONE) { await mv(dot.x - 20, dot.y - 20); await settle(100); await mv(dot.x, dot.y); await settle(900);
         const card = await x("__cm.t(document.querySelector('.cv-map-preview'))");
-        check(!/seen at/.test(card) || !/not yet met/.test(v.legend), city + ': the legend describes the dots of an opened city', v.dots + ' dots here are works already seen (the card reads "' + card.slice(-60) + '"); the legend still reads "' + v.legend + '" · the ' + before.toSee + ' works still to see in ' + city + ' are not in this view'); await mv(5, 5); }
+        check(/seen at/.test(card) && /seen here/.test(v.legend) && !/not yet met/.test(v.legend), city + ': the legend describes the dots of the opened city', v.dots + ' dots, works already seen (the card ends "' + card.slice(-42) + '") · legend: "' + v.legend + '"'); await mv(5, 5); }
       await shot('04-open-' + city.toLowerCase());
+      { // the other face: what still waits in this city
+        const sw = await x("(() => { const b = [...document.querySelectorAll('.cv-map-mode button')]; if (b.length < 2) return null; const r = b[1].getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), labels: b.map(e => __cm.t(e)), h: Math.round(r.height) }; })()");
+        if (!sw) say('FINDING', city + ': an opened city has no switch to the works still to see there (' + before.toSee + ' of them)');
+        else { if (PHONE) await tap(sw.x, sw.y); else await click(sw.x, sw.y); await settle(2300);
+          const t = await x(view); const hash = await x('decodeURIComponent(location.hash)');
+          let card = ''; const d2 = await x("(() => { const g = [...document.querySelectorAll('.cv-branch .cv-wishpin')].find(q => { const r = __cm.box(q.querySelector('circle')); const e = document.elementFromPoint(r.x, r.y); return e && e.closest('.cv-wishpin') === q; }); if (!g) return null; const b = __cm.box(g.querySelector('circle')); return { x: Math.round(b.x), y: Math.round(b.y) }; })()");
+          if (d2 && !PHONE) { await mv(d2.x - 20, d2.y - 20); await settle(100); await mv(d2.x, d2.y); await settle(900); card = await x("__cm.t(document.querySelector('.cv-map-preview'))"); await mv(5, 5); }
+          const shown = +((sw.labels[1].match(/([0-9,]+)$/) || [])[1] || '0').replace(/,/g, '');
+          check(shown === before.toSee && t && t.dots > 0 && /not yet met/.test(t.legend) && (PHONE || /to see at/.test(card)) && /[/]2$/.test(hash), city + ': the switch shows the works still to see there', sw.labels.join(' | ') + ' (the bubble said ' + before.toSee + ' still to see) → ' + hash + ' · ' + (t ? t.dots + ' dots at ' + t.museums.length + ' venues' : 'nothing') + (card ? ' · the card ends "' + card.slice(-40) + '"' : '') + ' · legend: "' + (t ? t.legend : '') + '"');
+          await shot('04b-tosee-' + city.toLowerCase());
+          await cdp.send('Page.reload'); await cdp.waitFor("document.querySelectorAll('.cv-branch .cv-mus').length > 0", 60000); await settle(2500); await x(BOOT);
+          const rl = await x("({ hash: decodeURIComponent(location.hash), face: document.querySelector('.cv-map-legend').dataset.of, focused: __cm.focused() })");
+          check(rl.focused && rl.face === 'tosee', city + ': a reload keeps the city and the face', rl.hash + ' → open, showing "' + rl.face + '"');
+          await load(); await x('__cm.open(' + J(city) + ')'); await settle(2300); }
+      }
       if (city !== 'Paris') continue;
       say('info', 'controls while a city is open: ' + v.btns.join(' · '));
       // ways out

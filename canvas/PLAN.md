@@ -282,7 +282,7 @@ Also open from the same ledger: **Cleveland, SMK Copenhagen, AIC** (all Tier 1, 
 > Priorities: image quality → Met primaryImage / AIC IIIF full-size / Rijks high-res replace
 > width-640 Commons thumbs; identification → ULAN + accession numbers over title search.
 
-## Map audit (2026-12-16) — 1, 3, 5, 8–14 FIXED the same day; 2, 4, 6, 7 open
+## Map audit (2026-12-16) — 1, 3–14 FIXED the same day; 2 left as it is by Fuad's word
 
 Run with `tools/render-audit/map.js` at 1440px and 344px (real mouse, touch and keys; see the README
 beside it). No page errors. What agrees with the data: the list's total (2,232 works not yet seen);
@@ -307,13 +307,18 @@ the hover card loads its picture; no sideways scroll; an idle map paints nothing
 | 13 | Munich is on the map twice | "Altstadt-Lehel" (a district 0.9 km from Munich's other museums) has its own bubble and its own entry beside Munich in the 2017 row of the trip strip |
 | 14 | keyboard | no city bubble (0 of 198) or work dot (0 of 612) takes focus; the list below reaches the works to see, nothing reaches an opened city |
 
-What the fixes were (`map.js` tests each; what it still reports at both widths is 2, 4, 6 and 7):
+What the fixes were (`map.js` tests each: 34 ok / 0 findings at 1440px, 28 ok / 0 at 344px). Item 2 —
+the opened city's fan and its crowded names — stays: Fuad likes how the museums fan out in the city's
+own context (2026-12-16), so the audit reports its measurements as information only.
 
 | # | Fix |
 |---|---|
 | 1 | one function decides what a click or a tap means (`actAt`), from the circles as drawn. Zoomed out (under about 2.5×, while the dots are still at reduced size) the city owns its cluster: a click in a bubble, on one of its work dots, or just outside it opens the city. Zoomed in, a dot is its work and a bubble its city. In an opened city a museum's disc or name, or a work, is the pick. Reach is 6px for a mouse, 22px for a finger. Marks carry their target as `data-act`, not a handler: 10 of the 10 biggest cities open on a click and on a tap (it was 2 and 1) |
 | 3 | an opened city is in the route — `#/map/Paris`, `#/map/far:Dijon|fr` — and the route is what opens and closes it. Escape, a click on open map, the ← button and Back all close it; a reload or a shared link lands on it; Back from a museum page returns to it |
+| 4 | an opened walked city has two faces and a switch between them over the map: "seen here · 149" (the default — the works loved or liked there, by museum) and "still to see · 180" (the works that live there and are not yet met, by venue: a walked museum keeps its page, a venue not yet walked is green; the strongest 48 per venue, the rest in the list below). The face is the route's third segment (`#/map/Paris/2`), so a reload and Back keep it. The legend is of what is on the map now — the world, either face, or a city not yet walked |
 | 5 | the legend gains the grey bubble ("walked, no work logged") and the green pair ("loved · liked, where you have not walked"). The colours stay: green for the layer not yet walked is the 2026-08-22 ruling |
+| 6 | every walked city opens, including the thirteen with no work logged; one of those with something waiting there opens on its "still to see" face |
+| 7 | an opened city draws every museum walked — Paris 9, Tokyo 12, as their tooltips count — the ones with no work logged as hollow nodes that still link to their page |
 | 8 | names the lens brings up are placed nearest-the-pointer first and a name that would land on one already placed is hidden — near Paris, 3 names instead of 36 on top of each other |
 | 9 | the wheel is the page's when the map is fully zoomed out and the wheel turns down. On a phone a finger that lands on the map at its resting view scrolls the page (`touch-action: pan-y` there, and no pan); once zoomed, one finger pans |
 | 10 | every gesture's next view passes through `fitVb`: the world covers at least half the frame, full width is home, and zooming out leans toward home from 560 units wide |
