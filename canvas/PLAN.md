@@ -327,6 +327,14 @@ own context (2026-12-16), so the audit reports its measurements as information o
 | 13 | Kunstsalon Franke-Schenk's city is Munich in `museums.js`; the audit keeps the check (two "cities" whose museums are under 3 km apart) |
 | 14 | each city in the trip strip that can be opened is a button: Enter opens it on the map, Escape closes it. Bubbles and dots stay out of the tab order on purpose |
 
+Two follow-ups from Fuad the same day, both in the audit now: **the switch never moves the map** —
+both faces are built when a city opens and the frame is set once, for whichever reaches further, so
+flicking between them (or flicking after a zoom made by hand) leaves the view where it is; and **the
+size laws glide** — dots and bubbles going from half to full size, the halo's reach and the labels
+used to snap to their new values each time a zoom burst committed (a city bubble changed by 31% and
+then 52% in single frames); they now read an eased copy of the zoom (`kz`, 260 ms) and the largest
+single-frame change is 8%.
+
 Worth knowing, not defects: the exhibitions list is 38% of the page (47% on a phone) and sits between
 the map and the to-see list; the cities in the trip strip are not links; a city not yet walked opens
 too, to venues that have no page to click through to.

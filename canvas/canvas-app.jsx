@@ -5143,6 +5143,30 @@ function MapView({ go, city: urlCity, part }) {
   const gestG = React.useRef(null);
   const [hover, setHover] = useState(null);
   const k = vb.w / 880;
+  // THE SIZE LAWS GLIDE (Fuad 2026-12-16: "the stepped resize as the zooming in stops is
+  // distracting"). Two things depend on zoom. Holding a mark at a constant size on screen is `k`,
+  // and the gesture preview already keeps that exact every frame (--cv-ik). But the LAWS - dots and
+  // bubbles at half size on the world view and full size from 2.5x, the halo's reach, the label
+  // size and which labels show - were also read straight off `k`, and `k` only changes when a
+  // burst commits: every ~two wheel notches, and once more 160 ms after the wheel stops. Each
+  // commit snapped all of them to their new values at once - the step. The laws now read `kz`,
+  // which follows `k` over 260 ms: at the commit itself nothing changes size (kz is still the old
+  // value), then the marks ease to where they belong. `k` stays the truth for everything else.
+  const [kz, setKz] = useState(k);
+  const kzA = React.useRef({ cur: k, from: k, to: k, t0: 0, raf: 0 });
+  React.useEffect(() => {
+    const a = kzA.current; if (Math.abs(a.to - k) < 1e-6) return;
+    a.from = a.cur; a.to = k; a.t0 = performance.now();
+    if (a.raf) cancelAnimationFrame(a.raf);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { a.cur = k; a.raf = 0; setKz(k); return; }
+    const tick = (now) => {
+      const p = Math.min(1, (now - a.t0) / 260), e = 1 - Math.pow(1 - p, 3);
+      a.cur = a.from + (a.to - a.from) * e; setKz(a.cur);
+      a.raf = p < 1 ? requestAnimationFrame(tick) : 0;
+    };
+    a.raf = requestAnimationFrame(tick);
+  }, [k]);
+  React.useEffect(() => () => { if (kzA.current.raf) cancelAnimationFrame(kzA.current.raf); }, []);
   const sameVb = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
   const applyPreview = () => {
     const g = gestG.current; if (!g) return;
@@ -5231,7 +5255,7 @@ function MapView({ go, city: urlCity, part }) {
   // reason about the frame the focus effect is about to commit. One definition each, no drift.
   const FAN_K_AT = (kk) => Math.max(0.14, Math.min(0.24, kk * 0.24));
   const BRANCH_K_AT = (kk) => Math.max(0.35, Math.min(0.8, kk * 0.8));
-  const fanK = FAN_K_AT(k);
+  const fanK = FAN_K_AT(kz);
   const fanAt = (mk) => {
     const ox = mk.x - mk.bx, oy = mk.y - mk.by, len = Math.hypot(ox, oy) || 0.001;
     // COLLAR MODEL (Fuad 2026-08-22, sixth line-length pass: "cut pretty much all of them by
@@ -5297,12 +5321,12 @@ function MapView({ go, city: urlCity, part }) {
   // size — so at constant dot size the reach cannot be halved without dots touching. Shrinking
   // the resting dot is the only lever that buys distance without reintroducing overlap. Full
   // size from a 2.5x zoom on down, unchanged.
-  const dotZoom = Math.max(0.5, Math.min(1, 0.4 / k));
+  const dotZoom = Math.max(0.5, Math.min(1, 0.4 / kz));
   // Same idea for the CITY BUBBLES, harder (Fuad, same day: "the large city blobs should be
   // half the size when starting from the furthest" — the resting view was "super busy").
   // Half size at the world view, full from the same 2.5x zoom. Render-only: the world-unit
   // radii still drive halo seeding and dot eviction, which stay conservative.
-  const bubZoom = Math.max(0.5, Math.min(1, 0.4 / k));
+  const bubZoom = Math.max(0.5, Math.min(1, 0.4 / kz));
   // pull any child toward its parent by the same zoom factor, so the opened branch contracts on
   // zoom exactly as the resting halo does
   const towards = (px, py, x, y) => [px + (x - px) * fanK, py + (y - py) * fanK];
@@ -5314,7 +5338,7 @@ function MapView({ go, city: urlCity, part }) {
   // and have the room. So museums get ~2.5x the resting fan while their WORK dots keep the
   // resting spacing, which he signed off on. The focused viewBox is framed from `branch.reach`,
   // measured in uncontracted world units, so a longer museum fan still fits without reframing.
-  const branchK = BRANCH_K_AT(k);
+  const branchK = BRANCH_K_AT(kz);
   const towardsBranch = (px, py, x, y) => [px + (x - px) * branchK, py + (y - py) * branchK];
   // LABEL ZOOM (Fuad 2026-08-24: "reduce the text size when zoomed in so close"). Label sizes are
   // multiplied by k, which keeps them a CONSTANT size on screen at every zoom — so as you close
@@ -5322,7 +5346,7 @@ function MapView({ go, city: urlCity, part }) {
   // them the deeper you go. Base curve pulled gentler (Fuad 2026-08-25: "the font size is
   // overpowering") — starts lower and eases toward its floor over more of the zoom, so a name is
   // small when it first appears and only grows a little as you close in, never becoming furniture.
-  const labelZoom = Math.max(0.5, Math.min(0.82, Math.pow(k / 0.4, 0.5) * 0.82));
+  const labelZoom = Math.max(0.5, Math.min(0.82, Math.pow(kz / 0.4, 0.5) * 0.82));
   // LABEL LEVEL-OF-DETAIL (Fuad 2026-08-25: "let the font appear when zooming in closer to the map,
   // as currently the cities even not in-context appear too fast when zooming in"). The old rule
   // showed EVERY city name at one flat k<0.42, so the whole map lit up at once the moment you
@@ -5645,7 +5669,13 @@ function MapView({ go, city: urlCity, part }) {
       s.work.x = m.x + (s.x - m.x) / fK; s.work.y = m.y + (s.y - m.y) / fK;
     }
   };
-  const branch = useMemo(() => {
+  // BOTH FACES ARE BUILT WHEN A CITY OPENS, AND THE FRAME FITS THE LARGER (Fuad 2026-12-16:
+  // "flicking between Seen and Still to See causes to rescale the map at times, it shouldn't do
+  // that"). The first cut built only the face on show and re-framed on every flick, so two fans of
+  // different reach meant two zoom levels for one city. The frame is now set once per city, from
+  // whichever face reaches further, and the switch only swaps what is drawn inside it - a zoom or
+  // a pan made by hand survives the flick too.
+  const buildBranch = (mode) => {
     if (!focus) return null;
     // FAR BRANCH (2026-08-22): a far city opens exactly like a visited one — venues fan out of
     // the bubble, wanted works fan out of each venue. The fan geometry is already synthetic
@@ -5754,7 +5784,11 @@ function MapView({ go, city: urlCity, part }) {
       for (const wn of nd.wnodes) reach = Math.max(reach, Math.hypot(wn.x - c.x, wn.y - c.y) + wn.r);
     }
     return { c, nodes, cityR, reach, mode: "seen", seenN: nodes.reduce((n, nd) => n + nd.nw, 0), toSeeN };
-  }, [focus, wishFarByKey, mode]);
+  };
+  const branchSeen = useMemo(() => buildBranch("seen"), [focus, wishFarByKey]);
+  const branchToSee = useMemo(() => buildBranch("tosee"), [focus, wishFarByKey]);
+  const branch = mode === "tosee" ? branchToSee : branchSeen;
+  const frameReach = Math.max(branchSeen ? branchSeen.reach : 0, branchToSee ? branchToSee.reach : 0);
   // ——— divergence transition (fix 5). grow ramps 0→1 on focus (museums/works ease-OUT of the city
   // bubble) and 1→0 on collapse (they retract back into it). Per-node stagger is applied at render
   // time from the node index so museums unfurl in sequence, then their works. rAF drives it so the
@@ -5803,13 +5837,13 @@ function MapView({ go, city: urlCity, part }) {
     const want = focusOk(urlFocus) ? urlFocus : null;
     if (want) doFocus(want); else if (focus) doClear();
   }, [urlFocus]);
-  // the other face of the same city: grow it out again and frame it afresh
+  // the other face of the same city: grow it out again, in the frame the city already has
   const modeWas = React.useRef(mode);
   React.useEffect(() => {
     if (modeWas.current === mode) return;
     modeWas.current = mode;
     if (!focus) return;
-    setHover(null); setGrow(0); animateGrow(1, 0); framePending.current = true;
+    setHover(null); setGrow(0); animateGrow(1, 0);
   }, [mode]);
   // FIX 2 (2026-07-17): frame the focused viewBox from the fan's MEASURED reach (branch.reach), not a
   // formula, so the whole fan fits with a small pad and no dot spills off the country. Runs the frame
@@ -5817,7 +5851,7 @@ function MapView({ go, city: urlCity, part }) {
   React.useEffect(() => {
     if (!branch || !framePending.current) return;
     framePending.current = false;
-    const half = Math.max(28, branch.reach + 6);      // +6 map-unit breathing pad
+    const half = Math.max(28, frameReach + 6);        // +6 map-unit breathing pad; the larger of the two faces
     const w = half * 2, h = w * AR;
     commit({ x: branch.c.x - half, y: branch.c.y - h / 2, w, h });
   }, [branch]);
@@ -6130,8 +6164,8 @@ function MapView({ go, city: urlCity, part }) {
                     before, so the range still compresses; it is simply true now. */}
                 {(() => {
                   const thr = cityLabelK(cr);
-                  if (k >= thr && fs <= 1.25) return null;
-                  const op = fs > 1.25 ? 1 : labelFade(k, thr);
+                  if (kz >= thr && fs <= 1.25) return null;
+                  const op = fs > 1.25 ? 1 : labelFade(kz, thr);
                   if (op <= 0) return null;
                   /* Fuad 2026-08-25: big-city labels (London/Paris tier) sat too far out — pull
                      them ~1/3 in by shedding PADDING only, scaled by the same cr tier as
@@ -6175,8 +6209,8 @@ function MapView({ go, city: urlCity, part }) {
                 {(() => {
                   if (f.n < 10 && fs <= 1.25) return null;
                   const thr = cityLabelK(f.r);
-                  if (k >= thr && fs <= 1.25) return null;
-                  const op = (fs > 1.25 ? 1 : labelFade(k, thr)) * 0.75;
+                  if (kz >= thr && fs <= 1.25) return null;
+                  const op = (fs > 1.25 ? 1 : labelFade(kz, thr)) * 0.75;
                   if (op <= 0) return null;
                   // 8.5 (was 7.8, was 6): Fuad 2026-08-27 ×2 — first the −30% pass pushed these
                   // under legibility, then both tiers got a further "slightly bigger" bump

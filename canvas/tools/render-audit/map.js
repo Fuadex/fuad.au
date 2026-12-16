@@ -156,13 +156,22 @@ const fs = require('fs'), path = require('path');
       { // the other face: what still waits in this city
         const sw = await x("(() => { const b = [...document.querySelectorAll('.cv-map-mode button')]; if (b.length < 2) return null; const r = b[1].getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), labels: b.map(e => __cm.t(e)), h: Math.round(r.height) }; })()");
         if (!sw) say('FINDING', city + ': an opened city has no switch to the works still to see there (' + before.toSee + ' of them)');
-        else { if (PHONE) await tap(sw.x, sw.y); else await click(sw.x, sw.y); await settle(2300);
+        else { const vb0 = await x("__cm.vb().map(n => Math.round(n * 100) / 100).join(' ')");
+          if (PHONE) await tap(sw.x, sw.y); else await click(sw.x, sw.y); await settle(2300);
+          const vb1 = await x("__cm.vb().map(n => Math.round(n * 100) / 100).join(' ')");
           const t = await x(view); const hash = await x('decodeURIComponent(location.hash)');
-          let card = ''; const d2 = await x("(() => { const g = [...document.querySelectorAll('.cv-branch .cv-wishpin')].find(q => { const r = __cm.box(q.querySelector('circle')); const e = document.elementFromPoint(r.x, r.y); return e && e.closest('.cv-wishpin') === q; }); if (!g) return null; const b = __cm.box(g.querySelector('circle')); return { x: Math.round(b.x), y: Math.round(b.y) }; })()");
-          if (d2 && !PHONE) { await mv(d2.x - 20, d2.y - 20); await settle(100); await mv(d2.x, d2.y); await settle(900); card = await x("__cm.t(document.querySelector('.cv-map-preview'))"); await mv(5, 5); }
+          // hover a dot nothing is drawn over; the lens can still slide a name under the pointer, so try a few
+          let card = ''; const cands = PHONE ? [] : await x("[...document.querySelectorAll('.cv-branch .cv-wishpin')].map(q => __cm.box(q.querySelector('circle'))).filter(r => { const e = document.elementFromPoint(r.x, r.y); return e && e.closest('.cv-wishpin'); }).slice(0, 40).filter((r, n) => n % 5 === 0).map(r => ({ x: Math.round(r.x), y: Math.round(r.y) }))");
+          for (const d2 of cands) { await mv(d2.x - 20, d2.y - 20); await settle(100); await mv(d2.x, d2.y); await settle(800); card = await x("__cm.t(document.querySelector('.cv-map-preview'))"); await mv(5, 5); await settle(150); if (card) break; }
           const shown = +((sw.labels[1].match(/([0-9,]+)$/) || [])[1] || '0').replace(/,/g, '');
           check(shown === before.toSee && t && t.dots > 0 && /not yet met/.test(t.legend) && (PHONE || /to see at/.test(card)) && /[/]2$/.test(hash), city + ': the switch shows the works still to see there', sw.labels.join(' | ') + ' (the bubble said ' + before.toSee + ' still to see) → ' + hash + ' · ' + (t ? t.dots + ' dots at ' + t.museums.length + ' venues' : 'nothing') + (card ? ' · the card ends "' + card.slice(-40) + '"' : '') + ' · legend: "' + (t ? t.legend : '') + '"');
           await shot('04b-tosee-' + city.toLowerCase());
+          { // back again, then once more after a zoom made by hand: the frame is the reader's, not the switch's
+            const flick = async (i) => { const b = await x("(() => { const r = [...document.querySelectorAll('.cv-map-mode button')][" + i + "].getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"); if (PHONE) await tap(b.x, b.y); else await click(b.x, b.y); await settle(1500); return x("__cm.vb().map(n => Math.round(n * 100) / 100).join(' ')"); };
+            const vb2 = await flick(0);
+            await x("[...document.querySelectorAll('.cv-map-zoom button')].find(e => e.title === 'Zoom in').click()"); await settle(900); const z0 = await x("__cm.vb().map(n => Math.round(n * 100) / 100).join(' ')");
+            const z1 = await flick(1);
+            check(vb1 === vb0 && vb2 === vb0 && z1 === z0, city + ': flicking the switch leaves the map where it is', 'view "' + vb0 + '" → still to see "' + vb1 + '" → seen "' + vb2 + '" · after zooming in by hand "' + z0 + '" → still to see "' + z1 + '"'); }
           await cdp.send('Page.reload'); await cdp.waitFor("document.querySelectorAll('.cv-branch .cv-mus').length > 0", 60000); await settle(2500); await x(BOOT);
           const rl = await x("({ hash: decodeURIComponent(location.hash), face: document.querySelector('.cv-map-legend').dataset.of, focused: __cm.focused() })");
           check(rl.focused && rl.face === 'tosee', city + ': a reload keeps the city and the face', rl.hash + ' → open, showing "' + rl.face + '"');
