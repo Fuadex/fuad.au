@@ -338,3 +338,61 @@ single-frame change is 8%.
 Worth knowing, not defects: the exhibitions list is 38% of the page (47% on a phone) and sits between
 the map and the to-see list; the cities in the trip strip are not links; a city not yet walked opens
 too, to venues that have no page to click through to.
+
+## Portrait audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks)
+
+Run with `tools/render-audit/portrait.js` at 1440px and 344px (written by an Opus subagent to the same
+contract; re-run and confirmed: 28 ok / 13 findings on desktop, 25 ok / 18 on a phone). No page errors.
+What agrees with the data: every count in the opening read; the top movement; the palette's count and
+colour families; the eight movement bars; the century hover titles; both artist rankings; the 24 motifs
+and their scores; every click-through, and Back returning to the same scroll; an idle page paints nothing.
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | every century label reads a hundred years late | the label is the century's END: "1800s" holds 1703–1800, "1900s" holds 1801–1900 — the column whose own hover title says "19th century" is labelled "1900s" (12 of 18 labels miss their own works) |
+| 2 | on a phone the century row is squeezed, not scrolled | columns are 10.6px wide and 17 pairs of labels overlap; the 2026-08-22 ruling was a row that scrolls (a later `flex: 1` rule overrides the phone rule) |
+| 3 | Portrait and the Map count the chase's cities differently | Portrait: "2232 waiting in 229 cities"; the Map: "across 213 cities" — 20 of Portrait's names are districts the Map folds into their city (El Raval, City of Edinburgh, Glasgow City) |
+| 4 | "the artist you return to most" is ranked by love points, not returns | Monet leads on points (floored 3, marked 1: 136) and is fourth by works met (Hokusai 194, Turner 116, Hiroshige 101) |
+| 5 | the motifs are mostly from works not yet seen | 1,495 of the 1,950 marked works feeding "the things depicted in the works you love" (77%) are still to see, and give 45% of the points; 915 of the 1,950 have no motif source at all |
+| 6 | "the palette of your taste" is mostly the chase | 2,126 of its 3,379 stripes (63%) are works still to see; its note says "every work" |
+| 7 | the green movement bars cannot be compared and are not explained | drawn on the loved scale (French Realism 79% of the track for "+123") with no legend; their comment calls them "invisible in loved-met" but French Realism has 9 loved works met, Baroque 5, Rococo 6 |
+| 8 | six of the eight artists "waiting to be met" have been met | Courbet 7 works met, Sisley 5, Manet 5… |
+| 9 | keyboard | 0 of 36 clickable things take focus; a Tab walk makes no stop inside Portrait |
+| 10 | numbers live only in hover titles | 53 elements; the histogram has no scale; on a phone a tap on a century column shows nothing |
+| 11 | the three BCE columns have blank titles | "-800s" reads " century — 0 met, 1 to see" |
+| 12 | greys sort first, the code says last | 35 pure greys open the spectrum (hue −1 in an ascending sort) |
+| 13 | phone tap targets | eleven bars 16px tall; the three links in the opening paragraph 17px |
+
+Worth knowing, not defects: 4% of works have no year, 12% of loved works no movement, 9% no palette; "by
+far" is printed whatever the margin (it holds today at 2.3×); a movement bar counts loved works met (155)
+while the wall it opens shows the whole movement (633).
+
+## Search audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks)
+
+Run with `tools/render-audit/search.js` at 1440px and 344px (16 findings at each; no page errors). The bar
+is typed into with real input; what Subjects SHOULD return is recounted in the page from the same data.
+What works: free descriptions in Subjects ("quiet snow at dusk" leads with Fjæstad's Winter Moonlight and
+Monet's Magpie; "loneliness" with Hopper's House by the Railroad); accents in Names (cezanne = cézanne);
+arrows and Enter; "/" from anywhere.
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | Subjects cannot reach half the collection | of 3,715 works 806 have prose the meaning tier reads and 1,629 have Wikidata subjects; 1,892 (51%) have neither, and Subjects never looks at a title — "fuji" lists 11 works in a collection with 194 Hokusais |
+| 2 | a work labelled with the thing is often not in its list | over 20 plain nouns, 640 of the 1,353 works Wikidata labels are listed (47%): 360 are dropped because they ALSO have prose and the meaning tier ranked them out of its 40 (a labelled "tree" with a tour text is hidden; one without is shown), 353 fall past the cap — portrait 70 of 385, tree 53 of 232, child 39 of 68 |
+| 3 | the labelled works are not put first | 41% of the first ten rows carry the label (still life 0 of 10, cloud 1, tree 2) |
+| 4 | a word in the title does not count | 522 of 647 works whose title holds the noun are not listed under it ("Snow at Argenteuil" is not under snow; 30 of 31 moon titles are missing) |
+| 5 | singular and plural are different questions | dog 37 rows, dogs 16; ship 80, ships 40; angel and angels share 5 of their first ten |
+| 6 | nonsense gets a full list | "xyzzy plugh" → 40 works, "pizza" → 8 (Le Déjeuner sur l'herbe first); the floor is 0.18 where a real match tops out near 0.64 |
+| 7 | short nouns match by sound | "cat" ranks three Monet water-lily pictures third to fifth, none with a cat on record |
+| 8 | a meaning-tier row never says why it is there | 0 of the first 40 rows for "sea" carry a reason; the 40 Wikidata rows after them all do |
+| 9 | the empty message is out of date | "Subjects come from Wikidata… not times of day, weather or mood" — the meaning tier answers all three ("morning" returns 41) |
+| 10 | Names: letters that are not accents are not folded | "szal", "chelmonski", "fjaestad" → 0 rows; 78 works have ł ø æ ß or œ in a title or artist (Szał uniesień among them) |
+| 11 | Names: two words cannot come from two fields | "van gogh starry" and "monet water lilies" → 0 rows |
+| 12 | Names: a city does not find its museums | "tokyo" offers 2 of Tokyo's 12 museums; a museum appears only when one of its works is among the first 20 matches and its name holds the query; 38 of 101 museums have no work and can never appear |
+| 13 | Names: a long list does not say how long | "monet" matches 195 works, shows 12, with no count and no way to the rest |
+| 14 | Names: twins look identical | 70 works share a title and artist with another (Nymphéas ×5); rows show no year or museum |
+| 15 | after a pick the bar goes quiet | it keeps focus but its list stays shut: typing a new query shows nothing until the bar is clicked away from and back |
+| 16 | Back from a work loses the search | the query is cleared on every pick |
+
+Worth knowing: matching in Names is by substring anywhere ("nga" → 11 rows, all from inside words such
+as Bengalian and Hungary); the first focus on the bar fetches 8.7 MB (by the 2026-08-26 ruling: only on focus).

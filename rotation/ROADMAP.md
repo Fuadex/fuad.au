@@ -177,6 +177,39 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
+**Search audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
+`tools/render-audit/search.js` (10 findings; no page errors). Themes is judged against the library's own
+yardsticks — the theme a read was filed under, whether it is a Fable read, and plays — rather than by eye.
+What works: the meaning layer loads (ready in ~2.4 s here) and what it returns is on the subject when read
+row by row ("vampires" → Type O Negative, The 69 Eyes, The Misfits; "being a father" → Nothing More's Fade
+In / Fade Out, Pearl Jam's Alive); device words reach the Fable reads ("second person"); with the switch on
+Fable the rows carry their themes.
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | a word that IS a theme does not return that theme | of 40 rows, on average 4.8 are filed under the theme the word names — grief 3 (the theme holds 1,013 songs), addiction 2 (1,263), war 2 (415), escape 15 (690) |
+| 2 | the theme's most-played songs never come up | of the 40 most-played songs in each theme, on average 0.3 are in its word's list (escape 0, addiction 0, grief 1) — the 2026-11-26 rework set out from "escape: 36 of the theme's top 40 never surfaced" |
+| 3 | Fable reads are ranked out | 46% of the 17,087 reads are Fable reads; of 40 rows 5.5 are. A Fable read scores lower against EVERY word (mean cosine 0.18 against 0.23 for the short machine blurbs): the long read is one vector and its length dilutes it, so the deepest reads lose to one-line summaries |
+| 4 | the list is songs barely played | median plays of the 40 rows: 3 to 7. Plays only break exact ties, so the order is cosine alone ("grief" leads with three songs played 1, 1 and 3 times) |
+| 5 | the floor does not separate anything | cosine ≥ 0.25 is passed by 28% of the library on average (grief: 8,072 of 16,769 reads) |
+| 6 | nonsense gets a list | "xyzzy plugh" → 40 rows headed "Songs about “xyzzy plugh”", "asdf" → 5, "pizza recipe" → 3 |
+| 7 | a typo loses the subject | "lonliness" shares 1 of 40 rows with "loneliness" |
+| 8 | a word in Polish does not work | "samotność" shares 0 of 40 rows with "loneliness" (it leads with Sabaton's White Death); "miłość" returns songs IN Polish, not songs about love — the query model is English-only |
+| 9 | one song takes several rows | Jetpacks Was Yes / Jetpacks Was Yes! (v2.0), Thoughtless / Thoughtless (Official HD Video) |
+| 10 | the keyboard cannot choose a result | in either mode ↓ and Enter do nothing; the rows answer only to a click |
+
+Tried on the same vectors, no rebuild (the audit prints these each run; averages over eight theme words):
+
+| Ranking | In the theme | Of its 40 most played | Fable rows | Median plays | Mean cosine |
+|---|---|---|---|---|---|
+| as it ranks now | 4.8 / 40 | 0.3 | 5.5 / 40 | 4.6 | 0.52 |
+| each source scored against its own mean and spread | 17.8 | 1.3 | 18.8 | 5.8 | 0.51 |
+| that, plus 0.6 × log10(1 + plays) | 21 | 3.5 | 23.3 | 15.4 | 0.49 |
+| that, plus one step for songs filed under a theme the word names | 34 | 5.1 | 34.5 | 22.3 | 0.46 |
+
+Worth knowing: entering Themes fetches about 41 MB once (the 22 MB query model, 6 MB of vectors, the
+media index); the index files 165 themes but only 28 hold twenty songs or more, and the picker offers 30.
+
 **Gigs audit (2026-12-16) — 1–10 FIXED the same day.** Run with
 `tools/render-audit/gigs.js` at 1440px and 344px. No page errors. What agrees with the data: the opening
 sentence recounted from the shows; the tour list's order, its "not seen", "soonest", countdown, market,
