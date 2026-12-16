@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-16",
- "count": 545,
+ "count": 548,
  "shows": [
   {
    "date": "2026-12-16",
@@ -481,6 +481,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/detail/0557730001",
    "added": "2026-11-08"
+  },
+  {
+   "date": "2026-12-21",
+   "artist": "Tyrkouaz",
+   "title": "TOKIO TOKYO \"PAGE\"",
+   "venue": "TOKIO TOKYO",
+   "city": "Tokyo",
+   "plays": 304,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://tyrkouaz.official.ec/p/00003",
+   "added": "2026-12-16"
   },
   {
    "date": "2026-12-21",
@@ -1940,6 +1953,19 @@
   },
   {
    "date": "2027-01-17",
+   "artist": "Tyrkouaz",
+   "title": "青山RizM 10th Anniversary \"蒼天\"",
+   "venue": "青山RizM",
+   "city": "Tokyo",
+   "plays": 304,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://tyrkouaz.official.ec/p/00003",
+   "added": "2026-12-16"
+  },
+  {
+   "date": "2027-01-17",
    "artist": "Lisa",
    "title": "LiVE is Smile Always ～LACE UP～",
    "venue": "盛岡市民文化ホール",
@@ -2261,6 +2287,19 @@
    "japanese": true,
    "url": "https://9mm.jp/live.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-23",
+   "artist": "Tyrkouaz",
+   "title": "Scramble Air -Vol.3-",
+   "venue": "Spotify O-Crest",
+   "city": "Tokyo",
+   "plays": 304,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://livepocket.jp/e/scrambleair_vol3",
+   "added": "2026-12-16"
   },
   {
    "date": "2027-01-23",

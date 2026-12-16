@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-16 · 545 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-16 · 548 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -41,6 +41,7 @@ Generated 2026-12-16 · 545 shows · date order. Tier: **top** = a strong match 
 - 2026-12-20 (Sun) · **ART-SCHOOL** — Zepp Shinjuku (TOKYO), Tokyo · 7 plays · not seen live · also · ART-SCHOOL TOUR 2026「The Fragile Songs」 · https://eplus.jp/artschool/
 - 2026-12-20 (Sun) · **Mrs. GREEN APPLE** — ぴあアリーナMM, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-21 (Mon) · **MAN WITH A MISSION** — Zepp Osaka Bayside, Osaka · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
+- 2026-12-21 (Mon) · **Tyrkouaz** — TOKIO TOKYO, Tokyo · 304 plays · not seen live · top · TOKIO TOKYO "PAGE" · https://tyrkouaz.official.ec/p/00003
 - 2026-12-21 (Mon) · **Suspended 4th** — YANAGASE ANTS, Gifu · 25 plays · not seen live · top · https://eplus.jp/sf/word/0000082352
 - 2026-12-21 (Mon) · **UVERworld** — 横浜アリーナ, Yokohama · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 · https://www.uverworld.jp/feature/2026_live
 - 2026-12-21 (Mon) · **Texas 3000** — 奈良NEVER LAND, Nara · 19 plays · seen live 1× · seen · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
@@ -155,6 +156,7 @@ Generated 2026-12-16 · 545 shows · date order. Tier: **top** = a strong match 
 - 2027-01-16 (Sat) · **DAOKO** — JAMMIN', Nagoya · 10 plays · not seen live · top · BIRTH IN BLUE TOUR 2027 · https://daoko.jp/live/4565/
 - 2027-01-16 (Sat) · **BLUE ENCOUNT** — 誰も知らない劇場, Sendai · 10 plays · not seen live · top · 田邊駿一弾き語りワンマンツアー "alone, not alone. 〜chapter3〜" · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
 - 2027-01-16 (Sat) · **SUPER BEAVER** — Kアリーナ横浜, Yokohama · 8 plays · not seen live · top · SUPER BEAVER 都会のラクダ TOUR 2026-2027 〜ラクダの人生、ゴーゴーゴー〜 · https://realsound.jp/2026/03/post-2341581.html
+- 2027-01-17 (Sun) · **Tyrkouaz** — 青山RizM, Tokyo · 304 plays · not seen live · top · 青山RizM 10th Anniversary "蒼天" · https://tyrkouaz.official.ec/p/00003
 - 2027-01-17 (Sun) · **Lisa** — 盛岡市民文化ホール, Morioka · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
 - 2027-01-17 (Sun) · **The Cabs** — KYOTO MUSE, Kyoto · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-01-17 (Sun) · **ASIAN KUNG-FU GENERATION** — Takasaki Arts Theater Large Hall, Takasaki · 61 plays · not seen live · top · 30th Anniversary Tour 2027 · https://www.ticketjam.jp/tickets/asian-kung-fu-generation/event/1143357
@@ -180,6 +182,7 @@ Generated 2026-12-16 · 545 shows · date order. Tier: **top** = a strong match 
 - 2027-01-22 (Fri) · **DAOKO** — LIVEHOUSE evoL, Fukuoka · 10 plays · not seen live · top · BIRTH IN BLUE TOUR 2027 · https://daoko.jp/live/4565/
 - 2027-01-23 (Sat) · **Melt-Banana** — Shibuya Cyclone, Shibuya · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone
 - 2027-01-23 (Sat) · **9mm Parabellum Bullet** — HEAVEN'S ROCK 宇都宮 VJ-2, Utsunomiya · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
+- 2027-01-23 (Sat) · **Tyrkouaz** — Spotify O-Crest, Tokyo · 304 plays · not seen live · top · Scramble Air -Vol.3- · https://livepocket.jp/e/scrambleair_vol3
 - 2027-01-23 (Sat) · **The Cabs** — PENNY LANE24, Sapporo · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-01-23 (Sat) · **ASIAN KUNG-FU GENERATION** — 大船渡市民文化会館 リアスホール, Ofunato · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-01-23 (Sat) · **Fear, and Loathing in Las Vegas** — GORILLA HALL OSAKA, Osaka · 33 plays · not seen live · top · Fear, and Loathing in Las Vegas live · https://www.ticket.co.jp/sys/d/11071.htm
