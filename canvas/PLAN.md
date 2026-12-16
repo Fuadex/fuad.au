@@ -512,3 +512,68 @@ the last witness, never the first:
   still match the prose, and `search.js` fails when they do not.
 - **Duty after any tours or reads apply:** `node build-hunt.js` and `node build-hunt-vectors.js`.
 
+## Wall, work page, museums, deck and artists audits (2026-12-17) — findings OPEN, none fixed yet
+
+Three more rendered audits (`wall.js`, `reader.js`, `places.js`), each run at 1440 and 344 px and
+re-run after the auditors: Wall 6 / 8 findings, work page 18 / 24, museums-deck-artists 28 / 25 (raw
+lines; several share a cause). No page errors on any. Numbered here as they were put to Fuad.
+
+**Work page, study, zoom**
+1. ✕, Escape and a click outside drop you on the Wall instead of the page the work was opened from
+   (a museum, an artist, a filtered wall — whose filter is lost); browser Back then reopens the work;
+   two works deep, ✕ goes to the Wall, not the first work. Only browser Back is right. Cards are plain
+   links that never set `cvDidNavigate`, so `close()` takes its `#/` branch.
+2. Works never seen say "seen — unsure" beside "pilgrimage — not yet seen": `ConfChip` falls back to
+   it when `seenConfidence` is empty (1,749 of 1,844 wish works).
+3. The Interpretation tab opens an empty box for the 241 reads that have none.
+4. A second work opened from inside the first keeps the first one's scroll (opens 367px down).
+5. Keyboard focus never enters the reader; Tab walks the cards behind it.
+6. When deep-zoom tiles fail, the viewer's raw error prints over the app's own message.
+7. Raw asterisks show in 5 texts (Strindberg Underlandet ×2, Sergel ×2, a Tiepolo read).
+8. Paragraph breaks are run together in 8 texts (Hassam's New York Window stops, Draper's Icarus).
+9. Phone, fallback zoom (only when the deep-zoom script fails): a pinch zooms the whole page and can
+   leave no way out; the hint is the desktop's.
+10. Phone tap targets: the links row is 14px tall; in the study "⌖ look" 22px, the checkbox 13px.
+11. Phone: the page under the study is 346px wide on a 344px screen.
+
+**The Wall**
+1. "The Wall" in the nav, pressed on a filtered wall, sets the URL to `#/` but leaves the filters on;
+   reloading that URL shows something else.
+2. With ⤢ tour on, the other chips and the year readout do not follow (3,715 for 984; Impressionism
+   633 for 244). Every other filter combination recounts correctly.
+3. Phone: Map and part of Artists are past the right edge of the nav (369px in a 312px rail, no cue).
+4. Phone tap targets: filter chips 23px, footer links 15px, the colour well 15×15.
+5. The "quality" tooltip names buckets that no longer exist.
+
+**Museums and museum pages**
+1. Desktop: a museum's wall re-deals itself as each 30 works mount — the work under your eyes jumps
+   870 to 2,500px and clicks miss. (The Wall and artist pages use `StableWall`; museum pages do not.)
+2. 84 works are listed twice on 18 museum pages, under the encounters and under reasons to return.
+3. "N met" on museum cards and pages, and "met at N museums" on 169 artist pages, count works the
+   rest of the app treats as not seen (unsure or wish): 452 works on 32 museums. A question for Fuad
+   as much as a defect — the data file calls fuzzy memory first-class.
+4. 152 highlight tiles show a Wikidata placeholder address as the artist, spilling out of the tile
+   (about 32 pages); 29 highlights are titled with a bare Q-number.
+5. A museum or artist page opens at the scroll position of the index you came from.
+6. Four pages print a country code for the country (NO, ES, RU).
+
+**Deck**
+1. A deck opened from its address or reloaded ignores the number keys until something is clicked, and
+   forgets its place (answers stored, reopens on card 1).
+2. Digits typed into the search bar on a deck page answer the cards.
+
+**Artist pages**
+1. Desktop: "show 32 more" moves as pictures arrive and a click can miss it.
+2. Picasso's "majors you haven't met" holds Monet's The Magpie (a wrong entry in `art_data.js`).
+3. Raw identifiers on screen: a Sorolla tile titled "Q125316065", and cataloguing notes ("Artist
+   Wikidata Q… IMAGE WITHHELD") on cards without an image.
+4. Kin-chip descriptions are cut at 40 characters with no ellipsis.
+5. Phone: two long German titles run out of their tiles.
+6. Phone tap targets: "+ deck" 56×22, the Wikidata link 14px.
+7. A heading takes the first work's spelling of the name, not the commonest (31 artists have several).
+
+Worth knowing, not defects: works with no image (218) open with no hero and no word why; a bad work
+id leaves its address over the Wall with no message; Back with the deep zoom open closes the reader
+too; an unknown style in a wall address opens the full wall silently; today's hang is not in the URL;
+exhibitions are never named on a museum page; reload returns every page to its top; no page links to
+a museum's deck (hidden "for now", Fuad 2026-08-22).
