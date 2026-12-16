@@ -282,7 +282,7 @@ Also open from the same ledger: **Cleveland, SMK Copenhagen, AIC** (all Tier 1, 
 > Priorities: image quality → Met primaryImage / AIC IIIF full-size / Rijks high-res replace
 > width-640 Commons thumbs; identification → ULAN + accession numbers over title search.
 
-## Map audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks)
+## Map audit (2026-12-16) — 1, 3, 5, 8–14 FIXED the same day; 2, 4, 6, 7 open
 
 Run with `tools/render-audit/map.js` at 1440px and 344px (real mouse, touch and keys; see the README
 beside it). No page errors. What agrees with the data: the list's total (2,232 works not yet seen);
@@ -306,6 +306,21 @@ the hover card loads its picture; no sideways scroll; an idle map paints nothing
 | 12 | on a phone the map is a strip | 320×138px; city bubbles 0.7–3.2px across, work dots 1.1px. Tapping a museum inside an opened city did not open it |
 | 13 | Munich is on the map twice | "Altstadt-Lehel" (a district 0.9 km from Munich's other museums) has its own bubble and its own entry beside Munich in the 2017 row of the trip strip |
 | 14 | keyboard | no city bubble (0 of 198) or work dot (0 of 612) takes focus; the list below reaches the works to see, nothing reaches an opened city |
+
+What the fixes were (`map.js` tests each; what it still reports at both widths is 2, 4, 6 and 7):
+
+| # | Fix |
+|---|---|
+| 1 | one function decides what a click or a tap means (`actAt`), from the circles as drawn. Zoomed out (under about 2.5×, while the dots are still at reduced size) the city owns its cluster: a click in a bubble, on one of its work dots, or just outside it opens the city. Zoomed in, a dot is its work and a bubble its city. In an opened city a museum's disc or name, or a work, is the pick. Reach is 6px for a mouse, 22px for a finger. Marks carry their target as `data-act`, not a handler: 10 of the 10 biggest cities open on a click and on a tap (it was 2 and 1) |
+| 3 | an opened city is in the route — `#/map/Paris`, `#/map/far:Dijon|fr` — and the route is what opens and closes it. Escape, a click on open map, the ← button and Back all close it; a reload or a shared link lands on it; Back from a museum page returns to it |
+| 5 | the legend gains the grey bubble ("walked, no work logged") and the green pair ("loved · liked, where you have not walked"). The colours stay: green for the layer not yet walked is the 2026-08-22 ruling |
+| 8 | names the lens brings up are placed nearest-the-pointer first and a name that would land on one already placed is hidden — near Paris, 3 names instead of 36 on top of each other |
+| 9 | the wheel is the page's when the map is fully zoomed out and the wheel turns down. On a phone a finger that lands on the map at its resting view scrolls the page (`touch-action: pan-y` there, and no pan); once zoomed, one finger pans |
+| 10 | every gesture's next view passes through `fitVb`: the world covers at least half the frame, full width is home, and zooming out leans toward home from 560 units wide |
+| 11 | one button each: ← while a city is open, ⌂ whenever the view is not the whole world, + and − |
+| 12 | a phone gets its own frame — the whole height of the world, 320×192px instead of a 138px strip — dots 2.4× (was 1.7×), region chips under the map (World · Europe · North America · Japan · Australia) and the zoom buttons bottom-left, off Japan. A tap on a museum in an opened city opens it |
+| 13 | Kunstsalon Franke-Schenk's city is Munich in `museums.js`; the audit keeps the check (two "cities" whose museums are under 3 km apart) |
+| 14 | each city in the trip strip that can be opened is a button: Enter opens it on the map, Escape closes it. Bubbles and dots stay out of the tab order on purpose |
 
 Worth knowing, not defects: the exhibitions list is 38% of the page (47% on a phone) and sits between
 the map and the to-see list; the cities in the trip strip are not links; a city not yet walked opens

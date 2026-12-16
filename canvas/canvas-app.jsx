@@ -4792,7 +4792,7 @@ function layoutWorldLeaders(halos, bubbles, opt) {
   }
   return nodes;
 }
-function MapView({ go }) {
+function MapView({ go, city: urlCity }) {
   const world = window.CANVAS_WORLD || null;
   // pilgrimage disclosure state: which cities are open, plus the two folded tails
   const [openCountry, setOpenCountry] = useState(() => new Set());
@@ -4803,8 +4803,12 @@ function MapView({ go }) {
   // FIX 6 (Fuad 2026-07-25): on a phone the dots are tiny and the labels illegible, so make the
   // dots bigger — a VISUAL/hit-area multiplier applied to the rendered radii only (positions are
   // already collision-relaxed in map units, so we don't touch the layout, just paint fatter dots).
-  const [dotMul] = useState(() => (typeof window !== "undefined" && window.matchMedia
-    && window.matchMedia("(max-width: 620px)").matches) ? 1.7 : 1);
+  // 1.7 -> 2.4 (map audit 2026-12-16, 12): at 344px the map is 320px wide, a third of the
+  // desktop's pixels per map unit, and 1.7 still drew work dots 1.1px across and the biggest city
+  // 3.2px. `narrow` also gives the phone its own, taller frame (see AR / HOME below).
+  const [narrow] = useState(() => !!(typeof window !== "undefined" && window.matchMedia
+    && window.matchMedia("(max-width: 620px)").matches));
+  const dotMul = narrow ? 2.4 : 1;
   const P = (lat, lng) => [(lng + 180) / 360 * 1000, (90 - lat) / 180 * 500];
   const coordOf = (id) => { const d = AD.museums[id] || {}; return d.lat == null ? null : P(d.lat, d.lng); };
   const landPath = useMemo(() => (world && world.land ? world.land.join(" ") : ""), []);
@@ -5111,8 +5115,12 @@ function MapView({ go }) {
   // bound NON-passively via the DOM (React's onWheel is passive → the page used to scroll instead)
   // and every view change is coalesced to ONE state commit per animation frame (a wheel burst can't
   // trigger a re-render storm on the big land path — the earlier crash/VRAM spike).
-  const AR = 380 / 880;
-  const HOME = { x: 60, y: 40, w: 880, h: 380 };
+  // A PHONE'S FRAME (map audit 12). The desktop frame crops the poles (y 40-420 of a world that
+  // runs 0-500), which at 320px wide made a strip 138px tall. A phone shows the whole height of the
+  // world instead - the same 880 units across in a 0.6 frame, 320x192px - so a region the map is
+  // flown to has room above and below it.
+  const AR = narrow ? 0.6 : 380 / 880;
+  const HOME = narrow ? { x: 60, y: -14, w: 880, h: 528 } : { x: 60, y: 40, w: 880, h: 380 };
   const svgRef = React.useRef(null);
   const drag = React.useRef(null);
   const raf = React.useRef(0);
@@ -5159,7 +5167,39 @@ function MapView({ go }) {
   const flush = () => { if (!raf.current) raf.current = requestAnimationFrame(() => { raf.current = 0; setVb(vbRef.current); }); };
   const preview = (next) => { vbRef.current = next; applyPreview(); };
   const commit = (next) => { vbRef.current = next; applyPreview(); flush(); };
+  // THE VIEW STAYS ON THE WORLD (map audit 10). Nothing used to limit a pan - four long drags
+  // left an empty frame - and zooming out stopped at full width wherever the last pointer had
+  // been, off to one side ("-145 -144 880 380"), with the reset button already gone. Every
+  // gesture's next view now passes through here: the world (0-1000 x 0-500) must cover at least
+  // half the frame; full width IS home; and on the way out (`out`) the view leans toward home
+  // from 560 units wide, so the last notches glide there instead of jumping.
+  const fitVb = (v, out) => {
+    const w = Math.min(880, Math.max(35, v.w)), h = w * AR;
+    if (w >= 880) return HOME;
+    let x = v.x, y = v.y;
+    if (out) { const u = Math.max(0, (w - 560) / 320), e = u * u; x += (HOME.x - x) * e; y += (HOME.y - y) * e; }
+    x = Math.max(-w / 2, Math.min(1000 - w / 2, x)); y = Math.max(-h / 2, Math.min(500 - h / 2, y));
+    return { x, y, w, h };
+  };
   React.useLayoutEffect(() => { renderedRef.current = vb; applyPreview(); }, [vb]);
+  // ONE NAME PER PATCH OF MAP (map audit 8). The lens brings up the name of every city inside it,
+  // and over Europe that was 36 names printed on top of each other (407 overlapping pairs). After
+  // each render the names are walked nearest-the-pointer first (biggest city first when nothing is
+  // hovered) and any name that would land on one already kept is hidden. Measured, not modelled:
+  // the boxes are the rendered ones, so it holds at every zoom and under the lens.
+  React.useLayoutEffect(() => {
+    const svg = svgRef.current; if (!svg) return;
+    const ls = [...svg.querySelectorAll("text.cv-city-lbl")];
+    for (const t of ls) t.style.visibility = "";
+    if (ls.length < 2) return;
+    const items = ls.map(t => ({ t, p: +t.getAttribute("data-pri"), b: t.getBoundingClientRect() })).sort((a, b) => a.p - b.p);
+    const kept = [];
+    for (const it of items) {
+      const b = it.b;
+      if (kept.some(q => b.left < q.right + 3 && q.left < b.right + 3 && b.top < q.bottom + 1 && q.top < b.bottom + 1)) it.t.style.visibility = "hidden";
+      else kept.push(b);
+    }
+  });
   // ——— cursor magnifier (fix 4, reworked 2026-07-17). SCALE-ONLY: the pointer is tracked in MAP
   // units (lens) and every bubble within LENS_R grows with a smooth cosine falloff (up to LENS_MAG
   // at the cursor), labels fade in and the nearest raises z-order — but POSITIONS STAY STATIC. The
@@ -5706,16 +5746,33 @@ function MapView({ go }) {
     growRaf.current = requestAnimationFrame(tick);
   };
   const framePending = React.useRef(false);
-  const focusCity = (c) => {
-    preFocusVb.current = vbRef.current;
-    setFocus(c.city); setGrow(0); animateGrow(1, 0);
+  // AN OPENED CITY HAS AN ADDRESS (map audit 3). Focus used to be component state only: the hash
+  // stayed "#/map", so a reload or a shared link could not land on a city, and Back from a museum
+  // page returned to the whole world. The city now rides the route - "#/map/Paris",
+  // "#/map/far:Dijon|FR" - and the route is the one thing that opens or closes it: every way in
+  // (a click, the trip strip) and every way out (the arrow, Escape, a click on open map, Back)
+  // just changes the hash, and the effect below follows it.
+  const urlFocus = (() => { if (!urlCity) return null; try { return decodeURIComponent(urlCity); } catch (e) { return urlCity; } })();
+  const setHashCity = (f) => { cvDidNavigate = true; location.hash = f ? "/map/" + encodeURIComponent(f) : "/map"; };
+  const focusOk = (f) => !!f && (f.indexOf("far:") === 0 ? !!wishFarByKey[f.slice(4)] : !!(cities.byCity[f] && cities.byCity[f].n));
+  const clearTok = React.useRef(0);
+  const doFocus = (f) => {
+    clearTok.current++;                                   // a close still easing out is called off
+    if (!focus) preFocusVb.current = vbRef.current;
+    setHover(null); setFocus(f); setGrow(0); animateGrow(1, 0);
     framePending.current = true;
   };
-  const focusFar = (f) => {
-    preFocusVb.current = vbRef.current;
-    setFocus("far:" + f.key); setGrow(0); animateGrow(1, 0);
-    framePending.current = true;
+  const doClear = () => {
+    const tok = ++clearTok.current;
+    setHover(null); commit(preFocusVb.current || HOME); animateGrow(0);
+    setTimeout(() => { if (clearTok.current === tok) setFocus(null); }, 440);
   };
+  const focusCity = (c) => setHashCity(c.city);
+  const focusFar = (f) => setHashCity("far:" + f.key);
+  React.useEffect(() => {
+    const want = focusOk(urlFocus) ? urlFocus : null;
+    if (want) doFocus(want); else if (focus) doClear();
+  }, [urlFocus]);
   // FIX 2 (2026-07-17): frame the focused viewBox from the fan's MEASURED reach (branch.reach), not a
   // formula, so the whole fan fits with a small pad and no dot spills off the country. Runs the frame
   // once per fresh focus (framePending guards against re-frames on unrelated re-renders / hover).
@@ -5726,9 +5783,70 @@ function MapView({ go }) {
     const w = half * 2, h = w * AR;
     commit({ x: branch.c.x - half, y: branch.c.y - h / 2, w, h });
   }, [branch]);
-  const clearFocus = () => {
-    setHover(null); commit(preFocusVb.current || HOME); animateGrow(0);
-    setTimeout(() => setFocus(null), 440);
+  const clearFocus = () => setHashCity(null);
+  React.useEffect(() => {
+    if (!focus) return;
+    // not while a work is open over the map: the reader owns Escape then
+    const onKey = (e) => { if (e.key === "Escape" && (location.hash || "").indexOf("#/map") === 0) clearFocus(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focus]);
+  // WHAT A CLICK OR A TAP MEANS (map audit 1). Every mark used to carry its own handler, and the
+  // work dots sit ON the city bubbles: a real click on the middle of the ten biggest cities opened
+  // the city for two of them and an artwork's page for the other eight (one in ten on a phone).
+  // One function decides now, from the circles as they are drawn at that moment:
+  //   zoomed out (k > 0.4, the dots still at reduced size) - the CITY owns its cluster. A click
+  //     inside a bubble is that city (the one whose centre it is nearest, relative to its size,
+  //     where two overlap); a click on a work dot is the dot's city; a near miss goes to the
+  //     nearest city within reach. A dot whose city cannot be opened still opens its work.
+  //   zoomed in - what is under the pointer: a dot is its work, a bubble its city.
+  //   an opened city - a museum (its disc first, its name too) or a work; anything else closes it.
+  // Reach is 6px for a mouse and 22px for a finger. Returns false when nothing was meant.
+  const farKeyAt = new Map(wishFar.map(f => [f.x + "|" + f.y, f.key]));
+  const ownerOf = (mk) => mk.far
+    ? (farKeyAt.has(mk.bx + "|" + mk.by) ? "far:" + farKeyAt.get(mk.bx + "|" + mk.by) : undefined)
+    : (cities.byCity[mk.city] && cities.byCity[mk.city].n ? "city:" + mk.city : undefined);
+  const actAt = (cx, cy, kind) => {
+    const svg = svgRef.current; if (!svg) return false;
+    const reach = kind === "touch" ? 22 : 6;
+    const hits = [];
+    for (const el of svg.querySelectorAll("[data-act]")) {
+      const c = el.querySelector("circle"); if (!c) continue;
+      const b = c.getBoundingClientRect(); if (!b.width) continue;
+      const r = b.width / 2, d = Math.hypot(cx - (b.left + r), cy - (b.top + r));
+      const act = el.getAttribute("data-act");
+      hits.push({ act, own: el.getAttribute("data-own"), r, d, edge: d - r });
+      const t = el.querySelector("text.cv-map-mlabel");
+      if (t) { const tb = t.getBoundingClientRect(); if (cx >= tb.left && cx <= tb.right && cy >= tb.top && cy <= tb.bottom) hits.push({ act, own: null, r: 999, d: 0, edge: -0.01 }); }
+    }
+    const typeOf = (h) => h.act.slice(0, h.act.indexOf(":"));
+    const smallest = (l) => l.slice().sort((a, b) => a.r - b.r)[0] || null;
+    const nearest = (l) => l.filter(h => h.edge <= reach).sort((a, b) => a.edge - b.edge)[0] || null;
+    const inside = hits.filter(h => h.edge <= 0);
+    let h = null;
+    if (focus) {
+      // paint order: a museum's disc is drawn over the works that fan from it, so the disc wins;
+      // then a work dot; then a museum's name (r 999 marks a name hit); then the nearest of them
+      const isMus = (q) => typeOf(q) !== "work";
+      h = inside.filter(q => isMus(q) && q.r < 900).sort((a, b) => a.d / a.r - b.d / b.r)[0]
+        || smallest(inside.filter(q => !isMus(q))) || inside[0] || nearest(hits);
+      if (!h) { clearFocus(); return true; }
+    } else if (k > 0.4) {
+      const isCity = (q) => typeOf(q) !== "work";
+      h = inside.filter(isCity).sort((a, b) => a.d / a.r - b.d / b.r)[0] || smallest(inside) || nearest(hits.filter(isCity)) || nearest(hits);
+      if (h && typeOf(h) === "work" && h.own) h = { act: h.own };
+    } else h = smallest(inside) || nearest(hits);
+    if (!h) return false;
+    const i = h.act.indexOf(":"), ty = h.act.slice(0, i), id = h.act.slice(i + 1);
+    if (ty === "city") setHashCity(id);
+    else if (ty === "far") setHashCity("far:" + id);
+    else if (ty === "work") go("work", id);
+    else if (ty === "museum") go("museum", id);
+    return true;
+  };
+  const openFromStrip = (nm) => {
+    setHashCity(nm);
+    const w = document.querySelector(".cv-map-wrap"); if (w && w.scrollIntoView) w.scrollIntoView({ block: "center", behavior: "smooth" });
   };
   React.useEffect(() => {
     const el = svgRef.current; if (!el) return;
@@ -5743,6 +5861,10 @@ function MapView({ go }) {
     // the 160ms idle flush and the ~1.4-ratio mid-burst re-baseline both stay.
     let wheelIdle = 0;
     const onWheel = (e) => {
+      // THE PAGE GETS ITS WHEEL BACK (map audit 9). Fully zoomed out there is nothing to zoom out
+      // of, and the map - half the first screen - used to swallow the wheel anyway: neither it
+      // nor the page moved. Wheel-down at full width is now the page's.
+      if (e.deltaY > 0 && vbRef.current.w >= 880) return;
       e.preventDefault();
       setLensThrottled(null);
       // The svg element carries no transform (previews live on the inner <g> in user units),
@@ -5754,7 +5876,7 @@ function MapView({ go }) {
       const f = e.deltaY < 0 ? 1 / 1.18 : 1.18;
       const v = vbRef.current;
       const w = Math.min(880, Math.max(35, v.w * f)), h = w * AR;
-      preview({ x: v.x + mx * (v.w - w), y: v.y + my * (v.h - h), w, h });
+      preview(fitVb({ x: v.x + mx * (v.w - w), y: v.y + my * (v.h - h), w, h }, f > 1));
       // RE-BASELINE MID-BURST (Fuad 2026-08-27 "zooming in jumps out of the container"):
       // a fast zoom-in compounds the preview scale (880→70 is ~12x) and the group renders
       // giant until the idle flush — visually the map explodes past its frame. Flushing a
@@ -5778,18 +5900,20 @@ function MapView({ go }) {
   // yanked out from under a stationary cursor: every dot in lens range snapped back to resting
   // size, so the one being aimed at shrank away and its hover never fired. The clear now waits
   // for the drag threshold in onMove, which is the first moment a pan is real.
-  const onDown = (e) => { if (e.button !== 0) return; drag.current = { mx: e.clientX, my: e.clientY, v: vbRef.current, moved: false }; };
+  const dragged = React.useRef(false);      // the mouse-up that ends a pan is followed by a click: not a pick
+  const lastTouch = React.useRef(0);        // a tap is followed by a synthesized click: already handled
+  const onDown = (e) => { if (e.button !== 0) return; dragged.current = false; drag.current = { mx: e.clientX, my: e.clientY, v: vbRef.current, moved: false }; };
   const onMove = (e) => {
     if (drag.current && svgRef.current) {
       const r = svgRef.current.getBoundingClientRect(), d = drag.current;
       const dx = e.clientX - d.mx, dy = e.clientY - d.my;
       if (Math.abs(dx) + Math.abs(dy) > 3 && !d.moved) { d.moved = true; setLensThrottled(null); }
-      preview({ ...d.v, x: d.v.x - dx / r.width * d.v.w, y: d.v.y - dy / r.height * d.v.h });
+      if (d.moved) preview(fitVb({ ...d.v, x: d.v.x - dx / r.width * d.v.w, y: d.v.y - dy / r.height * d.v.h }));
       return;
     }
     const p = clientToMap(e.clientX, e.clientY); if (p) setLensThrottled(p);   // fisheye follows the cursor
   };
-  const stop = () => { if (drag.current) { drag.current = null; flush(); } };
+  const stop = () => { if (drag.current) { if (drag.current.moved) dragged.current = true; drag.current = null; flush(); } };
   const onLeave = () => { stop(); setLensThrottled(null); };
   // touch fallback: no hover, so a single tap sets the lens under the finger AND toggles a gentle
   // semantic zoom step toward that point (tap zoomed-out -> zoom in; tap zoomed-in -> zoom back out);
@@ -5804,7 +5928,10 @@ function MapView({ go }) {
       pinch.current = { d: fingerDist(a, b) || 1, v: vbRef.current };
       touch.current = null; drag.current = null; return;
     }
-    const t = e.touches[0]; if (t) touch.current = { x: t.clientX, y: t.clientY, moved: false, t: Date.now() };
+    // home = the map is at its resting view when the finger lands. There is nothing to pan there,
+    // so one finger belongs to the PAGE (map audit 9: a swipe up that began on the map panned the
+    // world out of the frame and scrolled nothing). The svg's touch-action follows the same test.
+    const t = e.touches[0]; if (t) touch.current = { x: t.clientX, y: t.clientY, moved: false, t: Date.now(), home: sameVb(vbRef.current, HOME) };
   };
   const onTouchMove = (e) => {
     if (pinch.current && e.touches.length >= 2 && svgRef.current) {
@@ -5814,33 +5941,54 @@ function MapView({ go }) {
       const r = svgRef.current.getBoundingClientRect();
       const fx = ((a.clientX + b.clientX) / 2 - r.left) / r.width, fy = ((a.clientY + b.clientY) / 2 - r.top) / r.height;
       const w = Math.min(880, Math.max(35, p.v.w * f)), h = w * AR;
-      preview({ x: p.v.x + fx * p.v.w - fx * w, y: p.v.y + fy * p.v.h - fy * h, w, h });
+      preview(fitVb({ x: p.v.x + fx * p.v.w - fx * w, y: p.v.y + fy * p.v.h - fy * h, w, h }, w > vbRef.current.w));
       return;
     }
     const t = e.touches[0], d = touch.current; if (!t || !d || !svgRef.current) return;
     if (Math.abs(t.clientX - d.x) + Math.abs(t.clientY - d.y) > 6) {
+      d.moved = true;
+      if (d.home) return;                       // resting view: the swipe is the page's
       if (!drag.current) drag.current = { mx: d.x, my: d.y, v: vbRef.current, moved: true };
       const r = svgRef.current.getBoundingClientRect(), dr = drag.current;
-      preview({ ...dr.v, x: dr.v.x - (t.clientX - dr.mx) / r.width * dr.v.w, y: dr.v.y - (t.clientY - dr.my) / r.height * dr.v.h });
-      d.moved = true;
+      preview(fitVb({ ...dr.v, x: dr.v.x - (t.clientX - dr.mx) / r.width * dr.v.w, y: dr.v.y - (t.clientY - dr.my) / r.height * dr.v.h }));
     }
   };
+  const onTouchCancel = () => { touch.current = null; pinch.current = null; if (drag.current) { drag.current = null; flush(); } };
   const onTouchEnd = (e) => {
     // end / restart pinch cleanly as fingers lift
     if (pinch.current) { if (e.touches.length >= 2) { const [a, b] = [e.touches[0], e.touches[1]]; pinch.current = { d: fingerDist(a, b) || 1, v: vbRef.current }; } else { pinch.current = null; flush(); } touch.current = null; drag.current = null; return; }
+    lastTouch.current = Date.now();
     const d = touch.current; if (drag.current) { drag.current = null; flush(); } touch.current = null; if (!d || d.moved) return;
+    // a tap that finds a city, a museum or a work is that pick (see actAt); only a tap on open
+    // map still does what every tap used to do - magnify there and step the zoom
+    if (actAt(d.x, d.y, "touch")) return;
     const p = clientToMap(d.x, d.y); if (!p) return;
     setLens(p);                                   // magnify under the tap (hover-free)
     const v = vbRef.current, out = v.w < 300, f = out ? 1.6 : 1 / 1.6;   // toggle a zoom step
     const w = Math.min(880, Math.max(35, v.w * f)), h = w * AR;
     const el = svgRef.current, r = el.getBoundingClientRect();
     const fx = (d.x - r.left) / r.width, fy = (d.y - r.top) / r.height;
-    commit({ x: v.x + fx * v.w - fx * w, y: v.y + fy * v.h - fy * h, w, h });
+    commit(fitVb({ x: v.x + fx * v.w - fx * w, y: v.y + fy * v.h - fy * h, w, h }, f > 1));
+  };
+  const onMapClick = (e) => {
+    if (dragged.current) { dragged.current = false; return; }
+    if (Date.now() - lastTouch.current < 700) return;
+    actAt(e.clientX, e.clientY, "mouse");
   };
 
   // on-screen zoom around the map centre — the touch-friendly path (pinch works too, but buttons
   // are the reliable way on a phone; ⌂ recovers a lost view). Fuad 2026-07-18.
-  const zoomCenter = (f) => { const v = vbRef.current; const w = Math.min(880, Math.max(35, v.w * f)), h = w * AR; commit({ x: v.x + 0.5 * v.w - 0.5 * w, y: v.y + 0.5 * v.h - 0.5 * h, w, h }); };
+  const zoomCenter = (f) => { const v = vbRef.current; const w = Math.min(880, Math.max(35, v.w * f)), h = w * AR; commit(fitVb({ x: v.x + 0.5 * v.w - 0.5 * w, y: v.y + 0.5 * v.h - 0.5 * h, w, h }, f > 1)); };
+  // REGIONS (map audit 12) - on a phone the whole world is an overview and nothing more: one tap
+  // flies to where the dots are. Boxes in map units (x = (lon + 180) / 360 * 1000, y = (90 - lat)
+  // / 180 * 500); only the ones that hold a city are offered.
+  const REGIONS = [["Europe", 469, 78, 611, 153], ["North America", 153, 106, 319, 183], ["Japan", 856, 122, 906, 167], ["Australia", 811, 278, 931, 372]];
+  const regions = REGIONS.filter(([, x0, y0, x1, y1]) => cities.list.some(c => c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1));
+  const flyTo = ([, x0, y0, x1, y1]) => {
+    let w = (x1 - x0) * 1.14, h = (y1 - y0) * 1.14;
+    if (h / w < AR) h = w * AR; else w = h / AR;
+    commit(fitVb({ x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h }));
+  };
 
   return (
     <div className="cv-map">
@@ -5850,15 +5998,19 @@ function MapView({ go }) {
       <div className="cv-map-wrap" onMouseLeave={onLeave}>
         <div className="cv-map-zoom">
           <div className="cv-map-zoom-row">
-            {(focus || vb.w < 880) && <button type="button" className="cv-map-reset" onClick={clearFocus} title={focus ? "Back to all cities" : "Reset view"}>{focus ? "←" : "↺"}</button>}
+            {focus && <button type="button" className="cv-map-reset" onClick={clearFocus} aria-label="Back to all cities" title="Back to all cities (Esc)">←</button>}
             <button type="button" onClick={() => zoomCenter(1 / 1.4)} aria-label="Zoom in" title="Zoom in">+</button>
           </div>
           <button type="button" onClick={() => zoomCenter(1.4)} aria-label="Zoom out" title="Zoom out">−</button>
-          <button type="button" onClick={() => commit(HOME)} aria-label="Reset view" title="Reset view">⌂</button>
+          {/* shown whenever the view is not the whole world - it used to be joined by a second
+              "Reset view" (the round arrow) that vanished at full width even when the map was off
+              to one side */}
+          {!focus && !sameVb(vb, HOME) && <button type="button" onClick={() => commit(HOME)} aria-label="Back to the whole world" title="Back to the whole world">⌂</button>}
         </div>
         <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
-          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={stop}
-          onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={stop} onClick={onMapClick}
+          onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchCancel}
+          style={{ touchAction: (!focus && sameVb(vb, HOME)) ? "pan-y" : "none" }}>
           {/* every marker lives inside this group: gesture previews are a user-unit
               transform here (see the view-model contract), never a CSS transform on the svg */}
           <g ref={gestG}>
@@ -5894,7 +6046,7 @@ function MapView({ go }) {
             const cr = cityRad(c.n);
             const [fx, fy, fs] = fish(c.x, c.y, cr);
             return (
-              <g key={c.city} className="cv-pin" onClick={() => focusCity(c)} style={{ cursor: "pointer" }}>
+              <g key={c.city} className="cv-pin" data-act={c.n ? "city:" + c.city : undefined} style={{ cursor: "pointer" }}>
                 <circle className="cv-cscale" cx={fx} cy={fy} r={cr * fs * k * dotMul * bubZoom}
                   fill={c.n ? "oklch(0.55 0.13 46 / .82)" : "rgba(58,47,34,.45)"} stroke="#f4ecdf" strokeWidth={0.6 * k} />
                 {/* the halo is capped, so the city's real want-to-see total is stated here rather
@@ -5945,7 +6097,7 @@ function MapView({ go }) {
                     // Fuad 2026-08-26: labels ×2 font, and HALF the old standoff — the rim
                     // clearance stays whole (a label may not enter its bubble); everything
                     // beyond it (hair + wish-fan clearance + label gap) is halved.
-                    <text className="cv-cscale" x={fx} y={fy - (cr * fs * dotMul * bubZoom) * k
+                    <text className="cv-cscale cv-city-lbl" data-pri={lens ? Math.hypot(c.x - lens.x, c.y - lens.y) : 1000 - cr} x={fx} y={fy - (cr * fs * dotMul * bubZoom) * k
                           - 0.5 * (2.4 * k
                             + 2.1 * k * dotMul * dotZoom * ((wishCityReach.get(c.city) || 1.1) + 1.8 - 1.3 * t)
                             + (7 - 5 * t) * k * dotMul * labelZoom)}
@@ -5970,7 +6122,7 @@ function MapView({ go }) {
             if (!inView(f.x, f.y)) return null;
             const [fx, fy, fs] = fish(f.x, f.y, f.r);
             return (
-              <g key={"far" + f.key} className="cv-pin" onClick={() => focusFar(f)} style={{ cursor: "pointer" }}>
+              <g key={"far" + f.key} className="cv-pin" data-act={"far:" + f.key} style={{ cursor: "pointer" }}>
                 <circle className="cv-cscale" cx={fx} cy={fy} r={f.r * fs * k * dotMul * bubZoom}
                   fill="oklch(0.52 0.09 150 / .55)" stroke="#f4ecdf" strokeWidth={0.5 * k} />
                 <title>{f.city} — {f.n} work{f.n !== 1 ? "s" : ""} to see · {f.venues.length} venue{f.venues.length !== 1 ? "s" : ""} · not yet walked · click to open</title>
@@ -5983,7 +6135,7 @@ function MapView({ go }) {
                   // 8.5 (was 7.8, was 6): Fuad 2026-08-27 ×2 — first the −30% pass pushed these
                   // under legibility, then both tiers got a further "slightly bigger" bump
                   // (lived cities 9.2→10). ~85% of the lived size keeps the hierarchy.
-                  return <text className="cv-cscale" x={fx} y={fy - (f.r * fs * dotMul * bubZoom + 1) * k} textAnchor="middle" style={{ fontSize: 8.5 * k * dotMul * labelZoom, opacity: op }}>{f.city}</text>;
+                  return <text className="cv-cscale cv-city-lbl" data-pri={lens ? Math.hypot(f.x - lens.x, f.y - lens.y) : 1000 - f.r} x={fx} y={fy - (f.r * fs * dotMul * bubZoom + 1) * k} textAnchor="middle" style={{ fontSize: 8.5 * k * dotMul * labelZoom, opacity: op }}>{f.city}</text>;
                 })()}
               </g>
             );
@@ -5993,7 +6145,7 @@ function MapView({ go }) {
             const [px, py] = fanAt(mk);
             const [fx, fy, fs] = fish(px, py);
             return (
-              <g key={mk.w.id + "-" + i} className="cv-wishpin" onClick={() => go("work", mk.w.id)}
+              <g key={mk.w.id + "-" + i} className="cv-wishpin" data-act={"work:" + mk.w.id} data-own={ownerOf(mk)}
                 onMouseEnter={e => setHover({ w: mk.w, mx: e.clientX, my: e.clientY, venue: mk.venue, city: mk.city })}
                 onMouseMove={e => setHover(h => h && h.w === mk.w ? { ...h, mx: e.clientX, my: e.clientY } : h)}
                 onMouseLeave={() => setHover(null)}>
@@ -6040,7 +6192,7 @@ function MapView({ go }) {
                     const wx0 = lerp(mx, wtx, wg), wy0 = lerp(my, wty, wg);
                     const [fx, fy, fs] = fish(wx0, wy0);
                     return (
-                      <g key={nd.m.id + "-w" + j} className="cv-wishpin" style={{ opacity: wg }} onClick={() => go("work", wn.w.id)}
+                      <g key={nd.m.id + "-w" + j} className="cv-wishpin" style={{ opacity: wg }} data-act={"work:" + wn.w.id}
                         onMouseEnter={e => setHover({ w: wn.w, mx: e.clientX, my: e.clientY, venue: nd.m.name, city: branch.c.city, seen: !branch.far })}
                         onMouseMove={e => setHover(h => h && h.w === wn.w ? { ...h, mx: e.clientX, my: e.clientY } : h)}
                         onMouseLeave={() => setHover(null)}>
@@ -6076,7 +6228,7 @@ function MapView({ go }) {
                   const lx = fx, ly = fy + inward * (nd.mr * fs + 3.4 + stagger) * k;
                   return (
                     <g key={"m" + (nd.m.id || nd.m.name)} className="cv-mus" style={{ opacity: g, cursor: nd.m.id ? "pointer" : "default" }}
-                      onClick={() => nd.m.id && go("museum", nd.m.id)}>
+                      data-act={nd.m.id ? "museum:" + nd.m.id : "none:"}>
                       <circle className="cv-cscale" cx={fx} cy={fy} r={nd.mr * fs * k}
                         fill={branch.far ? "oklch(0.45 0.1 150 / .92)" : "oklch(0.5 0.14 46 / .95)"} stroke="#f4ecdf" strokeWidth={0.7 * k} />
                       <text className="cv-map-mlabel cv-cscale" x={lx} y={ly + (inward > 0 ? 1.9 : 0) * k}
@@ -6106,17 +6258,34 @@ function MapView({ go }) {
           </div>
         )}
       </div>
+      {narrow && !focus && regions.length > 0 && (
+        <div className="cv-map-regions">
+          <button type="button" data-on={sameVb(vb, HOME)} onClick={() => commit(HOME)}>World</button>
+          {regions.map(r => <button type="button" key={r[0]} onClick={() => flyTo(r)}>{r[0]}</button>)}
+        </div>
+      )}
       <div className="cv-map-legend">
         <span><i className="lg-seen" /> museums you've walked</span>
+        <span><i className="lg-empty" /> walked, no work logged</span>
         <span><i className="lg-far" /> holding your wants, not yet walked</span>
         <span><i className="lg-wish" /> loved, not yet met</span>
         <span><i className="lg-like" /> liked, not yet met</span>
+        <span><i className="lg-farwish" /><i className="lg-farlike" /> loved · liked, where you have not walked</span>
       </div>
       <div className="cv-trips">
-        {trips.map(([y, cities]) => (
+        {/* each walked city that can be opened is a button (map audit 14): the keyboard's way to a
+            city - 198 bubbles as tab stops would be a trap - and a second way in for a mouse */}
+        {trips.map(([y, names]) => (
           <div className="cv-trip-row" key={y}>
             <span className="cv-trip-year">{y}</span>
-            <span className="cv-trip-cities">{cities.join(" · ")}</span>
+            <span className="cv-trip-cities">{names.map((nm, i) => {
+              const c = cities.byCity[nm], opens = !!(c && c.n);
+              return (
+                <React.Fragment key={nm}>{i > 0 ? " · " : ""}{opens
+                  ? <button type="button" className="cv-trip-city" onClick={() => openFromStrip(nm)} title={"open " + nm + " on the map"}>{nm}</button>
+                  : nm}</React.Fragment>
+              );
+            })}</span>
           </div>
         ))}
       </div>
@@ -6970,7 +7139,7 @@ function App() {
           : bg.view === "museum" ? <MuseumView museumId={bg.id} go={go} key={bg.id} />
           : bgView === "museums" ? <Museums go={go} />
           : bgView === "portrait" ? <Portrait go={go} />
-          : (bgView === "map" || bgView === "pilgrimage") ? <MapView go={go} />
+          : (bgView === "map" || bgView === "pilgrimage") ? <MapView go={go} city={bgView === "map" ? bg.id : null} />
           : bg.view === "artist" ? <ArtistView artistId={bg.id} go={go} key={bg.id} />
           : bgView === "artists" ? <Artists go={go} />
           : <Wall go={go} styleIds={bg.view === "wall" ? bg.id : null} />}

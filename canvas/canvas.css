@@ -924,6 +924,12 @@ a { color: inherit; }
 .cv-map svg:active { cursor: grabbing; }
 /* mobile: reclaim the side padding so the map (and its now-fatter dots) get more room (Fuad 2026-07-25) */
 @media (max-width: 620px) { .cv-map { padding: 16px 12px 54px; } }
+/* on a phone the zoom buttons sat over Japan (a tap on Tokyo pressed "zoom out"): a 320px map has
+   no spare land in its top-right corner. They go to the bottom-left, over the South Pacific, in a row. */
+@media (max-width: 620px) {
+  .cv-map-zoom { top: auto; right: auto; bottom: 8px; left: 8px; flex-direction: row; align-items: center; }
+  .cv-map-zoom button { width: 34px; height: 34px; }
+}
 .cv-pin { cursor: pointer; }
 .cv-pin:hover circle { stroke: var(--accent); }
 .cv-wishpin { cursor: pointer; }
@@ -947,6 +953,17 @@ a { color: inherit; }
 .cv-map-legend .lg-far { background: oklch(0.52 0.09 150 / .55); }
 .cv-map-legend .lg-wish { background: oklch(0.55 0.19 18 / .9); }
 .cv-map-legend .lg-like { background: oklch(0.62 0.12 52 / .9); }
+/* the three marks the legend used to leave out (map audit 5): the grey bubble of a city walked
+   with no work logged, and the green pair - loved, liked - that work dots wear in a city not yet
+   walked. Same rule as above: each swatch is the exact fill of its mark. */
+.cv-map-legend .lg-empty { background: rgba(58,47,34,.45); }
+.cv-map-legend .lg-farwish { background: oklch(0.45 0.14 150 / .92); margin-right: 2px; }
+.cv-map-legend .lg-farlike { background: oklch(0.6 0.11 130 / .9); }
+/* region chips under a phone's map: one tap flies to where the dots are */
+.cv-map-regions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cv-map-regions button { font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  background: #f4ecdf; border: 1px solid var(--rule); border-radius: 999px; padding: 0 12px; min-height: 32px; cursor: pointer; }
+.cv-map-regions button[data-on="true"] { border-color: var(--ink); color: var(--ink); }
 .cv-map-tosee { margin-top: 28px; }
 .cv-pil-note { font: italic 400 12.5px/1.5 var(--serif); color: var(--ink-soft); margin: -2px 0 14px; }
 /* museum label chips (fix 3): a light pill behind readable text, sitting clear above the bubble
@@ -1028,6 +1045,12 @@ a { color: inherit; }
 .cv-trip-row { display: flex; gap: 14px; padding: 7px 2px; border-bottom: 1px solid var(--rule); align-items: baseline; }
 .cv-trip-year { font: 600 12px/1 var(--mono); color: var(--accent); min-width: 44px; }
 .cv-trip-cities { font: 400 13.5px/1.5 var(--serif); color: var(--ink-soft); }
+/* a city in the strip that opens on the map: the strip's own type, a dotted rule as the tell */
+.cv-trip-city { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+  text-decoration: underline dotted; text-decoration-color: var(--ink-faint); text-underline-offset: 3px; }
+.cv-trip-city:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.cv-trip-city:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+@media (max-width: 620px) { .cv-trip-cities { line-height: 2; } .cv-trip-city { padding: 5px 0; } }
 /* exhibitions visited (map page, between the trips and the pilgrimage) — same row grammar as the
    trips, the date in the mono accent column; each row opens the wall filtered to that show */
 .cv-shows { margin-top: 28px; }

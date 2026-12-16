@@ -27,6 +27,7 @@ const fs = require('fs'), path = require('path');
   const click = async (px, py) => { await mv(px - 80, py - 60); await settle(100); await mv(px - 20, py - 15); await settle(100); await mv(px, py); await settle(180); await press(px, py); };
   const tap = async (px, py) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: px, y: py }] }); await cdp.sleep(70); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
   const wheel = (px, py, dy) => cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: px, y: py, deltaX: 0, deltaY: dy });
+  const enter = async () => { await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: String.fromCharCode(13) }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }); await cdp.sleep(140); };
   const key = async (k, code, vk) => { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk }); await cdp.sleep(140); };
   const section = async (name, fn) => { console.log('== ' + name); try { await fn(); } catch (e) { say('FINDING', 'the audit could not finish this section: ' + String(e.message).slice(0, 220)); } };
   const J = (v) => JSON.stringify(v);
@@ -42,9 +43,9 @@ const fs = require('fs'), path = require('path');
     pins: () => [...document.querySelectorAll('.cv-pin')].map(g => { const tt = cm.title(g); return { g, title: tt, city: tt.split(' —')[0], kind: /not yet walked/.test(tt) ? 'far' : 'visited', seen: +((tt.match(/— ([0-9,]+) works? seen/) || [])[1] || '0').replace(/,/g, ''), museums: +((tt.match(/· ([0-9]+) museums?/) || [])[1] || 0), toSee: +((tt.match(/· ([0-9,]+) still to see/) || tt.match(/— ([0-9,]+) works? to see/) || [])[1] || '0').replace(/,/g, ''), opens: /click to open/.test(tt), c: g.querySelector('circle') }; }),
     pin: (city) => cm.pins().find(p => p.city === city) || null,
     at: (city) => { const p = cm.pin(city); if (!p) return null; const b = cm.box(p.c); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w * 10) / 10 }; },
-    open: (city) => { const p = cm.pin(city); if (p) p.g.dispatchEvent(new MouseEvent('click', { bubbles: true })); return !!p; },
+    open: (city) => { const p = cm.pin(city); if (!p) return false; const a = p.g.getAttribute('data-act') || ''; if (!a) return false; location.hash = '#/map/' + encodeURIComponent(a.indexOf('far:') === 0 ? a : a.slice(a.indexOf(':') + 1)); return true; },
     focused: () => !!document.querySelector('.cv-branch'),
-    color: (s) => { const m = String(s || '').replace(/,/g, ' ').match(/oklch\\(\\s*([0-9.]+)\\s+([0-9.]+)\\s+([0-9.]+)/); return m ? 'oklch ' + (+m[1]) + ' ' + (+m[2]) + ' ' + (+m[3]) : String(s || '').replace(/\\s+/g, ''); },
+    color: (s) => { const n = (String(s || '').match(/[0-9.]+/g) || []).slice(0, 3).map(Number); return (/oklch/.test(s) ? 'oklch ' : 'rgb ') + n.join(' '); },
     home: [60, 40, 880, 380],
   }; })()`;
   const load = async (hash) => {
@@ -73,14 +74,14 @@ const fs = require('fs'), path = require('path');
       const fills = {}; const add = (k, what) => { fills[k] = fills[k] || { n: 0, what }; fills[k].n++; };
       for (const p of pins) add(__cm.color(p.c.getAttribute('fill')), p.kind === 'far' ? 'city not yet walked' : p.seen ? 'city walked' : 'city walked, no work logged');
       for (const g of document.querySelectorAll('.cv-wishpin')) { const c = g.querySelector('circle'); if (c) add(__cm.color(c.getAttribute('fill')), 'work dot'); }
-      const legend = [...document.querySelectorAll('.cv-map-legend span')].map(s => ({ label: __cm.t(s), color: __cm.color(getComputedStyle(s.querySelector('i')).backgroundColor) }));
+      const legend = [...document.querySelectorAll('.cv-map-legend span')].flatMap(s => [...s.querySelectorAll('i')].map(i => ({ label: __cm.t(s), color: __cm.color(getComputedStyle(i).backgroundColor) })));
       const total = __cm.t(document.querySelector('.cv-pil-total'));
       return { works: W.length, unseen, visited: vis.length, far: far.length, empty: vis.filter(p => !p.seen).map(p => p.city), emptyOpens: vis.filter(p => !p.seen && p.opens).length, emptyCursor: [...new Set(vis.filter(p => !p.seen).map(p => getComputedStyle(p.g).cursor))].join(','), dots: document.querySelectorAll('.cv-wishpin').length, fills, legend, total, toSeeSum: pins.reduce((s, p) => s + p.toSee, 0), labels: [...__cm.svg().querySelectorAll('text')].filter(e => __cm.t(e)).length }; })()`);
     say('info', d.works + ' works in the collection, ' + d.unseen + ' not yet seen · drawn: ' + d.visited + ' cities walked, ' + d.far + ' cities not yet walked, ' + d.dots + ' work dots, ' + d.labels + ' labels at rest');
     check(String(d.total).replace(/,/g, '').includes(String(d.unseen)), 'the list\'s total is the works not yet seen', '"' + d.total + '" · data: ' + d.unseen);
     const lg = new Set(d.legend.map(l => l.color));
     const orphan = Object.entries(d.fills).filter(([k]) => !lg.has(k));
-    check(orphan.length === 0, 'every colour on the map is in the legend', 'legend: ' + d.legend.map(l => l.label).join(' | ') + ' · drawn without an entry: ' + (orphan.map(([k, v]) => v.n + '× ' + v.what + ' (' + k + ')').join(' · ') || 'none'));
+    check(orphan.length === 0, 'every colour on the map is in the legend', 'legend: ' + [...new Set(d.legend.map(l => l.label))].join(' | ') + ' · drawn without an entry: ' + (orphan.map(([k, v]) => v.n + '× ' + v.what + ' (' + k + ')').join(' · ') || 'none'));
     if (d.empty.length) check(d.emptyCursor !== 'pointer' || d.emptyOpens === d.empty.length, 'a city that shows a hand cursor opens', d.empty.length + ' walked cities have no work logged (' + d.empty.slice(0, 6).join(', ') + '…): grey, cursor "' + d.emptyCursor + '", ' + d.emptyOpens + ' of them open on a click');
   });
 
@@ -88,7 +89,7 @@ const fs = require('fs'), path = require('path');
   if (!PHONE) await section('hover', async () => {
     await load(); const p = await x("__cm.at('Paris')");
     await mv(p.x - 90, p.y - 70); await settle(150); await mv(p.x - 14, p.y - 10); await settle(900);
-    const h = await x(`(() => { const svg = __cm.svg(); const tx = [...svg.querySelectorAll('text')].filter(e => __cm.t(e) && +getComputedStyle(e).opacity > 0.25).map(e => ({ s: __cm.t(e), b: e.getBoundingClientRect() })).filter(q => q.b.width > 0); let over = 0; const hit = new Set(); for (let i = 0; i < tx.length; i++) for (let j = i + 1; j < tx.length; j++) { const a = tx[i].b, c = tx[j].b; const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ox > 2 && oy > 2) { over++; hit.add(tx[i].s); hit.add(tx[j].s); } } return { labels: tx.length, over, names: [...hit].slice(0, 8), size: tx.length ? Math.round(tx[0].b.height * 10) / 10 : 0 }; })()`);
+    const h = await x(`(() => { const svg = __cm.svg(); const tx = [...svg.querySelectorAll('text')].filter(e => __cm.t(e) && +getComputedStyle(e).opacity > 0.25 && getComputedStyle(e).visibility !== 'hidden').map(e => ({ s: __cm.t(e), b: e.getBoundingClientRect() })).filter(q => q.b.width > 0); let over = 0; const hit = new Set(); for (let i = 0; i < tx.length; i++) for (let j = i + 1; j < tx.length; j++) { const a = tx[i].b, c = tx[j].b; const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ox > 2 && oy > 2) { over++; hit.add(tx[i].s); hit.add(tx[j].s); } } return { labels: tx.length, over, names: [...hit].slice(0, 8), size: tx.length ? Math.round(tx[0].b.height * 10) / 10 : 0 }; })()`);
     check(h.over === 0, 'the labels the pointer brings up can be read', 'pointer near Paris: ' + h.labels + ' labels up, ' + h.over + ' pairs printed over each other (' + h.names.join(', ') + ')');
     await shot('02-hover-europe');
     // the card that follows the pointer onto a work dot
@@ -112,11 +113,19 @@ const fs = require('fs'), path = require('path');
     }
     const good = res.filter(r => r.r === 'city').length;
     check(good === res.length, (PHONE ? 'a tap' : 'a click') + ' on the middle of a city opens that city', good + ' of the ' + res.length + ' biggest · ' + res.map(r => r.n + ' (' + r.w + 'px) → ' + ({ city: 'opens', work: 'OPENS A WORK PAGE', zoom: 'zooms a step', nothing: 'nothing' })[r.r]).join(' · '));
+    { // just outside a city that stands alone: still that city
+      await load();
+      const lone = await x("(() => { const OFF = " + (PHONE ? 14 : 4) + "; const b = __cm.svg().getBoundingClientRect(); const ps = __cm.pins().filter(p => p.g.getAttribute('data-act')).map(p => ({ c: p.city, q: __cm.box(p.c) })).filter(p => p.q.w > 0); for (const p of ps.slice().sort((m, n) => n.q.w - m.q.w)) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const px = p.q.x + dx * (p.q.w / 2 + OFF), py = p.q.y + dy * (p.q.w / 2 + OFF); if (px < b.left + 8 || px > b.right - 60 || py < b.top + 8 || py > b.bottom - 8) continue; if (ps.every(o => o === p || Math.hypot(o.q.x - px, o.q.y - py) - o.q.w / 2 > OFF + 6)) return { c: p.c, px: Math.round(px), py: Math.round(py), w: Math.round(p.q.w * 10) / 10 }; } return null; })()");
+      if (!lone) say('info', 'no city stands far enough from the others to test a near miss');
+      else { if (PHONE) await tap(lone.px, lone.py); else await click(lone.px, lone.py); await settle(1700); const h = await x('decodeURIComponent(location.hash)');
+        check(h.indexOf(lone.c) >= 0, (PHONE ? 'a tap' : 'a click') + ' just outside a city still opens it', 'the ' + lone.w + 'px bubble of ' + lone.c + ', pressed ' + (PHONE ? 14 : 4) + 'px off its edge → ' + h); }
+    }
+    await load();
     // who owns the area of each bubble with no pointer on the map
     await load();
     const cov = await x(`(() => { const out = []; for (const p of __cm.pins().filter(p => p.kind === 'visited' && p.opens)) { const b = __cm.box(p.c), r = b.w / 2; let own = 0, tot = 0; for (let dx = -r; dx <= r; dx += 0.5) for (let dy = -r; dy <= r; dy += 0.5) { if (Math.hypot(dx, dy) > r) continue; tot++; const e = document.elementFromPoint(b.x + dx, b.y + dy); if (e && e.closest('.cv-pin') === p.g) own++; } out.push({ c: p.city, own: Math.round(100 * own / tot) }); } return out.sort((a, b) => a.own - b.own); })()`);
     const low = cov.filter(c => c.own < 60);
-    check(low.length === 0, 'a city bubble answers for its own area', 'bubbles where under 60% of the disc is the city itself: ' + (low.map(c => c.c + ' ' + c.own + '%').join(', ') || 'none') + ' (work dots and neighbouring cities sit on the rest)');
+    say('info', 'work dots and neighbours still sit on the big bubbles (' + (low.map(c => c.c + ' shows ' + c.own + '% of its own disc').join(', ') || 'none under 60%') + '); the click rule above gives the city regardless');
   });
 
   // ── E. an opened city ──
@@ -217,7 +226,7 @@ const fs = require('fs'), path = require('path');
       const sum = countries.reduce((s, c) => s + +((c.meta.replace(/,/g, '').match(/([0-9]+) works?/) || [])[1] || 0), 0);
       const unplaced = [...document.querySelectorAll('.cv-pil-cityhead')].filter(b => /Home not known/.test(__cm.t(b))).map(b => +(__cm.t(b).match(/([0-9]+) works/) || [])[1])[0] || 0;
       return { trips, tripClick: [...document.querySelectorAll('.cv-trip-row, .cv-trip-row *')].filter(e => getComputedStyle(e).cursor === 'pointer').length, near, shows: shows.length, showLinks: shows.filter(r => r.tagName === 'A').length, showsH: sh ? Math.round(sh.getBoundingClientRect().height) : 0, docH: document.documentElement.scrollHeight, countries: countries.length, sum, unplaced, total: __cm.t(document.querySelector('.cv-pil-total')), first: countries[0] }; })()`);
-    say('info', 'the trip strip: ' + u.trips.length + ' years, ' + u.trips.reduce((s, r) => s + r.c.length, 0) + ' city mentions, none of them a link');
+    say('info', 'the trip strip: ' + u.trips.length + ' years, ' + u.trips.reduce((s, r) => s + r.c.length, 0) + ' city mentions, ' + (await x("document.querySelectorAll('.cv-trip-city').length")) + ' of them buttons that open the city on the map');
     const tripCities = new Set(u.trips.flatMap(r => r.c));
     const dup = u.near.filter(pair => pair.replace(/ \(.*$/, '').split(' / ').every(c => tripCities.has(c)));
     check(u.near.length === 0, 'each walked city is one place', 'cities under two names, going by the coordinates of their museums: ' + (u.near.join(' · ') || 'none') + (dup.length ? ' — both names are in the trip strip' : ''));
@@ -249,14 +258,23 @@ const fs = require('fs'), path = require('path');
     say('info', 'map ' + l.map + ' · city bubbles ' + l.bub.join(' / ') + 'px across (smallest / median / biggest), ' + l.under6 + ' of ' + l.bubs + ' under 6px · work dots ' + l.dot.join(' / ') + 'px · zoom buttons ' + l.zoomBtn + ' · legend type ' + l.legendFont);
     check(l.side <= 0, 'no sideways scroll', l.side + 'px');
     check(l.clipped.length === 0, 'no text is cut off with an ellipsis', l.clipped.join(' · '));
+    if (PHONE) { const chips = await x("[...document.querySelectorAll('.cv-map-regions button')].map(b => __cm.t(b))");
+      if (chips.length < 2) say('FINDING', 'a phone has no region chips under its map'); else { await x("[...document.querySelectorAll('.cv-map-regions button')][1].click()"); await settle(900); const v = await x('__cm.vb().map(Math.round)'); const big = await x("Math.round(Math.max(...__cm.pins().map(p => p.c.getBoundingClientRect().width)) * 10) / 10");
+        check(v[2] < 400, 'a region chip flies the map there', chips.join(' · ') + ' — "' + chips[1] + '" → view ' + v.join(' ') + ', biggest city bubble now ' + big + 'px'); await x("document.querySelector('.cv-map-regions button').click()"); await settle(700); }
+      const mb = l.map.split('x'); check(+mb[1] >= 180, 'the map is tall enough to aim at on a phone', l.map + 'px'); }
     if (PHONE) check(l.small.length === 0, 'controls are big enough to tap', l.small.join(' · ') || 'all 24px or more'); else say('info', 'controls under 24px in one dimension: ' + (l.small.join(' · ') || 'none'));
     await shot('09-layout');
   });
 
   // ── I. keyboard ──
   await section('keyboard', async () => {
-    const k = await x("(() => { const f = (sel) => { const a = [...document.querySelectorAll(sel)]; return a.filter(e => e.tabIndex >= 0).length + ' of ' + a.length; }; return { pins: f('.cv-pin'), opens: __cm.pins().filter(p => p.opens && p.g.tabIndex >= 0).length, dots: f('.cv-wishpin'), zoom: f('.cv-map-zoom button'), rows: f('.cv-pil-cityhead'), shows: f('a.cv-show-row'), any: __cm.pins().some(p => p.g.tabIndex >= 0) }; })()");
-    check(k.any, 'a city can be opened from the keyboard', 'take focus — city bubbles ' + k.pins + ' · work dots ' + k.dots + ' · zoom buttons ' + k.zoom + ' · list rows ' + k.rows + ' · exhibition links ' + k.shows + ' (the list reaches the works to see; nothing reaches an opened city)');
+    const k = await x("(() => { const f = (sel) => { const a = [...document.querySelectorAll(sel)]; return a.filter(e => e.tabIndex >= 0).length + ' of ' + a.length; }; return { pins: f('.cv-pin'), dots: f('.cv-wishpin'), zoom: f('.cv-map-zoom button'), rows: f('.cv-pil-cityhead'), shows: f('a.cv-show-row'), strip: document.querySelectorAll('.cv-trip-city').length }; })()");
+    await x("(() => { const b = document.querySelector('.cv-trip-city'); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } })()"); await settle(400);
+    const name = await x("document.activeElement && document.activeElement.classList.contains('cv-trip-city') ? __cm.t(document.activeElement) : ''");
+    await enter(); await settle(2200);
+    const opened = await x("({ hash: decodeURIComponent(location.hash), focused: __cm.focused() })");
+    await key('Escape', 'Escape', 27); await settle(1100); const closed = !(await x('__cm.focused()'));
+    check(!!name && opened.focused && closed, 'a city can be opened and closed from the keyboard', 'the trip strip holds ' + k.strip + ' city buttons: Enter on "' + name + '" → ' + opened.hash + (opened.focused ? ', open' : ', NOT open') + ' · Escape ' + (closed ? 'closes it' : 'does nothing') + ' · (bubbles ' + k.pins + ' and work dots ' + k.dots + ' take no focus, by design; list rows ' + k.rows + ', exhibition links ' + k.shows + ')');
   });
 
   // ── J. at rest ──

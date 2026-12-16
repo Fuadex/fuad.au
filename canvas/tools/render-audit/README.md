@@ -16,7 +16,7 @@ node map.js  344 780 shots/map-phone
 
 | Script | What it checks |
 |---|---|
-| `map.js` | the Map (`#/map`): what is drawn against the data and the legend; what a real click or tap on the middle of each big city bubble does; an opened city (museums against its tooltip, names that collide, how much of the frame it uses, the ways out, the URL, Back from a museum); wheel, drag and swipe (zoom to the pointer, frame time, whether the page still scrolls, whether the map can be dragged out of sight, what zooming out returns to); the trip strip, the exhibitions and the to-see list (sums, disclosure, Back from a work); layout, tap targets, keyboard and an idle trace |
+| `map.js` | the Map (`#/map`): what is drawn against the data and the legend; what a real click or tap on the middle of each big city bubble does, and just outside one; the names the pointer brings up; an opened city (museums against its tooltip, names that collide, how much of the frame it uses, the ways out, the URL, Back from a museum); wheel, drag and swipe (zoom to the pointer, frame time, whether the page still scrolls, whether the map can be dragged out of sight, what zooming out returns to); the trip strip, the exhibitions and the to-see list (sums, disclosure, Back from a work); a phone's frame and region chips; layout, tap targets, the keyboard's way in and out of a city, and an idle trace |
 
 Output is one line per check: `ok`, `FINDING` or `info`. A finding is evidence, not a verdict —
 some describe choices. The script reports and exits 0.
