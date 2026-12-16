@@ -3,6 +3,51 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "claude-monet-cliffs-at-pourville": {
+  "about": "This cliff-top view of 1882 is one of nearly a hundred Normandy coast canvases from Monet's two stays that year, early February to mid-April and mid-June to early October; which of the two produced it is unsettled.",
+  "deep": "By one scholar's count, holiday visitors are a rarity on Monet's Normandy coast of 1882. Robert Herbert, as a later catalogue reports him, notes that only four of that year's land- and seascapes show tourists, this canvas among them, and describes all four alike: two women looking out over the water. Another scholar has observed that Monet seemed then to be experimenting with landscapes in pairs, with figures and without, as if speculating on the difference a spectator makes. Here the spectators who make that difference are set well to the left, one on her feet and one sitting low beside her, where the near bank breaks off above the cove.",
+  "by": "Opus 5.5"
+ },
+ "jan-van-huysum-flowers-in-an-urn": {
+  "about": "The ground behind this flower panel is lighter than the dark ones of van Huysum's early pictures, and by one account that lighter tone, which heightens its delicate, decorative quality, belongs to his later style.",
+  "deep": "Flowers at their peak and flowers going over share this urn. Van Huysum, one account says, like the earlier painter Jan Davidsz de Heem, on whose work he must have drawn, brings improbable combinations of flowers together. The panel's cataloguers are reported to find stages mixed here too, perhaps on de Heem's lead: tightly formed blossoms at the height of their beauty beside tulips opened wide, flowers past their prime. Left of centre the cream doubles are still packed petal on petal. The great tulip high at our right, opened wide, has no cup left: its petals are thrown back flat from its stem, the tip of the leftmost curling over on itself.",
+  "by": "Opus 5.5"
+ },
+ "jean-leon-gerome-view-of-medinet-el-fayoum": {
+  "about": "A painter passing through this town with Gérôme in 1868 wrote that they went to find and paint subjects from life; cobalt blue and photographic plates mattered far more than flannel and antidotes in their baggage.",
+  "deep": "Albert Goupil, Gérôme's brother-in-law, photographed the painter's 1868 journey, and one of his views shows this same town. Sylvie Aubenas, of the French national library, has shown what Gérôme made of it in Paris in 1870: he borrowed its whole setting, houses, palms and other trees, for another painting, Fellah Women Drawing Water, and turned it into a scene of everyday life by adding women beside the water. This panel stages no story: the town is the subject. Nobody here poses; at lower left, the rightmost of three walkers is turned away from us, a dark bundle slung over its shoulder and gripped by a raised hand.",
+  "by": "Opus 5.5"
+ },
+ "jan-jansz-van-de-velde-still-life-with-wineglass-flute-glass": {
+  "about": "A technical study of this smoker's table of 1651 found that a tall beer glass, finished to a highlight on its brim, was replaced by the white jug and the low glass in front of it.",
+  "deep": "Whether this table carries a deeper meaning, says the scholar Erlend de Groot, one can only guess. Van de Velde, in his view, enjoyed visual rhymes, and the things here appear chosen for a likeness or a contrast: oysters, hard without and soft within, opposite olives, soft without and hard within; the slender flute against the squat drinking bowl, the low glass by the jug. Perhaps it is no accident, he adds, that the three tulips on the silver salt cellar's lid recur in the painted decoration of the porcelain bowl. Inside it, right of the chestnuts, one such flower stands in a pale panel outlined in blue, its rounded body notched along the top.",
+  "by": "Opus 5.5"
+ },
+ "frans-hals-portrait-of-nicolaes-hasselaer-1593-1635": {
+  "about": "Hals painted the sitter's hand up to the edge of this canvas of about 1637, uncut on that side; a scholar of the picture sees haste there, as if he briefly lost track of the composition.",
+  "deep": "In 1885 a museum director wrote down a guess that this man was possibly Nicolaes Hasselaer, and by 1903 the doubt was gone. Hasselaer died in 1635, and a scholar in 2007 set a secure likeness of him, from 1633, against this face: that one heavier, older, and seeming to lack this sitter's broad nose. In 2024 the picture was renamed for Jan van de Poll, seven times burgomaster of Amsterdam, married in 1637, after a resemblance found in two later militia portraits of him, and within months a reviewer called the similarities disputable. The sitter is not settled. The nose that 2007 comparison named is wide across its rounded, lit end, touched with white.",
+  "by": "Opus 5.5"
+ },
+ "adriaen-van-de-venne-fishing-for-souls": {
+  "about": "Unsigned, this oak panel has 1614 lettered on a gospel book in the leading boat, and Van de Venne painted his own face among those of the left foreground, perhaps, a scholar suggests, as another kind of signature.",
+  "deep": "At first the Catholic fishermen caught no one. By one scholar's account, their net held not a single soul in the original version; the technical notes on the panel find the figures in it painted later, in the rapid, sketchy manner of Van de Venne's work of the 1640s or 1650s, so transparently that the objects first painted there are still visible. He may have added them himself, another scholar suggested, toning down the hostility towards the Catholics, possibly because the times or the owner had changed. Swimmers crowd beside the Catholic boat's net. The man nearest it presses his palms together, and the river's green lines and small gilt points show through his body.",
+  "by": "Opus 5.5"
+ },
+ "paul-joseph-constantin-gabriel-a-windmill-on-a-polder-waterw": {
+  "about": "Gabriël signed this canvas with his surname and was never called Paul, his brother's and sculptor father's name; his family called him Constan. The name Paul Gabriël entered writing on art somewhere within 1968–79.",
+  "deep": "His country was coloured, juicy, fat, Gabriël wrote to the critic A. C. Löffelt on 29 May 1901, in a letter written more than a decade after this canvas, and not about it. Foreigners, he had often heard, said Dutch painters all paint grey and their land is green. Grey studio pictures were to him cardboard with a little colour here and there, and he named the painter Jacob Maris as the one who brought them in. He loved the sun shining in the water. This canvas already lets its water carry colour: the waterway low on the left is blue touched with green, its reflected cloud laid in creamy, near-white strokes.",
+  "by": "Opus 5.5"
+ },
+ "unknown-symmetrical-panel-with-candelabra-decoration": {
+  "about": "This marble relief probably comes from the upper chapel at Gaillon, the Norman château that Cardinal Georges d'Amboise, archbishop of Rouen and viceroy of Milan, began rebuilding in 1502 as a great residence.",
+  "deep": "The château this marble probably comes from was put up for sale in 1796 and taken apart. The château's marbles can be followed to Paris marble-workers who had salvaged the demolition materials, and to Alexandre Lenoir, who was gathering fragments for a museum of French monuments. In 1818 sixteen pieces of marble arabesque entered a museum, and six, this panel among them, were built into a chimneypiece there. Only when the chimneypiece came down, around 1849, were they inventoried, so thinly described that their numbers are assigned arbitrarily, and this panel's road cannot be traced. Arabesque fits all sixteen; here, halfway up, the two sea-horses' horns slant outward from the centre.",
+  "by": "Opus 5.5"
+ },
+ "jean-baptiste-camille-corot-ruins-of-the-chateau-de-pierrefo": {
+  "about": "Corot showed this view of the ruin at the 1867 Exposition Universelle. The critic walking the show with him reported his parting words: go to the fields, not to pictures; the Muse is in the woods.",
+  "deep": "A photograph and a wood engraving of 1853 preserve this canvas as it first looked. By the catalogue of his work, Corot painted it from nature about 1840–45, rolling ground filling the right side up to the castle's outer slopes and one small figure at the wood's edge. Shortly before 1867 he reworked it: the ground gave way to the pool, with a boat moored at the bank; two figures, listed as a boatman helping a woman aboard, replaced the one; a path was laid along the shore. Nothing on that list touches the castle. A pale rim marks the added boat's near side, rising toward the right and narrowing to a point.",
+  "by": "Opus 5.5"
+ },
  "j-m-w-turner-the-dogana-and-santa-maria-della-salute-venice": {
   "about": "Shown at the Royal Academy in 1843 as Dogana, and Madonna della Salute, Venice, this canvas is signed with the initials JMWT, for Joseph Mallord William Turner, on the face of a quay stone at lower right.",
   "deep": "The tip of the Dogana, the customs house on its point, can look like the bow of a ship: by Ian Warrell's account, the painter Clarkson Stanfield recognised that likeness by instinct, and Turner too chose to isolate it in his paintings. Here the low building and its tower rise straight from open water, between the yellow-sailed boat at the left and the boat heaped with cargo below it to the right, and sit among them like one more vessel. Nothing draws the line where stone meets water: below the tower the building's foot breaks off into a ragged fringe of small white and orange flecks.",
@@ -4326,8 +4371,10 @@ about: "King William IV saw this storm-lashed canvas at the Royal Academy's 1830
 by: "Opus 4.8" },
 
 "golden-summer-eaglemont": {
-about: "Streeton's sun-bleached view of the Eaglemont plains, painted in 1889, became the first work by an Australian-born artist to hang at London's Royal Academy and received an honourable mention at the 1892 Paris Salon.",
-by: "Opus 4.8" },
+  "about": "At the Paris Salon of 1892 this canvas hung on the line, at eye level, and won an honourable mention — by Streeton's own later account, “the first distinction of the kind won for art in Australia”.",
+  "deep": "Readers of the Argus were told on 4 May 1889 where this canvas puts them: backs to a declining sun, long shadows creeping over hot country, the moon risen in the east. The man telling them, James Smith, was a newspaper critic and no friend of the new manner, which he called a fad, yet he ranked this the best of its kind in the exhibition. On his account the sun is past its height, and whatever throws the shade across the near grass stands behind us, outside the frame; nothing in the picture could cast it. Right of centre, that shade's border climbs steeply from the low grass toward the sheep.",
+  "by": "Opus 5.5"
+ },
 
 "lodgepole-pines-lyell-fork-of-the-merced-river": {
 about: "Adams made this soft-focus pictorialist photograph at 9,000 feet in 1921, near the end of his painterly phase; within four years he had abandoned the style entirely for the sharp-contrast realism that defined his later work.",
