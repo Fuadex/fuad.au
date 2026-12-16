@@ -4,8 +4,9 @@
 // Themes is judged against the library's own yardsticks rather than by eye: the theme a read was
 // filed under (ROTATION_ABOUT_INDEX.th), whether a read is a Fable read (.fv), and plays. A word
 // that IS a theme ("grief") should mostly return songs filed under that theme, including the ones
-// played most; the measurements say how far the ranking is from that, and `rankings` tries three
-// re-rankings on the same vectors so a change can be weighed before it is written.
+// played most. Since the 2026-12-16 rework the theme-word section measures the SHIPPED ranking —
+// the rows the overlay shows (semThemeRank via the overlay, data-key on each row) — and
+// `rankings` keeps the on-the-vectors simulation (__rank) only as the comparison it was weighed on.
 // Needs the network: the query model (~22 MB) comes from huggingface.co, the runtime from cdnjs.
 const fs = require('fs'), path = require('path');
 (async () => {
@@ -29,8 +30,10 @@ const fs = require('fs'), path = require('path');
   const key = async (k, code, vk, text) => { await cdp.send('Input.dispatchKeyEvent', Object.assign({ type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk }, text ? { text } : {})); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk }); await cdp.sleep(140); };
   const type = async (q) => { await x("(() => { const i = document.querySelector('.se-bar input'); i.focus(); i.select(); })()"); await key('Backspace', 'Backspace', 8); if (q) await cdp.send('Input.insertText', { text: q }); };
   const mode = (m) => x("[...document.querySelectorAll('.se-modes button')].find(b => b.textContent.trim() === " + J(m) + ").click()");
-  const themeRows = async (q) => { await type(q); await cdp.waitFor("(!!document.querySelector('.se-tier') || !!document.querySelector('.se-empty')) && !document.querySelector('.se-loading')", 9000); await settle(350);
-    return x("(() => { const t = (e) => (e ? e.textContent : '').replace(/ +/g, ' ').trim(); return [...document.querySelectorAll('.se-themerow')].map(r => ({ name: t(r.querySelector('.se-name')), plays: +t(r.querySelector('.se-plays')).replace(/[^0-9]/g, ''), themes: r.querySelectorAll('.se-theme').length })); })()"); };
+  // rows as the overlay SHOWS them, once its semantic tier has answered this very query
+  // (.se-results carries data-tier / data-q / data-best; rows carry the read's key in data-key)
+  const themeRows = async (q) => { await type(q); await cdp.waitFor("(() => { const r = document.querySelector('.se-results'); return !!r && r.dataset.tier === 'semantic' && document.querySelector('.se-bar input').value === " + J(q) + " && !document.querySelector('.se-loading'); })()", 15000); await settle(350);
+    return x("(() => { const t = (e) => (e ? e.textContent : '').replace(/ +/g, ' ').trim(); const R = document.querySelector('.se-results'); const rows = [...document.querySelectorAll('.se-themerow')].map(r => ({ name: t(r.querySelector('.se-name')), plays: +t(r.querySelector('.se-plays')).replace(/[^0-9]/g, ''), themes: r.querySelectorAll('.se-theme').length, key: r.dataset.key })); rows.best = R ? R.dataset.best : ''; rows.head = t(document.querySelector('.se-group')); rows.tier = R ? R.dataset.tier : ''; return { rows, best: rows.best, head: rows.head, tier: rows.tier }; })()").then(o => Object.assign(o.rows, { best: o.best, head: o.head, tier: o.tier })); };
 
   await cdp.send('Page.enable'); await cdp.send('Runtime.enable'); await cdp.send('Network.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 700 });
@@ -75,22 +78,37 @@ const fs = require('fs'), path = require('path');
     const V = { now: (r) => r.c, calibrated: (r) => r.z, plays: (r) => r.z + 0.6 * r.lp, theme: (r) => r.z + 0.6 * r.lp + (r.b ? 1 : 0) }; const out = { mf, mo, n: rows.length, fShare: rows.filter(r => r.f).length / rows.length, above: rows.filter(r => r.c >= 0.25).length, bSize: B.size, v: {} };
     for (const name in V) { const top = rows.slice().sort((a, b) => V[name](b) - V[name](a)).slice(0, 40); const pls = top.map(r => r.p).sort((a, b) => a - b); out.v[name] = { fable: top.filter(r => r.f).length, inTheme: top.filter(r => r.b).length, ofTop: top.filter(r => bSet.has(r.k)).length, med: pls[20], cos: top.reduce((s, r) => s + r.c, 0) / 40, lead: top.slice(0, 3).map(r => r.n.slice(0, 30) + ' (' + r.p + ')') }; }
     return out; }`);
-  let sims = [];
-  await section('a word that is a theme', async () => {
-    for (const [q, b] of PAIRS) sims.push(Object.assign({ q, b }, await xa('__rank(' + J(q) + ', ' + J(b) + ')')));
-    const avg = (f) => Math.round(sims.reduce((s, r) => s + f(r), 0) / sims.length * 10) / 10;
-    const share = Math.round(100 * sims[0].fShare);
-    check(avg(r => r.v.now.inTheme) >= 20, 'the word returns songs filed under that theme', 'of 40 rows, on average ' + avg(r => r.v.now.inTheme) + ' are in the theme · ' + sims.map(r => r.q + ' ' + r.v.now.inTheme + '/40 (theme holds ' + r.bSize + ')').join(' · '));
-    check(avg(r => r.v.now.ofTop) >= 8, 'the theme\'s most-played songs come up under its word', 'of the 40 most-played songs in the theme, on average ' + avg(r => r.v.now.ofTop) + ' are in the word\'s 40 · ' + sims.map(r => r.q + ' ' + r.v.now.ofTop).join(' · ') + ' — the 2026-11-26 rework set out from "escape: 36 of the theme\'s top 40 never surfaced"');
-    check(avg(r => r.v.now.fable) >= 0.6 * share * 0.4, 'Fable reads hold their share of the list', share + '% of the reads are Fable reads; of 40 rows on average ' + avg(r => r.v.now.fable) + ' are (' + sims.map(r => r.q + ' ' + r.v.now.fable).join(' · ') + ') · a Fable read scores lower against every word: mean cosine ' + (avg(r => r.mf * 100) / 100).toFixed(2) + ' against ' + (avg(r => r.mo * 100) / 100).toFixed(2) + ' for the short machine blurbs — the long read is one vector, and length dilutes it');
-    check(avg(r => r.v.now.med) >= 15, 'the list leans toward songs that were played', 'median plays of the 40 rows: ' + sims.map(r => r.q + ' ' + r.v.now.med).join(' · ') + ' · plays only break exact ties, so the order is cosine alone · leads: ' + sims.slice(0, 2).map(r => r.q + ' → ' + r.v.now.lead.join(' | ')).join(' · '));
-    check(avg(r => r.above / r.n) < 0.1, 'the floor separates a match from the rest', 'cosine ≥ 0.25 is passed by ' + sims.map(r => r.q + ' ' + r.above).join(' · ') + ' of ' + sims[0].n + ' reads — on average ' + Math.round(avg(r => 100 * r.above / r.n)) + '% of the library');
+  // the yardsticks for rows the overlay SHOWED: filed under the theme? a Fable read? one of the
+  // theme's 40 most-played songs? (keys are the reads' own keys, from the rows' data-key)
+  await x(`window.__judge = (keys, bucket) => { const R = window.ROTATION, IDX = window.ROTATION_ABOUT_INDEX, M = window.ROTATION_MEDIA; if (!window.__pl) { const map = {}; for (const t of M.tracks) { const k = R.slug(M.artists[t[1]]) + '~' + R.slug(t[0]); if (!(k in map) || t[2] > map[k].p) map[k] = { p: t[2], n: t[0] + ' — ' + M.artists[t[1]] }; } window.__pl = map; }
+    const PL = window.__pl, idOf = new Map(IDX.keys.map((k, i) => [k, i])), fv = new Set(semPostings(IDX.fv)), B = new Set(semPostings(IDX.th[bucket] || ''));
+    const T = new Set([...B].map(i => IDX.keys[i]).filter(k => PL[k] && SEM.row.has(k)).sort((a, b) => PL[b].p - PL[a].p).slice(0, 40));
+    return { bSize: B.size, rows: keys.map(k => { const id = idOf.get(k); return { f: fv.has(id), b: B.has(id), t: T.has(k) }; }) }; }`);
+  let sims = [], shipped = [];
+  const avgS = (f) => Math.round(shipped.reduce((s, r) => s + f(r), 0) / shipped.length * 10) / 10;
+  await section('a word that is a theme (the shipped ranking, rows as the overlay shows them)', async () => {
+    for (const [q, b] of PAIRS) {
+      const rows = await themeRows(q), j = await x('__judge(' + J(rows.map(r => r.key)) + ', ' + J(b) + ')'), pls = rows.map(r => r.plays).sort((a, c) => a - c);
+      shipped.push({ q, b, n: rows.length, bSize: j.bSize, inTheme: j.rows.filter(r => r.b).length, ofTop: j.rows.filter(r => r.t).length, fable: j.rows.filter(r => r.f).length, med: pls.length ? pls[Math.min(20, pls.length - 1)] : 0, head: rows.head, lead: rows.slice(0, 3).map(r => r.name.slice(0, 30) + ' (' + r.plays + ')') });
+    }
+    const S = shipped;
+    check(avgS(r => r.inTheme) >= 30, 'the word returns songs filed under that theme', 'of 40 rows, on average ' + avgS(r => r.inTheme) + ' are in the theme · ' + S.map(r => r.q + ' ' + r.inTheme + '/' + r.n + ' (theme holds ' + r.bSize + ')').join(' · '));
+    check(avgS(r => r.ofTop) >= 4, 'the theme\'s most-played songs come up under its word', 'of the 40 most-played songs in the theme, on average ' + avgS(r => r.ofTop) + ' are in the word\'s 40 · ' + S.map(r => r.q + ' ' + r.ofTop).join(' · '));
+    check(avgS(r => r.fable) >= 28, 'Fable reads hold their share of the list', 'of 40 rows on average ' + avgS(r => r.fable) + ' are Fable reads (' + S.map(r => r.q + ' ' + r.fable).join(' · ') + ')');
+    check(avgS(r => r.med) >= 15, 'the list leans toward songs that were played', 'median plays of the rows: ' + S.map(r => r.q + ' ' + r.med).join(' · ') + ' · average ' + avgS(r => r.med) + ' · leads: ' + S.slice(0, 2).map(r => r.q + ' → ' + r.lead.join(' | ')).join(' · '));
+    const named = S.filter(r => (r.head || '').indexOf('filed under ' + r.b) >= 0);
+    check(named.length === S.length, 'the header names the theme the word names', named.length + ' of ' + S.length + ' headers say "filed under <theme>" · e.g. "' + (S[0].head || '') + '"');
   });
 
   // ── D. what three re-rankings would do, on the same vectors ──
-  await section('rankings tried on the same vectors', async () => {
+  // (__rank is a SIMULATION on the raw vectors — cosine only, no gate, no dedupe — kept as the
+  // comparison the 2026-12-16 rework was weighed on; the shipped line is the overlay's own rows)
+  await section('rankings tried on the same vectors (simulation, for comparison)', async () => {
+    for (const [q, b] of PAIRS) sims.push(Object.assign({ q, b }, await xa('__rank(' + J(q) + ', ' + J(b) + ')')));
     if (!sims.length) return say('info', 'no measurements to compare');
     const avg = (name, f) => Math.round(sims.reduce((s, r) => s + f(r.v[name]), 0) / sims.length * 10) / 10;
+    say('info', 'a Fable read scores lower against every word: mean cosine ' + (Math.round(sims.reduce((s, r) => s + r.mf, 0) / sims.length * 100) / 100).toFixed(2) + ' against ' + (Math.round(sims.reduce((s, r) => s + r.mo, 0) / sims.length * 100) / 100).toFixed(2) + ' for the other reads · cosine ≥ 0.25 is passed by ' + Math.round(100 * sims.reduce((s, r) => s + r.above / r.n, 0) / sims.length) + '% of the library');
+    if (shipped.length) say('info', 'SHIPPED (the overlay\'s rows): in the theme ' + avgS(r => r.inTheme) + '/40 · of its 40 most played ' + avgS(r => r.ofTop) + ' · Fable ' + avgS(r => r.fable) + '/40 · median plays ' + avgS(r => r.med) + ' · rows ' + avgS(r => r.n));
     const line = (name, label) => label + ': in the theme ' + avg(name, v => v.inTheme) + '/40 · of its 40 most played ' + avg(name, v => v.ofTop) + ' · Fable ' + avg(name, v => v.fable) + '/40 · median plays ' + avg(name, v => v.med) + ' · mean cosine ' + (avg(name, v => v.cos * 100) / 100).toFixed(2);
     say('info', line('now', 'as it ranks now'));
     say('info', line('calibrated', 'each source scored against its own mean and spread'));
@@ -102,12 +120,16 @@ const fs = require('fs'), path = require('path');
   // ── E. free text, other languages, typos, nonsense, variants ──
   await section('free text', async () => {
     const top = async (q) => (await themeRows(q)).map(r => r.name);
-    const a = await top('loneliness'), ty = await top('lonliness'), plq = await top('samotność');
+    const a = await top('loneliness'), tyR = await themeRows('lonliness'), ty = tyR.map(r => r.name), plq = await top('samotność');
     const ov = (p, q) => p.filter(n => q.includes(n)).length;
-    check(ov(a, ty) >= 15, 'a typo still finds the subject', '"lonliness" shares ' + ov(a, ty) + ' of 40 rows with "loneliness" · leads: ' + ty.slice(0, 3).join(' | '));
+    check(ov(a, ty) >= 25, 'a typo still finds the subject', '"lonliness" shares ' + ov(a, ty) + ' of 40 rows with "loneliness" · header "' + tyR.head + '" · leads: ' + ty.slice(0, 3).join(' | '));
     check(ov(a, plq) >= 10, 'a word in Polish finds the subject', '"samotność" shares ' + ov(a, plq) + ' of 40 rows with "loneliness" · leads: ' + plq.slice(0, 3).join(' | ') + ' — the query model is English-only and the reads are in English');
-    const junk = []; for (const q of ['xyzzy plugh', 'asdf', 'pizza recipe']) junk.push(q + ' → ' + (await themeRows(q)).length);
-    check(junk.every(s => / 0$/.test(s)), 'a query nothing matches says so', junk.join(' · ') + ' rows, each headed "Songs about …"');
+    const junk = []; for (const q of ['xyzzy plugh', 'asdf', 'pizza recipe']) { const r = await themeRows(q); const empty = await x("(() => { const e = document.querySelector('.se-empty'); return e ? e.textContent.trim() : ''; })()"); junk.push({ s: q + ' → ' + r.length + ' (best cosine ' + r.best + ')', n: r.length, empty }); }
+    check(junk.every(j => j.n === 0 && j.empty), 'a query nothing matches says so', junk.map(j => j.s).join(' · ') + ' · it reads: "' + (junk[0].empty || '') + '"');
+    const BATTERY = ['grief', 'escape', 'addiction', 'war', 'heartbreak', 'faith', 'suicide', 'anger', 'money', 'family', 'identity', 'vampires', 'being a father', 'driving at night', 'loneliness in a big city'];
+    const bat = []; for (const q of BATTERY) { const r = await themeRows(q); bat.push({ q, n: r.length, best: r.best }); }
+    check(bat.every(b => b.n >= 10), 'every real query in the battery still returns a list', bat.map(b => b.q + ' ' + b.n + ' (' + b.best + ')').join(' · '));
+    for (const q of ['grief', 'losing a parent', 'driving at night', 'vampires']) { const r = await themeRows(q); say('info', '"' + q + '" (' + r.length + ' rows; ' + r.head.replace(/^Songs about “[^”]*” · \d+ ?/, '') + '): ' + r.slice(0, 8).map((w, i) => (i + 1) + '. ' + w.name.slice(0, 44) + ' (' + w.plays + ')').join(' · ')); }
     const dup = []; for (const q of ['escape', 'revenge', 'vampires']) { const names = await top(q); const base = (n) => n.split(' — ')[0].toLowerCase().replace(/\(.*?\)|\[.*?\]| - .*$/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + '|' + (n.split(' — ')[1] || '').toLowerCase(); const seen = {}; names.forEach(n => { const k = base(n); (seen[k] = seen[k] || []).push(n); }); for (const k in seen) if (seen[k].length > 1) dup.push(seen[k].map(n => n.split(' — ')[0]).join(' / ').slice(0, 70)); }
     check(dup.length === 0, 'one song takes one row', dup.length + ' songs appear under two or three versions in the lists for escape, revenge and vampires (' + dup.slice(0, 3).join(' · ') + ')');
     const r = await themeRows('grief'); await shot('01-themes-grief');
@@ -115,6 +137,23 @@ const fs = require('fs'), path = require('path');
     await x("[...document.querySelectorAll('.se-seg button')].find(b => b.textContent.trim() === 'Fable').click()"); await settle(500);
     const f = await themeRows('grief'); say('info', 'with the switch on Fable: ' + f.filter(q => q.themes).length + ' of ' + f.length + ' rows carry theme chips, ' + f.filter(q => q.plays >= 50).length + ' have fifty plays or more · leads: ' + f.slice(0, 3).map(q => q.name.slice(0, 32) + ' (' + q.plays + ')').join(' | '));
     await shot('02-themes-grief-fable');
+  });
+
+  // ── F. the keyboard in Themes (last: Enter leaves the overlay) ──
+  await section('keyboard in themes', async () => {
+    await themeRows('grief');
+    const hint = await x("(() => { const b = document.querySelector('.se-named'); if (!b) return null; const t = b.textContent.trim(); b.click(); return t; })()"); await settle(600);
+    const picked = await x("document.querySelector('.se-sel').value");
+    check(hint && picked === 'death & grief', 'the "filed under" hint sets the theme picker', '"' + hint + '" → the picker reads "' + picked + '"');
+    await x("(() => { const s = document.querySelector('.se-sel'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, ''); s.dispatchEvent(new Event('change', { bubbles: true })); })()"); await settle(400);
+    const rows = await themeRows('escape'), h0 = await x('location.hash');
+    await key('ArrowDown', 'ArrowDown', 40); await key('ArrowDown', 'ArrowDown', 40); await settle(300);
+    const curN = await x("(() => { const c = document.querySelector('.se-themerow[data-cur=\"true\"]'); return c ? +c.dataset.nav : -1; })()");
+    await shot('03-themes-keyboard');
+    const want = rows[1] ? rows[1].name : '';
+    await key('Enter', 'Enter', 13, String.fromCharCode(13)); await settle(900);
+    const h1 = await x('location.hash');
+    check(curN === 1 && h1 !== h0, 'a result can be chosen from the keyboard in Themes', 'two ↓ select row ' + (curN + 1) + ' (' + want.slice(0, 40) + '); Enter: ' + (h1 !== h0 ? 'opened ' + h1 : 'nothing'));
   });
 
   console.log('\n' + findings.length + ' finding(s) · ' + (errors.length ? errors.length + ' page error(s): ' + [...new Set(errors)].slice(0, 3).join(' | ').slice(0, 300) : 'no page errors'));

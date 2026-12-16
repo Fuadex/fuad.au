@@ -1424,6 +1424,21 @@ land on their canonical, deduped).
   lists the selected bucket by plays → lexical tier instantly (tok/tokT, whole-word > substring >
   plays) → SEMANTIC re-rank when ready: query embedded in-browser (quantized MiniLM), cosine over
   int8-384 doc vectors, 0.25 floor, +0.05 whole-word bonus, top 40.
+- **Ranking (2026-12-16, after the search audit; all at rank time, same vectors).** Cosine alone
+  buried the Fable reads — a long read is one vector and scores lower against every word than a
+  one-line blurb (mean 0.18 vs 0.23) — and ignored plays, so "grief" returned 3 of 40 songs filed
+  under death & grief. `semThemeRank` now scores each row as a z-score within its own source (Fable
+  reads / the rest; a class under 30 or with no spread uses the pooled figures), adds
+  `0.6 × log10(1 + plays)`, and adds one step for songs filed under a theme the query names
+  (`semNamedThemes`: a query word equal to a word of a theme with 20+ songs; shown in the header
+  as a "filed under …" hint that sets the picker). The gate is relative: nothing is returned when
+  the best cosine is under 0.38 (nonsense tops out at 0.31–0.35), otherwise rows within 0.28 of the
+  best. Versions of one song fold to one row (`semTitleFold`), a word that is not in the index is
+  corrected to a dominant token one edit away before embedding (`semCorrect`, header says
+  "showing …"), and ↓ ↑ Enter Escape work in both modes. Measured by
+  `tools/render-audit/search.js` over eight theme words: in the theme 4.8 → 33.3 of 40, Fable rows
+  5.5 → 33.9, median plays 4.6 → 21.4. Not changed: what is embedded, the Meaning / Device tier
+  (keeps the 0.25 floor), the lexical tier. Open: queries in Polish (the query model is English).
 - Lazy stack (HARD, owner constraint): nothing semantic loads until FIRST Themes entry, then once
   per page life — pinned cdnjs onnxruntime-web 1.31.1 (SRI; `ort.wasm.min.js`, wasmPaths same dir,
   numThreads 1), the HF model (Xenova all-MiniLM-L6-v2 `model_quantized.onnx`, force-cache),

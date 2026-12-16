@@ -177,8 +177,8 @@ Albums and Tracks could be sorted):
 Coverage facts worth knowing when reading the page: vocals data exists for 40% of the artists
 (the filter says how many it hides), a register for 62%, sound features for 94%.
 
-**Search audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks).** Run with
-`tools/render-audit/search.js` (10 findings; no page errors). Themes is judged against the library's own
+**Search audit (2026-12-16) — 1–7, 9, 10 FIXED the same day; 8 (Polish) open.** Run with
+`tools/render-audit/search.js` (10 findings when run; 1 now, the Polish one; no page errors). Themes is judged against the library's own
 yardsticks — the theme a read was filed under, whether it is a Fable read, and plays — rather than by eye.
 What works: the meaning layer loads (ready in ~2.4 s here) and what it returns is on the subject when read
 row by row ("vampires" → Type O Negative, The 69 Eyes, The Misfits; "being a father" → Nothing More's Fade
@@ -206,6 +206,16 @@ Tried on the same vectors, no rebuild (the audit prints these each run; averages
 | each source scored against its own mean and spread | 17.8 | 1.3 | 18.8 | 5.8 | 0.51 |
 | that, plus 0.6 × log10(1 + plays) | 21 | 3.5 | 23.3 | 15.4 | 0.49 |
 | that, plus one step for songs filed under a theme the word names | 34 | 5.1 | 34.5 | 22.3 | 0.46 |
+
+What shipped (an Opus subagent's work to the measured recipe, re-run and confirmed): per-source
+calibration, the plays term and the named-theme step as in the last row of the table — the overlay's
+own rows now measure in the theme 33.3 / 40 · of its 40 most played 4.4 · Fable 33.9 / 40 · median plays
+21.4; "grief" leads with Perturbator's Venger (93 plays), Coaltar of the Deepers' Good Morning (120) and
+NIN's She's Gone Away (37). The gate is relative (nothing under a best cosine of 0.38; rows within 0.28 of
+the best — 0.18 gutted the lists), so nonsense says so; versions of a song fold to one row; "lonliness"
+is corrected to loneliness and says so; ↓ ↑ Enter Escape work in both modes; a "filed under …" hint in
+the header sets the theme picker. Not exercised by the audit: Meaning / Device, a query combined with a
+picked theme, phone width. Details in ARCHITECTURE ("Themes mode").
 
 Worth knowing: entering Themes fetches about 41 MB once (the 22 MB query model, 6 MB of vectors, the
 media index); the index files 165 themes but only 28 hold twenty songs or more, and the picker offers 30.

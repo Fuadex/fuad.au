@@ -6392,7 +6392,21 @@ function GigsView({ go, seed }) {
 const SEM_ORT_BASE = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.31.1/";
 const SEM_ORT_SRI = "sha384-tNxIwEqSlcdvKtUte98AsccPbDKM958LBXB/+3BLS42TTihXHKTWgdqPqXI/lot8";   // ort.wasm.min.js 1.31.1
 const SEM_MODEL_URL = "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx";
+// RANK-TIME CALIBRATION (search audit 2026-12-16, tools/render-audit/search.js). Cosine alone
+// ranked a long Fable read below a one-line blurb against EVERY query (mean 0.18 vs 0.23), so the
+// semantic tier scores each row against its own source class (z-score over the candidate pool),
+// adds plays and a step for a theme the query names, and gates on the BEST raw cosine:
+//   SEM_NONE   best cosine below it = nothing in the library is close → no rows (nonsense tops out
+//              at 0.31–0.35, the weakest real queries in the audit battery sit at 0.41–0.44)
+//   SEM_MARGIN a row stays only within this much raw cosine of the best (0.18 was tried first: it
+//              gutted the lists — "being a father" 6 rows, a theme word 12 of 40 in its theme;
+//              0.28 keeps 40 rows for every battery query and cuts the off-subject tail)
+//   SEM_PLAYS  × log10(1 + plays) · SEM_NAMED step for a row filed under a theme the query names
+//   SEM_WB_BONUS lexical whole-word bonus, in COSINE units — converted to the z scale by dividing
+//              by the row's class spread, so it still weighs what 0.05 of cosine weighs
+//   SEM_FLOOR  kept for the scoped (Meaning/Device) tier, where the lexical hit is the gate
 const SEM_FLOOR = 0.25, SEM_WB_BONUS = 0.05, SEM_TOP = 40;
+const SEM_NONE = 0.38, SEM_MARGIN = 0.28, SEM_PLAYS = 0.6, SEM_NAMED = 1.0, SEM_NAMED_MIN = 20, SEM_CLASS_MIN = 30;
 const SEM = { status: "idle", session: null, vocab: null, keys: null, row: null, i8: null, factor: null, dims: 384,
   subs: new Set(), qcache: new Map(), chain: Promise.resolve() };
 const semEmit = () => SEM.subs.forEach(f => { try { f(); } catch (e) {} });
@@ -6532,15 +6546,113 @@ function semLexical(T, needle) {
   return { ids: acc || new Set(), wb, words };
 }
 
+// per-index caches (a reloaded index is a new object, so a WeakMap keyed by it never serves a
+// stale list): Fable ids, theme id sets, theme name words + sizes, token frequencies by length.
+const SEM_IDXC = new WeakMap();
+function semIdxCache(IDX) {
+  let c = SEM_IDXC.get(IDX);
+  if (!c) { c = { th: new Map() }; SEM_IDXC.set(IDX, c); }
+  return c;
+}
+// a posting list's length without decoding it (delta+base36 string: commas + 1)
+const semCount = (p) => {
+  if (Array.isArray(p)) return p.length;
+  if (!p) return 0;
+  const s = String(p); let n = 1;
+  for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) === 44) n++;
+  return n;
+};
+const SEM_STOP = new Set(["the", "and", "for", "with", "from", "self", "into", "about", "that", "this", "song", "songs"]);
+function semFableIds(IDX) { const c = semIdxCache(IDX); if (!c.fv) c.fv = new Set(IDX.fv ? semPostings(IDX.fv) : []); return c.fv; }
+function semThemeIds(IDX, label) { const c = semIdxCache(IDX); if (!c.th.has(label)) c.th.set(label, new Set(semPostings(IDX.th[label]))); return c.th.get(label); }
+// A NAMED THEME: a query word EQUALS a word of a theme label holding ≥ SEM_NAMED_MIN songs
+// ("grief" → death & grief, "escape" → freedom & escape, "war" → war & battle). Words of three
+// letters count so "war" does; stop-words never ("faith & the occult" is not named by "the").
+function semNamedThemes(IDX, needle) {
+  if (!IDX || !IDX.th || !needle) return [];
+  const c = semIdxCache(IDX);
+  if (!c.names) c.names = Object.keys(IDX.th).map(label => ({ label, n: semCount(IDX.th[label]),
+    words: label.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !SEM_STOP.has(w)) })).filter(t => t.n >= SEM_NAMED_MIN);
+  const qw = new Set(needle.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !SEM_STOP.has(w)));
+  if (!qw.size) return [];
+  return c.names.filter(t => t.words.some(w => qw.has(w))).map(t => ({ label: t.label, n: t.n })).sort((a, b) => b.n - a.n);
+}
+// ONE SONG, ONE ROW: a title with its bracketed / parenthesised parts, a " - …" suffix and its
+// punctuation stripped ("Jetpacks Was Yes! (v2.0)" → "jetpacks was yes"). Letters beyond Latin are
+// kept, and a title that strips to nothing keeps its folded self (a kana title is not "").
+function semTitleFold(fold, title) {
+  const t = fold(String(title || ""));
+  const s = t.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\s+-\s.*$/, "").replace(/[^a-z0-9À- ⁰-￿]+/g, " ").trim();
+  return s || t;
+}
+// bounded edit distance (insert / delete / substitute / swap two neighbours = 1 each); anything
+// over `max` comes back as max + 1 as soon as a whole row exceeds it.
+function semEditDist(a, b, max) {
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > max) return max + 1;
+  let p2 = null, p = new Array(lb + 1);
+  for (let j = 0; j <= lb; j++) p[j] = j;
+  for (let i = 1; i <= la; i++) {
+    const cur = new Array(lb + 1); cur[0] = i; let lo = i;
+    for (let j = 1; j <= lb; j++) {
+      let v = Math.min(p[j] + 1, cur[j - 1] + 1, p[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+      if (p2 && j > 1 && a.charCodeAt(i - 1) === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) v = Math.min(v, p2[j - 2] + 1);
+      cur[j] = v; if (v < lo) lo = v;
+    }
+    if (lo > max) return max + 1;
+    p2 = p; p = cur;
+  }
+  return p[lb];
+}
+// A TYPO STILL FINDS THE SUBJECT: a query word of 5+ letters that is not a token of the lexical
+// index is corrected to the most frequent index token within edit distance 1 (2 for 8+ letters),
+// only when that candidate clearly dominates (≥ 3× the runner-up's reads, at least 5 reads). A
+// word that IS a token is never touched; a query holding an unknown word that cannot be corrected
+// is left whole (it reads as not English — "xyzzy plugh" must not be steered onto a real word).
+// Pure over (needle, IDX) → { text, fixes: [[from, to]…] } or null.
+function semCorrect(needle, IDX) {
+  if (!IDX || !IDX.tok || !needle) return null;
+  const c = semIdxCache(IDX);
+  if (!c.byLen) {
+    c.byLen = [];
+    for (const tok in IDX.tok) { const L = tok.length; (c.byLen[L] = c.byLen[L] || []).push([tok, semCount(IDX.tok[tok])]); }
+  }
+  const fixes = [];
+  for (const w of needle.split(/[^a-z0-9]+/).filter(Boolean)) {
+    if (w.length < 5 || Object.prototype.hasOwnProperty.call(IDX.tok, w) || /[0-9]/.test(w)) continue;
+    const maxD = w.length >= 8 ? 2 : 1;
+    let pick = null;
+    for (let d = 1; d <= maxD && !pick; d++) {
+      const cands = [];
+      for (let L = w.length - d; L <= w.length + d; L++)
+        for (const tf of (c.byLen[L] || [])) if (semEditDist(w, tf[0], d) === d) cands.push(tf);
+      if (!cands.length) continue;
+      cands.sort((a, b) => b[1] - a[1]);
+      if (cands[0][1] >= 5 && (cands.length === 1 || cands[0][1] >= 3 * cands[1][1])) pick = cands[0][0];
+      else break;   // several near words and none dominant: do not guess
+    }
+    if (!pick) return null;
+    fixes.push([w, pick]);
+  }
+  if (!fixes.length) return null;
+  let text = needle;
+  for (const [a, b] of fixes) text = text.replace(new RegExp("\\b" + a + "\\b"), b);
+  return { text, fixes };
+}
+
 // THE RESULT PIPELINE (contract §Result pipeline) — pure over its inputs, so the overlay and a
 // probe battery run the identical code (exposed as ROTATION.semThemeRank).
 //   candidates = all entries → [Fable only] → [bucket] → vof dedupe (by canonical key)
 //   · empty query: bucket → by plays; no bucket → nothing (tier "idle")
 //   · query, no query vector yet: LEXICAL — tok (or tokT when Meaning/Device is on), whole-word
 //     > substring > plays
-//   · query + vector: SEMANTIC — cosine over the candidates, floor 0.25, +0.05 for a lexical
-//     whole-word hit; Meaning/Device on = the tokT lexical set is a hard filter, cosine orders it
-//   → top 40.
+//   · query + vector: SEMANTIC (reworked 2026-12-16 from the search audit) — cosine over the
+//     candidates; best cosine < SEM_NONE → no rows (out.nothing); else rows within SEM_MARGIN of
+//     the best, scored z-within-source (Fable / the rest) + 0.6·log10(1+plays) + 1 for a theme
+//     the query names (out.named) + the whole-word bonus in z units; Meaning/Device on = the tokT
+//     lexical set is a hard filter (floor 0.25 instead of the gate), the same score orders it
+//   → canonical dedupe, then one row per artist + stripped title → top 40.
+// The query text should already be typo-corrected (semCorrect) — the overlay passes the fixed text.
 // Meaning/Device are verified against the entry's own means/built text once its gist shard is
 // here (tokT pools both fields, so the index alone can't tell a Meaning hit from a Device hit).
 // Fable-only uses the index's `fv` posting list when the build ships one; until then it is read
@@ -6548,7 +6660,7 @@ function semLexical(T, needle) {
 // gist-gated row waits (key returned in `want`) rather than guessing.
 // o = { q, fold, src:"all"|"fable", bucket, meaning, device, qVec, slugMap, canonKey:Map, gist(key), IDX?, LLM? }
 function semThemeRank(o) {
-  const out = { rows: [], tier: "idle", want: [], total: 0, pending: 0 };
+  const out = { rows: [], tier: "idle", want: [], total: 0, pending: 0, named: [], best: null, nothing: false };
   const IDX = o.IDX !== undefined ? o.IDX : window.ROTATION_ABOUT_INDEX;
   const LLM = o.LLM !== undefined ? o.LLM : window.ROTATION_LLM_ABOUT;
   const slugMap = o.slugMap, gist = o.gist || (() => null), fold = o.fold || (s => s.toLowerCase());
@@ -6560,6 +6672,8 @@ function semThemeRank(o) {
 
   let scored = [];   // { key, score, cos?, wb }
   let fableByGist = false, scoped = false, words = [];
+  const canon = (k) => (o.canonKey && o.canonKey.get(k)) || k;
+  const playsOf = (k) => { const t = slugMap[canon(k)] || slugMap[k]; return t ? t.plays : -1; };
   if (IDX && IDX.keys) {
     scoped = !!(IDX.tokT && (o.meaning || o.device));
     // 1 · filters → candidate ids (null = every entry)
@@ -6578,20 +6692,42 @@ function semThemeRank(o) {
       out.tier = "semantic";
       let pool = cand;
       if (scoped) pool = pool ? new Set([...pool].filter(i => lex.ids.has(i))) : lex.ids;
-      const visit = (k, wb) => {
-        const r = SEM.row.get(k); if (r == null) return;
-        const c = semCos(r, o.qVec); if (c < SEM_FLOOR) return;
-        scored.push({ key: k, score: c + (wb ? SEM_WB_BONUS : 0), cos: c, wb });
+      // a · cosine over every candidate that can be shown (it resolves to a played track)
+      const items = [];   // { key, id, cos, wb, plays }
+      const visit = (k, id, r) => {
+        const p = playsOf(k); if (p < 0) return;
+        items.push({ key: k, id, cos: semCos(r, o.qVec), wb: id != null && lex.wb.has(id), plays: p });
       };
-      if (pool) { for (const id of pool) { const k = keyOf(id); if (k) visit(k, lex.wb.has(id)); } }
+      if (pool) { for (const id of pool) { const k = keyOf(id); const r = k ? SEM.row.get(k) : null; if (r != null) visit(k, id, r); } }
       else {
         // no filter: walk the vector rows; whole-word bonus looked up by key → id
         const idOf = o._idOf || new Map(IDX.keys.map((k, i) => [k, i]));
-        for (let r = 0; r < SEM.keys.length; r++) {
-          const k = SEM.keys[r], id = idOf.get(k);
-          const c = semCos(r, o.qVec); if (c < SEM_FLOOR) continue;
-          const wb = id != null && lex.wb.has(id);
-          scored.push({ key: k, score: c + (wb ? SEM_WB_BONUS : 0), cos: c, wb });
+        for (let r = 0; r < SEM.keys.length; r++) { const k = SEM.keys[r]; visit(k, idOf.get(k), r); }
+      }
+      // b · the gate: the best raw cosine says whether anything is close at all; then only rows
+      // within SEM_MARGIN of it stay. The scoped tier keeps the old floor (its lexical hit gates).
+      let best = -1; for (const it of items) if (it.cos > best) best = it.cos;
+      out.best = best;
+      const keepAt = scoped ? SEM_FLOOR : best - SEM_MARGIN;
+      if (!scoped && best < SEM_NONE) out.nothing = true;
+      else {
+        // c · per-source calibration: z-score within the Fable class and within the rest (a
+        // class under SEM_CLASS_MIN members, or with no spread, uses the pooled mean and spread)
+        const fv = semFableIds(IDX);
+        const stat = (l) => { let s = 0; for (const it of l) s += it.cos; const m = l.length ? s / l.length : 0; let v = 0; for (const it of l) v += (it.cos - m) * (it.cos - m); return { m, sd: l.length ? Math.sqrt(v / l.length) : 0, n: l.length }; };
+        const fl = [], ol = []; for (const it of items) (it.id != null && fv.has(it.id) ? fl : ol).push(it);
+        const all = stat(items), sf = stat(fl), so = stat(ol);
+        const okC = (s) => s.n >= SEM_CLASS_MIN && s.sd > 1e-6 ? s : all;
+        const cf = okC(sf), co = okC(so);
+        // d · a theme the query names: one step for the songs filed under it
+        const named = semNamedThemes(IDX, needle); out.named = named;
+        const nsets = named.map(t => semThemeIds(IDX, t.label));
+        for (const it of items) {
+          if (it.cos < keepAt) continue;
+          const C = it.id != null && fv.has(it.id) ? cf : co, sd = C.sd > 1e-6 ? C.sd : 1;
+          const inNamed = it.id != null && nsets.some(s => s.has(it.id));
+          const score = (it.cos - C.m) / sd + SEM_PLAYS * Math.log10(1 + it.plays) + (inNamed ? SEM_NAMED : 0) + (it.wb ? SEM_WB_BONUS / sd : 0);
+          scored.push({ key: it.key, score, cos: it.cos, wb: it.wb, named: inNamed });
         }
       }
     } else {
@@ -6617,27 +6753,35 @@ function semThemeRank(o) {
   }
 
   // 3 · order: score, then plays (canonical row's plays)
-  const canon = (k) => (o.canonKey && o.canonKey.get(k)) || k;
-  const playsOf = (k) => { const t = slugMap[canon(k)] || slugMap[k]; return t ? t.plays : -1; };
   scored.forEach(s => { s.plays = playsOf(s.key); });
   scored.sort((a, b) => (b.score - a.score) || (b.plays - a.plays));
 
   // 4 · walk: vof dedupe (first = best per canonical), gist gates, top 40
   const scopeText = (g) => fold([o.meaning ? g.means : "", o.device ? g.built : ""].filter(Boolean).join(" · "));
-  const seen = new Set(), WANT_CAP = 160;
+  // ONE SONG, ONE ROW: after the canonical-key dedupe, a row whose artist and stripped title
+  // (semTitleFold) match an earlier row folds into it — the earlier row keeps its place and its
+  // read, and takes the title + plays of whichever version was played most (that is what opens).
+  const seen = new Set(), byFold = new Map(), WANT_CAP = 160;
   for (const s of scored) {
     if (out.rows.length >= SEM_TOP) break;
     const ck = canon(s.key);
     if (seen.has(ck)) continue;
     const disp = slugMap[ck] || slugMap[s.key];
     if (!disp) continue;
+    const fk = fold(String(disp.artist || "")) + "|" + semTitleFold(fold, disp.title);
+    if (byFold.has(fk)) {
+      seen.add(ck);
+      const j = byFold.get(fk), prev = out.rows[j];
+      if (disp.plays > prev.plays) out.rows[j] = Object.assign({}, prev, { title: disp.title, artist: disp.artist, plays: disp.plays });
+      continue;
+    }
     const g = gist(s.key);
     if (fableByGist || scoped) {
       if (!g) { out.pending++; if (out.want.length < WANT_CAP) out.want.push(s.key); else break; continue; }
       if (fableByGist && String(g.has || "").indexOf("f") < 0) continue;
       if (scoped) { const t = scopeText(g); if (!words.every(w => t.includes(w))) continue; }
     } else if (!g && out.want.length < WANT_CAP) out.want.push(s.key);   // blurb + chips arrive with the shard
-    seen.add(ck);
+    seen.add(ck); byFold.set(fk, out.rows.length);
     out.rows.push({ key: s.key, ck, title: disp.title, artist: disp.artist, plays: disp.plays,
       blurb: (g && (g.haiku || g.web)) || "", themes: (g && g.themes) || [], score: s.score, cos: s.cos, wb: s.wb });
   }
@@ -6646,7 +6790,7 @@ function semThemeRank(o) {
 }
 
 if (window.ROTATION) Object.assign(window.ROTATION, {
-  semThemeRank, semEmbed, semStart, semStatus: () => SEM.status,
+  semThemeRank, semEmbed, semStart, semCorrect, semNamedThemes, semStatus: () => SEM.status,
 });
 
 function SearchOverlay({ open, onClose, go }) {
@@ -6713,19 +6857,6 @@ function SearchOverlay({ open, onClose, go }) {
   }, [open]);
   const semStatus = SEM.status;
 
-  // embed the query once semantic is ready (debounced; cached per string in semEmbed). A failed
-  // embed just leaves qVec stale → the pipeline stays on the lexical tier for that query.
-  React.useEffect(() => {
-    if (mode !== "theme" || semStatus !== "ready") return;
-    const text = q.trim();
-    if (text.length < 3) return;
-    let live = true;
-    const t = setTimeout(() => {
-      semEmbed(text).then(v => { if (live) setQVec({ q: text, v }); }).catch(() => {});
-    }, 180);
-    return () => { live = false; clearTimeout(t); };
-  }, [q, mode, semStatus]);
-
   // slug-keyed track lookup (artistSlug~trackSlug → {title, artist, plays}) so a blurb key can be
   // resolved to a display row. Built ONCE when the media index lands. The blurb keys are ~7k, so
   // we index only what we need to join against.
@@ -6759,6 +6890,29 @@ function SearchOverlay({ open, onClose, go }) {
 
   // also match the romanised form of kana names, so "midori" finds ミドリ, "boris" finds ボリス
   const romaMatch = (name, needle) => KANA_RE.test(name) && deAccent(kanaToRomaji(name)).includes(needle);
+
+  // Themes: a typo is corrected against the lexical index BEFORE embedding (semCorrect, search
+  // audit 2026-12-16: "lonliness" shared 1 of 40 rows with "loneliness"); the header says so.
+  // qEff is the text that is embedded AND ranked.
+  const fix = React.useMemo(() => {
+    if (mode !== "theme") return null;
+    const IDX = window.ROTATION_ABOUT_INDEX, text = q.trim();
+    return text.length >= 5 && IDX ? semCorrect(deAccent(text), IDX) : null;
+  }, [mode, q, indexReady]);
+  const qEff = fix ? fix.text : q.trim();
+
+  // embed the query once semantic is ready (debounced; cached per string in semEmbed). A failed
+  // embed just leaves qVec stale → the pipeline stays on the lexical tier for that query.
+  React.useEffect(() => {
+    if (mode !== "theme" || semStatus !== "ready") return;
+    const text = qEff;
+    if (text.length < 3) return;
+    let live = true;
+    const t = setTimeout(() => {
+      semEmbed(text).then(v => { if (live) setQVec({ q: text, v }); }).catch(() => {});
+    }, 180);
+    return () => { live = false; clearTimeout(t); };
+  }, [qEff, mode, semStatus]);
 
   const results = React.useMemo(() => {
     if (!ready || !q.trim()) return [];
@@ -6833,14 +6987,14 @@ function SearchOverlay({ open, onClose, go }) {
 
   const theme = React.useMemo(() => {
     if (mode !== "theme") return null;
-    const text = q.trim();
+    const text = qEff;
     return semThemeRank({
       q: text, fold: deAccent, src, bucket,
       meaning: idxInfo.hasTokT && scopeM, device: idxInfo.hasTokT && scopeD,
       qVec: qVec && qVec.q === text ? qVec.v : null,
       slugMap, canonKey, gist: (k) => (R && R.aboutGist ? R.aboutGist(k) : null), _idOf: idxInfo.idOf,
     });
-  }, [mode, q, src, bucket, scopeM, scopeD, qVec, slugMap, canonKey, idxInfo, indexReady, shardTick, semTick]);
+  }, [mode, qEff, src, bucket, scopeM, scopeD, qVec, slugMap, canonKey, idxInfo, indexReady, shardTick, semTick]);
 
   // load the gist shards for the keys the walk wants (blurbs, theme chips, and the gist-gated
   // Fable/Meaning/Device checks). shardTick re-runs the pipeline as each shard lands.
@@ -6850,6 +7004,19 @@ function SearchOverlay({ open, onClose, go }) {
     R.loadAboutFor(wantSig.split("|"), bumpShards);
   }, [wantSig]);
   const themeResults = theme ? theme.rows : [];
+
+  // KEYBOARD (both modes): ↓ / ↑ move a selection through the result rows, Enter opens it (the
+  // first row when nothing is selected), Escape closes. The selection belongs to one query + mode
+  // + controls signature, so any change of those clears it without an effect.
+  const navSig = mode + "|" + q + "|" + src + "|" + bucket + "|" + scopeM + "|" + scopeD;
+  const [curS, setCurS] = React.useState({ sig: "", i: -1 });
+  const cur = curS.sig === navSig ? curS.i : -1;
+  const panelRef = React.useRef(null);
+  React.useEffect(() => {
+    if (cur < 0 || !panelRef.current) return;
+    const el = panelRef.current.querySelector('[data-nav="' + cur + '"]');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+  }, [cur, navSig]);
 
   if (!open) return null;
 
@@ -6868,12 +7035,35 @@ function SearchOverlay({ open, onClose, go }) {
   // synthesised as a fallback). Either satisfies the query path.
   const themeReady = indexReady || !!window.ROTATION_ABOUT_INDEX || !!window.ROTATION_LLM_ABOUT;
 
+  // the rows in the order they render: Themes = its rows; Names = Artists → Albums → Songs
+  const mArtN = (window.ROTATION_MEDIA && window.ROTATION_MEDIA.artists) || [];
+  const nav = mode === "theme"
+    ? ((q.trim() || bucket) ? themeResults.map(r => () => pickMedia(r.artist, r.title)) : [])
+    : (q.trim() ? [].concat(
+        results.map(row => () => pick(row)),
+        media.albums.map(row => () => pickAlbum(mArtN[row[1]] || "", row[0])),
+        media.tracks.map(row => () => pickMedia(mArtN[row[1]] || "", row[0]))) : []);
+  const curI = cur < nav.length ? cur : nav.length - 1;
+  const onKey = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); onClose(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!nav.length) return;
+      e.preventDefault();
+      const i = e.key === "ArrowDown" ? Math.min(nav.length - 1, curI + 1) : Math.max(-1, curI - 1);
+      setCurS({ sig: navSig, i });
+    } else if (e.key === "Enter" && !e.isComposing) {
+      const f = nav[curI >= 0 ? curI : 0];
+      if (f) { e.preventDefault(); f(); }
+    }
+  };
+  const navOff = { albums: results.length, tracks: results.length + media.albums.length };
+
   return (
     <div className="se-veil" onClick={onClose}>
-      <div className="se-panel" onClick={e => e.stopPropagation()}>
+      <div className="se-panel" ref={panelRef} onClick={e => e.stopPropagation()}>
         <div className="se-bar">
           <span className="se-glyph">⌕</span>
-          <input ref={inputRef} value={q} onChange={e => { setQ(e.target.value); setSel(null); }}
+          <input ref={inputRef} value={q} onChange={e => { setQ(e.target.value); setSel(null); }} onKeyDown={onKey}
             placeholder={mode === "theme"
               ? (themeReady ? "what are they about — grief, defiance, isolation…" : "loading the reads…")
               : (ready ? "search artists, albums & songs you've played…" : "loading your library…")}
@@ -6914,7 +7104,7 @@ function SearchOverlay({ open, onClose, go }) {
           <div className="se-hint">Pick a theme, or type what a song is about.</div>
         )}
         {mode === "theme" && (q.trim() || bucket) && (
-          <div className="se-results">
+          <div className="se-results" data-tier={theme ? theme.tier : ""} data-q={qEff} data-best={theme && theme.best != null ? theme.best.toFixed(3) : ""}>
             {q.trim() && q.trim().length < 3 && <div className="se-loading">keep typing…</div>}
             {(!themeReady || !slugMap) && (bucket || q.trim().length >= 3) && <div className="se-loading">reading your library…</div>}
             {theme && themeResults.length === 0 && theme.pending === 0 && themeReady && slugMap && (bucket || q.trim().length >= 3) &&
@@ -6922,11 +7112,15 @@ function SearchOverlay({ open, onClose, go }) {
             {themeResults.length > 0 && (
               <div className="se-group">
                 {q.trim() ? <>Songs about “{q.trim()}”</> : <>{bucket} · by plays</>} · {themeResults.length}
+                {fix && <span className="se-fix" title={"no read uses the word " + fix.fixes.map(f => "“" + f[0] + "”").join(", ")}> · showing {fix.text}</span>}
                 {theme.tier === "semantic" && <span className="se-tier" title="ranked by meaning (semantic match over the reads)">by meaning</span>}
+                {theme.tier === "semantic" && theme.named.filter(t => t.label !== bucket).map(t => (
+                  <button key={t.label} className="se-named" onClick={() => setBucket(t.label)} title="show only the songs filed under this theme">filed under {t.label} · {fmt(t.n)}</button>
+                ))}
               </div>
             )}
-            {themeResults.map((r) => (
-              <div key={"t-" + r.ck} className="se-row se-themerow" onClick={() => pickMedia(r.artist, r.title)}>
+            {themeResults.map((r, i) => (
+              <div key={"t-" + r.ck} className="se-row se-themerow" data-nav={i} data-cur={i === curI} data-key={r.key} onClick={() => pickMedia(r.artist, r.title)}>
                 <GenCover hue={hueOfName(r.artist)} name={r.artist} size={36} radius={3} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="se-name">{r.title} <span className="se-sub" style={{ display: "inline", marginLeft: 4 }}>— {r.artist}</span></div>
@@ -6956,13 +7150,13 @@ function SearchOverlay({ open, onClose, go }) {
             {nothing && <div className="se-empty">Nothing. You've truly never played “{q.trim()}”.</div>}
 
             {results.length > 0 && <div className="se-group">Artists</div>}
-            {results.map(row => {
+            {results.map((row, ri) => {
               const [name, plays, first, last, peakYear, peakPlays] = row;
               const inLib = !!R.byId[R.slug(name)];
               const isSel = sel && sel[0] === name;
               return (
                 <div key={"a-" + name}>
-                  <div className="se-row" onClick={() => pick(row)}>
+                  <div className="se-row" data-nav={ri} data-cur={ri === curI} onClick={() => pick(row)}>
                     <GenCover hue={hueOfName(name)} name={name} size={36} radius={3} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="se-name">{name} {inLib && <span className="se-tag">profiled</span>}</div>
@@ -6983,7 +7177,7 @@ function SearchOverlay({ open, onClose, go }) {
             {/* section order is Artists → Albums → Songs (Fuad 2026-08-13; songs used to sit second) */}
             {media.albums.length > 0 && <div className="se-group">Albums</div>}
             {media.albums.map((row, i) => { const [title, ai, plays] = row, name = mArt[ai] || "", cover = row[6] || ""; return (
-              <div key={"al-" + i} className="se-row" onClick={() => pickAlbum(name, title)}>
+              <div key={"al-" + i} className="se-row" data-nav={navOff.albums + i} data-cur={navOff.albums + i === curI} onClick={() => pickAlbum(name, title)}>
                 <GenCover hue={hueOfName(name)} name={title} image={cover} thumb={cover} size={36} radius={3} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="se-name">{title}</div>
@@ -6994,7 +7188,7 @@ function SearchOverlay({ open, onClose, go }) {
 
             {media.tracks.length > 0 && <div className="se-group">Songs</div>}
             {media.tracks.map(([title, ai, plays], i) => { const name = mArt[ai] || ""; return (
-              <div key={"s-" + i} className="se-row" onClick={() => pickMedia(name, title)}>
+              <div key={"s-" + i} className="se-row" data-nav={navOff.tracks + i} data-cur={navOff.tracks + i === curI} onClick={() => pickMedia(name, title)}>
                 <GenCover hue={hueOfName(name)} name={name} size={36} radius={3} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="se-name">{title}</div>
@@ -7075,6 +7269,11 @@ function SearchOverlay({ open, onClose, go }) {
         .se-empty { padding: 22px 14px; font-family: var(--serif); font-style: italic; color: var(--ink-soft); }
         .se-row { display: flex; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
         .se-row:hover { background: var(--bg-3); }
+        .se-row[data-cur="true"] { background: var(--bg-3); box-shadow: inset 2px 0 0 var(--accent); }
+        .se-fix { text-transform: none; letter-spacing: .04em; color: var(--ink-soft); }
+        .se-named { font: inherit; text-transform: none; letter-spacing: .04em; color: var(--ink-soft); background: transparent;
+          border: 0; border-bottom: 1px dotted var(--rule-2); padding: 0; margin-left: 8px; cursor: pointer; }
+        .se-named:hover { color: var(--accent); border-bottom-color: var(--accent-dim); }
         .se-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .se-tag { font-family: var(--mono); font-size: 8px; letter-spacing: .12em; text-transform: uppercase;
           color: var(--accent); border: 1px solid var(--accent-dim); border-radius: 4px; padding: 1.5px 5px; margin-left: 7px;
