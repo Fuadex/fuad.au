@@ -3,6 +3,51 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "richard-parkes-bonington-the-grand-canal": {
+  "about": "Rain fell for most of the month Bonington spent in Venice in spring 1826; he won about ten more days from his travelling companion, the weather turned at last, and he painted this small canvas back in Paris.",
+  "deep": "Its brightest touches were the last thing put on. One account of this canvas, drawing on technical study, gives three stages: a distinct pencil drawing, generally thought to have been made in front of the canal; the painting, done after Bonington's return from Venice; and, once that paint had dried, highlights on the buildings and the nearest figures. A view that looks caught in one look was built up over time. The drawing, by the same account, is visible throughout. At the Rialto, the far bridge is a low arch under a parapet that climbs to its crown in fine straight lines.",
+  "by": "Opus 5.5"
+ },
+ "jules-breton-the-colza-harvesting-rapeseed": {
+  "about": "Breton signed this picture of an oilseed harvest Courrières 1860: his native village in the Pas-de-Calais, where he lived, two years married, with a baby daughter, in a house his father had built as a vicarage.",
+  "deep": "In his printed review of the 1861 Paris Salon, the poet and critic Théophile Gautier pointed to one figure here, the young girl sieving the seed, and asked whether she was not a maiden of Eleusis, the Greek sanctuary where the harvest goddess Demeter was honoured in secret rites, holding the mystic winnowing basket. Her sun-browned head and firm profile, he added, would not belie the guess. His reason weighs more than his comparison: the noble pose, he said, was given her by the task itself. She stands as the job sets her, arms out to carry a full hoop, and beneath it the dark column of seed drops straight from the mesh.",
+  "by": "Opus 5.5"
+ },
+ "william-james-glackens-family-group": {
+  "about": "This canvas was first shown in 1913 at an international exhibition of modern art in New York, where Glackens sat on the committee hanging the show and his wife, the woman standing here, exhibited eight watercolours.",
+  "deep": "The colours of this family picture were reworked, by one account, for one woman's new dress. Grace Dwight Morgan, at the far right, was a friend of the painter's wife, and she had just bought a red-and-white dress from Paul Poiret, the Paris couturier. As the curator of a Glackens retrospective tells it, she was not in the first plan: beside that dress the other women's clothes looked dowdy by comparison, and he changed arrangement and palette to bring her in. Her two colours stand at either end of the group: a red plume curls from the hat at our left, and a white one rises from her own at our right.",
+  "by": "Opus 5.5"
+ },
+ "girl-with-the-red-hat": {
+  "about": "Vermeer painted this head on panel about 1669, the year a young diarist from The Hague twice called on him; the French diary records an excellent painter who showed him curiosities of his own hand.",
+  "deep": "The girl was painted over a man, the panel turned upside down. X-rays and infrared, which see below the paint, show an unfinished man in a broad black hat beneath her, and a technical study of 2022 found that Vermeer neither scraped him away entirely nor covered him, but rotated the panel and began. Who painted the man is not settled, and nothing of him can be made out as a man. In her face, the study finds, Vermeer reused the face below, glimpses of its pinkish strokes showing through his smooth paint like underpainting. Which warmth is whose cannot be told at the lit cheek, pink down to the corner of the mouth.",
+  "by": "Opus 5.5"
+ },
+ "jan-adam-kruseman-portrait-of-alida-christina-assink": {
+  "about": "Alida Christina Assink was about twenty-three and unmarried when her guardian, a wealthy landowner, commissioned her portrait from Jan Adam Kruseman in 1833 at full length, a format he is said to have reserved for royalty.",
+  "deep": "In 1833 Alida Assink had no household of her own: she was painted to the order of her guardian. Everything the archives record of her public life comes later, from a marriage six years on to a lawyer who would run Amsterdam's police and sit on the country's highest court. Kruseman paints that standing before she holds it. The column, the balcony, the carved vase and the hunting dog are the fittings of a great house. Hers is a small red-bound book lying open on her left hand, and she is not looking at it.",
+  "by": "Opus 5.5"
+ },
+ "willem-van-de-velde-the-elder-the-battle-of-terheide": {
+  "about": "Van de Velde sketched this battle on board ship in 1653 and was called as a witness in the dispute over how it went; four years on he drew it for the family of its fallen admiral.",
+  "deep": "How the far sea was drawn depended on the draughtsman's reach, not only his eye. Martin Bijl, who restored this pen painting, found the ink bound in animal glue kept warm, which fixed the order of work: washes first, pen lines after. The canvas also had to lie at a slant. The horizon sat high and was hard to reach, he judged, so most ships there went in by brush, and a somewhat larger ship, which he places between the two columns of smoke on the left, was never finished: a few faint hairlines, hard to find. The far row of ships along the horizon sits at the limit of the draughtsman's reach.",
+  "by": "Opus 5.5"
+ },
+ "abraham-bloemaert-landscape-with-the-ministry-of-john-the-ba": {
+  "about": "Karel van Mander, the painters' biographer, praised Bloemaert in 1604 for landscapes taken from life round Utrecht with a few little histories, small story scenes, set among them: a kind this large sermon of John the Baptist resembles.",
+  "deep": "Of a whole sermon, what one owner remembered was a drumskin. In 1671 Hendrik Houmes wrote in the margin of his copy of Karel van Mander's book of painters' lives, beside its life of Bloemaert, that a very large Saint John's sermon by him had once been his: tree trunks, farmhouses, little figures, above all a drummer whose drum showed, true to nature, the wear of its skin. The preacher goes unmentioned; here he stands back in a trunk's shade. In 1953 the scholar E. R. Meijer judged it very probably the same picture. If so, the drum Houmes remembered hangs at the vermilion-coated man's hip, its pale head turned out to our left.",
+  "by": "Opus 5.5"
+ },
+ "leonardo-da-vinci-portrait-of-a-woman-incorrectly-known-as-l": {
+  "about": "In the 1490s Leonardo served the Sforza court in Milan mainly as a military engineer, with painting among his extra duties; this court lady was painted then, in oil on walnut, the wood he used there.",
+  "deep": "She is entered only as a woman's portrait in the French royal inventory of 1709–10; her present name, La Belle Ferronnière, belongs there to another panel two entries on, a female head in profile. Another list probably made her a duchess of Mantua; later ones, Anne Boleyn. Later catalogues misreading the inventory moved the name across, or a copy by the painter Ingres did; accounts differ. Ferronnière now also names a jewel worn on a brow band. A catalogue of 1752 saw only a black cord with a diamond, and the panel shows as much: a small dark centre in a lobed gold rim where the cord crosses her brow.",
+  "by": "Opus 5.5"
+ },
+ "nikolai-astrup-kollen": {
+  "about": "In 1909 Astrup asked his wife, Engel, to let him sell this view from her loft window for 200 kroner, raising the price a hundred at each refusal; at 700 she yielded, if they could see it again.",
+  "deep": "To run a water line across the canvas, edge to edge, was by Astrup's account a daring choice, made so the mountain would bear down harder and the raw November morning of his title feel emptier. Divided that way, a picture risks becoming two, a rock face and a shoreline that never meet. One thing, he wrote, was to hold them together: the black skeleton of a dying rowan with frozen berries. Rooted in the snowy meadow, the tree forks just short of the lake and climbs about halfway up the rock, one form belonging to both halves. Its red clusters hang from its own twigs, a few out over the turquoise water.",
+  "by": "Opus 5.5"
+ },
  "joseph-vernet-moonlight": {
   "about": "This moonlit harbour began as an order Vernet wrote into his ledger in 1771: by letter, the banker Henry Hoare asked for two pictures for Lord Arundell, a moonlight and a sea storm, at 200 pounds each.",
   "deep": "The fire under the moon was an ingredient buyers ordered. In the register where Vernet entered his commissions, one client asked for a moonlight with a rock pierced through and some fire, another for fires along the beach. Those orders were for other canvases, but the fire came on a list first. This canvas confines it. The flames colour the few people under the tent and the cliff, and their light does not travel down the beach: the haulers at the boat are lit from the sky. The smoker on his rock sits at that limit with a fire of his own, his pipe tilted toward the flames, a small glow at its bowl.",
@@ -4221,8 +4266,10 @@ about: "Synchrotron X-ray fluorescence imaging of this 1888 McCubbin revealed a 
 by: "Opus 4.8" },
 
 "the-quarters-behind-alresford-hall": {
-about: "Constable painted this 1816 Chinoiserie fishing pavilion as the smaller companion to Wivenhoe Park at his patron's request; he wrote to his fiancée that a 'young lady who is the heroine of all these scenes' came here to angle, giving this hushed pond its human story.",
-by: "Opus 4.8" },
+  "about": "Writing to his fiancée in 1816, Constable described this building as a little fishing house \"where the young Lady (who is the heroine of all these scenes) goes occasionally to angle\" — his patron's young daughter.",
+  "deep": "On the garden designer Richard Woods's surviving cost estimates, this building is the Chinese Temple: an estate cottage made over, by 1778, into a showpiece with a banqueting room and a Chinese railing round its gallery. Constable called it a beautiful little fishing house, and he is reported, in an undated remark, to have disliked a gentleman's park as not nature. He sets the folly low, a white house on squat posts above still water, and the water gives back only its porch: no pale trace of the roofs appears below it. They stay up among the leaves, where the gilt rod and its small vane stand against the dark wood.",
+  "by": "Opus 5.5"
+ },
 
 "an-interesting-story": {
 about: "Tissot painted this ironic harbourside scene in 1872 as one of his first London works, made after he fled the fall of the Paris Commune in 1871 with under a hundred francs to his name.",
