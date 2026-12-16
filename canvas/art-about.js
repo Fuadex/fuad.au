@@ -3,6 +3,31 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "willem-claesz-heda-still-life-with-a-gilt-cup": {
+  "about": "In 1635 Heda set a silver-gilt goblet among oysters and pewter, painting the table mostly in greys. Goblets like it usually belonged to towns or guild boards and were evidently made available to painters as models.",
+  "deep": "The knife, it seems, was down before the silver tazza fell, for it emerges from under the fallen foot. That overlap makes the table a record of acts done in order by someone never shown. Oysters were opened and their shells tossed aside, the roll pulled apart, the lemon half stripped, a small glass tipped over. A copy of about 1640, on a far wider canvas now unlocated, adds a serving woman at the left and a basket of cheese at the right, as if the table needed a person. Heda's panel leaves the evidence in the woman's place, down to a studded knife handle lying at the cloth's edge.",
+  "by": "Opus 5.5"
+ },
+ "lucas-cranach-the-elder-the-three-graces": {
+  "about": "Cranach painted these three nudes in gold chains, one under a red hat, on a small panel in 1531. When it was barred from leaving France, over seven thousand donors helped buy it for the nation.",
+  "deep": "At the middle woman's hip two fingers pinch a veil. Four years later Cranach painted the three again, with a transparent veil connecting them and no jewellery, so the chains here were never something the subject required; they belong to this panel. Set against the veil, they make an opposite kind of covering. The veil spreads film and line over a wide stretch of skin and lets it all show, while a chain is opaque and covers only the narrow band it lies on. Both lie on one body, the woman seen from behind, with a rope of gold across her shoulders and the veil's white strokes over her thigh.",
+  "by": "Opus 5.5"
+ },
+ "marcantonio-raimondi-the-judgment-of-paris": {
+  "about": "Raphael drew the design for his own pleasure, crowding gods and nymphs round Paris. Marcantonio's engraving of about 1510–20 astonished all Rome, Vasari says, and Raphael's colour-grinder printed his plates for sale, to the painter's profit.",
+  "deep": "Victory brings the wreath out of a sky Raphael drew almost faithfully from Roman stone. An old story made a crime of that debt, claiming he used an antique relief, then destroyed it to keep the credit. Part of it held: the relief was used, and it survives. The Medici sarcophagus was named as the source in 1675. A second, at the Villa Pamfili, is akin to Venus with Amor, the dog and the peacock. In 1881 Henry Thode judged four figures wholly Raphael's own: Mercury, Hera, Pallas and the river god at the right. No antique model had yet been found for that god, stretched against his bulrushes, oar in hand.",
+  "by": "Opus 5.5"
+ },
+ "rembrandt-titus-as-a-monk": {
+  "about": "The habit is a Franciscan's, from an order bound to poverty and humility; in 1660 Rembrandt put it on a young man, taken to be his son Titus, and gave the lowered face the strongest light.",
+  "deep": "The lit face in the hood has been three people in turn. He was a Capuchin to a Paris sale of 1780 that possibly offered this canvas. St Francis came by degrees: Count Stroganoff's catalogue of 1800 called him a young man in St Francis's habit, naming the dress and not the saint, and Bauch's of 1966 called the picture St Francis outright. By 1933 Niehaus wrote of him as Titus, and van de Wetering's catalogue made him Titus as St Francis. The lit face itself decides nothing. The head bends, the look goes down and away, and under each lowered lid the brush goes straight to shadow, with no iris laid in.",
+  "by": "Opus 5.5"
+ },
+ "sandro-botticelli-the-virgin-and-child-surrounded-by-five-an": {
+  "about": "Taken in 1862 for Fra Filippo Lippi's work and a year later for his followers', this Virgin with eyes turned to the viewer and five attendants crowding her is now given to Botticelli, the friar's pupil.",
+  "deep": "The likeness that once cost this panel Botticelli's name was later turned in his favour. In 1951 the curator Martin Davies set a London Saint Francis beside it and refused both to Botticelli, probably as one unknown follower's work. After the Saint Francis was re-examined in 2002, a later reassessment read the same likeness the other way, as support for Botticelli, and this panel is now widely held to be his, placed around 1468–70. Neither verdict, as reported, names the passages behind it. Any eye can still weigh the veil's white edge, drawn down across an angel's face painted in full though part of it would sit under gauze.",
+  "by": "Opus 5.5"
+ },
  "claude-monet-ships-riding-on-the-seine-at-rouen": {
   "about": "Monet painted these two sailing ships at Rouen in 1872 or the year after, visiting his elder brother Léon, who worked in the dye trade there and was a founding member of the city's industrial society.",
   "deep": "These ships idle under slack sail at a moment when Rouen's port, as James H. Rubin describes it, was in temporary decline, with silt preventing the biggest ships from docking and the railway competing for its traffic. Rubin finds Monet's pictures of the harbour recording more traditional kinds of work, and this canvas bears him out: two sailing hulls on the stream, the old trade of the river, and no smoke rising anywhere in its sky. Monet gave the railway a canvas of its own in the same Rouen years, a goods train. In this one the near ship's lower sail hangs unfilled beneath its yard.",
@@ -4004,8 +4029,10 @@ refs: [{"id":"the-potato-eaters","text":"The Potato Eaters"}],
 by: "Opus 4.8" },
 
 "morning-light": {
-about: "Morning Light won Elioth Gruner the Wynne Prize in 1916, three years before his more famous Spring Frost claimed the same prize — both painted at dawn on the Emu Plains farm he returned to again and again from 1915.",
-by: "Opus 4.8" },
+  "about": "Painted facing a low morning sun across the home paddock of a farm at Emu Plains, this small canvas laid on board won Elioth Gruner the Wynne Prize for landscape in 1916, when he was thirty-three.",
+  "deep": "The low sun reaches the four cattle and the brim of the man's hat only as a raised line of warm paint, put there by a painter who lived on this ground. Gruner rented a cabin on the Emu Plains farm and, from 1915 to 1919, painted the paddocks before its homestead by early morning light. This canvas took the first of that ground's prizes; Spring Frost, painted on the same paddocks three years later, took the second. The picture holds one place known at one hour, the cattle beyond the rise and the farmhouse, probably that homestead, sunk almost out of sight in its dark trees.",
+  "by": "Opus 5.5"
+ },
 
 "melencolia-i": {
  "about": "The 4x4 magic square in Dürer's 1514 engraving encodes the year of its making in its bottom row — every row, column, diagonal, and quadrant sums to 34 — part of an image so loaded with symbols that scholars still debate what they collectively mean.",
@@ -6016,8 +6043,10 @@ by: "Opus 4.8" },
 },
 
 "lycurgus-cup": {
-about: "A Roman cage cup dated to the 4th century AD, carved from a single blank of dichroic glass and mounted in gilded metal. It depicts the mythological death of King Lycurgus and is held in the British Museum.",
-by: "Opus 4.8" },
+  "about": "This fourth-century Roman glass cup looks like greenish jade until light passing through turns it red. Standing out from its wall, King Lycurgus is held by a vine that was once the nymph he attacked.",
+  "deep": "The patch of glass the king's body is cut from turns nearer violet when lit from behind, and for decades of modern study nobody could say why the glass glowed red. A mineralogist, G. F. Claringbull, first ruled it glass, not opal or jade. At the General Electric Company B. S. Cooper suspected metal suspended as a colloid, and the firm judged its making to need a narrow combination of conditions. Robert Brill of Corning tied the colour to traces of gold and silver. D. J. Barber and I. C. Freestone, publishing in 1990, saw the particles with an electron microscope: silver and gold alloyed, held in the glass that glows at the king's back.",
+  "by": "Opus 5.5"
+ },
 
 "the-ancient-of-days": {
 about: "A hand-coloured relief etching by William Blake, first published as the frontispiece to Europe: A Prophecy (1794) and revisited by him in multiple copies over the following decades. It is held in the British Museum.",
@@ -6259,8 +6288,10 @@ by: "Opus 4.8" },
 },
 
 "a-holiday-at-mentone": {
-about: "Conder was twenty years old and had been in Melbourne only a few weeks when he painted this — making it his first Australian work and one of the founding canvases of the Heidelberg School. The beach at Mentone, just south of the city, gave him a subject that let him match the flat, bleaching Australian noon light against the fashionable decorum of the figures.",
-by: "Opus 4.8" },
+  "about": "A Sydney gallery's £21 cheque for another picture financed nineteen-year-old Charles Conder's move to Melbourne in October 1888, and within weeks he had painted this bayside beach at Mentone in time for his first exhibition there.",
+  "deep": "A white band of footbridge splits the beach in two, strollers against sky above, figures spaced over bare sand below. Tracey Lock, a curator, finds the ukiyo-e woodblock in that dividing line, and Japanese touches in the parasol tipped onto its crown and in the foreground weed, which she calls calligraphic. Read so, the day out becomes an arrangement of intervals: none of the three in front touches another or turns toward one, and each figure is placed as a flat shape on pale ground. Terence Lane, writing in 2003, thought the staging stiff, nearly unreal, and the design admirably abstract. The parasol's shaft completes the scheme, one upright mark far beneath the bridge's horizontal.",
+  "by": "Opus 5.5"
+ },
 
 "nemesis": {
   "about": "Dürer called this engraving Nemesin, a Latin form of Nemesis, goddess of retribution, in his 1520 Netherlands journal; collectors long knew it as the Great Fortune, until Bernhard Hausmann showed the word meant this print.",
@@ -6293,12 +6324,16 @@ about: "A set of four small landscapes painted on silvered copper, moving throug
 by: "Opus 4.8" },
 
 "madonna-and-child": {
-about: "A tender Neapolitan Baroque devotional scene: the Madonna leans over the Christ child while two attendant figures — a dark-robed saint and a cherub — hover at the edges. Francesco Solimena dominated Neapolitan painting for the first half of the eighteenth century and trained a wide circle of pupils who spread his style across Europe.",
-by: "Opus 4.8" },
+  "about": "Solimena painted this small canvas in the 1720s, amid commissions for the King of Sardinia, Vienna and Genoa: a mother bent over her naked child, a cloth dangling from her fingertips, a bowl on the ledge.",
+  "deep": "Her brow takes the strongest light and bends toward the Child; of the three child heads above her, two lower their eyes too, and the third tips its face up toward the cloud, the one glance that leaves the group. In 1725 Solimena delivered his huge fresco of the Expulsion of Heliodorus, and his biographer De Dominici recorded the public's reservations about the unity of its story. Against that complaint this small canvas is the opposite case, though no document joins the two: nobody in it carries a second story. Whatever action it allows rests on two fingertips set on the upper edge of the cloth.",
+  "by": "Opus 5.5"
+ },
 
 "zenobia-s-last-look-on-palmyra": {
-about: "Zenobia was the warrior-queen of Palmyra who broke from Rome in 270 CE, ruled Egypt and much of the Near East, and was defeated by the Emperor Aurelian in 272. Schmalz shows her in chains on a Roman terrace, glancing back at the city she briefly commanded, its temples still visible in the dusk below.",
-by: "Opus 4.8" },
+  "about": "Zenobia, Palmyra's rebel queen, was caught fleeing east; an imperial history marches her through Rome in gold chains in Aurelian's victory parade. Schmalz's 1888 canvas brings the chains home for a farewell no ancient account records.",
+  "deep": "Slung low across her skirt, the gold chain comes from another city's story. The ancient account that binds Zenobia in gold sets the scene in Rome, in Aurelian's victory procession, where she was led under gems so huge she could hardly carry them: gems and golden fetters together, the splendour itself the penalty. Her chains had fired romantic imaginations before this canvas, and Harriet Hosmer had already carved her fettered. Schmalz carries the procession's gold home to Palmyra and lets it read as rank again. Nothing in her stoops under the weight, the armed men wait a stair below, and the chain's last ring vanishes under her lowered fist.",
+  "by": "Opus 5.5"
+ },
 
 "helena-and-hermia": {
 about: "Before the enchantments of A Midsummer Night's Dream pull them apart, Helena and Hermia are simply old friends talking in a garden. Poynter isolates that calm moment of girlhood intimacy — the unravelling ball of red thread at their feet hinting at the entangled loves to come.",
