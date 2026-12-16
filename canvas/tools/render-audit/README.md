@@ -1,0 +1,22 @@
+# Rendered audits for Canvas
+
+Scripts that load the real page in headless Chrome and check what a reader would see and do —
+the same idea, contract and helpers as `rotation/tools/render-audit/` (this folder borrows its
+`cdp.js` and `serve.js`). Workshop files: nothing here is in the deploy list.
+
+```bash
+# from the repo root
+node rotation/tools/render-audit/serve.js . 8765 &
+chrome --headless=new --remote-debugging-port=9333 --user-data-dir=<any temp dir>        --no-first-run --disable-extensions --hide-scrollbars about:blank &
+
+# from canvas/tools/render-audit/
+node map.js 1440 900 shots/map-desktop
+node map.js  344 780 shots/map-phone
+```
+
+| Script | What it checks |
+|---|---|
+| `map.js` | the Map (`#/map`): what is drawn against the data and the legend; what a real click or tap on the middle of each big city bubble does; an opened city (museums against its tooltip, names that collide, how much of the frame it uses, the ways out, the URL, Back from a museum); wheel, drag and swipe (zoom to the pointer, frame time, whether the page still scrolls, whether the map can be dragged out of sight, what zooming out returns to); the trip strip, the exhibitions and the to-see list (sums, disclosure, Back from a work); layout, tap targets, keyboard and an idle trace |
+
+Output is one line per check: `ok`, `FINDING` or `info`. A finding is evidence, not a verdict —
+some describe choices. The script reports and exits 0.

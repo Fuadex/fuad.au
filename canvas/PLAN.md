@@ -281,3 +281,32 @@ Also open from the same ledger: **Cleveland, SMK Copenhagen, AIC** (all Tier 1, 
 > any IIIF institution (iiif.io/guides) once OpenSeadragon is vendored.
 > Priorities: image quality → Met primaryImage / AIC IIIF full-size / Rijks high-res replace
 > width-640 Commons thumbs; identification → ULAN + accession numbers over title search.
+
+## Map audit (2026-12-16) — findings listed, nothing fixed yet (Fuad picks)
+
+Run with `tools/render-audit/map.js` at 1440px and 344px (real mouse, touch and keys; see the README
+beside it). No page errors. What agrees with the data: the list's total (2,232 works not yet seen);
+every country, city and venue row against what it opens to; Back from a work in the list returns to the
+open rows at the same place; the wheel zooms toward the pointer and keeps up (longest frame 18 ms);
+the hover card loads its picture; no sideways scroll; an idle map paints nothing. What it found:
+
+| # | What | The evidence |
+|---|---|---|
+| 1 | clicking a city often opens an artwork instead | a real click on the middle of the ten biggest city bubbles opens the city for 2 of them (Tokyo, Stockholm); the other eight land on a work dot and leave for its page. On a phone it is 1 of 10. Work dots and neighbouring cities sit on the bubbles — London answers for 30% of its own disc, Paris 33%, Amsterdam 43%; on a phone Tokyo, Melbourne and Cologne for 0% — and the pointer's approach grows the dots |
+| 2 | an opened city uses a tenth of the frame, and its names collide | Paris opened is 216×204px of a 1132×489px map (8%), Tokyo 288×192px (10%). Museum names print over each other and over the dots: 5 of Tokyo's 8, 2 of Paris's 8, and "Paris" itself is under two of them |
+| 3 | an opened city has one way out and no address | Escape does nothing; a click on the empty map does nothing; only the ← button closes it. The hash stays "#/map", so a reload or a shared link cannot land on a city, and Back from a museum page returns to the whole world with nothing open |
+| 4 | the dots change meaning when a city opens | on the world map red and orange dots are works "not yet met". In opened Paris the 149 dots are works already seen (the card reads "seen at Musée d'Orsay"); the legend does not change, and Paris's 180 works still to see are not in that view at all |
+| 5 | the legend leaves out most of the dots | 331 light-green and 19 dark-green dots — the works held in cities not yet walked, 57% of the 612 dots — have no entry, nor do the 13 grey bubbles |
+| 6 | thirteen grey cities show a hand and do nothing | walked cities with no work logged (Cambridge MA, Frankfurt, Montreal, Los Angeles, Padua, Stuttgart…): cursor "pointer", a click opens nothing |
+| 7 | a tooltip counts museums the city does not open to | Paris "9 museums" opens to 8, Tokyo "12 museums" to 8 — museums with no work logged are counted and not drawn |
+| 8 | the labels the pointer brings up cannot be read in Europe | pointer near Paris: 36 city names appear, 407 pairs of them printed over each other |
+| 9 | the map takes the wheel and the swipe and gives nothing back | fully zoomed out, the wheel over the map neither zooms nor scrolls the page (the map is 54% of the first screen). On a phone a swipe up that starts on the map does not scroll the page; it pans the map |
+| 10 | the map can be lost | nothing limits a drag: four long drags leave an empty frame. Zooming in over Paris and out again elsewhere ends on the view "-145 -144 880 380" rather than home ("60 40 880 380") — and the ↺ button has gone by then, because it shows only while the width is under 880 |
+| 11 | two buttons say "Reset view" | ↺ and ⌂ sit side by side once the map is zoomed |
+| 12 | on a phone the map is a strip | 320×138px; city bubbles 0.7–3.2px across, work dots 1.1px. Tapping a museum inside an opened city did not open it |
+| 13 | Munich is on the map twice | "Altstadt-Lehel" (a district 0.9 km from Munich's other museums) has its own bubble and its own entry beside Munich in the 2017 row of the trip strip |
+| 14 | keyboard | no city bubble (0 of 198) or work dot (0 of 612) takes focus; the list below reaches the works to see, nothing reaches an opened city |
+
+Worth knowing, not defects: the exhibitions list is 38% of the page (47% on a phone) and sits between
+the map and the to-see list; the cities in the trip strip are not links; a city not yet walked opens
+too, to venues that have no page to click through to.
