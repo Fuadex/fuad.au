@@ -1,13 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-16 · 548 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-17 · 544 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-16 (Wed) · **9mm Parabellum Bullet** — 新宿LOFT, Tokyo · 424 plays · not seen live · top · SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026 · https://9mm.jp/live.php
-- 2026-12-16 (Wed) · **People In The Box** — 名古屋 JAMMIN’, Nagoya · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-16 (Wed) · **KANA-BOON** — 新宿LOFT, Tokyo · 11 plays · not seen live · top · SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026 · https://9mm.jp/live.php
-- 2026-12-16 (Wed) · **Mrs. GREEN APPLE** — 宮城セキスイハイムスーパーアリーナ, Rifu (Miyagi) · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-17 (Thu) · **A Perfect Circle** — Zepp Osaka Bayside, Osaka · 1685 plays · not seen live · top · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/
 - 2026-12-17 (Thu) · **9mm Parabellum Bullet** — LIQUIDROOM Ebisu, Tokyo area · 424 plays · not seen live · top · 9mm Parabellum Bullet, ALCARAS and cinema staff at LIQUIDROOM · https://eplus.jp/sf/word/0000009226
 - 2026-12-17 (Thu) · **Puscifer** — Zepp Osaka Bayside, Osaka · 269 plays · not seen live · top · A Perfect Circle · https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/

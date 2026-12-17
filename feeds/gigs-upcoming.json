@@ -1,59 +1,7 @@
 {
- "generated": "2026-12-16",
- "count": 548,
+ "generated": "2026-12-17",
+ "count": 544,
  "shows": [
-  {
-   "date": "2026-12-16",
-   "artist": "9mm Parabellum Bullet",
-   "title": "SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026",
-   "venue": "新宿LOFT",
-   "city": "Tokyo",
-   "plays": 424,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://9mm.jp/live.php",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-16",
-   "artist": "People In The Box",
-   "title": "People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour -",
-   "venue": "名古屋 JAMMIN’",
-   "city": "Nagoya",
-   "plays": 33,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.peopleinthebox.com/live",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-16",
-   "artist": "KANA-BOON",
-   "title": "SHINJUKU LOFT 50th ANNIVERSARY DREAM MATCH 2026",
-   "venue": "新宿LOFT",
-   "city": "Tokyo",
-   "plays": 11,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://9mm.jp/live.php",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-16",
-   "artist": "Mrs. GREEN APPLE",
-   "title": "Mrs. GREEN APPLE Ringo Jam Tour \"SHADOWS\"",
-   "venue": "宮城セキスイハイムスーパーアリーナ",
-   "city": "Rifu (Miyagi)",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": true,
-   "url": "https://www.oricon.co.jp/news/2461508/full/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-17",
    "artist": "A Perfect Circle",
