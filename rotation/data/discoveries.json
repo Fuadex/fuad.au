@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-17",
  "picks": [
   {
    "act": "Slight Slappers",
@@ -229,15 +229,15 @@
    "act": "Dave Hill",
    "events": [
     {
-     "d": "2026-12-15",
+     "d": "2026-12-17",
      "title": "A Perfect Circle plus Special Guests PUSCIFER / DAVE HILL",
-     "venue": "Zepp DiverCity Tokyo",
-     "city": "Tokyo",
+     "venue": "Zepp Osaka Bayside",
+     "city": "Osaka",
      "url": "https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/"
     },
     {
      "d": "2026-12-17",
-     "title": "A Perfect Circle plus Special Guests PUSCIFER / DAVE HILL",
+     "title": "A Perfect Circle plus Special Guest Puscifer / Dave Hill",
      "venue": "Zepp Osaka Bayside",
      "city": "Osaka",
      "url": "https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/"
@@ -296,6 +296,76 @@
    "score": 7.3
   },
   {
+   "act": "Are Square",
+   "events": [
+    {
+     "d": "2027-01-22",
+     "title": "Scramble Air -Vol.3-",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://shibuya-o.com/crest/schedule/scramble-air-vol-3/"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Scramble Air -Vol.3-",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://livepocket.jp/e/scrambleair_vol3"
+    }
+   ],
+   "with": [
+    "Tyrkouaz"
+   ],
+   "score": 7.0
+  },
+  {
+   "act": "WORSTRASH",
+   "events": [
+    {
+     "d": "2027-01-22",
+     "title": "Scramble Air -Vol.3-",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://shibuya-o.com/crest/schedule/scramble-air-vol-3/"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Scramble Air -Vol.3-",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://livepocket.jp/e/scrambleair_vol3"
+    }
+   ],
+   "with": [
+    "Tyrkouaz"
+   ],
+   "score": 7.0
+  },
+  {
+   "act": "Junkie Machine",
+   "events": [
+    {
+     "d": "2026-12-21",
+     "title": "TOKIO TOKYO \"PAGE\"",
+     "venue": "TOKIO TOKYO",
+     "city": "Tokyo",
+     "url": "https://tyrkouaz.official.ec/p/00003"
+    },
+    {
+     "d": "2026-12-28",
+     "title": "O-Crest 2026 Year End Party",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-2/"
+    }
+   ],
+   "with": [
+    "Tyrkouaz",
+    "板歯目"
+   ],
+   "score": 5.7
+  },
+  {
    "act": "Suede",
    "events": [
     {
@@ -340,76 +410,6 @@
     "Bloc Party"
    ],
    "score": 4.9
-  },
-  {
-   "act": "Kim Gordon",
-   "events": [
-    {
-     "d": "2027-01-09",
-     "title": "rockin'on sonic 2027",
-     "venue": "SGC Hall Ariake",
-     "city": "",
-     "url": "https://www.songkick.com/festivals/3687540-rockinon-sonic/id/43414423-rockinon-sonic-2027"
-    },
-    {
-     "d": "2027-01-09",
-     "title": "rockin'on sonic 2027 @ SGC Hall Ariake",
-     "venue": "SGC Hall Ariake",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/festivals/3687540-rockinon-sonic/id/43414423-rockinon-sonic-2027"
-    }
-   ],
-   "with": [
-    "Bloc Party"
-   ],
-   "score": 4.9
-  },
-  {
-   "act": "Dove Ellis",
-   "events": [
-    {
-     "d": "2027-01-09",
-     "title": "rockin'on sonic 2027",
-     "venue": "SGC Hall Ariake",
-     "city": "",
-     "url": "https://www.songkick.com/festivals/3687540-rockinon-sonic/id/43414423-rockinon-sonic-2027"
-    },
-    {
-     "d": "2027-01-09",
-     "title": "rockin'on sonic 2027 @ SGC Hall Ariake",
-     "venue": "SGC Hall Ariake",
-     "city": "Tokyo",
-     "url": "https://www.songkick.com/festivals/3687540-rockinon-sonic/id/43414423-rockinon-sonic-2027"
-    }
-   ],
-   "with": [
-    "Bloc Party"
-   ],
-   "score": 4.9
-  },
-  {
-   "act": "hardnuts",
-   "events": [
-    {
-     "d": "2026-12-20",
-     "title": "hardnuts pre. (what we) pray for vol.1",
-     "venue": "Spotify O-nest",
-     "city": "Tokyo",
-     "url": "https://shibuya-o.com/nest/schedule/hardnuts-pre-what-we-pray-for-vol-1/"
-    },
-    {
-     "d": "2027-02-21",
-     "title": "Moon in June pre. “saturdays = Youth” #9",
-     "venue": "Shimokitazawa SHELTER",
-     "city": "Tokyo",
-     "url": "https://www.loft-prj.co.jp/schedule/shelter/369393"
-    }
-   ],
-   "with": [
-    "Enfants",
-    "Moon in June"
-   ],
-   "score": 4.3
   }
  ]
 }
