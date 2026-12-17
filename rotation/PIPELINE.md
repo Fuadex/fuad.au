@@ -62,6 +62,13 @@ audited and re-run cold.
   mandatory; merge scripts must preserve it). `blurb-demo.js` retired: all reads folded in.
   `instrumentals.js` (351 keys) deployed: TrackView shows "Instrumental — no words to read" for
   these tracks instead of an empty read slot.
+  **2026-12-18: extended to 3,828 keys from data, two sources agreeing.** A track with no read and no
+  lyric text is flagged when (R1) the lyrics API marks it instrumental and its audio-features
+  instrumentalness is 50 or more, or (R2) its artist is an instrumental act in `vocals.json` (empty
+  vocalist list), its instrumentalness is 50 or more and the title names no guest. The instrumentalness
+  score is never used alone: it is 50 or more on 14% of tracks known to have lyrics (harsh vocals read
+  as no vocals). Roughly a tenth of recent plays still sit on tracks with a high score and no second
+  source; they stay unflagged until one turns up.
 - Wave A (≥5 plays) effectively done. Wave B (3–4 plays, ~2.2k) and Wave C (=2 plays, ~3.5k)
   remain gated pending corpus scale decisions. Liner-notes redo and C→B taxonomy consolidation
   also remain open.
