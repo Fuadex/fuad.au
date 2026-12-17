@@ -605,8 +605,11 @@ so it is 100% unfiltered. *Since* and the anniversary provider read `TOTALS.fdAn
 play), never `TOTALS.since` (the assumed start of the undated span); the tile is also clamped to it,
 because the map's year aggregate includes the undated years. *Blind spots* rows print the reader's own
 plays. The insight providers get `_localNow()` — the local wall clock re-expressed as a UTC instant, so
-their `getUTC*` reads are the reader's date. Below 760px `.ov-pulseslot` takes `order: -1` and leads the
-page. Click-only rows and tiles spread `window.rKb(fn)`. `rotation-app` restores scroll on Back itself
+their `getUTC*` reads are the reader's date. Below 760px the pulse cards stay in page order, after the stat strip (the
+2026-12-16 `order: -1` was reverted the next day). The map's year slider keeps a 30px tap area on phones
+through `.map-years .map-slider` (content-box clip — the selector must outrank the base `.map-slider` rule,
+whose background shorthand resets the clip and paints the whole tap area). On Time, the less→more scale rides
+the Gigs / Culture row below 700px; on Liked, the genre chips are one sideways-scrolling row below 760px. Click-only rows and tiles spread `window.rKb(fn)`. `rotation-app` restores scroll on Back itself
 (`_scrollMemo`, `_restoreScroll`; `history.scrollRestoration = "manual"`).
 *Map band:* `periodData` carries the period's true plays `t` and `byYear`; `fStats` gained `artistsExact`, `listedPlays`, and `albums` / `songs` are null until artist-detail has loaded. Place rides the URL as `c` / `ci`. The three heavy shards load on first need through `ensureShard`. `StreamGraph` takes an optional `labelPx` (minimum on-screen font size, from the measured width; the map band passes 7). The taste-flow has no hover popup, by Fuad's word. On touch a tap that misses every bubble goes to the nearest within `TAP_REACH` (`onMapTap`, run on the click that follows pointerleave; bubbles carry `data-key`).
 

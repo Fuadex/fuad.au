@@ -1375,7 +1375,9 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
         @media (max-width: 760px) {
           .mp-scope { flex-wrap: wrap; row-gap: 2px; }
           .mp-scope-parts { white-space: normal; overflow: visible; }
-          .map-slider { box-sizing: content-box; padding: 13px 0; background-clip: content-box; }
+          /* .map-years in front: the base .map-slider rule sits LATER in this sheet and its background
+             shorthand reset the clip to border-box, so the 26px hit area painted as a solid bar */
+          .map-years .map-slider { box-sizing: content-box; padding: 13px 0; background-clip: content-box; }
         }
         /* phone: the breadcrumb gets its own row, the two segments share the next one */
         @media (max-width: 560px) { .mpf-head .mpf-crumb { flex-basis: 100% !important; } }   /* !important: the crumb's flex is inline */

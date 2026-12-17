@@ -355,8 +355,9 @@ What was done (Fuad: "1. we can chill on this, I'll get data back · 2-7 we do, 
   hover lights the band and its legend entry, and that is all of it.
 - **10** — "On this day" prints "851 plays" (the header could not hold "… all-time"); on a phone the pace line
   wraps. The Results header wraps on a phone instead of ending in an ellipsis, and the taste-flow card's head wraps under its title.
-- **11** — below 760px the four "right now" cards (Scrobbles, Streak, Last 72 hours, This week) open the page;
-  the map band follows. Desktop order is unchanged. Calendar day cells are 34px tall on a phone, and the
+- **11** — below 760px the four "right now" cards (Scrobbles, Streak, Last 72 hours, This week) were moved to
+  open the page; **reverted 2026-12-17** (Fuad, on his phone: they were in the wrong position) — they sit after
+  the stat strip again, in page order. Desktop order is unchanged. Calendar day cells are 34px tall on a phone, and the
   Decades blocks have a floor (12px, 28px once a block holds a real share, which also gets its label). **A finger can pick a country** (Fuad:
   "there were some issues clicking on a country on mobile"): at 344px the map's 80 bubbles are 2.6–19.8px
   across, 78 of them under 12px, and only an exact hit counted. A tap that misses now goes to the bubble

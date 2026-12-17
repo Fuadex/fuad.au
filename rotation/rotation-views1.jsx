@@ -1228,12 +1228,11 @@ function OverviewView({ t, go, restReady, seed }) {
            free. No backticks anywhere in this block.
         .ov-calrail [data-gran="day"] i:hover { transform: scale(1.45); outline: 1px solid var(--accent); }
         */
-        /* PHONE (2026-12-16 audit). The four "right now" cards open the page: they sat 2,150px down,
-           under a map band that is 2,000px of stacked panels at this width, while the first screen
-           was the map's controls and a 310x155 map. Desktop is unchanged — there the map leads the
-           page, by an earlier decision; this only reorders the stack below 760px. */
+        /* PHONE (2026-12-16 audit). The four "right now" cards were moved to the head of the page
+           here (.ov-pulseslot { order: -1 }); REVERTED 2026-12-17 (Fuad, from his phone: scrobbles,
+           streak, last 72h and this week were "in the wrong position"). They sit in DOM order
+           again, after the map band, as they did before the audit. */
         @media (max-width: 760px) {
-          .ov-pulseslot { order: -1; }
           /* the pace line wraps instead of being cut off in a 150px card (its tooltip is no use to a thumb) */
           .ov-pace { white-space: normal !important; }
           /* day cells were 7px by 22px; height is the one dimension a 31-day row has to give */

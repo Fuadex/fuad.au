@@ -1261,7 +1261,9 @@ function LikedView({ go }) {
              every bucket to reach the vocals chips, and the vocals label would scroll away from the
              chips it names. marginLeft:auto is what right-pins vocals on desktop; here the group is
              a full-width row of its own, so the auto margin has to go or it fights the width. */
-          .lk-buckets, .lk-vocalsrow {
+          /* the genre chips join the rails (Fuad 2026-12-17: five wrapped rows were "a bit crowded") */
+          .lk-famrow { display: flex !important; gap: 6px; align-items: center; }   /* !important: inline display:contents */
+          .lk-buckets, .lk-vocalsrow, .lk-famrow {
             /* !important is the whole fix (Fuad 2026-08-22, third attempt). Both of these divs carry
                an INLINE flexWrap:"wrap" from their style prop, and an inline declaration beats a
                stylesheet rule no matter how specific the selector — so the rows kept wrapping and
@@ -1272,8 +1274,8 @@ function LikedView({ go }) {
             -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent 100%);
                     mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent 100%);
           }
-          .lk-buckets::-webkit-scrollbar, .lk-vocalsrow::-webkit-scrollbar { display: none; }
-          .lk-buckets > *, .lk-vocalsrow > * { flex: none; }
+          .lk-buckets::-webkit-scrollbar, .lk-vocalsrow::-webkit-scrollbar, .lk-famrow::-webkit-scrollbar { display: none; }
+          .lk-buckets > *, .lk-vocalsrow > *, .lk-famrow > * { flex: none; }
           .lk-vocalsrow { margin-left: 0 !important; }
           /* RELEASE THE WHOLE CHAIN (Fuad 2026-08-21, second pass — the rails still were not
              scrolling). The rails themselves were right; their parent was not. .lk-bucketrow is a
@@ -1395,6 +1397,9 @@ function LikedView({ go }) {
       {/* genre family chips (multi-select) + subgenre dropdown scoped to the selection */}
       {famList.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10, alignItems: "center" }}>
+          {/* .lk-famrow: display:contents on desktop, so the chips stay items of the row above exactly
+              as before; on a phone it becomes a one-line rail and the subgenre select sits below it */}
+          <div className="lk-famrow" style={{ display: "contents" }}>
           {famList.filter(f => famCounts[f.i] || fams.has(f.family)).sort((a, b) => (famCounts[b.i] || 0) - (famCounts[a.i] || 0)).map(f => {
             const on = fams.has(f.family);
             const c = "oklch(0.7 0.12 " + f.hue + ")";
@@ -1410,6 +1415,7 @@ function LikedView({ go }) {
             );
           })}
           {fams.size > 0 && <button className="r-chip link" style={{ textTransform: "none", color: "var(--ink-faint)" }} onClick={() => setFams(new Set())}>clear ✕</button>}
+          </div>
           {subOptions.length > 0 && (
             <select value={subFilter} onChange={e => setSubFilter(e.target.value)}
               style={{ background: "var(--bg-2)", border: "1px solid var(--rule-2)", borderRadius: 999, padding: "5px 10px", color: subFilter ? "var(--accent)" : "var(--ink-soft)", fontFamily: "var(--mono)", fontSize: 10.5, outline: "none", maxWidth: 220 }}>

@@ -1513,6 +1513,10 @@ function CalendarView({ go, seed }) {
             title="dot the days Culture logged a film, series, game or book">
             <span className="tl-dot" />Culture{cultData ? <span className="tl-n">{kfmt(cultData.items.length)}</span> : null}
           </button>
+          {/* PHONE (2026-12-17, Fuad: "the legend collapsed along with gigs and culture"): the less→more
+              scale rides on the Gigs / Culture row, which has the room, instead of a row of its own
+              under the grid. Hidden above 700px, where the row below the grid keeps it. */}
+          {!lensOn ? <span className="tl-legend-m" aria-hidden="true">less{[0, 0.18, 0.4, 0.68, 1].map((f, i) => <span key={i} style={{ width: 9, height: 9, borderRadius: 2, background: f === 0 ? "var(--bg-3)" : color(f * max) }} />)}more</span> : null}
           {(lens === "genre" && !lensData) || (lens === "theme" && !themeData) || ((lens === "fresh" || lens === "sound" || lens === "age") && !dayData) || (lens === "artist" && !adData) || (markCult && !cultData) ? <span className="tl-cap">loading…</span> : null}
           {lensFilterLabel && !S ? <button className="tl-clear" onClick={() => { setGFam(null); setGSub(null); setGTheme(null); }}>{themeOn ? "show all themes" : "show all genres"}</button> : null}
         </div>
@@ -1801,7 +1805,7 @@ function CalendarView({ go, seed }) {
           ? (S ? <span>{S.legend}</span> : themeOn
             ? <span>hue = {lensFilterLabel ? lensFilterLabel + " only" : "the theme the day's read songs carried most"} · brighter = {lensFilterLabel ? "a larger share of the day's read plays" : "more read plays"} · themes come from the reads, which cover {TH.cov}% of these plays</span>
             : <span>hue = {lensFilterLabel ? lensFilterLabel + " only" : "the day's leading genre"} · brighter = more plays{mixW ? " · the column at each row's end is that year's mix" : ""}</span>)
-          : <>less{[0, 0.18, 0.4, 0.68, 1].map((f, i) => <span key={i} style={{ width: 11, height: 11, borderRadius: 2, background: f === 0 ? "var(--bg-3)" : color(f * max) }} />)}more</>}
+          : <span className="tl-legend-d" style={{ display: "flex", alignItems: "center", gap: 7 }}>less{[0, 0.18, 0.4, 0.68, 1].map((f, i) => <span key={i} style={{ width: 11, height: 11, borderRadius: 2, background: f === 0 ? "var(--bg-3)" : color(f * max) }} />)}more</span>}
         <span style={{ marginLeft: "auto" }}><span className="r-fine">click</span><span className="r-coarse">tap</span> the grid to open a {gran} ↓</span>
       </div>
       </div>
@@ -2134,6 +2138,7 @@ function CalendarView({ go, seed }) {
         .tl-ring { width: 9px; height: 9px; border-radius: 2.5px; border: 1.5px solid oklch(0.92 0.17 95); box-sizing: border-box; flex: none; }
         .tl-dot { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.97 0.01 90); box-shadow: 0 0 0 1px oklch(0.16 0.01 270); flex: none; margin: 0 1px; }
         .tl-kinds { margin-top: 8px; }
+        .tl-legend-m { display: none; align-items: center; gap: 5px; margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); }
         /* the artist look-up */
         .tl-in { flex: none; width: 168px; height: 25px; box-sizing: border-box; padding: 0 9px; background: var(--bg-2, transparent); border: 1px solid var(--rule-2, var(--rule)); border-radius: 5px;
           color: var(--ink); font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; outline: none; }
@@ -2212,6 +2217,8 @@ function CalendarView({ go, seed }) {
           .tl-cats::-webkit-scrollbar, .tl-kinds::-webkit-scrollbar, .tl-subs::-webkit-scrollbar { display: none; }
           .tl-kinds .tl-cap { flex: none; }
           .tl-cap-2 { margin-left: 0; flex-basis: 100%; height: 0; overflow: hidden; }
+          .tl-legend-m { display: inline-flex; }
+          .tl-legend-d { display: none !important; }   /* !important: the desktop row sets display inline */
           .tl-pill { flex: none; }
         }
         @media (prefers-reduced-motion: reduce) { .tl-subwrap, .tl-pill, .tl-mix-bar i { transition: none; } }
