@@ -5542,8 +5542,12 @@ function TourSection({ go, gigDate, seed, narrow }) {
                     <a key={(e.url || e.d) + i} href={e.url || undefined} target="_blank" rel="noopener noreferrer"
                       onClick={(ev) => ev.stopPropagation()} data-dead={!e.url}
                       data-next={sortBy === "next" && e === up ? "true" : undefined}>
-                      <span className="gv-tour-d">{gigDate(e.d, false)}</span>
-                      {until && e === up ? <span className="gv-tour-until">{untilTxt(daysTo(e.d))}</span> : null}
+                      {/* date + countdown in one box: display:contents above 700px (the row reads as before); on a
+                         phone it stacks, so "in 7 mo" sits under the date instead of taking a column (Fuad 2026-12-17) */}
+                      <span className="gv-tour-dw">
+                        <span className="gv-tour-d">{gigDate(e.d, false)}</span>
+                        {until && e === up ? <span className="gv-tour-until">{untilTxt(daysTo(e.d))}</span> : null}
+                      </span>
                       {/* 199 of 3,080 dates carry no venue: the line then starts at the city, not at a comma */}
                       <span className="gv-tour-w">{[e.v, e.city].filter(Boolean).join(", ")}{e.cc ? ` (${e.cc})` : ""}{e.ev && e.ev.toLowerCase().indexOf(a.name.toLowerCase()) < 0 ? ` — ${e.ev}` : ""}</span>
                       {e.st === "want" && <span className="gv-mark-star" title={wantDates.get(e.d) > 1 ? "marked want — but it clashes with another want-show this night" : "marked want"}>{wantDates.get(e.d) > 1 ? "⚡" : "★"}</span>}
@@ -6195,6 +6199,7 @@ function GigsView({ go, seed }) {
         .gv-tour-w { min-width: 0; overflow-wrap: anywhere; }
         .gv-tour-ev a[data-next="true"] .gv-tour-d { color: var(--ink); font-weight: 700; }
         .gv-tour-until { flex: none; font-family: var(--mono); font-size: 9.5px; color: var(--accent); white-space: nowrap; letter-spacing: .04em; }
+        .gv-tour-dw { display: contents; }
         .gv-tour-out { flex: none; font-size: 10px; color: var(--ink-faint); }
         .gv-tour-more { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); letter-spacing: .06em; }
         .gv-tour-all { margin-top: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; background: none; border: 1px solid var(--rule); color: var(--ink-soft); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
@@ -6362,6 +6367,7 @@ function GigsView({ go, seed }) {
           .gv-tmap-zoom button { width: 32px; height: 32px; }
           .gv-gig { grid-template-columns: 64px 8px 1fr; }
           .gv-tour-row .gv-tour-ev { grid-column: 2; }
+          .gv-tour-dw { display: flex; flex-direction: column; flex: none; gap: 2px; }   /* the countdown under the date, not a column of its own */
           .gv-gig-meta { grid-column: 3; justify-content: flex-start; margin-top: 4px; }
           .gv-gig-date { font-size: 10px; }
           /* nested night rows drop the (hidden) date column, so their meta wraps under col 2 */

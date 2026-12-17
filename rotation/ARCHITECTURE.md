@@ -608,8 +608,10 @@ plays. The insight providers get `_localNow()` — the local wall clock re-expre
 their `getUTC*` reads are the reader's date. Below 760px the pulse cards stay in page order, after the stat strip (the
 2026-12-16 `order: -1` was reverted the next day). The map's year slider keeps a 30px tap area on phones
 through `.map-years .map-slider` (content-box clip — the selector must outrank the base `.map-slider` rule,
-whose background shorthand resets the clip and paints the whole tap area). On Time, the less→more scale rides
-the Gigs / Culture row below 700px; on Liked, the genre chips are one sideways-scrolling row below 760px. Click-only rows and tiles spread `window.rKb(fn)`. `rotation-app` restores scroll on Back itself
+whose background shorthand resets the clip and paints the whole tap area). On Time, below 700px the seven lens pills and the
+Gigs / Culture marks share one sideways-scrolling row (`.tl-lensrow`, right-edge fade; "show all genres / themes"
+pins sticky at its right end) and the less→more scale stays under the grid; on Gigs, a tour row's countdown
+("in 7 mo") stacks under its date below 700px (`.gv-tour-dw`, `display: contents` on desktop); on Liked, the genre chips are one sideways-scrolling row below 760px. Click-only rows and tiles spread `window.rKb(fn)`. `rotation-app` restores scroll on Back itself
 (`_scrollMemo`, `_restoreScroll`; `history.scrollRestoration = "manual"`).
 *Map band:* `periodData` carries the period's true plays `t` and `byYear`; `fStats` gained `artistsExact`, `listedPlays`, and `albums` / `songs` are null until artist-detail has loaded. Place rides the URL as `c` / `ci`. The three heavy shards load on first need through `ensureShard`. `StreamGraph` takes an optional `labelPx` (minimum on-screen font size, from the measured width; the map band passes 7). The taste-flow has no hover popup, by Fuad's word. On touch a tap that misses every bubble goes to the nearest within `TAP_REACH` (`onMapTap`, run on the click that follows pointerleave; bubbles carry `data-key`).
 
