@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-17",
- "count": 544,
+ "count": 545,
  "shows": [
   {
    "date": "2026-12-17",
@@ -79,6 +79,18 @@
    "japanese": false,
    "url": "https://www.creativeman.co.jp/event/cat-power26/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2026-12-18",
+   "artist": "ZAZEN BOYS",
+   "venue": "梅田クラブクアトロ",
+   "city": "Osaka",
+   "plays": 227,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000078552",
+   "added": "2026-12-17"
   },
   {
    "date": "2026-12-18",

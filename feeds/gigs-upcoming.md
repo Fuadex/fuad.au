@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-17 · 544 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-17 · 545 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -10,6 +10,7 @@ Generated 2026-12-17 · 544 shows · date order. Tier: **top** = a strong match 
 - 2026-12-17 (Thu) – 2026-12-18 · **PassCode** — Zepp DiverCity Tokyo, Tokyo area · 73 plays · not seen live · top · PassCode: UNLIMITED X, the tour finale at Zepp DiverCity · https://www.creativeman.co.jp/event/passcode-unlimited-x/
 - 2026-12-17 (Thu) · **赤いくらげ** — 梅田Zeela, Osaka · 15 plays · not seen live · top · JUNKY58% もえ & Zeela MOTTY presents “TAKE IT EASY” -Zeela 13th ANNIVERSARY- · https://www.livefans.jp/search?keyword=赤いくらげ
 - 2026-12-17 (Thu) · **Cat Power** — GORILLA HALL OSAKA, Osaka · 5 plays · not seen live · also · CAT POWER · https://www.creativeman.co.jp/event/cat-power26/
+- 2026-12-18 (Fri) · **ZAZEN BOYS** — 梅田クラブクアトロ, Osaka · 227 plays · seen live 1× · seen · https://eplus.jp/sf/word/0000078552
 - 2026-12-18 (Fri) · **Paranoid void** — 梅田クラブクアトロ (Umeda Club Quattro), Osaka · 157 plays · seen live 1× · seen · paranoid void · https://eplus.jp/sf/detail/3689430001-P0030003P021001?P1=0175
 - 2026-12-18 (Fri) · **Lisa** — 広島文化学園HBGホール, Hiroshima · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
 - 2026-12-18 (Fri) · **PassCode** — Zepp DiverCity TOKYO, Tokyo · 73 plays · not seen live · top · PassCode UNLIMITED X -THE FINALE- · https://eplus.jp/sf/word/0000066651
