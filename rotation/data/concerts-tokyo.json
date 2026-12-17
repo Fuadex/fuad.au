@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 882,
+ "count": 883,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -23064,6 +23064,28 @@
    "tier": "top",
    "seenLive": 0,
    "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-17-zazen-boys-2026-12-18",
+   "added": "2026-12-17",
+   "status": "new",
+   "title": "ZAZEN BOYS",
+   "venue": "梅田クラブクアトロ",
+   "city": "Osaka",
+   "href": "https://eplus.jp/sf/word/0000078552",
+   "on": "2026-12-18",
+   "until": "2026-12-18",
+   "acts": [
+    "ZAZEN BOYS"
+   ],
+   "artist": "ZAZEN BOYS",
+   "plays": 227,
+   "japanese": true,
+   "tier": "seen",
+   "seenLive": 1,
+   "lastSeen": "2026-02-12",
    "rotation": true,
    "cat": "music"
   }
