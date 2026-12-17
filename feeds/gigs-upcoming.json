@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-17",
- "count": 545,
+ "count": 559,
  "shows": [
   {
    "date": "2026-12-17",
@@ -2199,6 +2199,19 @@
   },
   {
    "date": "2027-01-22",
+   "artist": "Tyrkouaz",
+   "title": "Scramble Air -Vol.3-",
+   "venue": "Spotify O-Crest",
+   "city": "Tokyo",
+   "plays": 304,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://shibuya-o.com/crest/schedule/scramble-air-vol-3/",
+   "added": "2026-12-17"
+  },
+  {
+   "date": "2027-01-22",
    "artist": "Paledusk",
    "title": "Paledusk ”LIVE!!” TOUR",
    "venue": "仙台Rensa",
@@ -3507,6 +3520,17 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-02-15",
+   "artist": "underscores",
+   "city": "Osaka",
+   "plays": 6,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": false,
+   "url": "https://www.creativeman.co.jp/event/underscores27/",
+   "added": "2026-12-17"
+  },
+  {
    "date": "2027-02-16",
    "artist": "MAN WITH A MISSION",
    "title": "LIVE TOUR \"The Circus\"",
@@ -3585,6 +3609,17 @@
    "added": "2026-11-26"
   },
   {
+   "date": "2027-02-16",
+   "artist": "underscores",
+   "city": "Tokyo",
+   "plays": 6,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": false,
+   "url": "https://www.creativeman.co.jp/event/underscores27/",
+   "added": "2026-12-17"
+  },
+  {
    "date": "2027-02-17",
    "artist": "Paledusk",
    "title": "Paledusk ”LIVE!!” TOUR",
@@ -3596,6 +3631,18 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/word/0000082521",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-17",
+   "artist": "Father Of Peace",
+   "title": "FATHER OF PEACE",
+   "city": "Tokyo",
+   "plays": 19,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": false,
+   "url": "https://www.creativeman.co.jp/event/father-of-peace27/",
+   "added": "2026-12-17"
   },
   {
    "date": "2027-02-18",
@@ -3972,6 +4019,18 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-02-23",
+   "artist": "No Buses",
+   "venue": "FUKUOKA BEAT STATION",
+   "city": "Fukuoka",
+   "plays": 17,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4831",
+   "added": "2026-12-17"
+  },
+  {
    "date": "2027-02-24",
    "artist": "Father Of Peace",
    "title": "FATHER OF PEACE",
@@ -4061,6 +4120,18 @@
    "japanese": true,
    "url": "https://www-shibuya.jp/schedule/020276.php",
    "added": "2026-12-04"
+  },
+  {
+   "date": "2027-02-25",
+   "artist": "No Buses",
+   "venue": "JAMMIN'",
+   "city": "Tokyo",
+   "plays": 17,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4831",
+   "added": "2026-12-17"
   },
   {
    "date": "2027-02-26",
@@ -4268,6 +4339,19 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-03-02",
+   "artist": "ART-SCHOOL",
+   "title": "SuiseiNoboAz Presents 「BIGGER THAN BIG BOX」",
+   "venue": "Shindaita FEVER",
+   "city": "Tokyo",
+   "plays": 7,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www.fever-popo.com/schedule/2027/03/0218.html",
+   "added": "2026-12-17"
+  },
+  {
    "date": "2027-03-03",
    "artist": "The Cabs",
    "title": "the cabs tour 2026-27 \"Anemoica\"",
@@ -4279,6 +4363,18 @@
    "japanese": true,
    "url": "https://skream.jp/news/2026/09/the_cabs_anemoica.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-03-04",
+   "artist": "No Buses",
+   "venue": "Yogibo META VALLEY",
+   "city": "Osaka",
+   "plays": 17,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4831",
+   "added": "2026-12-17"
   },
   {
    "date": "2027-03-04",
@@ -4451,6 +4547,19 @@
   },
   {
    "date": "2027-03-07",
+   "artist": "宇宙ネコ子",
+   "title": "Telepathy 1st Album『Do Re Mi』 release party",
+   "venue": "Shimokitazawa SHELTER",
+   "city": "Tokyo",
+   "plays": 8,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.loft-prj.co.jp/schedule/shelter/371385",
+   "added": "2026-12-17"
+  },
+  {
+   "date": "2027-03-07",
    "artist": "Mrs. GREEN APPLE",
    "title": "Mrs. GREEN APPLE on \"Harmony2\"",
    "venue": "Kアリーナ横浜",
@@ -4529,6 +4638,18 @@
   },
   {
    "date": "2027-03-11",
+   "artist": "No Buses",
+   "venue": "EX THEATER ROPPONGI",
+   "city": "Tokyo",
+   "plays": 17,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4831",
+   "added": "2026-12-17"
+  },
+  {
+   "date": "2027-03-11",
    "artist": "Brutalismus 3000",
    "title": "Underworld × Brutalismus3000 at SGC Hall Ariake",
    "venue": "SGC HALL ARIAKE",
@@ -4578,6 +4699,19 @@
    "japanese": true,
    "url": "https://www.akglive.com/30th/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-03-12",
+   "artist": "ANORAK!",
+   "title": "Dead By Inches new album \"never smile again (笑えない)\" release tour final",
+   "venue": "Shindaita FEVER",
+   "city": "Tokyo",
+   "plays": 14,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.fever-popo.com/schedule/2027/03/1219.html",
+   "added": "2026-12-17"
   },
   {
    "date": "2027-03-13",
@@ -4931,6 +5065,19 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-03-28",
+   "artist": "the band apart",
+   "title": "PENPALS 30th ANIVERSARY SERIES Vol.3 EMOTION OF 30 YEARS",
+   "venue": "Shimokitazawa CLUB Que",
+   "city": "Tokyo",
+   "plays": 5,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://clubque.net/schedule/18027/",
+   "added": "2026-12-17"
+  },
+  {
    "date": "2027-03-30",
    "artist": "MUCC",
    "title": "MUCC 30th Anniversary TOUR Vol.1「LOTUS」",
@@ -5074,6 +5221,18 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-04-07",
+   "artist": "eastern youth",
+   "venue": "Spotify O-EAST",
+   "city": "Tokyo",
+   "plays": 13,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4717",
+   "added": "2026-12-17"
+  },
+  {
    "date": "2027-04-09",
    "artist": "Ling Tosite Sigure",
    "title": "Ling tosite sigure TOUR 2749025 TURBO SAURUS",
@@ -5189,6 +5348,18 @@
    "japanese": true,
    "url": "https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-04-16",
+   "artist": "OGRE YOU ASSHOLE",
+   "venue": "BIGCAT",
+   "city": "Osaka",
+   "plays": 7,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4827",
+   "added": "2026-12-17"
   },
   {
    "date": "2027-04-17",
