@@ -3,6 +3,21 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "cornelis-van-der-voort-portrait-of-laurens-reael": {
+  "about": "Laurens Reael, who as governor-general in the East Indies criticized \"the way his countrymen were curtailing the rights of the Moluccans\", was painted life-size about 1620 in the States-General's gold chain, awarded on his return.",
+  "deep": "The armour on the table may be younger than the portrait. Dudok van Heel calls the helmet and gloves attributes of the nobility, a rank Reael reached only about five years after the painting, when the King of England knighted him; by then the painter was dead. A technical examination found that where these pieces have lost small patches of paint, the tablecloth's red shows beneath: no space had been left for them. On that ground Gerdien Wuestman allows that they may have been added later. If they were, someone brought the canvas up to date with its sitter, laying the helmet's flared lower edge over the red folds.",
+  "by": "Opus 5.5"
+ },
+ "geertgen-tot-sint-jans-the-holy-kinship": {
+  "about": "Once given to Hubert and Jan van Eyck and praised in 1809 as among the first oil paintings, this church scene of Christ's kin is now credited to Geertgen tot Sint Jans or his workshop.",
+  "deep": "St Anne, in green at lower left, is set to one side, deliberately and unusually in Henk van Os's view, and the rows of columns zoom in on an altar in the middle, below which boys play with the chalice and the wine. The altar carries a sculpture of Abraham about to sacrifice his son Isaac, for Leeflang a prefiguration of the Crucifixion. She adds that the prominent position of Elizabeth and the infant Baptist at the right might indicate a commission from Haarlem's Knights of St John, in whose hospital an altar was dedicated to the Virgin, the Baptist and Elizabeth. Wine falls in a pale thread into the chalice below the blindfold Isaac.",
+  "by": "Opus 5.5"
+ },
+ "mathias-blumenthal-the-apotheosis-of-trade-and-shipping": {
+  "about": "This canvas comes from the one room credited to Blumenthal that survives whole, made for the Dutch consul-general Henrik Fasmer's house after Bergen's fire of 1756; most others were destroyed, some later painted over in white.",
+  "deep": "Next to its goddesses, the canvas seems to tally a merchant's money the way his account books would. Norway's national encyclopaedia says the room it was painted for treated the city's rebuilding after its fire in entertaining allegorical form, and its paintings tell of the position of the Fasmers, who ordered them, and the moral values rich trading families championed. Opposite the goddesses the ageing merchant writes, and the account book his son holds up seems headed Debet and Credit, the two sides of a double-entry account. Even the money is written as a sum: the middle sack below the table carries the figure 10000, probably followed by a currency's abbreviation.",
+  "by": "Opus 5.5"
+ },
  "claude-monet-cliffs-at-pourville": {
   "about": "This cliff-top view of 1882 is one of nearly a hundred Normandy coast canvases from Monet's two stays that year, early February to mid-April and mid-June to early October; which of the two produced it is unsettled.",
   "deep": "By one scholar's count, holiday visitors are a rarity on Monet's Normandy coast of 1882. Robert Herbert, as a later catalogue reports him, notes that only four of that year's land- and seascapes show tourists, this canvas among them, and describes all four alike: two women looking out over the water. Another scholar has observed that Monet seemed then to be experimenting with landscapes in pairs, with figures and without, as if speculating on the difference a spectator makes. Here the spectators who make that difference are set well to the left, one on her feet and one sitting low beside her, where the near bank breaks off above the cove.",

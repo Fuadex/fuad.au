@@ -101,6 +101,241 @@
 // Fields near Argenteuil / Bridge over a Pond of Water Lilies / Sur la plage à Trouville, Morisot
 // Autoportrait / Eugène Manet et sa fille à Bougival, Manet Berthe Morisot, Boudin The beach.
 window.CANVAS_INSPECT = {
+ "cornelis-van-der-voort-portrait-of-laurens-reael": {
+  "mv": 6,
+  "see": "A man stands full length, facing us, in black from the hat to the shoes. On the clothes, all that is not black is trimming: a broad lace-edged ruff, deep lace cuffs, gold-braided sleeves, a gold chain, gold at the knees. His right hand, on our left, holds a tall cane; his left rests at his waist. On our left a stone pedestal stands under a swag of crimson curtain; on our right a table under red cloth holds a black helmet, curled green plumes and a glove, and the gilt hilt of his own sword hangs just in front of it. Head and ruff stand pale and high against the dark wall.",
+  "about": "Laurens Reael (1583–1637) sailed for the East Indies in 1611 commanding a Dutch East India Company fleet, then governed the Moluccas, and from 1616 to 1619 was governor-general of the entire East Indies. He is painted life-size and full length, a form still relatively rare in the northern Netherlands around 1620; van der Voort, one scholar finds, largely contributed to its popularity. The clothes are black, and the standing rests on the things on and around the man: the gold chain on his chest, the cane in his right hand, the sword at his hip, and the helmet set on the red-covered table.",
+  "craft": "The finish changes across the canvas from flesh to dress to setting. When the canvas was examined in 2005, the face was found painted fairly smoothly, wet in wet. The clothing is depicted in great detail, while the draperies and the tablecloth were executed more coarsely, with highlights laid on with broad brushstrokes. The surface has not come down untouched: there is quite a lot of overpainting and retouching in both the figure and the background.",
+  "context": "The canvas long carried other painters' names. Exhibited in 1845 and 1858 as a Jan van Ravesteyn, it was then given to Thomas de Keyser, taken for his portrait of Reael praised by Joost van den Vondel in an epigram opening \"Thus an emperor's hand painted the alert Reaal\" — keizer, emperor, a pun on the painter's name. In 1888 D.C. Meijer Jr. doubted the poem meant this picture, and identified it with one in the private notes of the Utrecht jurist Arnoldus Buchelius, who had seen a full-length of Reael in van der Voort's studio. \"We can conclude with some confidence,\" Meijer wrote, that van der Voort painted the portrait \"down to the feet\".",
+  "deeper": [
+   {
+    "t": "The face in its ruff",
+    "x": 0.3,
+    "y": 0.08,
+    "w": 0.39,
+    "h": 0.27,
+    "body": "A white ruff far wider than the head holds the face out from the black body like a dish. Its pleats are laid in creamy folds, and the lace along their edges is drawn as rows of tiny pale loops against the dark, turning blue-grey in the lowest tier where the ruff curls under. The red beard overlaps the ruff: at the chin, fine curling hairs trail out across the cream folds, so the beard's last touches came after the ruff. Above, the eyes are level and look straight out, brown with a point of light in each. The broad black hat cuts across the forehead in one hard line. Along its band runs a short row of jewelled settings, each a cluster of tiny dabs; the one at our left is gold flecked with red."
+   },
+   {
+    "t": "Braid, lace cuff and cane",
+    "x": 0.012,
+    "y": 0.27,
+    "w": 0.348,
+    "h": 0.38,
+    "body": "Round his right sleeve, on our left, run bands of gold braid, zigzag rows alternating with straight dotted ones, each band a string of short ochre and yellow touches on brown-black. The bands bow as they wrap the arm, and that curve does much of the modelling: the stripes themselves turn a flat sleeve into a rounded arm. A cord runs down the sleeve's seam. At the wrist the cuff turns back in a deep, pointed band of lace, wheels and stars set inside ovals, over a strip of pleated linen. The lace is drawn in pale lines over a middle grey, so its openings read as holes with the dark showing through. The hand grips a tall red-brown cane near its top, held against a panel painted as veined brown marble. The sword's hilt sits at his other hip, and its sheathed blade runs behind him, out of sight; here, past his thigh, the black scabbard slants out to end in a small gilt tip against the stone."
+   },
+   {
+    "t": "Black on black",
+    "x": 0.26,
+    "y": 0.26,
+    "w": 0.44,
+    "h": 0.3,
+    "body": "Most of the figure is black, and it is not one black. The doublet's ground is a smooth, glossy cloth that goes slate-grey where it turns toward the light; across it run slanting bands of a duller, tufted black that swallow the light, with small dark motifs scattered in the gaps. Along the panel hanging behind his right arm runs a scalloped edging, its little rounds parted from the dark behind by the faintest lighter rim. The chain below the ruff stands out on all that black: several strands of small orange links, each a tiny oval stroke with a dark centre, gathered into a loop that hangs free on his chest."
+   },
+   {
+    "t": "Hilt, glove and helmet",
+    "x": 0.58,
+    "y": 0.33,
+    "w": 0.42,
+    "h": 0.23,
+    "body": "His left hand rests at his waist, on our right, and the elbow pushes out toward the table. Below the hand the gilt hilt of his sword rises from the shadow: a long straight crossbar, open rings and loops, and an egg-shaped pommel covered in a fine lattice of darker strokes laid over lit gold. Beyond it, past a black glove, sits a helmet of blackened steel, its visor raised. The steel is told from the black cloth of the costume by its highlights: thin, hard lines of light along the edge of each plate and a point of light on each of the round rivet heads along the neck plates. Its open front shows a dark red lining edged in brighter red. Curled plumes in olive green rise behind it, and the visor, just under them, is pierced with a small ring of holes."
+   },
+   {
+    "t": "The table's corner",
+    "x": 0.67,
+    "y": 0.5,
+    "w": 0.33,
+    "h": 0.43,
+    "body": "The red cloth on the table is laid so that one corner falls almost to the floor in a single long point. Where it bends over the edge of the top, one sharp crease marks the table's corner; below, the hanging point twists as it drops, and its light comes in soft streaks that brighten along the turning folds and sink to deep red in the hollows. The front of the cloth hangs nearly straight, a broad dim panel with a few vertical glints. A narrow gold braid runs along the hem, and under it the fringe is drawn thread by thread in loose, wavy strokes of yellow over red, ending at the bottom of the point in a frayed tuft that meets the top of his shoe."
+   },
+   {
+    "t": "Feet, shadows and the light",
+    "x": 0.04,
+    "y": 0.73,
+    "w": 0.86,
+    "h": 0.27,
+    "body": "His right foot, on our left, comes straight toward us, so foreshortened that the shoe is mostly toe; his left is turned out sideways, showing a low heel and a brown sole with a lit edge. The floor is a plain grey, and cast shadows place him on it. Each leg and the long cane throw a shadow that runs back and to our right, which puts the light at our left and a little in front of him. The knees agree: the gold lace at the knee on our left flares in bright touches, while its twin on our right sits in shadow as a dull rust glow. The cane's own shadow is the crispest of them, a thin dark line that leaves its foot at a slant across the grey."
+   },
+   {
+    "t": "The curtain's creases",
+    "x": 0.012,
+    "y": 0,
+    "w": 0.388,
+    "h": 0.3,
+    "body": "High on our left a crimson curtain is swept down across the corner, its lower edge running in a long diagonal from near the hat down to the picture's left side. Its cloth behaves unlike the one on the table: the folds break in sharp, papery creases, with light lying in pale strips along their crests and dark breaks where a fold snaps over, the crumple of a stiff, glossy cloth. On the table the light seemed to come up out of the folds; here it sits on the surface. Along the bottom the curtain doubles under itself, and its lit hem is crossed by short dark nicks where each crease breaks the edge."
+   }
+  ],
+  "beside": "Reael's sword hilt and helmet sit within reach of his hand, the gear of a man who had commanded a company fleet. Anthony van Dyck's Giovanni Vincenzo Imperiale, painted in 1626, turns that arrangement round for another sitter who had once led ships. Formerly admiral of the Genoese fleet, lately a senator, Imperiale sits in the senate's black with a small folded paper in one hand, and the sea is set behind him, beyond a window under a drawn-up curtain: a harbour, a ship and a stormy sky.",
+  "refs": [
+   {
+    "id": "anthony-van-dyck-giovanni-vincenzo-imperiale",
+    "text": "Giovanni Vincenzo Imperiale"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "geertgen-tot-sint-jans-the-holy-kinship": {
+  "mv": 6,
+  "see": "A tall panel opens on a church nave in steep perspective: pale ribbed vaulting, columns in olive, rose and near-black, and at the far end a brown carved screen with an altar, where men stand and a boy reaches up with a pole. Openings in the left wall look out on a brick house and trees. In front, women sit on an inlaid tiled floor, two of them with children on their laps, three boys are on the floor between them, and bearded men stand behind at our left. Colour gathers low, in the seated women's mantles and the red-and-gold skirt at our right.",
+  "about": "The Holy Kinship gathers St Anne, her three husbands and her three daughters with their children. Geertgen tot Sint Jans or his workshop sets the family in an imaginary church. Anne sits at the lower left, in green, and beside her the Virgin Mary holds the Christ Child; their husbands, Joachim and Joseph, stand behind them. At the right sit Elizabeth, the Virgin's cousin, with the infant John the Baptist, and Mary Cleophas in profile, while Mary Salome stands behind Elizabeth. The three boys on the floor are known by what they hold: Simon Zelotes the saw, John the Evangelist the chalice, James the Greater the tiny barrel.",
+  "craft": "The figures were drawn before the floor beneath them. Leeflang's technical study finds that the floor's tile pattern was scratched in afterwards with fine lines that stop where the figures were planned, and that the vault was changed twice during painting, evidently to get the single-point perspective right. Most of the paint is thin; only the red garments were built up in several layers of glaze. Anne's cloak has since lost a dark green glaze, and the pinks have bleached. About twelve per cent of the paint was lost to water, mainly low in the panel, and the restoration finished in 2001 retouched the losses as part of the painted surface.",
+  "context": "Geertgen tot Sint Jans was a painter of Haarlem; Karel van Mander told his life in a biography printed in 1604, about a century later. Van Mander writes that Geertgen \"lived with the Lords of St John at Haarlem, after whom he kept the name; but he had not taken the order.\" For those Knights of St John he painted the triptych for their high altar, probably shortly after 1484. Van Mander has him die at twenty-eight, and his death is now placed between about 1485 and 1495. Read against the tree rings of its oak, this panel may have been painted after he died, by a former pupil or assistant still working in his workshop.",
+  "deeper": [
+   {
+    "t": "A pole at the candles",
+    "x": 0.28,
+    "y": 0.002,
+    "w": 0.44,
+    "h": 0.268,
+    "body": "A small dark cap on the tip of a long pole touches one of the candles standing along the rail that crowns the screen. The pole slants up from a boy at the altar far below, and the cap sits right at the candle's top. Light reaches this church from our right: the olive-green shaft at our left, and the brass capital on the rose column beside it, are palest on the side toward our right and darken toward their left edges. Above the rail the nave climbs in pale stone, its ribs drawn as fine grey and white lines. The crown of the vault does not run up the middle of the panel; it sits well to our right of centre, so the deepest point of the building opens above the right half of the screen. Four bosses, picked out in white, green and red where the ribs meet along that crown, shrink one after another as the vault runs back to the arched windows at the far end."
+   },
+   {
+    "t": "A statue on the altar",
+    "x": 0.44,
+    "y": 0.27,
+    "w": 0.24,
+    "h": 0.18,
+    "body": "Between two gilt candlesticks on the altar, a small kneeling figure with a white band tied across the eyes presses its hands together, and over its head a bearded man raises a curved blade. The pair stand on a green mound set on the altar cloth, on the scale of the candlesticks beside them, and their robes are gold from collar to hem, the folds struck with hard bright lights and lined in blue-green over the standing man's red-orange tunic. They are a sculpture, not two people. Behind them the screen is cut with more figures in two arched niches, all in one brown. The painter stacks three kinds of image one behind another and tells them apart by colour and finish. The man in the red cap at the altar's left is flesh and dyed cloth, his cheek shadowed, his dark hair falling over a green coat. The pair on the altar are gold and paint. The relief behind them keeps to its one brown, yet it repeats the gesture in front of it: in the right-hand niche, brown on brown, another arm lifts a blade above a huddle of figures."
+   },
+   {
+    "t": "Blade, barrel and cup",
+    "x": 0.46,
+    "y": 0.48,
+    "w": 0.22,
+    "h": 0.22,
+    "body": "The red-capped boy's upright blade has an edge cut into small, even teeth: it is a saw, held point-up the way a sword is carried. Below him a boy in a grey-blue coat tips a little wooden barrel, its staves held by hoops, over a gold chalice that a boy in green holds out by the stem. A saw, a barrel and a chalice are strange things for small boys on a church floor, and the picture puts each one squarely into a single child's hands. The chalice is painted as metal: a bright rim, a darker bowl, and light caught along the ribs of its foot."
+   },
+   {
+    "t": "Two hands under a child",
+    "x": 0.3,
+    "y": 0.52,
+    "w": 0.22,
+    "h": 0.25,
+    "body": "The young woman at the centre carries the child's weight in both hands. One lies flat across the chest below the arm, its fingers spread; the other is cupped under the thighs, so the bare feet hang free over her knee. Her eyes are lowered almost shut, while the child's are open and level, turned out of the picture. Her face takes very little shadow: cheek and jaw are turned with the faintest change of pink. The child's own hand rests on the edge of her blue-green mantle, where a gold band carries two rows of pearls, each one a single grey round touch with a brighter point of light set on it."
+   },
+   {
+    "t": "Gloves on a staff",
+    "x": 0.02,
+    "y": 0.32,
+    "w": 0.35,
+    "h": 0.25,
+    "body": "The old man in the white turban folds his hands round a tall staff just below its knob, and the hands are gloved: blue-grey, the knuckles darkened where the leather creases. Beneath them the cross-guard of a sword shows at his belt, between the red edges of his coat's lining. Beside him a younger man with a full brown beard and a mass of curls holds a slender stem of small white flowers down by the column's base. Both heads are of particular men. The older beard falls in long, separate grey strands; the younger man's cheeks are flushed, his curls built from rows of small spirals. Against them the flowers are a few white touches on a thread of green, each bloom nodding on its own short stalk."
+   },
+   {
+    "t": "Veils over two faces",
+    "x": 0.68,
+    "y": 0.46,
+    "w": 0.24,
+    "h": 0.16,
+    "body": "A fine pale line crosses the brow of the seated woman in the jewelled headdress and runs down both cheeks to below her chin. It is the edge of a sheer veil hung from the headdress over her whole face, and the line is almost all there is of it. The woman beside her, seen in profile, wears a striped turban with a red twist on top and a band hung with small gold drops; her veil falls from that band in front of her face, and her cheek and the hair at her neck show through it. The painter renders a veil as an edge: one light stroke where the cloth turns, a faint film within. The profile veil ends at her green collar in a small curl."
+   },
+   {
+    "t": "Gold laid in strokes",
+    "x": 0.58,
+    "y": 0.63,
+    "w": 0.38,
+    "h": 0.36,
+    "body": "The skirt of the seated woman at our right spreads over the tiles in red cloth worked with gold: leafy palmettes inside scalloped frames, small blue leaves, silver-grey flowers. The gold is a field of short parallel yellow strokes laid over the red, with brown lines drawn on top for the veins and edges of the leaves. Where the skirt folds, the strokes turn with the fold and thin out, and the red shows through in the troughs, so the pattern rides over every crease and the gold dims as the cloth turns away. Above it her lap is a grey cloth laid in fine hair-like strokes, her sleeves puff out in red, and a green fringe hangs at her shoulder. A child in a white shirt sits against her, its back to us and its face turned in profile toward our left, one open hand pushed out against the pink cloak of the woman beside her. Down at the hem a column of the silver flowers runs along a fold, each one a few grey petals around a dot."
+   },
+   {
+    "t": "Fruit by the stalk",
+    "x": 0.16,
+    "y": 0.64,
+    "w": 0.21,
+    "h": 0.35,
+    "body": "The woman in the green mantle holds a small round fruit by its stalk at her fingertips. Her other hand rests on an open book in her lap, its gilt edge fastened by a green stud, and a sheer cloth from her waist trails over hand and book. Below, at the front edge of the floor, stands a wicker basket heaped with round fruit, greener and duller than the pale one she holds. Its walls are an open lattice of pale cane, each strand given a light upper edge, with twisted bands at rim and foot, and the handle is bound in a dark-and-light check. Below the rim the lattice is not empty: through its gaps the fruit inside shows as dim yellow shapes."
+   }
+  ],
+  "beside": "When John Everett Millais painted Christ in the House of His Parents, in 1849–50, he also gathered Christ's family round a sign of his death, but he set the sign in the child's own body, at a carpenter's bench, where this panel stages it as a sculpture on an altar. The boy raises a palm cut by a nail, a drop of blood on his bare foot, and a bald man in a red shirt leans over the bench to the hand. At the right a thin boy in a fur wrap, the young John the Baptist, carries a bowl of water.",
+  "refs": [
+   {
+    "id": "christ-in-the-house-of-his-parents",
+    "text": "Christ in the House of His Parents"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "mathias-blumenthal-the-apotheosis-of-trade-and-shipping": {
+  "mv": 6,
+  "see": "A near-square canvas holds two settings joined by one cloud. On the left, under open sky: a seated woman in coral and yellow beside a globe, a staff and a shield of arms; a half-draped winged woman with a garland; two infants, one in the clouds with a spyglass, one on the floor by a snake-wound staff and a barbed spear. On the right, a curtained room: a bearded man writes at a red-covered table while a boy holds up a book; sacks of coin and a dog sit on the floor. The cloud's grey runs between the warm left and the red and green of the right.",
+  "about": "The title names an apotheosis of trade and shipping, and the canvas gives that subject two casts. To the left, under open sky, are goddesses, one wreathed in flowers, and two infants; to the right, an ageing merchant and his son are surrounded by account books and money sacks. What each goddess stands for is not settled. The picture was made as one part of a larger whole: one of nine oil paintings on canvas that covered the walls of a room above the dado, with flower pieces over two doors and a painting on the ceiling. Its partners there take up the powers of war and peace, Bergen's hope, and the joy of life.",
+  "craft": "Glenny Alfsen and Dag Sæverud write that Blumenthal's works suggest a painter well versed in the whole stock of allegorical symbols and personifications handed down from the late baroque, while their composition and colour bear the stamp of the light and gallant rococo: here the emblems are carried by figures posed in easy, turning movement and laid in pinks, yellows and clear blues across a sky of open cloud.",
+  "context": "Blumenthal had been working in Bergen since 1749, and with his works there up to 1763 the rococo style entered the town and in time became its dominant taste. In those years the main rooms of well-to-do homes there were commonly fitted with ceiling and wall paintings. Which of the surviving works are his is hard to settle with certainty, and doubt has been raised about the room this canvas belongs to as well.",
+  "deeper": [
+   {
+    "t": "The garland between her hands",
+    "x": 0.21,
+    "y": 0.37,
+    "w": 0.29,
+    "h": 0.32,
+    "body": "The standing woman holds her garland at both ends. Her lower hand, on our left, pinches its first sprig beside the tip of the seated woman's staff; the chain swings across her hips and climbs to her raised hand. Each flower is a compact, separate sign — blue stars with darker hearts, orange five-petals, white daisies, pink roses turned in a few curving touches — so the chain stays legible at a distance. Her wings are not feathered but thin veined membranes flecked with gold. Behind her the cloud is slate grey, and her skin and linen come forward against it. Under the raised hand the chain frays: a few buds have come loose and hang apart in the grey, just above the lifted hand of the infant below."
+   },
+   {
+    "t": "Globe, dividers, staff and shield",
+    "x": 0.03,
+    "y": 0.4,
+    "w": 0.355,
+    "h": 0.48,
+    "body": "The seated woman's right arm lies across a globe, its hand holding a pair of dividers whose two points jut out over the sphere. Her other hand grips a long turned staff, ringed and open at its upper end, that runs down in front of a shield and under a fold of her mantle to the ground by her foot. Under a crown of broad leaves and a gold ribbon lifting at both shoulders, she looks up to our right, toward the standing woman, whose eyes are lowered. The cloth is laid in long unbroken sweeps: the yellow gown darkens to olive-gold in its folds, the coral mantle to a deeper red. Propped at her side, the shield is a gilded frame of C- and S-scrolls round a pink field sprigged with green, set with small coats of arms and a gold lion."
+   },
+   {
+    "t": "The drawings below the globe",
+    "x": 0.03,
+    "y": 0.65,
+    "w": 0.21,
+    "h": 0.31,
+    "body": "Below the globe a second, quieter still life lies on the dark ground. An open book shows a triangle and a circle drawn in line among rows of handwriting; a loose sheet curls out of it toward us and unrolls, covered with a construction of crossing straight lines and arcs and, at its lower left, a small sphere drawn with curved meridians — the globe above repeated as a diagram. The paper is modelled as a solid thing: the inside of the curl is shaded, and the rolled end shows its spiral. A closed book stands on end beside the globe's stand, and behind the scroll lies a brass half-circle with a straight edge, the shape of a protractor."
+   },
+   {
+    "t": "The infant and the crossed staffs",
+    "x": 0.38,
+    "y": 0.6,
+    "w": 0.31,
+    "h": 0.37,
+    "body": "The second infant sits at the corner where the dark green ground meets the paved floor of the room, on a grey-violet cloth that spills over the edge of the paving. He looks up to our left with his right hand raised; his left lets a leafy sprig fall across two staffs crossed on the floor. One is wound with two snakes and carries a small pair of wings just short of the knob at one end; the other carries a pronged metal head with a barbed point. A green tendril from the sprig loops round the snake-staff too, toward its other end. These objects show where the light enters, from the upper left: the infant is lit on his chest and on the side toward our left and shaded under the arm on our right, and the staffs and the wings each throw a dark shadow down and to our right across the paving."
+   },
+   {
+    "t": "The sacks and the dog",
+    "x": 0.63,
+    "y": 0.65,
+    "w": 0.34,
+    "h": 0.32,
+    "body": "Three sacks stand against the fringe of the tablecloth. The left one is open, its neck heaped with coins, silver and gold, some seen edge-on, and the large silver one at the front shows a rim round a stamped device. The middle one is tied, sealed with red wax at the knot and lettered across its belly; the right one leans beside it, tied and sealed too. Round shapes press through their cloth, so the coins are shown even where the sacks are shut. In front of them a long-eared black-and-white dog sits, mouth open, looking up toward our left. Its coat is worked in separate strokes — short pale flicks on the chest, a fan of white hairs at the tail — while the floor beneath it is laid in flat, even paint and ruled with thin dark lines into lozenges."
+   },
+   {
+    "t": "The writer and the boy",
+    "x": 0.6,
+    "y": 0.32,
+    "w": 0.36,
+    "h": 0.34,
+    "body": "At the table the bearded man writes, a quill in his right hand, his left holding flat a loose sheet laid over the page of his book on our right; a two-well inkstand stands by the quill. The boy beside him props a second large book open on its spine with one hand and rests the other on the cloth, smiling down at the line being written. The books do different work: the man's lies flat and is being filled, while the boy's stands upright with its pages turned outward, away from the writer, to be seen. Their dress is set apart as well. The man wears a loose short-sleeved overgown edged with gold over a mauve coat buttoned down the front, his long beard and loose hair falling across it; the boy wears a fitted blue coat closed by a long row of small buttons, with a plain white collar, and the blue is laid in with pale streaks along the folds of the sleeve. Under them the tablecloth is a deep red patterned with scrolling green-and-gold leaves, and behind the writer rises the tall shaped back of an orange chair."
+   },
+   {
+    "t": "Where the cloud enters the room",
+    "x": 0.45,
+    "y": 0.03,
+    "w": 0.25,
+    "h": 0.6,
+    "body": "The great cloud does not stay in the sky. Its upper right flank, a bank of small white scallops, laps over the deep green curtain hung at the top of the room, and where the curtain gathers into a fold against it the green flares a sudden turquoise. Lower down, the cloud's grey bulk passes in front of a plain pale column and keeps descending until it reaches the edge of the table. Where it lies over the curtain its edge is firm: the scallops are drawn one by one, each with a lighter rim against the dark. Within one continuous shape it shifts from pink and white to slate grey as it turns into the room."
+   },
+   {
+    "t": "The infant with the spyglass",
+    "x": 0.03,
+    "y": 0.025,
+    "w": 0.31,
+    "h": 0.44,
+    "body": "High at the upper left an infant sits on a pink cloud, a scrap of blue cloth over his shoulder, and holds a short dark spyglass to his eye with his right hand. Its far end tilts up and to our left, toward a patch of deep blue where small white stars are set, each a pointed spark, in a sky otherwise full of lit cloud. His other arm hangs and his legs dangle over the cloud's edge. The eye we can see is closed, its lid a single curved line, so all the looking goes through the tube, its dark end pressed into the socket of the other eye."
+   }
+  ],
+  "beside": "The bookkeeping that has goddesses for company here becomes caricature in Poborcy podatków (The Tax Collectors), painted by Marinus van Reymerswaele about 1540. No sky opens over his pair: a shelf of papers hung with seals, and a candlestick, shuts in the space above their heads. The clerk, spectacles low on his nose under a towering red fur hat, writes on with a quill. The man leaning in, hooded in green, is no smiling son. He grins out at us, one hand on the clerk's shoulder and its forefinger pointing down, while silver and gold coins lie strewn over the dark table.",
+  "refs": [
+   {
+    "id": "marinus-van-reymerswaele-poborcy-podatkow",
+    "text": "Poborcy podatków"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
  "claude-monet-cliffs-at-pourville": {
   "mv": 6,
   "see": "A high clifftop above the sea. A broad grassy slope falls from the right toward a small cove; a lower bank with shrubs rises at the lower left, and on it are two figures in women's dress, one standing, one seated. The sea fills the middle of the picture, pale and hazy, scattered with sailing boats that shrink toward a soft horizon, where one vessel trails smoke. Above, a cool sky carries warm clouds. The two slopes meet in a V that drops the eye into the water; the sails then lead it outward and up, and quick, broken brushwork keeps every surface moving.",
