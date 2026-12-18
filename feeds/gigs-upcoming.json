@@ -1,45 +1,7 @@
 {
- "generated": "2026-12-17",
- "count": 559,
+ "generated": "2026-12-18",
+ "count": 554,
  "shows": [
-  {
-   "date": "2026-12-17",
-   "artist": "A Perfect Circle",
-   "venue": "Zepp Osaka Bayside",
-   "city": "Osaka",
-   "plays": 1685,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": false,
-   "url": "https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-17",
-   "artist": "9mm Parabellum Bullet",
-   "title": "9mm Parabellum Bullet, ALCARAS and cinema staff at LIQUIDROOM",
-   "venue": "LIQUIDROOM Ebisu",
-   "city": "Tokyo area",
-   "plays": 424,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/word/0000009226",
-   "added": "2026-10-24"
-  },
-  {
-   "date": "2026-12-17",
-   "artist": "Puscifer",
-   "title": "A Perfect Circle",
-   "venue": "Zepp Osaka Bayside",
-   "city": "Osaka",
-   "plays": 269,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": false,
-   "url": "https://www.creativeman.co.jp/event/a-perfect-circle-puscifer/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-17",
    "until": "2026-12-18",
@@ -53,32 +15,6 @@
    "japanese": true,
    "url": "https://www.creativeman.co.jp/event/passcode-unlimited-x/",
    "added": "2026-10-30"
-  },
-  {
-   "date": "2026-12-17",
-   "artist": "赤いくらげ",
-   "title": "JUNKY58% もえ & Zeela MOTTY presents “TAKE IT EASY” -Zeela 13th ANNIVERSARY-",
-   "venue": "梅田Zeela",
-   "city": "Osaka",
-   "plays": 15,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://www.livefans.jp/search?keyword=赤いくらげ",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-17",
-   "artist": "Cat Power",
-   "title": "CAT POWER",
-   "venue": "GORILLA HALL OSAKA",
-   "city": "Osaka",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": false,
-   "url": "https://www.creativeman.co.jp/event/cat-power26/",
-   "added": "2026-11-05"
   },
   {
    "date": "2026-12-18",
