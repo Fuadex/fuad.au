@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "george-hendrik-breitner-the-singel-bridge-at-the-paleisstraa": {
+  "about": "Breitner first painted the nearest woman on this snowy bridge as a maid. After a negative review, the gallery representing him felt it better to make her an elegant lady, and he repainted her in 1898.",
+  "deep": "Before the repainting, two maids in white aprons walked in front on this bridge. A copy of a photograph the painter C. J. Maks owned shows that first state, the maids where the veiled lady and the bowler-hatted gentleman now stand, the nearer swerving left, starched shoulder capes blowing. L.C.J. Frerichs, publishing it in 1973, found the muff there on a lady further back; repainted, she made way for the plainly dressed working woman in black. He gives the finished lady a kleine mof tegen het gelaat geheven, a small muff raised to her face: the round of fur under her veil, a mauve shape at its lower left, like a gloved hand.",
+  "by": "Opus 5.5"
+ },
+ "master-of-the-figdor-deposition-the-martyrdom-of-saint-lucy": {
+  "about": "This panel was the back of an altarpiece wing whose front, a Deposition from the cross, gave the painter his name; sawn off in the 19th century, the front was lost in the Second World War.",
+  "deep": "Lucy's persecutor appears in two places. The scholar Leeflang has Paschasius standing behind the saint on the left, words that fit a white-bearded man at the house and another by the fire; the man about to be beheaded at the upper right is Paschasius again. In the Golden Legend the sword through her throat does not kill her at once. While she lives on, he is taken to Rome and beheaded on the senate's sentence, and she dies only when a priest brings the sacrament. Paschasius has oxen yoked to drag her on the hill, and there a man holds a long pole over her head, its tip a small dark scoop.",
+  "by": "Opus 5.5"
+ },
+ "cornelis-van-haarlem-the-massacre-of-the-innocents": {
+  "about": "This 1590 canvas will have been a success, the art historian Ilja Veldman guesses, for soon afterwards Haarlem's burgomasters granted Cornelis the honourable commission for the Prinsenhof, the stadholder's lodging, for which he painted the massacre again.",
+  "deep": "With a painting in vivid colours at an enormous size, Cornelis strove, in the art historian Ilja Veldman's account, to surpass all who had gone before him. The subject, demanding so much action and drama, had been a favourite in the prints of Raphael's school. For the faces twisted with grief she points to an antique model: the pain-twisted faces of Laocoön and his sons in the ancient marble, where serpents seize the Trojan priest and his boys. She names no figure; the women at the right wear such faces. One has her head thrown back against the red-capped man's side, eyes rolled up, whites showing beneath, mouth dragged open over her upper teeth.",
+  "by": "Opus 5.5"
+ },
+ "bartholomeus-van-der-helst-portrait-of-gerard-andriesz-bicke": {
+  "about": "Bicker became Muiden's drost, or high bailiff. Amsterdam's council resolved to propose another man alone, but his father managed, the regent Hans Bontemantel wrote, \"de saecke te verschuyven\", to shift the matter; the office was his in 1649.",
+  "deep": "Between 1650 and 1656 the courts ruled on whether Gerard Bicker had to marry Alida Conincx. On 3 June 1650 the Court of Holland condemned him to fulfil his promises of marriage to her. On 27 May 1651 the High Council, the higher court, annulled that and forbade her to compel him against his own and his parents' will. At her petition, on 24 February 1656, it declared that release an error, and on 14 May he married her at Muiden. The panel, painted long before, gives his will no sign beyond a grip on gloves he is not wearing. Their olive folds hang slack below the grip, down onto the grey.",
+  "by": "Opus 5.5"
+ },
+ "piet-mondrian-oostzijdse-mill-along-the-river-gein-by-moonli": {
+  "about": "Newly painted, the canvas reached a Danish couple married at Sorø on 8 July 1904 — a wedding present, by family tradition — and stayed in their family, unknown to Mondrian specialists, for the rest of the century.",
+  "deep": "Mondrian, writing for his first New York one-man show in 1942, recalled that he had often sketched by moonlight but, a realist from the very beginning, never painted romantically. The scholars Jenny Reynaerts and Marguerite Tuijn, who quote those words, also note what he changed. The mill, they write, was first painted larger, its cap higher and more pointed; the river's bend presumably heightened a little; and Abcoude's station and church towers are left off the horizon — or, they ask, do they stand exactly behind the row of willows? Between those willows and the mill, the horizon is a blue-violet strip of far land, its top softly humped, and no tower rises from it.",
+  "by": "Opus 5.5"
+ },
+ "dirck-van-baburen-prometheus-being-chained-by-vulcan": {
+  "about": "In Jonathan Bikker's account, every classical text sets Prometheus's chaining and punishment in the Caucasus, while Dirck van Baburen's 1623 canvas moves it to Hades, the underworld, and he is the only artist to use that setting.",
+  "deep": "Lucian, a second-century satirist, staged the punishment of Prometheus as a farce: the prisoner pleads while Mercury mocks him, promising that the eagle will soon arrive to trim his liver. Jonathan Bikker suggests that the painter or his advisers may have taken the three central figures and their comic tone from that dialogue, the only classical text where the smith and Mercury appear together. Bikker sees the chained man as a howling, red-nosed oaf, probably inspired by Lucian, with Mercury laughing impudently at his plight. That red nose sits upside down in the hanging face, painted hot orange-red, with a dark hole for its nostril and one pale gleam on its tip.",
+  "by": "Opus 5.5"
+ },
+ "piero-di-cosimo-portrait-of-giuliano-giamberti-da-sangallo": {
+  "about": "This architect's family changed its name after his father bought land by Florence's San Gallo gate: documents carry the name from 1483, and his sketchbook calls him \"nuovamente da San Gallo chiamato\", newly called da San Gallo.",
+  "deep": "The woodcut of the architect in Vasari's 1568 Lives of the artists very probably goes back to this face, while the panel came to bear other names. Listed in England under Holbein, apparently as an old man's head in a black cap, it was by 1763 a head in the manner of Lucas van Leyden. In 1879 Gustavo Frizzoni, evidently the first to see the likeness to the woodcut, found this panel in one sentence of Vasari's and gave its name back. Under every name the face stayed as painted, down to the near ear, its top under grey curls, its lit lobe rounding over a thin line of shadow.",
+  "by": "Opus 5.5"
+ },
+ "bartholomaeus-bruyn-the-elder-portrait-of-philipp-von-gail-m": {
+  "about": "The Gails of Cologne, already granted arms, were raised to the imperial nobility in 1545. This panel of Philipp von Gail with five sons dates from that century's second quarter; its frame bears 1545 and his age, 49.",
+  "deep": "Two altar wings with the donors, Zwei Altarflügel mit den Stiftern: so Firmenich-Richartz opened his 1891 entry on this panel and its partner, cataloguing Bruyn's paintings. Altar wings flank a centrepiece, and on his reading father and sons belong at the edge of something sacred. His entry names no centre, and none is known; the pair has come down as a diptych, two panels with nothing between, this the left-hand one. On the side where a centre would have stood, if one ever did, the wainscot panel at the right edge is bordered on our left but not on our right: it runs on out of the picture, toward where that centre would be.",
+  "by": "Opus 5.5"
+ },
+ "alexej-von-jawlensky-seated-woman": {
+  "about": "One account bases this 1911 seated figure, oil on composition board, on Helene Nesnakomoff, mother of Jawlensky's son and, in Angelica Jawlensky Bianconi's words, \"Lebensgefährtin, Muse und späteren Ehefrau\": life companion, muse and later wife.",
+  "deep": "The board's travels are written in labels on its reverse and its frame, which say where it went but not in what order. A London gallery's printed form gives it the German title \"Sitzende Frau\". A Marlborough Fine Art label lists it as number 59 in \"Kandinsky and his friends\", a London show of 1966. A New York dealer's label on the frame gives it as oil on board, 1911, and notes initials at its upper left. The painted front bears that note out. Two blue-green letters, A. J., each followed by a point, stand in the yellow-green of the top left corner.",
+  "by": "Opus 5.5"
+ },
+ "paul-gauguin-mahana-ma-a": {
+  "about": "The painted title is Tahitian for Saturday: Davies's Tahitian dictionary defines mahana as a day and maa as food, so food day. Since 1964 it has also been printed as Vrai jour, true day, its origin unclear.",
+  "deep": "The words at this picture's lower right are its title, and a second canvas bears them too. No source yet traced says which of the two came first, or how they relate. The other went through the painter's son Pola and an owner in Oslo to Helsinki in 1913; this one surfaces at a New York gallery in 1931, its earlier owners not made public. On this canvas the signature at the lower left reads P Gauguin 92, the form in which the other is signed. The title's two lines set Mahana over Maa, with a short dark stroke between them above the final letter.",
+  "by": "Opus 5.5"
+ },
  "jan-mostaert-the-adoration-of-the-magi": {
   "about": "Custom showed Caspar, the eldest king, offering gold; on Mostaert's panel of about 1520–25 the moment shown is the middle-aged Melchior's, and the scholar Filedt Kok reads him as likely a portrait of whoever commissioned it.",
   "deep": "The woodcuts of a fifteenth-century block book, the Speculum humanae salvationis, made about 1460–70, were likely the models for the grey reliefs on the gateway, Filedt Kok judges. The book pictured stories held to foretell Christ, and all four of the gateway's scenes appear there, one a little differently. Pharaoh's butler, a servant who in Genesis dreams of a vine, oddly wears a crown here, as C.A. de Chavannes pointed out, perhaps from confusion with King Astyages, a few pages earlier in the book. The sleeper in the pillar's lower recess, behind a small stemmed cup at the front of his bed, wears that crown, a narrow band of points.",
