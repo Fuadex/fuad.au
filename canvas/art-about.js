@@ -3,6 +3,46 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "pieter-de-hooch-woman-with-a-child-in-a-pantry": {
+  "about": "Faint lines above the woman's head trace a wall picture that de Hooch painted out, Hofstede de Groot wrote, adding that a pendant of the same room, a companion panel of 1658, showed it plainly.",
+  "deep": "The child was a girl to the picture's earlier describers; the latest has a maidservant showing a little boy what is in her jug. In 1833 the London dealer John Smith wrote that she seemed fresh from drawing liquor in a pantry, offering a jug of it to a girl. Hofstede de Groot, cataloguing the painter in 1908, had her smilingly hand it to a little girl; a later account, a young woman holding out a lidded jug to a small girl. Drink, rank and sex came with the describers. The canvas gives the jug between her hand and the child's, its lid raised off the mouth, tilted back toward her sleeve.",
+  "by": "Opus 5.5"
+ },
+ "master-of-the-st-elizabeth-panels-the-saint-elizabeth-s-day": {
+  "about": "The flood covers the outside of an altarpiece's right wing, a side panel whose inside showed Saint Elizabeth tending the sick. In 1933 a dealer sawed the oak board through its thickness, splitting the faces apart.",
+  "deep": "Some seventy years after the storm surge of 1421, descendants of Wieldrecht, a village it destroyed, probably commissioned the altarpiece this wing belonged to; as the scholar Hanneke van Asperen notes, they had probably not lived through the flood. Wieldrecht's survivors had settled in Dordrecht, where in 1438 they were granted the use of an altar in exchange for the use of two bells and a font rescued from their ruined church. She observes that the painter shows one dike breach only, between Cillaarshoek and Wieldrecht. At the upper right Wieldrecht's name stands in gold on a church roof, and the dike running down from it stops short where the water comes through.",
+  "by": "Opus 5.5"
+ },
+ "hendrik-van-schuylenburgh-the-trading-post-of-the-dutch-east": {
+  "about": "Schuylenburgh signed this 1665 picture of the Dutch East India Company's trading lodge at Hooghly, Bengal, with an abbreviated delineavit, \"drew\", a word one scholar finds almost never on paintings, yet no record puts him in Bengal.",
+  "deep": "The pedestal at bottom right carries the arms of Pieter Sterthemius, the Company's first director in Bengal from 1655 to 1658, and of his wife, Maria Calandrini. The scholar Martine Gosselink, thought it quite possible that Sterthemius ordered it after sailing home in 1659, though the Company's Zeeland chamber may have played a part. She took its scenes for events in Bengal gathered into one moment for the patron, and found no document of a visit like the one in the dignitary's tent in his time. The firm tie is heraldic: his family's arms at our left, hers at our right, joined in one escutcheon over the dated lines.",
+  "by": "Opus 5.5"
+ },
+ "friedrich-carl-albert-schreuel-portrait-of-raden-syarif-bust": {
+  "about": "The Javanese painter Raden Saleh showed a sea storm and a lion hunt at Dresden's 1840 exhibition, and a report noted a portrait of him, a good likeness, hanging above the storm: very probably this canvas.",
+  "deep": "Brushes and palette in hand, head turned toward a framed picture and eyes looking out, Saleh, a painter from Java, was once taken for his own portraitist: in 2001 the canvas was catalogued as his work. The earliest report found, an art journal's notice from Dresden in 1840, named a Prof. Schregl as painter of his portrait, very probably this one, and Nagler's lexicon of 1846 repeated the name. Schregl is presumably Schreuel, a professor in Dresden, to whom the canvas is now attributed, though neither link is proven. Unsigned, the canvas puts every tool in the sitter's hands, down to the board across his thigh, his left thumb flat on it.",
+  "by": "Opus 5.5"
+ },
+ "gerard-van-honthorst-the-merry-fiddler": {
+  "about": "A year after painting a ceiling of merry music-makers round a balustrade, Honthorst set this laughing fiddler behind a window ledge in 1623: in Jonathan Bikker's view, the first truly trompe l'oeil, or eye-fooling, single-figure musician.",
+  "deep": "Three men have been read out of one set of clothes. Scholars between the 1930s and 1960s took the outfit for late Burgundian theatrical costume, and its wearer for a comic fool or for Peeckelhaering, the Dutch stage glutton whose hunger for herring left him endlessly thirsty. In 2007 Jonathan Bikker judged it more likely that the striped doublet and feathered beret were based on the dress of the bravi, toughs painted by Caravaggio and Manfredi. Before either, sales of 1803 and 1819 catalogued him in Spanish dress, the first calling it old-fashioned. Every reading starts from those stripes, lit across his shoulder under the beard.",
+  "by": "Opus 5.5"
+ },
+ "raphael-abundance-or-ceres": {
+  "about": "With its statue in a niche painted in greys, this small panel began as the sliding cover of a little Holy Family; by 1695 the two were parted, and the cover became a separate picture.",
+  "deep": "A signature is lettered onto the two tablets at this cover's foot, and it is not taken for its painter's own: the signature counts as apocryphal, a name set on the panel, not its maker's mark. It was there by 1752, and the attribution has moved before and since. A royal inventory of 1683 gave it to the same hand as the Holy Family it covered; by 1709–10 it stood under Giulio Romano; in 1981 under his fellow pupil Giovanni Francesco Penni; now, generally, under Giulio again. None of it touched the lettering, held in two oblong frames either side of the face below her dish, each notched with a half-round at both ends.",
+  "by": "Opus 5.5"
+ },
+ "aertgen-van-leyden-the-calling-of-saint-anthony": {
+  "about": "At a sermon painted about 1530, a rich contemporary of the painter plays Saint Anthony, called to give away his goods; the pendant on his cord marks him as one of the Brotherhood of Saint Anthony.",
+  "deep": "Infrared and X-ray images show that of the six men standing at the right in front of the pulpit, probably the donors, only the three nearest the pulpit were planned; the three rising behind them were added later, over the painted background, whereas the larger figures had been left as unpainted spaces. A seventh, also late, Josua Bruyn identified as a likeness of Aertgen van Leyden, possibly a self-portrait. In 1861, with the panel sold as a Lucas van Leyden, a sale catalogue already saw the artist himself among the men, without pointing him out. Bruyn's man sits just left of the six, beside the man in the green hood, moustached, in an orange-red cap.",
+  "by": "Opus 5.5"
+ },
+ "johan-hendrik-weissenbruch-wooded-view-near-barbizon": {
+  "about": "Weissenbruch was seventy-five when he first went to France, in 1900, and stayed a while at Barbizon with a fellow painter; on this canvas from that trip he lettered the village's name above his signature.",
+  "deep": "Sun and light, above all, made up the character of Barbizon's nature in Weissenbruch's studies there, a Dutch paper wrote in June 1900, finding it remarkable that he had rendered it without giving up his style. That October the Dutch State bought, very probably, this canvas, reported as the well-known study of Barbizon, at a sale for the new building of a Hague painters' society. The open ground beyond the trees, right of centre, with a dark trunk standing across it, is most likely what another paper meant when, noting that the State had bought no modern paintings since Breitner's Horse Artillery, it praised a brilliantly light patch on the canvas, seen through the green.",
+  "by": "Opus 5.5"
+ },
  "cornelis-de-man-the-whale-oil-refinery-near-the-village-of-s": {
   "about": "Signed by Cornelis de Man with the year 1639, this Arctic whaling view broadly matches one by Abraham Speeck, with Dutch flags where his are Danish — by one scholar's reading, an answer to a Danish claim.",
   "deep": "Smerenburg, whose name means Blubber Town, had about two hundred people, all workers at the station, by the evidence of excavations in 1979–81; myths have given it up to twenty thousand. Its try-works, the brick ovens that rendered blubber into oil, may have grown on canvas too. In a 1973 article C. de Jong reported, without yet settling it, Svein Molaug's judgement: the ovens of this composition are far too large, and the real ones had neither tall chimneys nor broad platforms where men stood to ladle and stir. Each oven on this shore has both: two brick shafts, one behind the other, over a top wide enough to work on.",
@@ -6621,8 +6661,10 @@ by: "Opus 4.8" },
  },
 
 "helena-and-hermia": {
-about: "Before the enchantments of A Midsummer Night's Dream pull them apart, Helena and Hermia are simply old friends talking in a garden. Poynter isolates that calm moment of girlhood intimacy — the unravelling ball of red thread at their feet hinting at the entangled loves to come.",
-by: "Opus 4.8" },
+  "about": "Poynter seated two young women from A Midsummer Night's Dream on a bench in 1901 and initialled its foot; an etching after him with the same title is dated two years earlier, a puzzle no source settles.",
+  "deep": "When Helena turns on Hermia in the quarrel of A Midsummer Night's Dream, sure her friend has joined the young men in mocking her, she throws their girlhood back at her: the two of them at their needles, working one flower on one sampler, as if their hands were one. The title does not point to the passage, but read beside it the canvas seems to show that girlhood before any quarrel. Two women sit at one task. A single embroidered length rests across the lap of the woman in white, then runs on into both hands of the woman in the dark dress, its worked flowers within reach of each.",
+  "by": "Opus 5.5"
+ },
 
 "st-vaast-la-hougue": {
 about: "Saint-Vaast-la-Hougue is the Normandy harbour where twelve French warships were burned by an Anglo-Dutch fleet in 1692, ending Louis XIV's plan to restore James II to the English throne. Two centuries on, Eugène Boudin painted the same bay in its everyday calm — low tide, a wide sky, a few figures on the rocks.",
@@ -6639,8 +6681,10 @@ about: "A wijdschip was a broad-beamed Dutch cargo vessel; a kaag a small flat-b
 by: "Opus 4.8" },
 
 "mariano-fortuny-untitled": {
-about: "Fortuny was famous for jewel-box detail, but this private sketch of his wife Cecilia de Madrazo shows the opposite side of his hand — loose, rapid brushwork that he rarely let leave the studio. Painted around 1870, four years before his death at 36.",
-by: "Opus 4.8" },
+  "about": "The woman, said to be Cecilia de Madrazo, Fortuny's wife, wrote to her father in 1871 that drawings a periodical asked for must wait until her husband was ready, so people would have nothing to say about him.",
+  "deep": "In her last will, Cecilia de Madrazo said she had wanted to carry forth her husband's name properly. In the Granada years, she had watched over the sales of his pictures, consulting her father on prices and terms of payment. After Fortuny died in Rome in 1874, at thirty-six, she devoted her life to preserving his memory and held on to an important core of his paintings, which were moved to Venice in 1889. The woman who would carry his name is said to sit here, her face withheld, and the brush gives her instead a gesture of her own: the pale fingers drawn up to her throat.",
+  "by": "Opus 5.5"
+ },
 
 "james-fulton-pringle-bay-of-naples": {
 about: "Pringle was considered the leading marine painter working in New York in the 1830s and 1840s, known for meticulous ship portraits of the clipper era. This Neapolitan veduta, dated 1839, sits outside his usual subject matter — likely painted from prints or other artists' studies rather than direct observation — and is now held at the New-York Historical Society.",
