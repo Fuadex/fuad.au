@@ -3,6 +3,56 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "jan-mostaert-the-adoration-of-the-magi": {
+  "about": "Custom showed Caspar, the eldest king, offering gold; on Mostaert's panel of about 1520–25 the moment shown is the middle-aged Melchior's, and the scholar Filedt Kok reads him as likely a portrait of whoever commissioned it.",
+  "deep": "The woodcuts of a fifteenth-century block book, the Speculum humanae salvationis, made about 1460–70, were likely the models for the grey reliefs on the gateway, Filedt Kok judges. The book pictured stories held to foretell Christ, and all four of the gateway's scenes appear there, one a little differently. Pharaoh's butler, a servant who in Genesis dreams of a vine, oddly wears a crown here, as C.A. de Chavannes pointed out, perhaps from confusion with King Astyages, a few pages earlier in the book. The sleeper in the pillar's lower recess, behind a small stemmed cup at the front of his bed, wears that crown, a narrow band of points.",
+  "by": "Opus 5.5"
+ },
+ "adriaen-coorte-still-life-with-asparagus": {
+  "about": "Henry Havard's 1882 history of Dutch painting named Coorte as one \"que personne n'a encore signalé\", whom no one had yet pointed out. The subject here is asparagus alone, one tied bundle on a stone ledge.",
+  "deep": "Paraaf voor gezien, the Dutch formula written on a document to show it has been inspected, follows the painter's signature in a poem of Hans Faverey's 1981 sequence on Coorte. The poem concerns the name on the edge of his stone ledges in general, and names no panel. Anton Korteweg, in 2013, read the formula as a sign-off, not authorship: as if the reality painted there had not been painted, only approved, as God approved when he saw that it was good. Here the stone holding the asparagus holds the name too: below the tip of the loose stalk, the slab's face bears dark script, \"A. Coorte. 1697\", with a long stroke under the year.",
+  "by": "Opus 5.5"
+ },
+ "jacob-maris-cityscape": {
+  "about": "In 1891 the critic G.H. Marius wrote that this harbour's gulls fly over everything, toward the viewer, and that a long look brings a whole town into view, all drowned in a sea of atmosphere.",
+  "deep": "Why should he not build his own towns to suit himself? Maris asked it, as the writer E.B. Greenshields reported in 1906. The same report gives another question: why Maris, when tired of long, straight roof lines, should not introduce a cupola, especially where the cloud formation required its support. Greenshields ties neither remark to a canvas. Of this harbour, though, G.H. Marius said its town canal was not painted from nature, which Maris had not done for years. Just right of the distant grey tower's foot runs a warm brown roof line of that long, straight sort, with one short dark chimney standing up from it.",
+  "by": "Opus 5.5"
+ },
+ "master-of-the-spes-nostra-four-canons-with-sts-augustine-and": {
+  "about": "Jef van der Veken, restorer and forger, painted a shroud with mitre, crosier and cross over this memorial's corpse, making the scene a patriarch's burial. A refugee reported the overpaint, a 1914 letter records, and cleaning removed it.",
+  "deep": "Three canons were planned and four were painted. Infrared examination shows the man at the far right added later, partly over Augustine's robe and the canon beside him, on a side planned for one canon. Jeremy Bangs proposed in 1979 that the four were rectors of a convent near Leiden who died soon after one another, the far-right man the last, dead in 1507. The lines lettered below the pit speak for one dead man; the single line on the cover stone asks rest in the plural, Requiescant in pace, may they rest in peace. On the surface the far-right man kneels in front, his cape's black tails across his neighbour's white sleeve.",
+  "by": "Opus 5.5"
+ },
+ "hendrik-goltzius-lot-and-his-daughters": {
+  "about": "The English ambassador Dudley Carleton wrote in October 1616 that Goltzius would hardly outlast the winter, \"and his art decayes wth his bodie.\" He did not outlast it. This canvas, one of his largest, is dated that year.",
+  "deep": "In Karel van Mander's emblem book the fox signifies roguery, and P.J.J. van Thiel read the fox and little dog here, neither in the Bible story, as carrying the painter's intent. For him the fox meant guile: man as the victim of woman's cunning. The dog beside the meal, usually fidelity's emblem, seems to stand for van Mander's true teacher, who keeps watch over souls, barks unafraid and rebukes sin. So read, it probably warns that wine makes us lose control of our passions. Its paw, van Thiel added, rests on a stone, possibly with meaning: the forepaw at our left, claws hooked over a pale-edged brown scrap in the grass.",
+  "by": "Opus 5.5"
+ },
+ "therese-schwartze-portrait-of-lizzy-ansingh": {
+  "about": "Lizzy Ansingh, painted here by her aunt Thérèse Schwartze in 1902, had often watched in the studio, had been allowed to handle the brush, and had begun the paintings of dolls that would make her known.",
+  "deep": "Lizzy Ansingh did everything, in Pauline Micheels's account, to hold her aunt's reputation as an artist high after the painter's death in December 1918. In 1919 she and her aunt Georgine initiated a memorial exhibition; she saw to it that an Amsterdam street was called after Schwartze by 1921; and with others she established a foundation in her honour, also meant to support needy Dutch artists. In 1902 it was the aunt who held the brush and chose how the niece would be seen. At the lower centre lies the white cuff of the arm across her body: white dragged across pink, red at its edges, like the lit sleeve at our left but dimmer.",
+  "by": "Opus 5.5"
+ },
+ "jan-veth-portrait-of-albert-verwey": {
+  "about": "Of two paintings and two etchings Veth sent to the Arti et Amicitiae exhibition in autumn 1885, only this portrait of the poet Albert Verwey was accepted, and it suddenly made the painter's name more widely known.",
+  "deep": "Johan Huizinga, the painter's biographer, judged the portrait, with its bold, loose manner, a fully conscious stand for the principles of the young renewers, Verwey and his friends. Yet in July 1885 the painter wrote that he must free himself again from their company: he did not want to be something by belonging to a little club. Veth's own first sonnets had appeared under a pseudonym, and after the Arti exhibition Verwey urged him to sign his contributions with his own name. The only name the canvas carries is Jan Veth, in light paint at the upper right over a faint date, its final h partly cut by the edge.",
+  "by": "Opus 5.5"
+ },
+ "unknown-pastoral-concert": {
+  "about": "Gaston Migeon published this millefleurs, figures woven on a flower-strewn dark ground, in 1922 as French art of Louis XII's time, perhaps from a Touraine workshop; today it is tentatively given to Flanders or northern France.",
+  "deep": "Both musicians have changed instruments in the writing about them. In Migeon's account of 1922 the standing man plays a clarinet, the seated woman a zither set before her on a little table. His pipe has since become a recorder or a shawm, and her instrument a dulcimer, which one recent account explains as a stringed instrument close to the zither. Each name for her instrument, the tipped box on that table, has had to fit the same woven strings, run from a dark comb at its upper left edge down to our right to end against a broad block crossed by darker bands, just left of the long red fold of her mantle.",
+  "by": "Opus 5.5"
+ },
+ "gustave-courbet-a-gorge-in-the-jura": {
+  "about": "In 1849 Courbet sent the Salon seven landscapes titled for specific sites near Ornans. This rock-walled gorge, painted years later, has a title naming only the Jura, and no source yet traced says which gorge.",
+  "deep": "This gorge's view is set at the foot of its cliffs, where water has already gathered into a pool from a source not shown. In an essay for the retrospective of 1882, after Courbet's death, the critic Jules-Antoine Castagnary pictured the painter going down into the deep, irregular hollows where a spring is born of the trickle from the rock, and watching the drops of water collect. He wrote it of the painter's home landscapes at large, not of this canvas, which meets his image only partway. About halfway down the left wall, a dark, round-topped hollow opens under a curve of warm brown, the sort of cleft Castagnary's sentence goes down into.",
+  "by": "Opus 5.5"
+ },
+ "yoshimoto-gesso-pine-tree-at-karasaki": {
+  "about": "This colour woodcut of a night at Karasaki dates from the last years of the pine Hiroshige drew, the second pine on that spot: that tree died in 1921. No source says which pine the print shows.",
+  "deep": "Credit for this design seems to have come to Gessō from seals on other copies: small red designer's stamps inside the image. Marc Kahn, a collector who wrote up the publisher Hasegawa's night-scene series, attributed designs wherever he had seen a believable seal, and illustrates this one, as Gessō's, with this very print. Thomas Crossland, a dealer who studied it, counted all but two of its designs as identified, naming five artists, none of them Gessō. No designer's stamp appears here. The publisher's seal, a different mark, dates a printing by its place: Crossland's rule of thumb puts it very low in the lower-left margin on mid-run printings, and here that margin is bare.",
+  "by": "Opus 5.5"
+ },
  "pieter-de-hooch-woman-with-a-child-in-a-pantry": {
   "about": "Faint lines above the woman's head trace a wall picture that de Hooch painted out, Hofstede de Groot wrote, adding that a pendant of the same room, a companion panel of 1658, showed it plainly.",
   "deep": "The child was a girl to the picture's earlier describers; the latest has a maidservant showing a little boy what is in her jug. In 1833 the London dealer John Smith wrote that she seemed fresh from drawing liquor in a pantry, offering a jug of it to a girl. Hofstede de Groot, cataloguing the painter in 1908, had her smilingly hand it to a little girl; a later account, a young woman holding out a lidded jug to a small girl. Drink, rank and sex came with the describers. The canvas gives the jug between her hand and the child's, its lid raised off the mouth, tilted back toward her sleeve.",
