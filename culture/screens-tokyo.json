@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-13",
- "count": 7,
+ "generated": "2026-12-18",
+ "count": 10,
  "films": [
   {
    "id": "2026-12-13-good-boy",
@@ -165,6 +165,79 @@
    "why": "First-ever Japanese digital revival, headlining the retrospective — you have four Tarr films wishlisted, so the whole season is your territory.",
    "url": "https://eiga.com/movie/54361/",
    "poster": "https://image.tmdb.org/t/p/w342/poBhgpN4fJfzaRuG4wMLah3rHLw.jpg"
+  },
+  {
+   "title": "Kokuho",
+   "titleJa": "国宝",
+   "year": 2025,
+   "director": "Sang-il Lee",
+   "country": "jp",
+   "tier": "wishlist",
+   "opens": "2025-06-06",
+   "ends": null,
+   "nowShowing": true,
+   "theatres": [
+    "kino cinéma 横浜みなとみらい (Yokohama)",
+    "109シネマズ プレミアム新宿 (Shinjuku)",
+    "TOHOシネマズ日比谷 (Hibiya)"
+   ],
+   "audio": "ja",
+   "subs": "ja",
+   "playable": false,
+   "langNote": "A genuine wishlist title, still in its long-tail run (e.g. kino cinéma Yokohama Minato Mirai lists it 12/17–12/23); English-subtitled 'Kokuho' screenings ran at 109 Cinemas Premium Shinjuku through late 2025 but that was a dwindling special arrangement — no confirmed English-subtitled showtime for December 2026, so treat as not reliably playable until the venue confirms a current E-sub slot.",
+   "why": "It is literally on his wishlist (Kokuhō / Kokuho, 2025, Sang-il Lee) and the brief's own identity-check example, so it must be listed even though its playability is uncertain. On the wishlist (2025, Sang-il Lee, Filmweb 7.2).",
+   "url": "https://kokuhou-movie.com/",
+   "id": "2026-12-18-kokuho",
+   "added": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "title": "Roujin Z (4K Remaster)",
+   "titleJa": "老人Z〈4Kリマスター版〉",
+   "year": 1991,
+   "director": "Hiroyuki Kitakubo",
+   "country": "jp",
+   "tier": "wishlist",
+   "opens": "2026-12-18",
+   "ends": "2026-12-24",
+   "nowShowing": true,
+   "theatres": [
+    "テアトル新宿 (Teatoru Shinjuku)"
+   ],
+   "audio": "ja",
+   "subs": "none",
+   "playable": false,
+   "langNote": "One-week limited revival print with Japanese audio only and no subtitle track of any kind on this theatrical run, so there is no English way in — only old fan-subbed home video exists outside cinemas.",
+   "why": "Roujin Z is on his wishlist by name and credited to Katsuhiro Otomo (a loved writer/director) as original story, script and mechanical design, making this 35th-anniversary 4K re-release a direct hit for a one-week-only Tokyo window.",
+   "url": "https://ttcg.jp/theatre_shinjuku/movie/1358300.html",
+   "id": "2026-12-18-roujin-z-4k-remaster",
+   "added": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "title": "Nuremberg",
+   "titleJa": "ニュルンベルク裁判",
+   "year": 2025,
+   "director": "James Vanderbilt",
+   "country": "us",
+   "tier": "match",
+   "opens": "2027-01-15",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "TOHOシネマズ シャンテ (Hibiya)",
+    "YEBISU GARDEN CINEMA (Ebisu)",
+    "アップリンク吉祥寺 (Kichijoji)"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "Standard 字幕版 release — English-language dialogue (Russell Crowe, Rami Malek, Michael Shannon) with Japanese subtitles, so fully accessible without needing to read them.",
+   "why": "A prestige courtroom drama/history piece in exactly the Drama and History genres he rates highly, opening nationwide within the 60-day window including a Kichijoji venue right in his catchment.",
+   "url": "https://www.cult-pub.jp/nuremberg/",
+   "id": "2026-12-18-nuremberg",
+   "added": "2026-12-18",
+   "status": "new"
   }
  ]
 }
