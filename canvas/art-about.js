@@ -3,6 +3,41 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "cornelis-de-man-the-whale-oil-refinery-near-the-village-of-s": {
+  "about": "Signed by Cornelis de Man with the year 1639, this Arctic whaling view broadly matches one by Abraham Speeck, with Dutch flags where his are Danish — by one scholar's reading, an answer to a Danish claim.",
+  "deep": "Smerenburg, whose name means Blubber Town, had about two hundred people, all workers at the station, by the evidence of excavations in 1979–81; myths have given it up to twenty thousand. Its try-works, the brick ovens that rendered blubber into oil, may have grown on canvas too. In a 1973 article C. de Jong reported, without yet settling it, Svein Molaug's judgement: the ovens of this composition are far too large, and the real ones had neither tall chimneys nor broad platforms where men stood to ladle and stir. Each oven on this shore has both: two brick shafts, one behind the other, over a top wide enough to work on.",
+  "by": "Opus 5.5"
+ },
+ "jozef-israels-children-of-the-sea": {
+  "about": "Jozef Israëls painted these children with their toy sailing boat in 1872. The Amsterdam dealers Buffa had C. L. Dake's etching of the canvas printed in Paris, and published it with a London publisher.",
+  "deep": "Children of the Sea named a book before it named this canvas. From 1861 a Haarlem publisher issued engravings after drawings by Israëls, with verses by the poet Nicolaas Beets, and a second edition followed in 1872, this picture's year. The historian Robert Verhoogt finds paintings, watercolours, etchings and drawings hiding behind the phrase, which seems to him to name a genre of works more than one picture. Israëls is said to have painted the subject first in 1863 and often after, and this canvas is one telling. This one turns on a plaything, a child's vessel rigged with a scrap of white sail and afloat on the water.",
+  "by": "Opus 5.5"
+ },
+ "jan-de-baen-the-corpses-of-the-de-witt-brothers": {
+  "about": "On the canvas's back, an unnamed hand wrote that the de Witt brothers' corpses were painted from life, still hanging at eleven at night on 20 August 1672: the only original, hence worth much money.",
+  "deep": "Attributed to Jan de Baen, the canvas would be by a man who painted Cornelis and Johan de Witt in life. The painters' biographer Arnold Houbraken tells how, in 1672, the angry populace gathered at the painter's house several times, threatening to tear it down unless he gave up those portraits: a pupil had told them. He hid the pictures and had to watch the search. In Dordrecht, his town-hall picture of Cornelis was torn to pieces. Houbraken never mentions this canvas. The inscription on its back names no painter. Those portraits showed the brothers alive; one brother's face now hangs inverted, low on the left-hand body, framed by its arms.",
+  "by": "Opus 5.5"
+ },
+ "katsushika-hokusai-sparrow-shell-from-the-series-a-matching": {
+  "about": "For a poetry group's 1821 series named after a shell-matching game, Hokusai set this print's title shell, the sparrow shell, inside a fan-shaped panel, and added an opened cage, and two sparrows flying away.",
+  "deep": "By one account the sheet refers to a fairy tale about an old man whom a sparrow rewards with treasures, and its black box holds good-luck symbols. The old man is nowhere on the sheet, only what such a story would leave behind: the box standing open, the cage opened, two sparrows already in the air. In the cursive of the two poems, a partial reading finds the words gift, lodging and wicker box, which may come from the same story. The title's shell, whose name holds a sparrow, leads to the bird and on to its tale. The door of the cage is lifted, at the end turned toward the birds in flight.",
+  "by": "Opus 5.5"
+ },
+ "jan-both-italian-landscape-with-a-draughtsman": {
+  "about": "Jan Both put four men and a sheet of paper near the bridge over the waterfall in his largest painting, about 1650–52, by one account to make a scene composed at home look painted from life.",
+  "deep": "The second painter once credited with this canvas had drowned years before it was made. In 1834 its buyer listed it as a large landscape by J. & A. Both, Jan and his elder brother Andries. The next year John Smith, who had sold it, catalogued it under John and Andrew Both, believing John had drowned at Venice. It was Andries, in March 1642, and the canvas is now Jan's alone, on the strength of its signature. Smith took the one man of the four turned away from us for the artist, John, and the man seated opposite him, across a sheet of paper, for his brother Andrew.",
+  "by": "Opus 5.5"
+ },
+ "ferdinand-bol-portrait-of-an-old-lady-possibly-elisabeth-bas": {
+  "about": "Viewers called her the little old woman, many pointing her out as Rembrandt's mother, until in 1911–12 Abraham Bredius reassigned the portrait to Rembrandt's pupil Ferdinand Bol, arguing from the hands, a verdict still disputed.",
+  "deep": "The sitter's identity, possibly Elisabeth Bas, came from the portrait's heirs, and a later scholar called it based on nothing. If it holds, she ordered three thousand loaves from her baker brother in 1602, by Els Kloek's reading for her husband's voyages, and the couple probably ran an inn. From 1932 the portrait decorated cigar bands, after which, Kloek writes, her name could do no wrong. The canvas is surer of her right hand. Suzanne van Leeuwen thinks its ring probably the double gold hoop of the period's inventories, on the right forefinger. The hand grips the handkerchief, a strip of it rising beside the finger with two gold bands.",
+  "by": "Opus 5.5"
+ },
+ "harald-sohlberg-from-sagene-oslo": {
+  "about": "The collector Rasmus Meyer ordered something resembling three pictures he listed; Sohlberg wrote back that he disliked any such likeness, and Meyer at once gave way. In 1911 Sohlberg painted this snowbound street on the city's edge.",
+  "deep": "The lane's irregular row of wooden houses led Arne Stenseng, in 1963, back to a street in Røros, the mining town Sohlberg had painted years before, and he thought that likeness possibly the painter's concession to Rasmus Meyer, who bought the picture. Stenseng admired the street lamp outlined against its gable, yet suspected that green spreads rather too much over houses and fences and, however richly varied, tires. Had the painter not quite thrived at the task, he asked, because his hands were not fully free? Beneath the blue house the green reaches the snow as a boarded fence, and beyond the brown pickets it fills a low house's front around white window frames.",
+  "by": "Opus 5.5"
+ },
  "cornelis-van-der-voort-portrait-of-laurens-reael": {
   "about": "Laurens Reael, who as governor-general in the East Indies criticized \"the way his countrymen were curtailing the rights of the Moluccans\", was painted life-size about 1620 in the States-General's gold chain, awarded on his return.",
   "deep": "The armour on the table may be younger than the portrait. Dudok van Heel calls the helmet and gloves attributes of the nobility, a rank Reael reached only about five years after the painting, when the King of England knighted him; by then the painter was dead. A technical examination found that where these pieces have lost small patches of paint, the tablecloth's red shows beneath: no space had been left for them. On that ground Gerdien Wuestman allows that they may have been added later. If they were, someone brought the canvas up to date with its sitter, laying the helmet's flared lower edge over the red folds.",
