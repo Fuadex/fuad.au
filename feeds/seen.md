@@ -1,8 +1,8 @@
 # Seen — the Culture library (films, TV, animation, games, books)
 
-Generated 2026-12-19 · 3276 titles · per medium, favourites first, then by Fuad's own rating (1–10). Wishlist: fuad.au/culture/wishlist.md · both as JSON: fuad.au/culture/culture.json
+Generated 2026-12-19 · 3277 titles · per medium, favourites first, then by Fuad's own rating (1–10). Wishlist: fuad.au/culture/wishlist.md · both as JSON: fuad.au/culture/culture.json
 
-## Movies (1167)
+## Movies (1168)
 - **12 Angry Men** — 1957 · Sidney Lumet · US · Drama · rated 10/10 · favourite
 - **2001: A Space Odyssey** — 1968 · Stanley Kubrick · US · Science Fiction, Mystery, Adventure · rated 10/10 · favourite
 - **A Clockwork Orange** — 1971 · Stanley Kubrick · UK · Science Fiction, Crime · rated 10/10 · favourite
@@ -75,6 +75,7 @@ Generated 2026-12-19 · 3276 titles · per medium, favourites first, then by Fua
 - **Dekalog VII** (Decalogue VII) — 1988 · Krzysztof Kieślowski · PL · Drama, TV Movie · rated 9/10 · seen 2021-05-08
 - **Die Nashörner** — 1963 · Jan Lenica · PL · Drama · rated 9/10 · seen 2020-10-02
 - **Dirty Harry** — 1971 · Don Siegel · US · Action, Crime, Thriller · rated 9/10 · seen 2021-01-10
+- **Dune: Part Three** — 2026 · Denis Villeneuve · US · rated 9/10 · seen 2026-12-19
 - **Edward Scissorhands** — 1990 · Tim Burton · US · Fantasy, Drama, Romance · rated 9/10 · seen 2021-10-19
 - **Equilibrium** — 2002 · Kurt Wimmer · US · Action, Science Fiction, Thriller · rated 9/10 · seen 2012-02-10
 - **Eyes Wide Shut** — 1999 · Stanley Kubrick · UK · Drama, Thriller, Mystery · rated 9/10 · seen 2015-01-19
