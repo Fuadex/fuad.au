@@ -3075,4 +3075,5 @@ window.CULTURE_IMPORTS = [
   { id: 'digger-2026', title: 'Digger', year: 2026, medium: 'Movies', favorite: false, region: 'us', rating: '7', director: 'Alejandro G. Iñárritu', watchedDate: '2026-10-14', note: 'Tried becoming dr strangelove and birdman but the latter made it reaching and repeatedly ejects you while immersed, pretty good nevertheless!' },
   { id: 'patlabor-the-movie-1989', title: 'Kidō Keisatsu Patlabor', enTitle: 'Patlabor: The Movie', year: 1989, medium: 'Feature Animation', favorite: false, region: 'jp', rating: '7', director: 'Mamoru Oshii', studio: 'Studio Deen', runtime: 100, watchedDate: '2026-10-29' },
   { id: 'godzilla-minus-zero-2026', title: 'Gojira Mainasu Zero', enTitle: 'Godzilla Minus Zero', year: 2026, medium: 'Movies', favorite: false, region: 'jp', rating: '6', director: 'Takashi Yamazaki', studio: 'Toho', watchedDate: '2026-12-02' },
+  { id: 'dune-part-three', title: 'Dune: Part Three', year: 2026, medium: 'Movies', favorite: false, region: 'us', rating: '9', director: 'Denis Villeneuve', highlights: ['direction', 'cinematography', 'style', 'atmosphere', 'worldbuilding'], watchedDate: '2026-12-19' },
 ];
