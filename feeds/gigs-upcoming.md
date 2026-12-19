@@ -1,17 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-18 · 554 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-19 · 546 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-17 (Thu) – 2026-12-18 · **PassCode** — Zepp DiverCity Tokyo, Tokyo area · 73 plays · not seen live · top · PassCode: UNLIMITED X, the tour finale at Zepp DiverCity · https://www.creativeman.co.jp/event/passcode-unlimited-x/
-- 2026-12-18 (Fri) · **ZAZEN BOYS** — 梅田クラブクアトロ, Osaka · 227 plays · seen live 1× · seen · https://eplus.jp/sf/word/0000078552
-- 2026-12-18 (Fri) · **Paranoid void** — 梅田クラブクアトロ (Umeda Club Quattro), Osaka · 157 plays · seen live 1× · seen · paranoid void · https://eplus.jp/sf/detail/3689430001-P0030003P021001?P1=0175
-- 2026-12-18 (Fri) · **Lisa** — 広島文化学園HBGホール, Hiroshima · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
-- 2026-12-18 (Fri) · **PassCode** — Zepp DiverCity TOKYO, Tokyo · 73 plays · not seen live · top · PassCode UNLIMITED X -THE FINALE- · https://eplus.jp/sf/word/0000066651
-- 2026-12-18 (Fri) · **a flood of circle** — SECOND CRUTCH, Hiroshima · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
-- 2026-12-18 (Fri) · **People In The Box** — 有楽町 ヒューリックホール東京, Tokyo · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-18 (Fri) · **BLUE ENCOUNT** — 名古屋 DIAMOND HALL, Nagoya · 10 plays · not seen live · top · 四星球方向性会議 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
 - 2026-12-19 (Sat) · **i_o** — Shimokitazawa THREE, Tokyo · 236 plays · not seen live · top · Goat Gals vol.12 × shimokitazawa THREE 17th anniversary · https://toos.co.jp/calabash.b1f/event/goat-gals-vol-12-x-shimokitazawa-three-17th-anniversary/
 - 2026-12-19 (Sat) · **ORANGE RANGE** — 大井川文化会館ミュージコ, Yaizu · 16 plays · not seen live · top · ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜 · https://orangerange.com/feature/25th
 - 2026-12-19 (Sat) · **eastern youth** — Spotify O-EAST, Tokyo area · 13 plays · not seen live · top · eastern youth at Spotify O-EAST · https://smash-jpn.com/live/?id=4717
