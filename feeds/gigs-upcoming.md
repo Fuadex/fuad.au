@@ -1,17 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-19 · 546 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-20 · 538 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-19 (Sat) · **i_o** — Shimokitazawa THREE, Tokyo · 236 plays · not seen live · top · Goat Gals vol.12 × shimokitazawa THREE 17th anniversary · https://toos.co.jp/calabash.b1f/event/goat-gals-vol-12-x-shimokitazawa-three-17th-anniversary/
-- 2026-12-19 (Sat) · **ORANGE RANGE** — 大井川文化会館ミュージコ, Yaizu · 16 plays · not seen live · top · ORANGE RANGE LIVE TOUR 026-027 〜おかげさまで25周年！ニコニコカーニバル〜 · https://orangerange.com/feature/25th
-- 2026-12-19 (Sat) · **eastern youth** — Spotify O-EAST, Tokyo area · 13 plays · not seen live · top · eastern youth at Spotify O-EAST · https://smash-jpn.com/live/?id=4717
-- 2026-12-19 (Sat) · **ACIDMAN** — Zepp DiverCity TOKYO, Tokyo · 12 plays · not seen live · top · IWA ROCK · https://acidman.jp/liveinfo/iwarock2026/
-- 2026-12-19 (Sat) · **BLUE ENCOUNT** — ポートメッセなごや 1号館〜3号館, Nagoya · 10 plays · not seen live · top · MERRY ROCK PARADE 2026 · http://www.merryrockparade.jp/
-- 2026-12-19 (Sat) · **BUMP OF CHICKEN** — IGアリーナ, Nagoya · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
-- 2026-12-19 (Sat) · **OGRE YOU ASSHOLE** — LIQUIDROOM, Tokyo area · 7 plays · not seen live · also · OGRE YOU ASSHOLE at LIQUIDROOM · https://smash-jpn.com/live/?id=4753
-- 2026-12-19 (Sat) · **Mrs. GREEN APPLE** — ぴあアリーナMM, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-20 (Sun) · **Melt-Banana** — Shindaita FEVER, Tokyo · 511 plays · seen live 2× · seen · MOUNTAIN HIGH · https://www.fever-popo.com/schedule/2026/12/2016.html
 - 2026-12-20 (Sun) · **Lisa** — 米子コンベンションセンター BiG SHiP, Yonago · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
 - 2026-12-20 (Sun) · **a flood of circle** — BEAT STATION, Fukuoka · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
