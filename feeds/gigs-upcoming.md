@@ -1,21 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-20 · 538 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-21 · 526 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-20 (Sun) · **Melt-Banana** — Shindaita FEVER, Tokyo · 511 plays · seen live 2× · seen · MOUNTAIN HIGH · https://www.fever-popo.com/schedule/2026/12/2016.html
-- 2026-12-20 (Sun) · **Lisa** — 米子コンベンションセンター BiG SHiP, Yonago · 151 plays · not seen live · top · LiVE is Smile Always ～LACE UP～ · https://eplus.jp/sf/word/0000043843
-- 2026-12-20 (Sun) · **a flood of circle** — BEAT STATION, Fukuoka · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 · https://realsound.jp/2026/05/post-2386759.html
-- 2026-12-20 (Sun) · **People In The Box** — 仙台 LIVE HOUSE enn 2nd, Sendai · 33 plays · not seen live · top · People In The Box 2026 “あなたはなぜ箱を開けるのか？” - 『World Technique』 release tour - · https://www.peopleinthebox.com/live
-- 2026-12-20 (Sun) · **Mono No Aware** — 千葉LOOK, Chiba · 30 plays · not seen live · top · MONO NO AWARE · https://smash-jpn.com/live/?id=4752
-- 2026-12-20 (Sun) · **171** — 金沢AZ, Kanazawa · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
-- 2026-12-20 (Sun) · **UVERworld** — 横浜アリーナ, Yokohama · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 · https://www.uverworld.jp/feature/2026_live
-- 2026-12-20 (Sun) · **Enfants** — Spotify O-nest, Tokyo · 15 plays · not seen live · top · hardnuts pre. (what we) pray for vol.1 · https://shibuya-o.com/nest/schedule/hardnuts-pre-what-we-pray-for-vol-1/
-- 2026-12-20 (Sun) · **ANORAK!** — Yogibo META VALLEY, Osaka · 14 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-12-20 (Sun) · **BUMP OF CHICKEN** — IGアリーナ, Nagoya · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
-- 2026-12-20 (Sun) · **ART-SCHOOL** — Zepp Shinjuku (TOKYO), Tokyo · 7 plays · not seen live · also · ART-SCHOOL TOUR 2026「The Fragile Songs」 · https://eplus.jp/artschool/
-- 2026-12-20 (Sun) · **Mrs. GREEN APPLE** — ぴあアリーナMM, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-21 (Mon) · **MAN WITH A MISSION** — Zepp Osaka Bayside, Osaka · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
 - 2026-12-21 (Mon) · **Tyrkouaz** — TOKIO TOKYO, Tokyo · 304 plays · not seen live · top · TOKIO TOKYO "PAGE" · https://tyrkouaz.official.ec/p/00003
 - 2026-12-21 (Mon) · **Suspended 4th** — YANAGASE ANTS, Gifu · 25 plays · not seen live · top · https://eplus.jp/sf/word/0000082352

@@ -1,8 +1,8 @@
 # Seen — the Culture library (films, TV, animation, games, books)
 
-Generated 2026-12-20 · 3277 titles · per medium, favourites first, then by Fuad's own rating (1–10). Wishlist: fuad.au/culture/wishlist.md · both as JSON: fuad.au/culture/culture.json
+Generated 2026-12-21 · 3278 titles · per medium, favourites first, then by Fuad's own rating (1–10). Wishlist: fuad.au/culture/wishlist.md · both as JSON: fuad.au/culture/culture.json
 
-## Movies (1168)
+## Movies (1169)
 - **12 Angry Men** — 1957 · Sidney Lumet · US · Drama · rated 10/10 · favourite
 - **2001: A Space Odyssey** — 1968 · Stanley Kubrick · US · Science Fiction, Mystery, Adventure · rated 10/10 · favourite
 - **A Clockwork Orange** — 1971 · Stanley Kubrick · UK · Science Fiction, Crime · rated 10/10 · favourite
@@ -339,6 +339,7 @@ Generated 2026-12-20 · 3277 titles · per medium, favourites first, then by Fua
 - **Snatch** — 2000 · Guy Ritchie · UK · Crime, Comedy · rated 8/10 · seen 2024-09-05
 - **Solyaris** (Solaris) — 1972 · Andrei Tarkovsky · SU · Drama, Science Fiction, Mystery · rated 8/10 · seen 2021-04-26
 - **Spacked Out** — 2000 · Lawrence Ah Mon · HK · rated 8/10 · seen 2025-01-19
+- **Spider-Man: Brand New Day** — 2026 · Destin Daniel Cretton · US · rated 8/10 · seen 2026-12-21
 - **Stalker** — 1979 · Andrei Tarkovsky · SU · Science Fiction, Drama · rated 8/10 · seen 2021-03-11
 - **Star Wars** — 1977 · George Lucas · US · Adventure, Action, Science Fiction · rated 8/10 · seen 2020-08-19
 - **Star Wars: Episode V - The Empire Strikes Back** (The Empire Strikes Back) — 1980 · Irvin Kershner · US · Adventure, Action, Science Fiction · rated 8/10 · seen 2020-09-14
