@@ -324,6 +324,18 @@ What it found:
 | 13 ✅ | keyboard | nothing takes focus: result rows, card rows, stat tiles, decade blocks, calendar days, map bubbles |
 | 14 ✅ | small | Back from an artist page keeps the filter but lands at the top of the page in two runs of three (the map band mounts late); the Blind spots row itself is not clickable though the "via" names in it are |
 
+**Map taps on a phone, second pass (2026-12-21; Fuad: "pressing on mobile still doesn't fire the way it
+should").** `tools/render-audit/maptap.js` taps like a thumb (land, drift a few px, lift). It found four
+faults the zero-drift test in `overview.js` could not see, all fixed in `rotation-worldmap.jsx`:
+(1) inside an opened country a finger that drifted 2px started a pan, and the tap was discarded as a drag
+(3 of 4 drifting taps on a city did nothing); a one-finger pan now starts after 10px of travel.
+(2) The browser moves a tap onto the nearest small clickable element before it dispatches the click, and
+small bubbles sit on top of big ones: a finger on the United Kingdom opened Ireland, one on Los Angeles
+opened Inglewood. Every finger tap is now picked from where the finger landed. (3) After one country was
+read, a tap on a neighbour within 26px opened the first one (read Germany, tap Poland, Germany opened).
+(4) The first tap on a city changed nothing on screen; the hint line now names the city.
+Still two steps on a phone (a tap reads, the next opens). One tap to open is an open question with Fuad.
+
 What was done (Fuad: "1. we can chill on this, I'll get data back · 2-7 we do, let's also do 8-14"):
 
 - **1, left** — the frozen sync is the cause and the data is coming back; nothing on the page was changed

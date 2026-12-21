@@ -280,6 +280,7 @@ function MapView({ go, embedded, extYear, onYear, calPeriod, onStats, calSlot, s
   // finger has already read. Mouse passes through both refs untouched — one click, same as ever.
   const ptrKind = React.useRef("mouse");
   const tapRead = React.useRef(null);
+  const tapPt = React.useRef(null);   // where the finger actually landed (see onMapTap)
   React.useEffect(() => { viewRef.current = view; }, [view]);
   // Pan/zoom by writing the <g> transform directly each frame — re-rendering the whole map (land +
   // bubbles) on every pointermove crashes mobile browsers (GPU/memory). We commit to React state once
@@ -405,6 +406,12 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
   // coordinates, so the coastline is quantised to ~40km and cannot be zoomed into meaningfully.
   // coastFade retires the outline before the staircase becomes the loudest thing on screen.
   const MAXZ = 60, FRAME_MAXZ = 40;
+  // A THUMB DRIFTS (2026-12-21, Fuad: "pressing on mobile still doesn't fire the way it should").
+  // Zoomed in, one finger pans the map, and the pan used to start on the first pointermove: a tap
+  // that drifted 2px dragged the map out from under itself and was then thrown away as a drag
+  // (measured: 3 of 4 drifting taps on a city did nothing). A finger now has to travel TAP_SLOP
+  // screen px before the pan begins; the pan then starts from where it crossed, so nothing jumps.
+  const TAP_SLOP = 10;
   const coastFade = (s) => clamp(1 - (s - 14) / 16, 0, 1);
   // Panning has never been bounded. At 14x drifting into blank space was survivable; at 60x it is
   // easy and there is no reset button outside the focused view, so hold the pan to keep the map
@@ -426,6 +433,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     setViewAnim(false);   // dragging must be instant, not eased
     ptrKind.current = e.pointerType;   // audit B6 2026-09-22 — a bubble's click needs to know
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved.current = false;
+    tapPt.current = { x: e.clientX, y: e.clientY };
     if (ptrs.current.size === 1) drag.current = { x: e.clientX, y: e.clientY, vx: viewRef.current.x, vy: viewRef.current.y }; // mouse, or one finger when zoomed
   };
   // grab the pointer once a real drag/pinch starts (not on a tap — that would steal the bubble's click);
@@ -444,6 +452,10 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
     // mouse pans always; a single finger pans only when zoomed in (otherwise the page scrolls)
     if (drag.current && (e.pointerType === "mouse" || viewRef.current.s > 1)) {
       const el = svgRef.current; if (!el) return;
+      if (e.pointerType !== "mouse" && !drag.current.live) {   // still inside the tap's slop: not a pan yet
+        if (Math.hypot(e.clientX - drag.current.x, e.clientY - drag.current.y) < TAP_SLOP) return;
+        drag.current = { x: e.clientX, y: e.clientY, vx: viewRef.current.x, vy: viewRef.current.y, live: true };
+      }
       if (e.pointerType !== "mouse" && e.cancelable) e.preventDefault();
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
       const dx = (e.clientX - drag.current.x) / r.width * W, dy = (e.clientY - drag.current.y) / r.height * Hh;
@@ -481,16 +493,33 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
   const onMapTap = (e) => {
     if (ptrKind.current !== "touch" || moved.current) return;
     const el = svgRef.current; if (!el) return;
-    let best = null, held = null;
+    // EVERY finger tap is picked here, from the tap POINT (2026-12-21) — a tap that lands on a bubble
+    // included (its own onClick stands aside for touch). The element under the finger was the wrong
+    // judge: small bubbles are drawn over big ones, so a tap dead centre on the United Kingdom
+    // opened Ireland, and one on Los Angeles opened Inglewood. Inside several bubbles at once, the
+    // one whose centre is nearest in its own radii wins (centre of the UK: UK; centre of Ireland:
+    // Ireland). Outside them all, the nearest edge within TAP_REACH, as before.
+    // The bubble already read keeps the second tap only when that tap is on it, or within HOLD_REACH
+    // of it with no other bubble under the finger. It used to keep any tap within TAP_REACH, so
+    // after reading Germany a tap on Poland opened Germany.
+    // The point is the POINTERDOWN's, never the click's: a phone browser "adjusts" a tap onto the
+    // nearest small clickable thing before it dispatches the click (measured in Chrome: finger at
+    // x 169 on the United Kingdom, click delivered at x 165 on Ireland), so the click's own
+    // coordinates are already the wrong answer.
+    const HOLD_REACH = 10;
+    const px = tapPt.current ? tapPt.current.x : e.clientX, py = tapPt.current ? tapPt.current.y : e.clientY;
+    let best = null, inside = null, held = null;
     for (const c of el.querySelectorAll(".mp-bub")) {
       const r = c.getBoundingClientRect(); if (!r.width) continue;
-      const edge = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) - r.width / 2;
+      const rad = r.width / 2, d = Math.hypot(r.left + rad - px, r.top + r.height / 2 - py), edge = d - rad;
       if (edge > TAP_REACH) continue;
       const key = c.getAttribute("data-key");
-      if (key === tapRead.current) held = key;
+      if (key === tapRead.current) held = { key, edge };
+      if (edge <= 0 && (!inside || d / rad < inside.f)) inside = { key, f: d / rad };
       if (!best || edge < best.edge) best = { key, edge };
     }
-    const key = held || (best && best.key);
+    const keep = held && (held.edge <= 0 || (held.edge <= HOLD_REACH && !inside));
+    const key = keep ? held.key : inside ? inside.key : (best && best.key);
     const b = key != null ? bubbles.find(q => String(q.key) === key) : null;
     if (b) tapBubble(b); else { tapRead.current = null; setHi(null); }   // open water: let go of the readout
   };
@@ -1027,7 +1056,11 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
       <div className="mp-hint">
         {focus ? <><span style={{ cursor: "pointer", color: "var(--accent)", fontFamily: "var(--mono)", fontSize: 12 }} onClick={reset}>‹ world</span> &nbsp;
             {/* 2026-08-28: show selected city after country when user drills country → city */}
-            {sel && sel.kind === "city"
+            {/* 2026-12-21: a city read inside a country shows here too. The first tap on a city used
+                to change nothing on screen, because this line kept saying "cities of …". */}
+            {hb && hb.kind === "city"
+              ? <><span style={{ fontSize: 18 }}>{hb.c.flag}</span> <b style={{ color: "var(--ink)" }}>{hb.c.city}</b> — {fmt(yearIdx != null ? sizeOf(hb.c) : hb.c.plays)} plays{yearIdx != null ? " in " + geoYears[yearIdx] : " · " + hb.c.artists + " artists"} <span style={{ color: "var(--ink-faint)", fontSize: 12 }}><span className="r-fine">(click for its scene)</span><span className="r-coarse">(tap again for its scene)</span></span></>
+              : sel && sel.kind === "city"
               ? <><b style={{ color: "var(--ink)" }}>{focusName}</b><span style={{ color: "var(--ink-faint)" }}> · </span>{selFlag && <><span style={{ fontSize: 18 }}>{selFlag}</span> </>}<b style={{ color: "var(--ink)" }}>{selName}</b></>
               : <>cities of <b style={{ color: "var(--ink)" }}>{focusName}</b> — <span className="r-fine">click one for its scene</span><span className="r-coarse">tap one twice for its scene</span></>}</>
           : hb ? (hb.kind === "city"
@@ -1086,6 +1119,7 @@ const mpRadExp = (s) => 0.8 + 0.15 * Math.min(1, (s - 1) / 5);   // bubbles shri
                 style={{ cursor: "pointer", pointerEvents: b.r ? "auto" : "none",   // the shrunk-away lens must not eat clicks
                   transition: "r .6s cubic-bezier(.3,.8,.3,1), fill .5s, fill-opacity .12s" }}
                 onPointerEnter={() => setHi(b.key)} onClick={(e) => {
+                  if (ptrKind.current === "touch") return;   // a finger's pick is made from the tap point: let it reach onMapTap
                   e.stopPropagation();
                   if (moved.current) return;
                   // audit B6 2026-09-22 — first tap reads, second opens (see ptrKind/tapRead and tapBubble)
