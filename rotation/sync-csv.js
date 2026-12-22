@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // Knife Party (library fix 2026-12-22): rows scrobbled with an EMPTY album string, homed to their EPs (facts pass: Haunted House 2013 = Power Glove / LRAD / EDM Death Machine; Rage Valley 2012 = Bonfire / Sleaze); the whole-album upload row homed on the album
+  ["Knife Party\x00"]: { "Power Glove": "Haunted House", "LRAD": "Haunted House", "EDM Death Machine": "Haunted House", "Bonfire": "Rage Valley", "Sleaze": "Rage Valley", "Abandon Ship (FULL ALBUM)": "Abandon Ship" },
   // Onslaught (2026-09-11): the "Let There Be Rock" album row = the 1993 Japanese The Force bonus set; empty-album ISOS rows
   ["Onslaught\u0000Let There Be Rock"]: { "Let There Be Rock (AC/DC Cover)": "The Force", "Metal Forces (Live)": "The Force", "Power from hell/Angels of death (live)": "The Force" },
   ["Onslaught\u0000"]: { "Asylum": "In Search Of Sanity", "In Search Of Sanity": "In Search Of Sanity", "Shellshock": "In Search Of Sanity", "Lightning War": "In Search Of Sanity", "Let There Be Rock": "In Search Of Sanity", "Blood Upon The Ice": "In Search Of Sanity" },
