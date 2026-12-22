@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 897,
+ "count": 900,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -23444,6 +23444,72 @@
    "area": "Minato",
    "lat": 35.66,
    "lng": 139.7275
+  },
+  {
+   "id": "2026-12-22-wienners-2027-01-30",
+   "added": "2026-12-22",
+   "status": "new",
+   "title": "Wienners ONEMAN TOUR『来光TOUR 2027』",
+   "venue": "E.L.L.",
+   "city": "Nagoya",
+   "href": "https://eplus.jp/sf/word/0000033997",
+   "on": "2027-01-30",
+   "until": "2027-01-30",
+   "acts": [
+    "Wienners"
+   ],
+   "artist": "Wienners",
+   "plays": 36,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-22-wienners-2027-02-22",
+   "added": "2026-12-22",
+   "status": "new",
+   "title": "Wienners ONEMAN TOUR『来光TOUR 2027』",
+   "venue": "Zepp Shinjuku",
+   "city": "Tokyo",
+   "href": "https://eplus.jp/sf/word/0000033997",
+   "on": "2027-02-22",
+   "until": "2027-02-22",
+   "acts": [
+    "Wienners"
+   ],
+   "artist": "Wienners",
+   "plays": 36,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-22-man-with-a-mission-2027-01-21",
+   "added": "2026-12-22",
+   "status": "new",
+   "title": "MAN WITH A MISSION LIVE TOUR \"The Circus\"",
+   "venue": "Zepp Haneda",
+   "city": "Tokyo",
+   "href": "https://www.creativeman.co.jp/event/man-with-a-mission_2027/",
+   "on": "2027-01-21",
+   "until": "2027-01-21",
+   "acts": [
+    "MAN WITH A MISSION"
+   ],
+   "artist": "MAN WITH A MISSION",
+   "plays": 416,
+   "japanese": true,
+   "tier": "seen",
+   "seenLive": 1,
+   "lastSeen": "2026-10-31",
+   "rotation": true,
+   "cat": "music"
   }
  ]
 }
