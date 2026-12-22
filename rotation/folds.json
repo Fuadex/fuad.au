@@ -128,6 +128,13 @@
    "toArtist": "Avoid (4)",
    "toTrack": "Script",
    "reason": "avoid campaign 2026-10-19: Script (Sammelwerk I, KONFLKT 2018) is by the Berlin techno producer Avoid (4), not the Seattle band (DV 39, 94)"
+  },
+  {
+   "fromArtist": "Rob Zombie",
+   "fromTrack": "Man Without Fear",
+   "toArtist": "Drowning Pool",
+   "toTrack": "The Man Without Fear",
+   "reason": "library fix 2026-12-22: the song is Drowning Pool featuring Rob Zombie, Daredevil: The Album (2003), track 6 (rz/dv-facts-report.md:150; rz/qc-log.md:115). The 22 album-less plays scrobbled under Rob Zombie alone move to Drowning Pool and merge into the existing The Man Without Fear row."
   }
  ],
  "Nocny Kochanek": {
@@ -8496,12 +8503,6 @@
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
    },
    {
-    "from": "終わりのはじまり",
-    "to": "終わりのはじまり",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
     "from": "Aoi, Koi, Daidaiiro No Hi (Live at TUPPENCE STUDIO, Tokyo, Japan, 2023)",
     "to": "Aoi, Koi, Daidaiiro No Hi (青い、濃い、橙色の日)",
     "type": "variant",
@@ -8512,6 +8513,12 @@
     "to": "Helluva",
     "type": "spelling",
     "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "終���りのはじまり",
+    "to": "終わりのはじまり",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged scrobble title (three U+FFFD in place of one character) folds to the clean title, track 3 of the same album; bytes taken from the scrobble file. The read already sits on the clean key"
    }
   ]
  },
@@ -18338,6 +18345,18 @@
     "from": "I Am the Enemy",
     "to": "Machine Messiah",
     "type": "absorb"
+   },
+   {
+    "from": "Apes of God",
+    "to": "Sepulquarta",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> album navigation link (SepulQuarta single, July 2021)"
+   },
+   {
+    "from": "The Best Of",
+    "to": "The Best of Sepultura",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: both strings are the one 2006 Roadrunner compilation (released 2006-09-12, RR82602; thirteen tracks, and each string carries the same thirteen titles) — Discogs master title \"The Best Of\", release title \"The Best Of Sepultura\" (sepultura/dv-cavalera-era.md:361-362)"
    }
   ],
   "tracks": [
@@ -18560,6 +18579,18 @@
     "from": "Consume",
     "to": "The Mortal Coil",
     "type": "absorb"
+   },
+   {
+    "from": "Inhumane",
+    "to": "Fatalism",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
+   },
+   {
+    "from": "Nightmare",
+    "to": "Fatalism",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
    }
   ],
   "tracks": [
@@ -21995,6 +22026,12 @@
     "from": "MURDER ME",
     "to": "GHOSTS ON TAPE",
     "type": "absorb"
+   },
+   {
+    "from": "A LITTLE LOVE",
+    "to": "Ø",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> EP navigation link"
    }
   ],
   "tracks": [
@@ -24123,6 +24160,60 @@
    "track": "Swimming Pools (Drank)",
    "toAlbum": "good kid, m.A.A.d city",
    "reason": "library fix 2026-12-22: the single row; the song is track 9 of good kid, m.A.A.d city"
+  },
+  {
+   "artist": "Sepultura",
+   "track": "Apes of God",
+   "toAlbum": "Sepulquarta",
+   "reason": "library fix 2026-12-22: the 2021 \"Apes of God\" row is the SepulQuarta single with Rob Cavestany, SepulQuarta track 11; the number 3 it carried is the 2003 Roorback position of the original recording (sepultura/dv-green-era.md:164, :182)"
+  },
+  {
+   "artist": "Sepultura",
+   "track": "Refuse/Resist",
+   "toAlbum": "Chaos A.D.",
+   "reason": "library fix 2026-12-22: keeps the song on Chaos A.D. where it sits today: once the two Best-Of strings are one row, the compilation out-counts Chaos A.D. and, having a track list of its own, would hold the song"
+  },
+  {
+   "artist": "Sepultura",
+   "track": "Territory",
+   "toAlbum": "Chaos A.D.",
+   "reason": "library fix 2026-12-22: keeps the song on Chaos A.D. where it sits today: once the two Best-Of strings are one row, the compilation out-counts Chaos A.D. and, having a track list of its own, would hold the song"
+  },
+  {
+   "artist": "Sepultura",
+   "track": "Slave New World",
+   "toAlbum": "Chaos A.D.",
+   "reason": "library fix 2026-12-22: keeps the song on Chaos A.D. where it sits today: once the two Best-Of strings are one row, the compilation out-counts Chaos A.D. and, having a track list of its own, would hold the song"
+  },
+  {
+   "artist": "Sepultura",
+   "track": "Biotech Is Godzilla",
+   "toAlbum": "Chaos A.D.",
+   "reason": "library fix 2026-12-22: keeps the song on Chaos A.D. where it sits today: once the two Best-Of strings are one row, the compilation out-counts Chaos A.D. and, having a track list of its own, would hold the song"
+  },
+  {
+   "artist": "Polaris",
+   "track": "Inhumane",
+   "toAlbum": "Fatalism",
+   "reason": "library fix 2026-12-22: the lead single (May 2023) is Fatalism track 6 (polaris/dv-facts-report.md:79; qc-log.md:124)"
+  },
+  {
+   "artist": "Polaris",
+   "track": "Nightmare",
+   "toAlbum": "Fatalism",
+   "reason": "library fix 2026-12-22: the single (July 2023) is Fatalism track 2 (polaris/dv-facts-report.md:62; qc-log.md:124-125)"
+  },
+  {
+   "artist": "Blood Red Shoes",
+   "track": "Je Me Perds",
+   "toAlbum": "In Time To Voices",
+   "reason": "library fix 2026-12-22: a studio track, In Time to Voices track 7 (1:28); it sat as track 14 of the self-titled album only because that album's deluxe live disc, 14 Photographs, lists a live take (brs/dv-report.md:117, :159, :318). The scrobbles carry no album string"
+  },
+  {
+   "artist": "Blood Red Shoes",
+   "track": "A LITTLE LOVE",
+   "toAlbum": "Ø",
+   "reason": "library fix 2026-12-22: the June 2021 single is track 3 of the Ø EP (18 June 2021, Jazz Life) (brs/dv-report.md:175, :179)"
   }
  ],
  "Anathema": {
