@@ -15394,42 +15394,6 @@
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
    },
    {
-    "from": "ファンタジックアドベンチャーランド",
-    "to": "ファンタジックアドベンチャーランド",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
-    "from": "ニンゲン・コーティング",
-    "to": "ニンゲン・コーティング",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
-    "from": "ニンゲン・コーティング",
-    "to": "ニンゲン・コーティング",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
-    "from": "ニンゲン・コーティング",
-    "to": "ニンゲン・コーティング",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
-    "from": "ファンタジックアドベンチャーランド",
-    "to": "ファンタジックアドベンチャーランド",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
-    "from": "昨日�この空の下で",
-    "to": "昨日のこの空の下で",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
     "from": "SHOW YOU MY SOY SAUCE - Live",
     "to": "Show You My Soy Sauce",
     "type": "variant",
@@ -15440,6 +15404,62 @@
     "to": "エアコンのリモコン",
     "type": "variant",
     "reason": "variant: distinct recording/version (Live), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "ファンタジックアド���ンチャーランド",
+    "to": "ファンタジックアドベンチャーランド",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged scrobble title (U+FFFD in place of one character) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "ニンゲン・コーテ���ング",
+    "to": "ニンゲン・コーティング",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged scrobble title (U+FFFD in place of one character) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "ニンゲン・コ��ティング",
+    "to": "ニンゲン・コーティング",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged scrobble title (U+FFFD in place of one character) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "ニ���ゲン・コーティング",
+    "to": "ニンゲン・コーティング",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged scrobble title (U+FFFD in place of one character) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "���ァンタジックアドベンチャーランド",
+    "to": "ファンタジックアドベンチャーランド",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged scrobble title (U+FFFD in place of one character) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "昨日���この空の下で",
+    "to": "昨日、この空の下で",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged title with no clean sibling; the album track list (three sources, facts pass) gives 昨日、この空の下で as track 8"
+   },
+   {
+    "from": "あっぶくたった",
+    "to": "あぶくたった",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the album track list (three sources, facts pass) titles track 7 あぶくたった"
+   }
+  ],
+  "albums": [
+   {
+    "from": "���みそショートケーキ",
+    "to": "脳みそショートケーキ",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string folds to the clean title"
+   },
+   {
+    "from": "脳みそ��ョートケーキ",
+    "to": "脳みそショートケーキ",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string folds to the clean title"
    }
   ]
  },
