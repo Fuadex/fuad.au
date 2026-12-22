@@ -1,16 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-21 · 526 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-22 · 519 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-21 (Mon) · **MAN WITH A MISSION** — Zepp Osaka Bayside, Osaka · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
-- 2026-12-21 (Mon) · **Tyrkouaz** — TOKIO TOKYO, Tokyo · 304 plays · not seen live · top · TOKIO TOKYO "PAGE" · https://tyrkouaz.official.ec/p/00003
-- 2026-12-21 (Mon) · **Suspended 4th** — YANAGASE ANTS, Gifu · 25 plays · not seen live · top · https://eplus.jp/sf/word/0000082352
-- 2026-12-21 (Mon) · **UVERworld** — 横浜アリーナ, Yokohama · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 · https://www.uverworld.jp/feature/2026_live
-- 2026-12-21 (Mon) · **Texas 3000** — 奈良NEVER LAND, Nara · 19 plays · seen live 1× · seen · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
-- 2026-12-21 (Mon) · **österreich** — Shindaita FEVER, Tokyo · 18 plays · not seen live · top · Tattletale pre. "LANDSCAPE" Live at FEVER · https://www.fever-popo.com/schedule/2026/12/2117.html
-- 2026-12-21 (Mon) · **ANORAK!** — 奈良NEVER LAND, Nara · 14 plays · not seen live · top · ANORAK! Presents FINGERS CROSSED Tour 2026 · https://www.livefans.jp/search?keyword=ANORAK!
 - 2026-12-22 (Tue) · **MAN WITH A MISSION** — Zepp Osaka Bayside, Osaka · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
 - 2026-12-22 (Tue) · **ZAZEN BOYS** — Spotify O-nest, Tokyo · 223 plays · seen live 1× · seen · ZAZEN BOYS × SODA! for O-nest's 30th · https://eplus.jp/sf/detail/4458420001-P0030018P021001
 - 2026-12-22 (Tue) · **The Cabs** — F.A.D YOKOHAMA, Yokohama · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
