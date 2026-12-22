@@ -19699,6 +19699,26 @@
     "to": "Swimming Pools (Drank)",
     "type": "spelling",
     "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "LOYALTY. FEAT. RIHANNA.",
+    "to": "LOYALTY.",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the same recording with the feature credit written into the title"
+   },
+   {
+    "from": "For Free?",
+    "to": "For Free? (interlude)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the same track without its subtitle (To Pimp a Butterfly track 2)"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Swimming Pools (Drank)",
+    "to": "good kid, m.A.A.d city",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
    }
   ]
  },
@@ -24091,6 +24111,18 @@
    "track": "Running",
    "toAlbum": "Dark Matter",
    "reason": "library fix 2026-12-22: a single row; the song is track 8 of Dark Matter (2024)"
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "track": "FEAR.",
+   "toAlbum": "DAMN.",
+   "reason": "library fix 2026-12-22: the one row still homed on the Collectors Edition string; FEAR. is track 12 of DAMN. like the other thirteen rows"
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "track": "Swimming Pools (Drank)",
+   "toAlbum": "good kid, m.A.A.d city",
+   "reason": "library fix 2026-12-22: the single row; the song is track 9 of good kid, m.A.A.d city"
   }
  ],
  "Anathema": {

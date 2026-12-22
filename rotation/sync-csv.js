@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // Kendrick Lamar (library fix 2026-12-22): the album-less m.A.A.d city row homed on good kid, m.A.A.d city (track 8); creates the album row
+  ["Kendrick Lamar\x00"]: { "m.A.A.d. City (feat. MC Eiht)": "good kid, m.A.A.d city" },
   // Library fixes 2026-12-22: Smashing Pumpkins — Doomsday Clock (EMPTY album) homed on Zeitgeist, the soundtrack song off its radio-single string onto the Batman & Robin soundtrack; Pearl Jam — three album-less rows homed, one upload title and one run-together title restored first
   ["The Smashing Pumpkins\x00"]: { "Doomsday Clock": "Zeitgeist" },
   ["Smashing Pumpkins\x00The Beginning Is The End Is The Beginning (Radio Single)"]: { "The Beginning is the End is the Beginning": "Batman & Robin: Music from and Inspired by the Motion Picture" },
