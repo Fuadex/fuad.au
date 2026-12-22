@@ -11360,6 +11360,14 @@
     "type": "spelling",
     "reason": "library fix 2026-12-22: misspelt duplicate of Yield track 10"
    }
+  ],
+  "albums": [
+   {
+    "from": "Running",
+    "to": "Dark Matter",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
+   }
   ]
  },
  "Pendulum": {
@@ -18997,6 +19005,30 @@
     "from": "Animo",
     "to": "A Digital Nowhere",
     "type": "absorb"
+   },
+   {
+    "from": "Illusion",
+    "to": "Masquerading Self",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> EP navigation link"
+   },
+   {
+    "from": "Waste",
+    "to": "Masquerading Self",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> EP navigation link"
+   },
+   {
+    "from": "Luciferian",
+    "to": "Masquerading Self",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> EP navigation link"
+   },
+   {
+    "from": "Glitch Theory",
+    "to": "Profiler",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: the Glitch Theory row is the EP's single bundle: navigation link to the EP"
    }
   ],
   "tracks": [
@@ -24011,6 +24043,54 @@
    "track": "Under The Skin",
    "toAlbum": "Edge of The Abyss",
    "reason": "library fix 2026-12-22: an advance single homed on its own row; the song is an Edge of the Abyss album track (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Illusion",
+   "toAlbum": "Masquerading Self",
+   "reason": "library fix 2026-12-22: an advance single row; the song is a track of the Masquerading Self EP (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Dope",
+   "toAlbum": "Masquerading Self",
+   "reason": "library fix 2026-12-22: an advance single row; the song is a track of the Masquerading Self EP (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Waste",
+   "toAlbum": "Masquerading Self",
+   "reason": "library fix 2026-12-22: an advance single row; the song is a track of the Masquerading Self EP (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Luciferian",
+   "toAlbum": "Masquerading Self",
+   "reason": "library fix 2026-12-22: an advance single row; the song is a track of the Masquerading Self EP (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Glitch Theory",
+   "toAlbum": "Profiler",
+   "reason": "library fix 2026-12-22: filed under a Glitch Theory row; Glitch Theory is a song, the release is the self-titled EP (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Alpha Nine",
+   "toAlbum": "Profiler",
+   "reason": "library fix 2026-12-22: filed under a Glitch Theory row; Glitch Theory is a song, the release is the self-titled EP (facts pass)"
+  },
+  {
+   "artist": "Profiler",
+   "track": "Miserable",
+   "toAlbum": "Profiler",
+   "reason": "library fix 2026-12-22: filed under a Glitch Theory row; Glitch Theory is a song, the release is the self-titled EP (facts pass)"
+  },
+  {
+   "artist": "Pearl Jam",
+   "track": "Running",
+   "toAlbum": "Dark Matter",
+   "reason": "library fix 2026-12-22: a single row; the song is track 8 of Dark Matter (2024)"
   }
  ],
  "Anathema": {
