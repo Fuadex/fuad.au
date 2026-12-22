@@ -377,6 +377,30 @@
     "from": "Paranoia",
     "to": "Bad Vibrations",
     "type": "absorb"
+   },
+   {
+    "from": "Resentment",
+    "to": "You're Welcome",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
+   },
+   {
+    "from": "Everything We Need",
+    "to": "You're Welcome",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
+   },
+   {
+    "from": "Brick Wall",
+    "to": "You're Welcome",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link (track 1; the song row already sits on the album)"
+   },
+   {
+    "from": "Mindreader",
+    "to": "You're Welcome",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link (track 2; the song row already sits on the album)"
    }
   ]
  },
@@ -1317,6 +1341,12 @@
     "from": "I Don’t Care",
     "to": "Worlds Collide",
     "type": "absorb"
+   },
+   {
+    "from": "S.O.S. (Anything But Love)",
+    "to": "Worlds Collide",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link (S.O.S. is track 10), like the two other Worlds Collide singles"
    }
   ],
   "tracks": [
@@ -1398,6 +1428,24 @@
     "to": "Life Burns!",
     "type": "variant",
     "reason": "variant: distinct recording/version (Instrumental), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Betrayal",
+    "to": "Betrayal / Forgiveness",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the Amplified compilation lists the 2005 album track Betrayal/Forgiveness (5:13) under a shortened title; same recording (facts pass claim 40)"
+   },
+   {
+    "from": "Deep Down Ascend (Demo Version)",
+    "to": "Deep Down Ascend (demo)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the same demo under two title forms: the Life Burns! single row runs 3:45, the 2005 US reissue bonus track is listed at 3:46"
+   },
+   {
+    "from": "Kellot (Demo Version)",
+    "to": "Kellot (demo)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the same demo under two title forms: the Life Burns! single row runs 4:16, the 2005 US reissue bonus track is listed at 4:17"
    }
   ],
   "artist": [
@@ -24214,6 +24262,36 @@
    "track": "A LITTLE LOVE",
    "toAlbum": "Ø",
    "reason": "library fix 2026-12-22: the June 2021 single is track 3 of the Ø EP (18 June 2021, Jazz Life) (brs/dv-report.md:175, :179)"
+  },
+  {
+   "artist": "A Day to Remember",
+   "track": "Resentment",
+   "toAlbum": "You're Welcome",
+   "reason": "library fix 2026-12-22: the 2019 single row; the song is track 7 of You're Welcome (facts pass claim 15)"
+  },
+  {
+   "artist": "A Day to Remember",
+   "track": "Everything We Need",
+   "toAlbum": "You're Welcome",
+   "reason": "library fix 2026-12-22: the 2021 single row; the song is track 14 of You're Welcome (facts pass claim 18)"
+  },
+  {
+   "artist": "Apocalyptica",
+   "track": "Seemann",
+   "toAlbum": "Reflections: Revised",
+   "reason": "library fix 2026-12-22: the row was scrobbled from a compilation and landed on the original Reflections, which does not carry the song; Seemann is track 14 of Reflections Revised (facts pass claims 59 and 78)"
+  },
+  {
+   "artist": "Apocalyptica",
+   "track": "Betrayal / Forgiveness",
+   "toAlbum": "Apocalyptica",
+   "reason": "library fix 2026-12-22: keeps the merged row on its album (track 9 of the 2005 self-titled album), not on the Amplified compilation"
+  },
+  {
+   "artist": "Apocalyptica",
+   "track": "Lies",
+   "toAlbum": "Worlds Collide",
+   "reason": "library fix 2026-12-22: Lies (3:43) is the Japanese-edition bonus track of Worlds Collide; the row was filed under the S.O.S. single"
   }
  ],
  "Anathema": {
