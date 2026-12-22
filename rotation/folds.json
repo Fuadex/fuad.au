@@ -354,6 +354,18 @@
     "to": "Carry On (Album ver.)",
     "type": "spelling",
     "reason": "spelling: tag qualifier variant of the official tracklist title — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "ガラスの街のアリス",
+    "to": "Garasu no Machi no Alice",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the Japanese-script and romanised rows are the same recording (BABEL track 4); folds onto the romanised row, which holds more plays and the read"
+   },
+   {
+    "from": "ロング・グッドバイ",
+    "to": "Long Goodbye",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the Japanese-script and romanised rows are the same recording (BABEL track 1)"
    }
   ]
  },
@@ -8444,6 +8456,14 @@
     "reason": "variant: distinct recording/version (Slushii Remix), link to canonical for reads — fold-candidate-scan 2026-11-30; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
    }
+  ],
+  "albums": [
+   {
+    "from": "絆��奇跡",
+    "to": "絆ノ奇跡",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   }
   ]
  },
  "Marilyn Manson": {
@@ -12759,6 +12779,12 @@
     "from": "Cure 4 Psycho",
     "to": "Bad Decisions",
     "type": "absorb"
+   },
+   {
+    "from": "Cannibal",
+    "to": "Mutation",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
    }
   ],
   "tracks": [
@@ -14472,6 +14498,18 @@
     "to": "Tweekend",
     "type": "spelling",
     "reason": "spelling: tagging/credit variant folds to canonical"
+   },
+   {
+    "from": "Post Punk (feat. Iggy Pop)",
+    "to": "The Trip Out",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
+   },
+   {
+    "from": "Post Punk",
+    "to": "The Trip Out",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
    }
   ],
   "tracks": [
@@ -15040,6 +15078,20 @@
     "from": "Tom Morello [feat. Ben Harper]",
     "type": "feat-credit",
     "reason": "feat-credit: scrobbled with guest artist appended; canonical is bare artist name"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Let���s Get The Party Started (feat. Bring Me The Horizon)",
+    "to": "Let’s Get The Party Started (feat. Bring Me The Horizon)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "Let’s Get The Party Started (feat. Bring Me The Horizon)",
+    "to": "The Atlas Underground Fire",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link (the song is already homed at track 3 of the album)"
    }
   ]
  },
@@ -15734,6 +15786,12 @@
     "to": "Black No. 1 (Little Miss Scare-All)",
     "type": "spelling",
     "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Gravitational Constant: G= 6.67 X 10-8cm -3gm",
+    "to": "Gravitational Constant: G = 6.67 x 10-8 cm-3 gm-1 sec-2",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: truncated tag of the same closing track"
    }
   ]
  },
@@ -16949,6 +17007,18 @@
     "from": "It's Mutual",
     "to": "False Start",
     "type": "absorb"
+   },
+   {
+    "from": "Fragile",
+    "to": "Face In The Mirror",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link (tracks 3 and 4 of the eleven-track edition)"
+   },
+   {
+    "from": "Guessing Games",
+    "to": "Face In The Mirror",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link (tracks 3 and 4 of the eleven-track edition)"
    }
   ]
  },
@@ -17293,6 +17363,12 @@
     "from": "LOWLIFE (feat. Sebotage)",
     "to": "TORONTOISBROKEN",
     "type": "absorb"
+   },
+   {
+    "from": "Cardinal Sin",
+    "to": "Like Me",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: Cardinal Sin is a REEBZ single that carries Like Me as its third track; under this artist it is an empty album row, linked here to the Like Me single where the song lives"
    }
   ],
   "tracks": [
@@ -19336,6 +19412,18 @@
     "from": "Genesis",
     "to": "Empath",
     "type": "absorb"
+   },
+   {
+    "from": "Ocean Machine",
+    "to": "Ocean Machine: Biomech",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: one album under two strings: \"Ocean Machine\" (2000) is the reissue tag of Ocean Machine: Biomech (21 Jul 1997); the track positions are identical on both pressings (facts report)"
+   },
+   {
+    "from": "Gratitude",
+    "to": "PowerNerd",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
    }
   ],
   "tracks": [
@@ -19356,6 +19444,12 @@
     "to": "Bastard",
     "type": "spelling",
     "reason": "spelling: scrobble-noise decoration (720p) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Ocean Machine - Thing Beyond Things",
+    "to": "Thing Beyond Things",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: album-less video-caption row (album name prefixed to the title, Feb 2017) of the album closer"
    }
   ]
  },
@@ -19525,6 +19619,12 @@
     "from": "FOLLOW THE WHITE R@BBIT (feat. Hoshikuma Minami of DEATHNYANN)",
     "to": "Present Day // Present Time",
     "type": "absorb"
+   },
+   {
+    "from": "LOSTBOI",
+    "to": "Present Day // Present Time",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: pre-release bundle -> LP navigation link, like the four other advance singles"
    }
   ],
   "tracks": [
@@ -24292,6 +24392,120 @@
    "track": "Lies",
    "toAlbum": "Worlds Collide",
    "reason": "library fix 2026-12-22: Lies (3:43) is the Japanese-edition bonus track of Worlds Collide; the row was filed under the S.O.S. single"
+  },
+  {
+   "artist": "Devin Townsend",
+   "track": "Funeral",
+   "toAlbum": "Ocean Machine: Biomech",
+   "reason": "library fix 2026-12-22: album-less row; the song is an Ocean Machine: Biomech album track (tracks 10, 8 and 12, facts report)"
+  },
+  {
+   "artist": "Devin Townsend",
+   "track": "Greetings",
+   "toAlbum": "Ocean Machine: Biomech",
+   "reason": "library fix 2026-12-22: album-less row; the song is an Ocean Machine: Biomech album track (tracks 10, 8 and 12, facts report)"
+  },
+  {
+   "artist": "Devin Townsend",
+   "track": "The Death of Music",
+   "toAlbum": "Ocean Machine: Biomech",
+   "reason": "library fix 2026-12-22: album-less row; the song is an Ocean Machine: Biomech album track (tracks 10, 8 and 12, facts report)"
+  },
+  {
+   "artist": "Devin Townsend",
+   "track": "Gratitude",
+   "toAlbum": "PowerNerd",
+   "reason": "library fix 2026-12-22: the Oct 2024 single; the song is PowerNerd track 4 (facts report). Takes effect once the PowerNerd row exists"
+  },
+  {
+   "artist": "Becko",
+   "track": "HYPNOTIZED",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "REB00T MYSELF",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "OPEN YOUR EYES",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "LOSTBOI",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "F33L_NTHNG",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "GET BE++ER",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "HOME",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "FOLLOW THE WHITE R@BBIT",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Becko",
+   "track": "EAT ME, DRINK ME!",
+   "toAlbum": "Present Day // Present Time",
+   "reason": "library fix 2026-12-22: homed on the pre-release bundle string \"LOSTBOI\"; the song is an album track of PRESENT DAY // PRESENT TIME (2023), whose cached track list gives the position"
+  },
+  {
+   "artist": "Machine Gun Kelly",
+   "track": "bloody valentine",
+   "toAlbum": "Tickets to My Downfall",
+   "reason": "library fix 2026-12-22: homed on \"Pop Punk Songs\", a playlist string and not a release (facts pass); the song is on Tickets to My Downfall"
+  },
+  {
+   "artist": "Linkin Park",
+   "track": "Pts.Of.Athrty",
+   "toAlbum": "Reanimation",
+   "reason": "library fix 2026-12-22: the Reanimation rework (track 2) was homed on Hybrid Theory as a bonus row because old imports tagged it there"
+  },
+  {
+   "artist": "The Crystal Method",
+   "track": "Post Punk",
+   "toAlbum": "The Trip Out",
+   "reason": "library fix 2026-12-22: homed on its single row; the song is track 8 of The Trip Out (facts pass)"
+  },
+  {
+   "artist": "Type O Negative",
+   "track": "Unsuccessfully Coping with the Natural Beauty of Infidelity",
+   "toAlbum": "Slow, Deep And Hard",
+   "reason": "library fix 2026-12-22: homed on the 2006 best-of; the song opens Slow, Deep and Hard (facts pass)"
+  },
+  {
+   "artist": "Metrik",
+   "track": "Abyss",
+   "toAlbum": "Awake",
+   "reason": "library fix 2026-12-22: the 2023 single; the song is track 10 of Awake"
+  },
+  {
+   "artist": "RedHook",
+   "track": "Cannibal",
+   "toAlbum": "Mutation",
+   "reason": "library fix 2026-12-22: the June 2024 single (with Alpha Wolf); the song is track 7 of Mutation (facts pass)"
   }
  ],
  "Anathema": {
@@ -27740,6 +27954,56 @@
     "to": "7:25",
     "type": "spelling",
     "reason": "library fix 2026-12-22: the scrobble lost the colon; the Zidane soundtrack cue is titled 7:25"
+   }
+  ]
+ },
+ "My Letter": {
+  "albums": [
+   {
+    "from": "僕のミュージ���クマシーン",
+    "to": "僕のミュージックマシーン",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   }
+  ]
+ },
+ "Kura1desu": {
+  "albums": [
+   {
+    "from": "Едемсь��ий сад",
+    "to": "Едемський сад",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   }
+  ]
+ },
+ "Spool": {
+  "albums": [
+   {
+    "from": "��桜",
+    "to": "秋桜",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   }
+  ]
+ },
+ "Helsinki Lambda Club": {
+  "albums": [
+   {
+    "from": "スピー��",
+    "to": "スピード",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   }
+  ]
+ },
+ "Metrik": {
+  "albums": [
+   {
+    "from": "Abyss",
+    "to": "Awake",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22: single -> LP navigation link"
    }
   ]
  }

@@ -53,6 +53,11 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-22 (t5 g3): PowerNerd promo-video play -> the PowerNerd album row; MGK playlist row, Dimmu Borgir game-soundtrack row and the Jessica Winter single -> their releases
+  ["Devin Townsend\x00"]: { "PowerNerd": "PowerNerd" },
+  ["Machine Gun Kelly\x00Pop Punk Songs"]: { "bloody valentine": "Tickets to My Downfall" },
+  ["Dimmu Borgir\x00Brütal Legend"]: { "Progenies of the Great Apocalypse": "Death Cult Armageddon" },
+  ["Jessica Winter\x00Funeral"]: { "Funeral": "More Sad Music" },
   // Library fixes 2026-12-22 (t5 g1): A Day to Remember - the Miracle and Feedback single rows homed on Big Ole Album Vol. 1 (2025; tracks 9 and 2), which creates the album row; Nightwish - the album-less The Greatest Show on Earth row homed on Endless Forms Most Beautiful (track 11), and the Noise single row homed on HUMAN. :II: NATURE. (2020; track 2), which creates the album row
   ["A Day to Remember\x00Miracle"]: { "Miracle": "Big Ole Album Vol. 1" },
   ["A Day to Remember\x00Feedback"]: { "Feedback": "Big Ole Album Vol. 1" },
@@ -118,6 +123,8 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-22 (t5 g3): PowerNerd promo-video play -> the PowerNerd album row; MGK playlist row, Dimmu Borgir game-soundtrack row and the Jessica Winter single -> their releases
+  ["Devin Townsend\x00PowerNerd (Official Promo Video)"]: "PowerNerd",
   // Library fixes 2026-12-22: Smashing Pumpkins — Doomsday Clock (EMPTY album) homed on Zeitgeist, the soundtrack song off its radio-single string onto the Batman & Robin soundtrack; Pearl Jam — three album-less rows homed, one upload title and one run-together title restored first
   ["Pearl Jam\x00Do the Evolution (Official HD Video)"]: "Do the Evolution",
   ["Pearl Jam\x00Betterman"]: "Better Man",
