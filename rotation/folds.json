@@ -22631,6 +22631,18 @@
     "to": "minipops 67 [120.2]",
     "type": "variant",
     "reason": "remix ([source field mix])"
+   },
+   {
+    "from": "#3",
+    "to": "Rhubarb",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the third piece of Selected Ambient Works Volume II under its number; the library already holds it as Rhubarb"
+   },
+   {
+    "from": "XMD5a",
+    "to": "XMD 5a",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: one recording on two rows: first on Analord 10, compiled on Chosen Lords, where the title is spaced"
    }
   ]
  },
