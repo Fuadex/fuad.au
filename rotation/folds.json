@@ -19575,6 +19575,50 @@
     "reason": "variant: distinct recording/version (Stonebank Remix), link to canonical for reads — fold-candidate-scan 2026-11-30; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
    }
+  ],
+  "albums": [
+   {
+    "from": "Out There",
+    "to": "The Promised Land",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Warehouse",
+    "to": "The Promised Land",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Catharsis X",
+    "to": "The X Saga",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Spectrum (Futurebound Remix)",
+    "to": "The X Saga",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "New Age (Bossfight Remix)",
+    "to": "The X Saga",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Warehouse (Justin Hawkes Remix)",
+    "to": "The X Saga",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Horsepower (F.O.O.L & TOKYO ROSE Remix)",
+    "to": "The X Saga",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   }
   ]
  },
  "Anup Sastry": {
@@ -22585,6 +22629,24 @@
     "from": "Without Love",
     "to": "Alice Glass",
     "type": "absorb"
+   },
+   {
+    "from": "FAIR GAME",
+    "to": "PREY//IV",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "LOVE IS VIOLENCE",
+    "to": "PREY//IV",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "SUFFER AND SWALLOW",
+    "to": "PREY//IV",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ]
  },
@@ -24530,6 +24592,120 @@
    "track": "Ivy",
    "toAlbum": "Ivy",
    "reason": "library fix 2026-12-22: a stand-alone single (5 Aug 2022) on its own page; it was homed on the Glow single, which is a different release (band pages, facts pass)"
+  },
+  {
+   "artist": "Ashen",
+   "track": "Desire",
+   "toAlbum": "Chimera",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (2024); track 9 of the album Chimera"
+  },
+  {
+   "artist": "Ashen",
+   "track": "Sacrifice",
+   "toAlbum": "Chimera",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (2024); track 10 of the album Chimera"
+  },
+  {
+   "artist": "Ashen",
+   "track": "Outlier",
+   "toAlbum": "Outlier",
+   "reason": "library fix 2026-12-22 (late queue facts pass): the debut single (26 Aug 2021) was homed under the later single Sapiens; it is its own release"
+  },
+  {
+   "artist": "Ashen",
+   "track": "Nowhere",
+   "toAlbum": "Nowhere",
+   "reason": "library fix 2026-12-22 (late queue facts pass): homed under the 2023 release Angel; its own release is Nowhere (10 June 2022)"
+  },
+  {
+   "artist": "My Ticket Home",
+   "track": "Nothing Lost",
+   "toAlbum": "Pure to a Fault",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (Aug 2025); track 3 of Pure To A Fault"
+  },
+  {
+   "artist": "My Ticket Home",
+   "track": "Urethane",
+   "toAlbum": "Pure to a Fault",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (2025); track 6 of Pure To A Fault"
+  },
+  {
+   "artist": "Moodring",
+   "track": "BLACK_WAVE",
+   "toAlbum": "YOUR LIGHT FADES AWAY",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (Apr 2023); a track of the EP YOUR LIGHT FADES AWAY"
+  },
+  {
+   "artist": "Moodring",
+   "track": "WOULDYOUWAITFORME",
+   "toAlbum": "YOUR LIGHT FADES AWAY",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (June 2023); a track of the EP YOUR LIGHT FADES AWAY"
+  },
+  {
+   "artist": "Alice Glass",
+   "track": "FAIR GAME",
+   "toAlbum": "PREY//IV",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (Dec 2021); track 7 of PREY//IV"
+  },
+  {
+   "artist": "Alice Glass",
+   "track": "LOVE IS VIOLENCE",
+   "toAlbum": "PREY//IV",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (Jan 2022); track 3 of PREY//IV"
+  },
+  {
+   "artist": "Alice Glass",
+   "track": "SUFFER AND SWALLOW",
+   "toAlbum": "PREY//IV",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (Jan 2021); track 9 of PREY//IV"
+  },
+  {
+   "artist": "Muzz",
+   "track": "Out There",
+   "toAlbum": "The Promised Land",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (June 2020); track 4 of The Promised Land"
+  },
+  {
+   "artist": "Muzz",
+   "track": "The Warehouse",
+   "toAlbum": "The Promised Land",
+   "reason": "library fix 2026-12-22 (late queue facts pass): advance single (Aug 2020); track 9 of The Promised Land"
+  },
+  {
+   "artist": "Muzz",
+   "track": "Catharsis X",
+   "toAlbum": "The X Saga",
+   "reason": "library fix 2026-12-22 (late queue facts pass): issued as a single; track 1 of The X Saga"
+  },
+  {
+   "artist": "Muzz",
+   "track": "Spectrum - Futurebound Remix",
+   "toAlbum": "The X Saga",
+   "reason": "library fix 2026-12-22 (late queue facts pass): issued as a single; track 4 of The X Saga"
+  },
+  {
+   "artist": "Muzz",
+   "track": "New Age - Bossfight Remix",
+   "toAlbum": "The X Saga",
+   "reason": "library fix 2026-12-22 (late queue facts pass): issued as a single; track 5 of The X Saga"
+  },
+  {
+   "artist": "Muzz",
+   "track": "The Warehouse - Justin Hawkes Remix",
+   "toAlbum": "The X Saga",
+   "reason": "library fix 2026-12-22 (late queue facts pass): issued as a single; track 9 of The X Saga"
+  },
+  {
+   "artist": "Muzz",
+   "track": "Horsepower - F.O.O.L & TOKYO ROSE Remix",
+   "toAlbum": "The X Saga",
+   "reason": "library fix 2026-12-22 (late queue facts pass): issued as a single; track 11 of The X Saga"
+  },
+  {
+   "artist": "Ashen",
+   "track": "Hidden",
+   "toAlbum": "Hidden",
+   "reason": "library fix 2026-12-22 (Ashen facts pass): its own single of 9 June 2022; it was homed, bonus-flagged, under the 2021 single Sapiens"
   }
  ],
  "Anathema": {
@@ -28028,6 +28204,54 @@
     "to": "Awake",
     "type": "absorb",
     "reason": "library fix 2026-12-22: single -> LP navigation link"
+   }
+  ]
+ },
+ "Ashen": {
+  "albums": [
+   {
+    "from": "Desire",
+    "to": "Chimera",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Sacrifice",
+    "to": "Chimera",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   }
+  ]
+ },
+ "My Ticket Home": {
+  "albums": [
+   {
+    "from": "Nothing Lost",
+    "to": "Pure to a Fault",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Urethane",
+    "to": "Pure to a Fault",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   }
+  ]
+ },
+ "Moodring": {
+  "albums": [
+   {
+    "from": "BLACK_WAVE",
+    "to": "YOUR LIGHT FADES AWAY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "WOULDYOUWAITFORME?",
+    "to": "YOUR LIGHT FADES AWAY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-22 (late queue facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ]
  }

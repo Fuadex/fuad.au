@@ -53,6 +53,9 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-22 (tranche 6f): the two Gurren Lagann cues were scrobbled under soundtrack-titled artists with an empty album; they belong to the 2008 soundtrack (disc 1, tracks 10 and 23)
+  ["Gurren Lagann\x00"]: { "Nikopol": "Tengen Toppa Gurren Lagann Original Soundtrack", "23 - To Hell with Your Combi / Gattai nante Kusokurae!! / 合体なんてクソくらえ!!": "Tengen Toppa Gurren Lagann Original Soundtrack" },
+  ["Gurren Lagann OST Disc 1\x00"]: { "10 - Nikopol": "Tengen Toppa Gurren Lagann Original Soundtrack", "23 - To Hell with Your Combi / Gattai nante Kusokurae!! / 合体なんてクソくらえ!!": "Tengen Toppa Gurren Lagann Original Soundtrack" },
   // library fix 2026-12-22 (Hilltop Hoods facts pass): three songs of the 2025 album Fall from the Light were on single rows or no release; one album-less duplicate of a Walking Under Stars song
   ["Hilltop Hoods\x00Don’t Happy, Be Worry"]: { "Don’t Happy, Be Worry": "Fall from the Light" },
   ["Hilltop Hoods\x00Laced Up"]: { "Laced Up": "Fall from the Light" },
