@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // Mogwai (library fix 2026-12-22): three rows scrobbled with an EMPTY album string homed on their albums (The Hawk Is Howling opener; Come On Die Young track 7; Young Team track 8), two upload/misspelt titles restored first
+  ["Mogwai\x00"]: { "I'm Jim Morrison I'm Dead": "The Hawk is Howling", "May Nothing but Happiness Come Through Your Door": "Come On Die Young", "R U Still in 2 It": "Young Team" },
   // Knife Party (library fix 2026-12-22): rows scrobbled with an EMPTY album string, homed to their EPs (facts pass: Haunted House 2013 = Power Glove / LRAD / EDM Death Machine; Rage Valley 2012 = Bonfire / Sleaze); the whole-album upload row homed on the album
   ["Knife Party\x00"]: { "Power Glove": "Haunted House", "LRAD": "Haunted House", "EDM Death Machine": "Haunted House", "Bonfire": "Rage Valley", "Sleaze": "Rage Valley", "Abandon Ship (FULL ALBUM)": "Abandon Ship" },
   // Onslaught (2026-09-11): the "Let There Be Rock" album row = the 1993 Japanese The Force bonus set; empty-album ISOS rows
@@ -94,6 +96,9 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // Mogwai (library fix 2026-12-22): three rows scrobbled with an EMPTY album string homed on their albums (The Hawk Is Howling opener; Come On Die Young track 7; Young Team track 8), two upload/misspelt titles restored first
+  ["Mogwai\x00May nothing but hapiness come through your door"]: "May Nothing but Happiness Come Through Your Door",
+  ["Mogwai\x00R U Still in 2 It (High Quality)"]: "R U Still in 2 It",
   // alt-J (2026-09-21): the second half of the ALT split above — the mangled title still
   // carries the rest of the artist name. Applied AFTER the artist remap, so the key wears alt-J.
   ["alt-J\x00J (∆) Breezeblocks"]: "Breezeblocks",
