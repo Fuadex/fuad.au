@@ -74754,7 +74754,45 @@
     [
      "",
      [
-      "Leather Temple"
+      "Ouverture (Deus Ex Machina)",
+      "Major Threat",
+      "Leather Temple",
+      "She Rules The Ruins",
+      "Start Your Engines",
+      "Neon Requiem",
+      "Iron Sanctuary",
+      "The Misfits / The Rebels",
+      "Speed or Perish",
+      "The End Complete"
+     ]
+    ]
+   ],
+   "furioriginalgamesoundtrack": [
+    [
+     "",
+     [
+      "Time to Wake Up",
+      "Danger 6:24",
+      "Enraged",
+      "A picture in motion",
+      "Wisdom of rage",
+      "Unraveled",
+      "Set me free",
+      "What We Fight For",
+      "Make this right",
+      "Make this right (remix)",
+      "Love and madness",
+      "You're Mine",
+      "A big day",
+      "Something memorable",
+      "A monster",
+      "You are the end",
+      "My only chance",
+      "Shambles",
+      "Danger 7:53",
+      "Danger 8:02",
+      "Danger 19:06",
+      "Danger 19:07"
      ]
     ]
    ]
@@ -334858,6 +334896,33 @@
       "Ether"
      ]
     ]
+   ],
+   "subterra": [
+    [
+     "",
+     [
+      "Subterra",
+      "Run Away",
+      "Give Into",
+      "Feathers",
+      "Go Dark",
+      "History"
+     ]
+    ]
+   ],
+   "seekers": [
+    [
+     "",
+     [
+      "Atlas",
+      "Plugged In",
+      "Digital Universe",
+      "Steps Descend",
+      "Unplugged",
+      "Upon Shores of Madness",
+      "Hanging On"
+     ]
+    ]
    ]
   }
  },
@@ -548609,6 +548674,22 @@
       "「萌え」っていったい何ですか？",
       "お前のXXXで…",
       "愛・掴みますT"
+     ]
+    ]
+   ]
+  }
+ },
+ "seatbelts-uk": {
+  "q": "Seatbelts",
+  "discs": {
+   "welcomesimplicity": [
+    [
+     "",
+     [
+      "Citylines",
+      "Inspiration For Robots",
+      "Keep Your Mind on the Feeling",
+      "Wrap Up Tight"
      ]
     ]
    ]

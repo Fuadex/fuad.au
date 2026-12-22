@@ -135,6 +135,34 @@
    "toArtist": "Drowning Pool",
    "toTrack": "The Man Without Fear",
    "reason": "library fix 2026-12-22: the song is Drowning Pool featuring Rob Zombie, Daredevil: The Album (2003), track 6 (rz/dv-facts-report.md:150; rz/qc-log.md:115). The 22 album-less plays scrobbled under Rob Zombie alone move to Drowning Pool and merge into the existing The Man Without Fear row."
+  },
+  {
+   "fromArtist": "Seatbelts",
+   "fromTrack": "Citylines",
+   "toArtist": "Seatbelts (UK)",
+   "toTrack": "Citylines",
+   "reason": "library fix 2026-12-23 (queue facts pass): a song of the Liverpool band Seatbelts (EP Welcome Simplicity, 16 April 2021), not of Yoko Kanno's Seatbelts"
+  },
+  {
+   "fromArtist": "Seatbelts",
+   "fromTrack": "Inspiration For Robots",
+   "toArtist": "Seatbelts (UK)",
+   "toTrack": "Inspiration For Robots",
+   "reason": "library fix 2026-12-23 (queue facts pass): a song of the Liverpool band Seatbelts (EP Welcome Simplicity, 16 April 2021), not of Yoko Kanno's Seatbelts"
+  },
+  {
+   "fromArtist": "Seatbelts",
+   "fromTrack": "Keep Your Mind on the Feeling",
+   "toArtist": "Seatbelts (UK)",
+   "toTrack": "Keep Your Mind on the Feeling",
+   "reason": "library fix 2026-12-23 (queue facts pass): a song of the Liverpool band Seatbelts (EP Welcome Simplicity, 16 April 2021), not of Yoko Kanno's Seatbelts"
+  },
+  {
+   "fromArtist": "Seatbelts",
+   "fromTrack": "Wrap Up Tight",
+   "toArtist": "Seatbelts (UK)",
+   "toTrack": "Wrap Up Tight",
+   "reason": "library fix 2026-12-23 (queue facts pass): a song of the Liverpool band Seatbelts (EP Welcome Simplicity, 16 April 2021), not of Yoko Kanno's Seatbelts"
   }
  ],
  "Nocny Kochanek": {
@@ -295,6 +323,24 @@
     "to": "Counter Attack-Mankind",
     "type": "spelling",
     "reason": "rip-tag artefact: the \"05.  Counterattack Mankind\" row carried \"High Quality\" as the track; scoped to canonical Sawano so it cannot rename another artist's \"High Quality\""
+   },
+   {
+    "from": "E.M.A. | High Quality | Hiroyuki Sawano",
+    "to": "E.M.A",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): video-upload title of track 10 of the first Attack on Titan soundtrack"
+   },
+   {
+    "from": "XL-TT | High Quality | Hiroyuki Sawano",
+    "to": "XL-TT",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): video-upload title of track 14 of the first Attack on Titan soundtrack"
+   },
+   {
+    "from": "aLIEz Aldnoah Zero Full",
+    "to": "aLIEz",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): video-upload title of aLIEz (SawanoHiroyuki[nZk]:mizuki)"
    }
   ]
  },
@@ -14516,6 +14562,12 @@
     "to": "The Trip Out",
     "type": "absorb",
     "reason": "library fix 2026-12-22: single -> LP navigation link"
+   },
+   {
+    "from": "Play for Real",
+    "to": "Play For Real (Featuring The Heavy)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): one 2011 digital EP under two spellings"
    }
   ],
   "tracks": [
@@ -14557,6 +14609,30 @@
     "to": "Keep Hope Alive",
     "type": "variant",
     "reason": "variant: distinct recording/version (There is Hope Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Weapons Of Mass Destruction",
+    "to": "Weapons Of Mass Distortion",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): mistitled scrobble of Legion of Boom track 8; no track of that name exists"
+   },
+   {
+    "from": "Trip Like I Do (Original)",
+    "to": "Trip Like I Do",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): upload title of the Vegas opener; same recording"
+   },
+   {
+    "from": "Play for Real - Dirtyphonics Remix",
+    "to": "Play For Real (Feat. The Heavy) (Dirtyphonics Remix)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): the same remix from the 2011 digital EP under a second title form"
+   },
+   {
+    "from": "Reign (False Prophet Remix (perfromed by )UNKLE feat. Ian Brown)",
+    "to": "Reign (False Prophet Mix) - UNKLE feat. Ian Brown",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): garbled tag title; track 12 of the mix album Community Service II is UNKLE feat. Ian Brown, Reign (False Prophet Mix)"
    }
   ],
   "artist": [
@@ -15301,16 +15377,6 @@
     "from": "Silence Is Golden",
     "to": "Don't You Feel Amazing?",
     "type": "absorb"
-   }
-  ]
- },
- "Trevor Morris": {
-  "tracks": [
-   {
-    "from": "Vikings Attacked",
-    "to": "Vikings Attack",
-    "type": "spelling",
-    "reason": "tier-2: past-tense \"Attacked\" -> present \"Attack\""
    }
   ]
  },
@@ -16832,20 +16898,56 @@
     "to": "Futures",
     "type": "spelling",
     "reason": "mislabeled container: LP row carried a song's name; merge onto the real album title"
+   },
+   {
+    "from": "Infodemic",
+    "to": "Futures",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> album navigation link (Infodemic is track 10 of Futures)"
+   },
+   {
+    "from": "Medicine",
+    "to": "Futures",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Run Away",
+    "to": "Subterra",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Give Into",
+    "to": "Subterra",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Feathers",
+    "to": "Subterra",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Go Dark",
+    "to": "Subterra",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
    }
   ],
   "tracks": [
    {
     "from": "Looking Glass - Original Mix",
     "to": "Looking Glass",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (Original Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
    },
    {
     "from": "Sun - Original Mix",
-    "to": "SUN",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (Original Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "to": "Sun",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
    },
    {
     "from": "Code War (Instrumental)",
@@ -16856,8 +16958,8 @@
    {
     "from": "Prelude - Original Mix",
     "to": "Prelude",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (Original Mix), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
    },
    {
     "from": "Empathy - Instrumental",
@@ -16926,6 +17028,60 @@
     "to": "Infodemic",
     "type": "variant",
     "reason": "variant: distinct recording/version (Instrumental), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Luna - Original Mix",
+    "to": "Luna",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
+   },
+   {
+    "from": "The Storm - Original Mix",
+    "to": "The Storm",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
+   },
+   {
+    "from": "Dust That Sings - Original Mix",
+    "to": "Dust That Sings",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
+   },
+   {
+    "from": "Interlude - Original Mix",
+    "to": "Interlude",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
+   },
+   {
+    "from": "Satellite - Original Mix",
+    "to": "Satellite",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
+   },
+   {
+    "from": "Ether - Original Mix",
+    "to": "Ether",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Heavens album track; same recording"
+   },
+   {
+    "from": "SUN",
+    "to": "Sun",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): capitalisation variant of the Heavens track Sun; same recording"
+   },
+   {
+    "from": "Steps Descend - Original Mix",
+    "to": "Steps Descend",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): \"Original Mix\" is a download-store suffix on the Seekers track; same recording"
+   },
+   {
+    "from": "Code War - Instrumental",
+    "to": "Code War (Instrumental)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): second title form of the instrumental of Code War; same recording"
    }
   ]
  },
@@ -21287,6 +21443,18 @@
     "from": "The Widow Maker",
     "to": "Leather Terror",
     "type": "absorb"
+   },
+   {
+    "from": "Speed or Perish",
+    "to": "Leather Temple",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Misfits / The Rebels",
+    "to": "Leather Temple",
+    "type": "absorb",
+    "reason": "library fix 2026-12-23 (queue facts pass): single -> release navigation link (the song is a track of that release)"
    }
   ],
   "tracks": [
@@ -21332,6 +21500,18 @@
     "type": "variant",
     "reason": "variant: distinct recording/version (Rob De Large, Ian Jury Remix), link to canonical for reads — fold-candidate-scan 2026-11-30; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
+   },
+   {
+    "from": "You're mine (from Furi original soundtrack)",
+    "to": "You're Mine",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): upload title of the Furi soundtrack track; same recording"
+   },
+   {
+    "from": "What We Fight For (from Furi original soundtrack)",
+    "to": "What We Fight For",
+    "type": "spelling",
+    "reason": "library fix 2026-12-23 (queue facts pass): upload title of the Furi soundtrack track"
    }
   ]
  },
@@ -24706,6 +24886,102 @@
    "track": "Hidden",
    "toAlbum": "Hidden",
    "reason": "library fix 2026-12-22 (Ashen facts pass): its own single of 9 June 2022; it was homed, bonus-flagged, under the 2021 single Sapiens"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Empathy - Instrumental",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): the instrumental versions were scrobbled from a storefront bundle titled Infodemic; they are the second disc of the Futures deluxe edition (the instrumentals of the album), where the other three instrumentals already sit"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Moth Wings - Instrumental",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): the instrumental versions were scrobbled from a storefront bundle titled Infodemic; they are the second disc of the Futures deluxe edition (the instrumentals of the album), where the other three instrumentals already sit"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Icon - Instrumental",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): the instrumental versions were scrobbled from a storefront bundle titled Infodemic; they are the second disc of the Futures deluxe edition (the instrumentals of the album), where the other three instrumentals already sit"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Reconnect - Instrumental",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): the instrumental versions were scrobbled from a storefront bundle titled Infodemic; they are the second disc of the Futures deluxe edition (the instrumentals of the album), where the other three instrumentals already sit"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Futures - Instrumental",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): the instrumental versions were scrobbled from a storefront bundle titled Infodemic; they are the second disc of the Futures deluxe edition (the instrumentals of the album), where the other three instrumentals already sit"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Infodemic - Instrumental",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): the instrumental versions were scrobbled from a storefront bundle titled Infodemic; they are the second disc of the Futures deluxe edition (the instrumentals of the album), where the other three instrumentals already sit"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Medicine",
+   "toAlbum": "Futures",
+   "reason": "library fix 2026-12-23 (queue facts pass): advance release (30 Apr 2021); track 11 of Futures"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Run Away",
+   "toAlbum": "Subterra",
+   "reason": "library fix 2026-12-23 (queue facts pass): single of 2018-19; a track of the Subterra EP (2019)"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Give Into",
+   "toAlbum": "Subterra",
+   "reason": "library fix 2026-12-23 (queue facts pass): single of 2018-19; a track of the Subterra EP (2019)"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Feathers",
+   "toAlbum": "Subterra",
+   "reason": "library fix 2026-12-23 (queue facts pass): single of 2018-19; a track of the Subterra EP (2019)"
+  },
+  {
+   "artist": "Nutronic",
+   "track": "Go Dark",
+   "toAlbum": "Subterra",
+   "reason": "library fix 2026-12-23 (queue facts pass): single of 2018-19; a track of the Subterra EP (2019)"
+  },
+  {
+   "artist": "Seatbelts",
+   "track": "Tank!",
+   "toAlbum": "COWBOY BEBOP (Original Motion Picture Soundtrack)",
+   "reason": "library fix 2026-12-23 (queue facts pass): the plain title is track 1 of the first soundtrack album; the best-of holds only the TV stretch, so the row sat there unnumbered"
+  },
+  {
+   "artist": "Carpenter Brut",
+   "track": "Speed or Perish",
+   "toAlbum": "Leather Temple",
+   "reason": "library fix 2026-12-23 (queue facts pass): advance release; track 9 of Leather Temple"
+  },
+  {
+   "artist": "Carpenter Brut",
+   "track": "The Misfits / The Rebels",
+   "toAlbum": "Leather Temple",
+   "reason": "library fix 2026-12-23 (queue facts pass): advance release; track 8 of Leather Temple"
+  },
+  {
+   "artist": "Carpenter Brut",
+   "track": "Invasion A.D.",
+   "toAlbum": "Trilogy",
+   "reason": "library fix 2026-12-23 (queue facts pass): scrobbled without an album; track 18 of Trilogy (from EP III)"
+  },
+  {
+   "artist": "Carpenter Brut",
+   "track": "What We Fight For",
+   "toAlbum": "Furi (Original Game Soundtrack)",
+   "reason": "library fix 2026-12-23 (queue facts pass): scrobbled without an album; track 8 of the Furi soundtrack"
   }
  ],
  "Anathema": {

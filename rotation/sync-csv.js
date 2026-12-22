@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // Hiroyuki Sawano (library fix 2026-12-23): one scrobble of aLIEz arrived under a video-upload title with no album; the song was first issued on the single A/Z | aLIEz (10 Sept 2014)
+  ["Hiroyuki Sawano\x00"]: { "aLIEz Aldnoah Zero Full": "A/Z | aLIEz" },
   // library fix 2026-12-22 (tranche 6f): the two Gurren Lagann cues were scrobbled under soundtrack-titled artists with an empty album; they belong to the 2008 soundtrack (disc 1, tracks 10 and 23)
   ["Gurren Lagann\x00"]: { "Nikopol": "Tengen Toppa Gurren Lagann Original Soundtrack", "23 - To Hell with Your Combi / Gattai nante Kusokurae!! / 合体なんてクソくらえ!!": "Tengen Toppa Gurren Lagann Original Soundtrack" },
   ["Gurren Lagann OST Disc 1\x00"]: { "10 - Nikopol": "Tengen Toppa Gurren Lagann Original Soundtrack", "23 - To Hell with Your Combi / Gattai nante Kusokurae!! / 合体なんてクソくらえ!!": "Tengen Toppa Gurren Lagann Original Soundtrack" },
