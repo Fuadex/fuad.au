@@ -21604,6 +21604,12 @@
     "from": "HEART",
     "to": "Remind Me",
     "type": "absorb"
+   },
+   {
+    "from": "Nothing lasts, nothing's lost",
+    "to": "Nothing Lasts, Nothing's Lost",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22: the album title as his own page prints it (capitals)"
    }
   ],
   "tracks": [
