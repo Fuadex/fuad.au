@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-22",
- "count": 519,
+ "count": 522,
  "shows": [
   {
    "date": "2026-12-22",
@@ -1656,6 +1656,19 @@
   },
   {
    "date": "2027-01-21",
+   "artist": "MAN WITH A MISSION",
+   "title": "MAN WITH A MISSION LIVE TOUR \"The Circus\"",
+   "venue": "Zepp Haneda",
+   "city": "Tokyo",
+   "plays": 416,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://www.creativeman.co.jp/event/man-with-a-mission_2027/",
+   "added": "2026-12-22"
+  },
+  {
+   "date": "2027-01-21",
    "artist": "Wienners",
    "title": "HEAVEN’S ROCK Utsunomiya presents Gimme Five vol.12",
    "venue": "HEAVEN’S ROCK宇都宮 VJ-2",
@@ -2329,6 +2342,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/detail/0005810001-P0030331P021005?P1=0175",
    "added": "2026-12-11"
+  },
+  {
+   "date": "2027-01-30",
+   "artist": "Wienners",
+   "title": "Wienners ONEMAN TOUR『来光TOUR 2027』",
+   "venue": "E.L.L.",
+   "city": "Nagoya",
+   "plays": 36,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000033997",
+   "added": "2026-12-22"
   },
   {
    "date": "2027-01-30",
@@ -3449,6 +3475,19 @@
    "japanese": true,
    "url": "https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-22",
+   "artist": "Wienners",
+   "title": "Wienners ONEMAN TOUR『来光TOUR 2027』",
+   "venue": "Zepp Shinjuku",
+   "city": "Tokyo",
+   "plays": 36,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/word/0000033997",
+   "added": "2026-12-22"
   },
   {
    "date": "2027-02-22",

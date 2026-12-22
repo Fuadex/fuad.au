@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-22 · 519 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-22 · 522 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -133,6 +133,7 @@ Generated 2026-12-22 · 519 shows · date order. Tier: **top** = a strong match 
 - 2027-01-20 (Wed) · **toddle** — Shindaita FEVER, Tokyo · 17 plays · not seen live · top · グデイと、toddle · https://www.fever-popo.com/schedule/2027/01/2019.html
 - 2027-01-20 (Wed) · **Bruno Mars** — Kyocera Dome Osaka, Osaka · 15 plays · not seen live · also · The Romantic Tour in Japan · https://www.livenationhip.co.jp/all-events/bruno-mars-tickets-ae147754
 - 2027-01-20 (Wed) · **BLUE ENCOUNT** — SHIBUYA Pleasure Pleasure, Tokyo · 10 plays · not seen live · top · 田邊駿一弾き語りワンマンツアー "alone, not alone. 〜chapter3〜" · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
+- 2027-01-21 (Thu) · **MAN WITH A MISSION** — Zepp Haneda, Tokyo · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://www.creativeman.co.jp/event/man-with-a-mission_2027/
 - 2027-01-21 (Thu) · **Wienners** — HEAVEN’S ROCK宇都宮 VJ-2, Utsunomiya · 36 plays · not seen live · top · HEAVEN’S ROCK Utsunomiya presents Gimme Five vol.12 · https://eplus.jp/sf/word/0000033997
 - 2027-01-21 (Thu) · **Gecko&Tokage Parade** — WWW, Tokyo · 10 plays · seen live 1× · seen · Gecko&Tokage Parade live · https://music.apple.com/us/artist/gecko-tokage-parade/1296238692
 - 2027-01-22 (Fri) · **Tyrkouaz** — Spotify O-Crest, Tokyo · 304 plays · not seen live · top · Scramble Air -Vol.3- · https://shibuya-o.com/crest/schedule/scramble-air-vol-3/
@@ -185,6 +186,7 @@ Generated 2026-12-22 · 519 shows · date order. Tier: **top** = a strong match 
 - 2027-01-30 (Sat) · **ASIAN KUNG-FU GENERATION** — 松山市民会館 大ホール, Matsuyama · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-01-30 (Sat) – 2027-01-31 · **a flood of circle** — OutPut, Okinawa · 44 plays · not seen live · top · TOUR 革命未遂の蝶が見る夢 (extra) · https://realsound.jp/2026/05/post-2386759.html
 - 2027-01-30 (Sat) · **aiko** — Nippon Budokan, Tokyo · 41 plays · not seen live · top · aiko Live Tour「Love Like Pop vol.26」 · https://eplus.jp/sf/detail/0005810001-P0030331P021005?P1=0175
+- 2027-01-30 (Sat) · **Wienners** — E.L.L., Nagoya · 36 plays · not seen live · top · Wienners ONEMAN TOUR『来光TOUR 2027』 · https://eplus.jp/sf/word/0000033997
 - 2027-01-30 (Sat) · **171** — 奈良ネバーランド, Nara · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-01-30 (Sat) · **[Alexandros]** — Mizuho PayPay Dome Fukuoka, Fukuoka · 17 plays · not seen live · top · FUKUOKA MUSIC FES.2027 (Day 1) · https://fukuokamusic-fes.com/2027/index.html
 - 2027-01-30 (Sat) · **BLUE ENCOUNT** — Mizuho PayPay Dome Fukuoka, Fukuoka · 10 plays · not seen live · top · FUKUOKA MUSIC FES.2027 (Day 1) · https://fukuokamusic-fes.com/2027/index.html
@@ -274,6 +276,7 @@ Generated 2026-12-22 · 519 shows · date order. Tier: **top** = a strong match 
 - 2027-02-21 (Sun) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
 - 2027-02-22 (Mon) · **Megadeth** — Grand Cube Osaka, Osaka · 2507 plays · seen live 1× · seen · MEGADETH Farewell Japan Tour · https://www.udo.jp/shows/Megadeth27
 - 2027-02-22 (Mon) · **MAN WITH A MISSION** — CAPARVO HALL, Kagoshima · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
+- 2027-02-22 (Mon) · **Wienners** — Zepp Shinjuku, Tokyo · 36 plays · not seen live · top · Wienners ONEMAN TOUR『来光TOUR 2027』 · https://eplus.jp/sf/word/0000033997
 - 2027-02-22 (Mon) · **Father Of Peace** — Hiroshima · 18 plays · not seen live · top · FATHER OF PEACE · https://www.creativeman.co.jp/event/father-of-peace27/
 - 2027-02-23 (Tue) · **9mm Parabellum Bullet** — Shibuya LOVEZ, Tokyo · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://www.livefans.jp/groups/268254
 - 2027-02-23 (Tue) · **Straightener** — Shunan RISING HALL, Shunan · 43 plays · not seen live · top · Straightener (tour name unknown) · https://zaseki.music-mdata.com/event/bhhjaz
