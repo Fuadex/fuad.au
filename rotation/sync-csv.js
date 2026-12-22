@@ -53,6 +53,10 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // Library fixes 2026-12-22: Smashing Pumpkins — Doomsday Clock (EMPTY album) homed on Zeitgeist, the soundtrack song off its radio-single string onto the Batman & Robin soundtrack; Pearl Jam — three album-less rows homed, one upload title and one run-together title restored first
+  ["The Smashing Pumpkins\x00"]: { "Doomsday Clock": "Zeitgeist" },
+  ["Smashing Pumpkins\x00The Beginning Is The End Is The Beginning (Radio Single)"]: { "The Beginning is the End is the Beginning": "Batman & Robin: Music from and Inspired by the Motion Picture" },
+  ["Pearl Jam\x00"]: { "Do the Evolution": "Yield", "Better Man": "Vitalogy", "Daughter": "Vs." },
   // Library fixes 2026-12-22: Lia Lia's single re-homed on its album Armor (track 6; the album has no other row); The Glitch Mob remix row named after the 2015 remix album (the parenthesised string was being merged into the 2014 LP) and Beyond Monday homed on Drink the Sea (deluxe-edition bonus track); Blanck Mass Chernobyl homed on the 2011 debut
   ["Lia Lia\x00Boogiepop Blitzkrieg Blob"]: { "Boogiepop Blitzkrieg Blob": "Armor" },
   ["The Glitch Mob\x00Love Death Immortality (Remixes)"]: { "Carry the Sun (Mord Fustang Remix)": "Love Death Immortality Remixes" },
@@ -107,6 +111,9 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // Library fixes 2026-12-22: Smashing Pumpkins — Doomsday Clock (EMPTY album) homed on Zeitgeist, the soundtrack song off its radio-single string onto the Batman & Robin soundtrack; Pearl Jam — three album-less rows homed, one upload title and one run-together title restored first
+  ["Pearl Jam\x00Do the Evolution (Official HD Video)"]: "Do the Evolution",
+  ["Pearl Jam\x00Betterman"]: "Better Man",
   // Aphex Twin (library fix 2026-12-22): a bogus album string (Healing Emplinx matches no release; Stone In Focus is Selected Ambient Works Volume II track 19), the track i filed under a Volume II string (it is on 85-92), and three rows scrobbled with an EMPTY album string
   ["Aphex Twin\x00minipops 67 [120.2]"]: "minipops 67 [120.2][source field mix]",
   // Mogwai (library fix 2026-12-22): three rows scrobbled with an EMPTY album string homed on their albums (The Hawk Is Howling opener; Come On Die Young track 7; Young Team track 8), two upload/misspelt titles restored first
