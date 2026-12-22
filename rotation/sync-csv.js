@@ -53,6 +53,10 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-22 (Hilltop Hoods facts pass): three songs of the 2025 album Fall from the Light were on single rows or no release; one album-less duplicate of a Walking Under Stars song
+  ["Hilltop Hoods\x00Don’t Happy, Be Worry"]: { "Don’t Happy, Be Worry": "Fall from the Light" },
+  ["Hilltop Hoods\x00Laced Up"]: { "Laced Up": "Fall from the Light" },
+  ["Hilltop Hoods\x00"]: { "Don’t Happy, Be Worry": "Fall from the Light", "The Gift (feat. Marlon)": "Fall from the Light", "The Gift  ft. Marlon": "Fall from the Light", "Live & Let Go Feat. Maverick Sabre & Brother Ali": "Walking Under Stars", "Live And Let Go": "Walking Under Stars" },
   // library fix 2026-12-22 (t5 g3): PowerNerd promo-video play -> the PowerNerd album row; MGK playlist row, Dimmu Borgir game-soundtrack row and the Jessica Winter single -> their releases
   ["Devin Townsend\x00"]: { "PowerNerd": "PowerNerd" },
   ["Machine Gun Kelly\x00Pop Punk Songs"]: { "bloody valentine": "Tickets to My Downfall" },
@@ -123,6 +127,9 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-22 (Hilltop Hoods facts pass): three songs of the 2025 album Fall from the Light were on single rows or no release; one album-less duplicate of a Walking Under Stars song
+  ["Hilltop Hoods\x00The Gift  ft. Marlon"]: "The Gift (feat. Marlon)",
+  ["Hilltop Hoods\x00Live & Let Go Feat. Maverick Sabre & Brother Ali"]: "Live And Let Go",
   // library fix 2026-12-22 (t5 g3): PowerNerd promo-video play -> the PowerNerd album row; MGK playlist row, Dimmu Borgir game-soundtrack row and the Jessica Winter single -> their releases
   ["Devin Townsend\x00PowerNerd (Official Promo Video)"]: "PowerNerd",
   // Library fixes 2026-12-22: Smashing Pumpkins — Doomsday Clock (EMPTY album) homed on Zeitgeist, the soundtrack song off its radio-single string onto the Batman & Robin soundtrack; Pearl Jam — three album-less rows homed, one upload title and one run-together title restored first

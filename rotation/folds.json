@@ -6161,6 +6161,12 @@
     "from": "The Nosebleed Section",
     "to": "The Calling",
     "type": "absorb"
+   },
+   {
+    "from": "Left Foot Right Foot",
+    "to": "Left Foot, Right Foot",
+    "type": "spelling",
+    "reason": "library fix 2026-12-22 (Hilltop Hoods facts pass): the album title carries a comma"
    }
   ]
  },
