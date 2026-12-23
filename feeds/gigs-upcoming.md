@@ -1,14 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-22 · 522 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-23 · 517 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-22 (Tue) · **MAN WITH A MISSION** — Zepp Osaka Bayside, Osaka · 416 plays · seen live 1× · seen · https://eplus.jp/sf/detail/0557730001
-- 2026-12-22 (Tue) · **ZAZEN BOYS** — Spotify O-nest, Tokyo · 223 plays · seen live 1× · seen · ZAZEN BOYS × SODA! for O-nest's 30th · https://eplus.jp/sf/detail/4458420001-P0030018P021001
-- 2026-12-22 (Tue) · **The Cabs** — F.A.D YOKOHAMA, Yokohama · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
-- 2026-12-22 (Tue) · **MUCC** — 名古屋CLUB QUATTRO, Nagoya · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/live/30023
-- 2026-12-22 (Tue) · **Nocturnal Bloodlust** — Spotify O-WEST, Tokyo · 12 plays · not seen live · top · 哀と凛人の無所属主催 「轟音の教典-2026-」 · https://shibuya-o.com/west/schedule/%e5%93%80%e3%81%a8%e5%87%9b%e4%ba%ba%e3%81%ae%e7%84%a1%e6%89%80%e5%b1%9e%e4%b8%bb%e5%82%ac-%e3%80%8c%e8%bd%9f%e9%9f%b3%e3%81%ae%e6%95%99%e5%85%b8-2026-%e3%80%8d/
 - 2026-12-23 (Wed) · **Have a nice day!** — 下北沢SPREAD, Tokyo · 17 plays · not seen live · top · Have a nice day! live · https://l-tike.com/haveaniceday/
 - 2026-12-23 (Wed) · **MUCC** — 梅田CLUB QUATTRO, Osaka · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/live/30025
 - 2026-12-23 (Wed) · **Enfants** — Shimokitazawa BASEMENTBAR, Tokyo · 15 plays · not seen live · top · LUVPOLIS / Enfants · https://toos.co.jp/calabash.b1f/event/transit-02/

@@ -1,71 +1,7 @@
 {
- "generated": "2026-12-22",
- "count": 522,
+ "generated": "2026-12-23",
+ "count": 517,
  "shows": [
-  {
-   "date": "2026-12-22",
-   "artist": "MAN WITH A MISSION",
-   "venue": "Zepp Osaka Bayside",
-   "city": "Osaka",
-   "plays": 416,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/detail/0557730001",
-   "added": "2026-11-08"
-  },
-  {
-   "date": "2026-12-22",
-   "artist": "ZAZEN BOYS",
-   "title": "ZAZEN BOYS × SODA! for O-nest's 30th",
-   "venue": "Spotify O-nest",
-   "city": "Tokyo",
-   "plays": 223,
-   "seenLive": 1,
-   "tier": "seen",
-   "japanese": true,
-   "url": "https://eplus.jp/sf/detail/4458420001-P0030018P021001",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-22",
-   "artist": "The Cabs",
-   "title": "the cabs tour 2026-27 \"Anemoica\"",
-   "venue": "F.A.D YOKOHAMA",
-   "city": "Yokohama",
-   "plays": 83,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://skream.jp/news/2026/09/the_cabs_anemoica.php",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-22",
-   "artist": "MUCC",
-   "title": "MUCC Club tour 2026「Beginning to Lotus」",
-   "venue": "名古屋CLUB QUATTRO",
-   "city": "Nagoya",
-   "plays": 15,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://55-69.com/live/30023",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-22",
-   "artist": "Nocturnal Bloodlust",
-   "title": "哀と凛人の無所属主催 「轟音の教典-2026-」",
-   "venue": "Spotify O-WEST",
-   "city": "Tokyo",
-   "plays": 12,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://shibuya-o.com/west/schedule/%e5%93%80%e3%81%a8%e5%87%9b%e4%ba%ba%e3%81%ae%e7%84%a1%e6%89%80%e5%b1%9e%e4%b8%bb%e5%82%ac-%e3%80%8c%e8%bd%9f%e9%9f%b3%e3%81%ae%e6%95%99%e5%85%b8-2026-%e3%80%8d/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-23",
    "artist": "Have a nice day!",
