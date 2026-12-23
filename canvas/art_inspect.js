@@ -103,6 +103,339 @@
 // Fields near Argenteuil / Bridge over a Pond of Water Lilies / Sur la plage à Trouville, Morisot
 // Autoportrait / Eugène Manet et sa fille à Bougival, Manet Berthe Morisot, Boudin The beach.
 window.CANVAS_INSPECT = {
+ "rembrandt-philemon-and-baucis": {
+  "mv": 6.1,
+  "see": "A wide, dark timber room, beams filling its upper half. Four people gather at a low table: at our left an old bald man and an old woman in a cap, with a large pale bird against her; behind the table a bearded man in gold, facing out; at our right a young man in profile, leaning in. They are Ovid's Philemon and Baucis, their goose, and the gods Jupiter and Mercury. A bowl of fruit and a glass stand between them. Nearly the whole surface is close to black. The one bright area is a patch of wall behind the young man. Far from it, at the left edge, burns a small fire.",
+  "about": "The picture is set in the last moments before the guests say who they are. In Ovid the old hosts already suspect it: the wine bowl, however often they drain it, refills of its own accord, and they have begun to pray, asking pardon for the meal. Yet nothing either guest wears or holds marks a god. One is an old man in gold, the other a young man in a plain dark coat with a band of pale dots in his hair, and the table carries fruit and a glass. So the picture shows the hosts' answer, not the proof: the old man's hands are already folded, while the bowl on the table holds fruit.",
+  "craft": "The brightest paint in the picture is used in two ways. On the wall behind the young man it is spread as a field in close, joined strokes; on Jupiter's robe it comes as points, and point for point the gold band at our right of his chest is as bright as the wall. The same separate points, with brown left between them, make the spiky rim of the fruit bowl, and the eye closes the brown into something solid.",
+  "context": "The story is in the eighth book of Ovid's Metamorphoses, where Jupiter and Mercury are guests of the old couple Philemon and Baucis in their tiny cottage. One Dutch book gave it a moral: Karel van Mander's commentary on Ovid, printed in Haarlem in 1604, says that poor common folk in lowly thatch-roofed houses are found far readier for friendly courtesy than the splendid rich in their palaces. Scholars since 1908 have tied this picture to Adam Elsheimer's small copper of the same story, which Hendrick Goudt engraved in 1612. The panel is signed and dated 1658, and whether it is by Rembrandt or by one of his pupils or assistants is disputed.",
+  "deeper": [
+   {
+    "t": "A light kept behind a back",
+    "x": 0.71,
+    "y": 0.38,
+    "w": 0.2,
+    "h": 0.34,
+    "body": "The largest stretch of bright paint lies on a patch of wall, not on a face. It is hottest where the roll of hair at the nape of the young man, Mercury, meets it, and it dies within a short distance to our right. Its source is hidden behind him: no flame is shown. The rest of his figure places the light there. The pleated cuff of his far wrist, reaching toward the bowl, catches the glow; the nearer hand, on the table, stays a dull red; his profile, turned away from the wall, falls into shade. So the young man is seen against his own light. With its source out of sight, the glow can be a lamp behind one guest, or a brightness that gathers round him. Both readings meet at one edge, where his dark curls are laid against the hottest stretch of wall."
+   },
+   {
+    "t": "Gold out of loose touches",
+    "x": 0.53,
+    "y": 0.36,
+    "w": 0.24,
+    "h": 0.31,
+    "body": "Jupiter's is the one face turned toward us, and his head rises highest of the four. His robe adds to that standing without being drawn as cloth. The gold bands either side of his pale front are separate dabs, dots and short dragged trails of yellow and ochre, with brown showing between the touches. They read as brocade because of the company they keep: the broad sash below is laid in short level strokes, mostly grey, with only a few crisp ones in pale cream, and the big sleeve at our left is dark down to its gold-edged cuff. Against that, loose yellow catches like metal, most of all in the band at our right of his chest, where yellow and white dabs crowd until some run together."
+   },
+   {
+    "t": "One bird across a sleeve",
+    "x": 0.44,
+    "y": 0.55,
+    "w": 0.22,
+    "h": 0.26,
+    "body": "A pale curved neck rises from the far edge of the table, just beyond the older guest's dark sleeve, and turns so that the head and reddish bill point back to our left. At a glance it can pass for the handle of a jug, until the bill is found. The body it belongs to lies on the other side of the sleeve, to our left, a grey-buff mass against the old woman, its wing laid in short curved strokes. The sleeve and the table's edge hide the place where neck should meet body, so the eye has to join the two pieces by their colour. Joined, the couple's goose reaches from the hosts' end of the table to the guests', its body still with the woman, whose open hand lies against it, its fingers picked out in orange."
+   },
+   {
+    "t": "Two pairs, two ways",
+    "x": 0.32,
+    "y": 0.37,
+    "w": 0.58,
+    "h": 0.4,
+    "body": "The four at the table are two pairs, and they are built in opposite ways. Between the guests, at the height of their heads and shoulders, a stretch of lit wall stands clear, so Jupiter and the young man each keep an outline of their own against it. The hosts are laid one over the other. Philemon's bearded profile sits just above and behind Baucis's, both turned to our right toward the guests, and the two share one outline, held together where his clasped hands cross in front of her cheek over a rounded red form, probably his cap."
+   },
+   {
+    "t": "The fire in the story",
+    "x": 0,
+    "y": 0.56,
+    "w": 0.25,
+    "h": 0.26,
+    "body": "At the far left edge burns the room's other light: two small clumps of yellow flame, low in a red-brown hearth under a broad hood. Of the picture's two lights, only this one is in the story. Ovid gives the old couple's cottage a hearth, and has Baucis revive its embers; he gives the room no lamp. Here the embers have caught: the strongest yellow sits in the two clumps, a few bright touches laid on the red of the hearth."
+   }
+  ],
+  "beside": "Rembrandt's Simeon in the Temple, of 1669, shows an old person visited by an unmarked god, and moves that meeting from a supper table into a pair of arms. Its visitor is a swaddled baby, pale in the gloom, lying across the aged Simeon's arms with one small hand at its chest. Nothing on the child says what it is. Philemon and Baucis meet their guests halfway through a supper; Simeon has no task left but to hold. He bends over the infant with his eyes nearly closed, white-bearded head bowed, mouth a little open, while a second face leans in behind his shoulder.",
+  "refs": [
+   {
+    "id": "simeon-in-the-temple",
+    "text": "Simeon in the Temple"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "claude-monet-bazille-and-camille-study-for-dejeuner-sur-l-he": {
+  "mv": 6.1,
+  "see": "Two full-length figures stand at the near edge of a wood: a bearded man in a black coat and brimmed hat, holding a stick, and, nearer and to our right, a woman seen from behind in a long dress with black trim, its train sweeping out to our left. Both heads turn to our right, along a brown path. Behind them dark wood sits over sunlit grass; a low shrub grows up in front of the hem. The paint goes on in broad patches, so the big shapes read at once.",
+  "about": "This is a working picture, one of the studies Monet made for a monumental picnic in the forest, and its two people are there as parts of that plan. The title names them, Frédéric Bazille and Camille Doncieux, but the names were put in later: at its first recorded showing, in 1931, it was called Les Promeneurs, The Strollers, which names only an action. Neither figure looks out at us. What the picture sets down is what a large painting of people in a landscape would need: how a man and a woman stand together on a path, how much of a wood the pair fills, and how the light under trees falls on them and around them.",
+  "craft": "The forms here are built from broad patches of colour laid side by side, each kept close to one mixture, and a contour is mostly the meeting of two of them; the dark lines on her jacket are its trimming. The lights are given as separate touches in a colour of their own, set beside the shade, while the shade is kept close in tone, so that it holds together as one large shape.",
+  "context": "This study, which Monet kept until his death in 1926, was painted in 1865. That year Monet, aged 24, made his debut at the Salon with two pictures of the sea. He went to Chailly, at the edge of the Forest of Fontainebleau, to make studies for the great picnic picture, his hoped-for breakthrough at the Salon of 1866. That summer he met Camille Doncieux, then 18, the daughter of a Lyonnais merchant. Gloria Groom, in a catalogue essay of 2012, writes of her \"leaving the security of her family to follow Monet to Chailly, where she seems to have been as impoverished as he was.\"",
+  "deeper": [
+   {
+    "t": "The dress in two lights",
+    "x": 0.1,
+    "y": 0.4,
+    "w": 0.7,
+    "h": 0.5,
+    "body": "Her dress is the biggest shape in the picture, and most of it hangs. Down the skirt, between the long dark folds, it is a cool middle grey, plainly darker than the sunlit grass between the two of them; the bright yellow line beside the upper half of the skirt, at our right, is a strip of that grass, not the dress. Then the cloth reaches the ground. Where the train lies out along it toward our left, the tops of its folds face up, and there the same dress is painted close to white, in long streaks with blue-grey in the hollows between them. One dress gives two tones, and what changes between them is the light each part faces. One of the palest streaks lies low on the train, just above the earth."
+   },
+   {
+    "t": "Sky on a black coat",
+    "x": 0.13,
+    "y": 0.02,
+    "w": 0.36,
+    "h": 0.34,
+    "body": "Above his hat the leaves open in a few places, and what shows through is a light blue: a broad patch at the top edge, then separate dabs among olive and yellow-green ones. Down on his shoulder, the broad patch across the top of the black coat is the same light blue, and a greyer blue runs in thin strokes down the back of his sleeve. Black cloth gives back little except its sheen, and out of doors that sheen takes the colour of whatever is overhead. So the patch lights the shoulder and also tells of a gap in the canopy, sky he is standing under."
+   },
+   {
+    "t": "Faces turned from the light",
+    "x": 0.3,
+    "y": 0.09,
+    "w": 0.4,
+    "h": 0.22,
+    "body": "Both heads turn to our right, and both are lit from behind, from our left and above. On him a pale rim of light runs along the back and top of the hat; ear, temple, cheek and neck are a warm orange, and the front of the brow and nose drop to a dark red-brown. Her head repeats the order at a smaller scale, ochre at the jaw and ear, then a much darker strip down brow, nose and lips. So the features a portrait usually works hardest at sit on the shaded side: his eye is two small grey dabs, hers a dark smudge. The likeness rests on the shape of a hat, the mass of a beard, and the line where her shaded profile meets the dull green behind it."
+   },
+   {
+    "t": "Two lines from one hand",
+    "x": 0.33,
+    "y": 0.24,
+    "w": 0.18,
+    "h": 0.17,
+    "body": "His fist holds a stick, and up from the hand, to our right, its line divides. One brown line keeps the stick's angle across the coat; a second, steeper one leaves the same fist and heads for a small red-brown knob showing at her shoulder. The long pale-blue stroke down his lapel lies over the steeper line and under the shallower one, so the two were not put down in the same pass. It looks like a change of mind about how he holds the stick, and the steeper line came first. That first version was only partly covered: it is dimmer than the second, with black along its middle, and between his coat and her shoulder the grey-green of the wood seems to run over it, as if that patch was finished afterwards. A few red-brown flecks still lead on toward the knob."
+   },
+   {
+    "t": "The field drawn up to his coat",
+    "x": 0.35,
+    "y": 0.36,
+    "w": 0.17,
+    "h": 0.2,
+    "body": "Above her elbow the two of them make one mass: his black coat runs straight down against her pale sleeve with no ground between. At the elbow a wedge of grass opens between his coat and the tail of her jacket, among the brightest paint in the picture, and for its length they are two people; below it her skirt and his trousers close up again. The wedge's left side was not drawn. The yellow-green was brushed up to the front of his coat after the black was down, so at this edge, at least, the figure came first and the field was fitted round him. Along that edge, broken bristle marks trail out of the green over the black."
+   },
+   {
+    "t": "Sun on grass, earth and cloth",
+    "x": 0.72,
+    "y": 0.58,
+    "w": 0.28,
+    "h": 0.3,
+    "body": "Close by her skirt's right edge, the same sunlight is painted three ways. On the grass above the path it is a yellow-green. On the bare earth it is a scatter of pink-white strokes, each one or two passes of the brush pulled sideways, with the brown breaking through where the paint gave out. On the dress, beside a pink dab on the earth, it is nearly colourless: a thin white line comes down the edge of the cloth and, a little above the hem, widens into one short pale touch."
+   }
+  ],
+  "beside": "In Edgar Degas's Edmondo and Thérèse Morbilli, of 1865, a man and a woman are painted the opposite way, as a likeness of who they are, while the study's pair turn their faces aside as figures for a larger scene. His younger sister and the first cousin she had married sit on a red settee, she in front, he set back by the wall, both looking straight out. Degas left much of it scraped and unresolved but carried her small, level face to finish.",
+  "refs": [
+   {
+    "id": "degas-edmondo-and-therese-morbilli",
+    "text": "Edmondo and Thérèse Morbilli"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "vincent-van-gogh-still-life-of-oranges-and-lemons-with-blue-gloves": {
+  "mv": 6.1,
+  "see": "A wide, shallow basket seen from above holds nine fruit: five oranges, three lemons and one knobbly ochre-yellow fruit of uncertain kind. It stands on a pale straw-coloured field under a flat mint-green one. Two sprays of needled branches come in from the upper left and from the right, the first threaded with pale blue twigs, and a pair of dark blue gloves lies against the basket's near side at lower right. Blue returns in the branch behind the basket and in the upright stub between the sprays. The branches and basket are built of short, directed strokes, with paler colour showing between them.",
+  "about": "Nothing here is being eaten or worn. The fruit are whole and lie loose in a basket, with no plate or knife beside them, so what we are shown is a supply and not a meal. The branches have been taken from a tree, and the gloves have been taken off. Gloves set down beside cut branches and fruit hint at some job of work, and the picture keeps it to itself: there is no room around them to tell, only a green field and a straw one. The arrangement is what ties them. The gloves lap against the basket's near side, and behind the basket a pale blue branch runs from one spray to the other, following the rim.",
+  "craft": "The branches and the basket are made from one mark: a short brushstroke laid in a direction, with gaps left between. The green field above them is brushed another way, in long, broad sweeps that curve and cross, and against it the short strokes of the branches stand out as separate marks.",
+  "context": "Arles, January 1889. Back at work after his hospital stay, and alone in the yellow house since Gauguin left in late December, Vincent spent these days returning to subjects he had already painted. On the 17th he told his brother Theo he had worked again on his empty chair; on the 21st he made a fresh start on La Berceuse; by the 28th he had finished two repetitions of the Sunflowers. The fruit basket was another old subject: on the 22nd he called this still life finished, adding, \"you've already seen some of these fruit-baskets of mine\".",
+  "deeper": [
+   {
+    "t": "Hands with no one in them",
+    "x": 0.38,
+    "y": 0.63,
+    "w": 0.49,
+    "h": 0.37,
+    "body": "The fingers of the upper glove hang over its fellow and down towards the bottom edge, and they have kept the swell of the hand that left them. Van Gogh builds that swell with a few long strokes laid down the length of each finger: a paler blue-green along the crest, a dark blue line closing it underneath. On the lower glove short violet-blue strokes are laid across two of the fingers, the draughtsman's way of turning a cylinder. Most of the fruit are closed rounds and the basket is a pattern; the gloves are the soft things here, and he follows how they crease and slump. Empty, they are the nearest this picture comes to a person: someone's hands gave them this shape."
+   },
+   {
+    "t": "Three orange lines",
+    "x": 0.4,
+    "y": 0.67,
+    "w": 0.4,
+    "h": 0.25,
+    "body": "Three wavering lines run down the back of the upper glove towards the fingers. They may well be its seams, whatever colour the thread was; in the picture they are an orange close to the fruit's own. They are not the gloves' only orange: below them, at our left, one finger of the lower glove is hatched in rust and orange across its blue. Elsewhere the same colour caps the upright stub, marks the pale blue branch behind the basket and touches the forked blue end at the far left. Here and there a sliver of pale ground shows along the edges of the three lines, where orange and blue have been kept apart. So the fruit's colour comes back on the blue things, and on the gloves it comes in the three lines and in the hatched finger."
+   },
+   {
+    "t": "A line where shadow would be",
+    "x": 0.13,
+    "y": 0.36,
+    "w": 0.64,
+    "h": 0.42,
+    "body": "Where the front orange overlaps the bright lemon, a pale sea-green line runs between them, and the same line rings the dark orange behind. The front oranges are about as light as the straw they lie on; the two at the back are darker. He does not shade them clear of it; no fruit throws a shadow across the straw. The line does that work, and it does it by colour. It is hardly lighter than the orange and gold on either side of it, only colder, and among warm colours that is enough to make it show. Round the knobbly fruit on our right, nearest the gloves, the line turns into a jagged one of plain blue, and more strokes of the same blue lie in the straw beside it."
+   },
+   {
+    "t": "A weave made of turns",
+    "x": 0.32,
+    "y": 0.51,
+    "w": 0.18,
+    "h": 0.26,
+    "body": "Between the front orange and the big lemon the basket floor lies bare, and its weave is made of turned brushstrokes: a run of level strokes, a short upright pair that stops them, then a chevron where two directions meet. On this floor the turn of the brush does most of the work of saying that the straws cross; thin blue-grey lines keep the bands apart. Nine fruit cannot cover a basket this wide, and the empty part has been put down the middle, front to back, where one would expect the fruit. So they part into four on our left and five on our right, and the chevron lies in the gap between them."
+   },
+   {
+    "t": "Two fields and a stub",
+    "x": 0.6,
+    "y": 0.17,
+    "w": 0.24,
+    "h": 0.26,
+    "body": "The gap between the two sprays is the one open stretch where the mint-green field meets the straw-coloured one. The two fields are about equally light, so it is mainly the change of colour that says one rises behind and the other lies flat in front. Across that edge stands a grey-blue stub. Its stem comes up out of the right-hand spray, crosses the straw and rises over the line, and its end, painted orange, stands clear of the needles against the mint."
+   }
+  ],
+  "beside": "Where the gloves, oranges and needled branches make an ordinary gathering whose reason goes unstated, Juan de Arellano's Blumenstillleben (flower still life), of about 1670, makes an impossible gathering pass for a natural one. Its open lattice basket stands on a stone ledge against a dark ground, crammed with striped tulips, a blue iris, roses, carnations and white snowball heads: flowers from seasons that never meet, crowded into one summer that exists only in paint. The heap spreads well past the basket on both sides, more blooms lie loose along the ledge, and butterflies settle there and on the wall, as though the whole mass had just been cut.",
+  "refs": [
+   {
+    "id": "juan-de-arellano-blumenstillleben",
+    "text": "Blumenstillleben"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "joseph-vernet-the-shipwreck": {
+  "mv": 6.1,
+  "see": "A storm coast seen from a shelf of wet rock. A cliff with a wind-torn tree closes our left; a castle stands on a headland, with a tiny town on the horizon beyond. At the right a ship has broken up in the surf, and its standing mast slants across the centre toward the cliff, crowded with men and roped to the shore. Behind, a tear in the cloud burns orange round a lightning bolt, a second ship afloat beneath. Pale spray bursts under the cliff at our left, and along the rocks below people haul on a rope, tend a fainted woman and push a cask.",
+  "about": "The disaster has already happened when the picture begins. The ship struck before we arrived, and what is painted is the minute after: who is still on the wreck, who is crossing over the surf, who has reached the rock. Every stage of one rescue is held in a single instant and given to different people, so the eye reads it as a sequence while the storm goes on overhead and out at sea. In his account book Vernet put the subject down as \"une Tempête de mer\", a storm at sea, and it was ordered together with a moonlight, as a pair.",
+  "craft": "Small as they are, the figures are painted with a fine brush: each is drawn with a closed contour and modelled from light to shadow in small, blended steps, down to spread fingers and bare toes. The water round them is not handled that way: the great green wave is brushed smooth, and separate, broken touches are kept for the foam and the crests, so two men hanging from a beam show against a plain green field. Into the figures he sets reds of different strength, one in nearly every group, the strongest on the shore, so that across the dark between groups the eye can travel from red to red.",
+  "context": "Calm-and-storm pairs were an established form of Vernet's work well before the philosopher Edmund Burke wrote on the sublime. His first was commissioned in 1740 by the Duc de Crillon, seventeen years before Burke's Enquiry argued that danger and pain, \"at certain distances\", may be delightful. A storm of this kind could be had by post: this one was ordered from England by letter in November 1771, and was complete and paid for by August 1772.",
+  "deeper": [
+   {
+    "t": "Where the orange lands",
+    "x": 0.58,
+    "y": 0.4,
+    "w": 0.4,
+    "h": 0.35,
+    "body": "The orange of the burning cloud travels a long way across this stretch of the picture, but only in small pieces. It runs in a broken strip along the upper edge of the slanting mast, just above the heap of fallen sail, and touches a few wave crests below the second ship in thin glints. Of the men on the mast, so much nearer the fire, one wears a red-orange shirt; the others' clothes are lit pale, with hardly any of the cloud's colour. The colour has to be found piece by piece, and finding it means crossing the wreck. On the lower rim of the mast's platform, a row of wooden pulleys each carries a dab of orange on the side that faces our right."
+   },
+   {
+    "t": "The ship still afloat",
+    "x": 0.79,
+    "y": 0.52,
+    "w": 0.17,
+    "h": 0.2,
+    "body": "Beneath the burst a second ship is still afloat, all three masts standing. Its sails no longer hold the wind: they hang from their yards with their lower corners loose and streaming to our left, and a big lower sail is bundled up on its yard. With its canvas flying free, the ship seems to go where the wind sends everything here, toward the coast where the first ship already lies broken. Its loosest sail, nearest our left, streams a free corner out past the hull."
+   },
+   {
+    "t": "The coast's own wreck",
+    "x": 0.06,
+    "y": 0.14,
+    "w": 0.32,
+    "h": 0.27,
+    "body": "High on the cliff a tree has grown straight out over the sea, and the storm has broken it. Its main limb is snapped, and the outer part still hangs from the break, folded down and back toward the rock in a sharp hook, so the wood draws the wind's direction as plainly as the leaves, which all stream back toward the cliff. Across a gap of dark sky the ship's mast reaches toward the tree, its red pennant flying the same way as the leaves. That mast is whole; it is the wreck's other mast, far off at our right, that has snapped, its break a raw orange. The tree's split shows the same raw wood, a bright orange-tan: the storm is breaking the land as well as the ship."
+   },
+   {
+    "t": "A hand on the line",
+    "x": 0.17,
+    "y": 0.53,
+    "w": 0.49,
+    "h": 0.38,
+    "body": "Two ropes join the wreck to the shore, and they do different work. The heavy one is made fast round a rock at our left and climbs over the waves to the mast; no one pulls it, and the beam with its two men hangs from it by two loops, so what keeps those men out of the sea is their own grip. The thinner one is hauled. Four men on the shore lean back on it with their whole weight, and it climbs beside the heavy rope to the loops, so hauling it most likely draws the beam and its two men along toward the shore. From there it runs on up into the rigging. There are hands on it ashore and one aloft, where a man in a white shirt, slung beneath the mast and still on the wreck himself, has his fist closed on it."
+   },
+   {
+    "t": "Shut hands, open hands",
+    "x": 0.48,
+    "y": 0.72,
+    "w": 0.17,
+    "h": 0.26,
+    "body": "Two people in this stretch have both arms up. The man hanging from the beam holds his over his head, and his hands are shut, one round a rope, one round the wood. Just below him on the rock, a woman in a red skirt throws hers up too, and her hands are open, fingers spread on empty air. She is not left to it alone: a bare-chested man has his arm round her waist, his body slanting from a bare foot braced out at our right to a head close at her shoulder, while she stands nearly upright inside his hold."
+   },
+   {
+    "t": "Still being saved",
+    "x": 0,
+    "y": 0.81,
+    "w": 0.21,
+    "h": 0.17,
+    "body": "At the far left, a woman who has got ashore sits slumped on the rock, eyes closed, her dress fallen from one shoulder, her free hand lying slack at her side. Reaching land has not ended the rescue for her. Three people are still round her: a man in grey throws both hands open above the group, a man in a white cap bends close over her from behind, and a kneeling figure in red holds her forearm up, her wrist resting in the kneeler's fingers. On the side of a crate at our left, with a trunk leaning on it, Vernet has signed and dated the picture."
+   },
+   {
+    "t": "No one beside him",
+    "x": 0.78,
+    "y": 0.71,
+    "w": 0.21,
+    "h": 0.17,
+    "body": "At the far right, past the wreck's broken mast, a man in pale breeches lies face down on a flat rock, legs apart, his head by the foot of the snapped spar. No one is beside him. Two men are busy on the wreck behind him, and the one whose face shows is turned toward his companion. The far left end of the shore answers him: a pale-clothed woman slumped on rock, with three people round her. Around her, help is a sign that she can be brought round; around him there is no sign either way, and whether he lives the painting leaves open. His bare feet stretch toward the water pouring off the planking."
+   },
+   {
+    "t": "Water that bursts, then falls",
+    "x": 0.04,
+    "y": 0.43,
+    "w": 0.26,
+    "h": 0.36,
+    "body": "The picture's other bright place, across from the burning cloud, is water. Where a wave breaks up between the cliff's overhang and the lower rocks, the paint is laid in short, curling, overlapping dabs of pale greenish cream that bunch like cloud. Lower down, where the water pours back off the ledges, the touches lengthen into long curved strokes that follow the fall. The same water is made to rise and then to drop by turning the direction of the brush. The two small men on the rock at its right, one holding his head with his coat blown out flat behind him, the other on hands and knees at the edge, give the burst its height. The spray stays cool and greenish, untouched by the orange at the other side. At its top it thins into the dark sky in a few broken flecks."
+   }
+  ],
+  "beside": "A rescue caught before it is won is also the subject of Watson and the Shark, which John Singleton Copley painted in 1778, but its ending was known before it was begun. Its swimmer, Brook Watson, lost a leg to a shark in Havana harbour, lived, and later, as a wealthy merchant, commissioned the picture. In place of strangers along a shore whose endings no one can tell, one named boy draws every effort in the boat. Two men lean over the side, one reaching for his raised hand, while above them a boathook is driven down at the shark's open jaws and a standing sailor holds a rope.",
+  "refs": [
+   {
+    "id": "watson-and-the-shark",
+    "text": "Watson and the Shark"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "jean-leon-gerome-edouard-delessert": {
+  "mv": 6.1,
+  "see": "A heavy-set man stands full length and square to us in a wood: bowler hat, a loose suit of dark red-brown cloth with the jacket open over a cream shirt, breeches, patterned stockings, laced boots. A long gun is carried across his back, and a dark dog lies stretched behind his legs. The wood is thick with fog, pale on our left and dark under a big forked tree on our right. He arrives at once: collar and shirt make a broken white line down a very dark figure, face at its top. Only later does the mist on our left give up a second man with a gun.",
+  "about": "This is a sporting portrait with the sport withdrawn from it. Gun, dog, breeches and laced boots all belong to a shoot, yet nothing in the picture is being shot at and nothing has been brought down. What is left at the front is a man and his bearing. He is large and lets it show, and he looks straight at us. Of the traveller and writer he was, the panel gives no sign: nothing is with him but a gun he is not using and the dog at rest behind his boots.",
+  "craft": "Two choices run through the whole panel. The first sets the viewpoint low, so the hat brim is seen from beneath and the big figure rises over us; a stocky man standing still is given the upright weight of a monument. The second is how unevenly the finish is spent. The paint is most closely worked where the man is, in flesh, linen and dark cloth, and it loosens as it moves away from him, into a brushed ground, an openly painted tree and a mist laid in soft passes with scarcely any modelling.",
+  "context": "In 1863, at about forty, Gérôme married Marie Goupil, daughter of Adolphe Goupil, whose firm sold photographs and prints of his paintings. Reviewing the painters at the Champ de Mars in La Situation on 1 July 1867, Émile Zola wrote that Gérôme \"evidently\" worked for the Goupil firm: \"he makes a picture so that it can be reproduced by photography and engraving and sold in thousands of copies.\" This panel is of another kind: small enough to hold in two hands, and first recorded in the hands of the man it shows.",
+  "deeper": [
+   {
+    "t": "Clear light in a fog",
+    "x": 0.44,
+    "y": 0.155,
+    "w": 0.24,
+    "h": 0.2,
+    "body": "The air around his head is soft and grey, and the branches behind it have lost their edges. In fog this thick, daylight comes from all round and shadows go soft. His face does not follow it. The shadow down the side of the nose falls on our left, the cheek on our right is plainly the paler of the two, and the hat brim dims the top of the forehead, so the light on him comes from our right and from high up. Every plane of the face is turned crisply, while the grey beside his ear stays flat. He is painted as if the fog did not reach him, and that clearness helps lift him out of it. Below the beard the collar takes the same light in linen: the point on our right is white, its twin on our left grey."
+   },
+   {
+    "t": "One fastening",
+    "x": 0.41,
+    "y": 0.3,
+    "w": 0.27,
+    "h": 0.24,
+    "body": "The jacket is closed at one point only, just below the black tie, and from there it falls open, the gap widening into a wedge of cream shirt that reaches down to the waistband, where the hand on our right is tucked in. The open coat is where we read who he is. At the foot of that wedge, just above the waistband, two tiny red letters stand on the shirt, E and D, his initials; a closed jacket would have covered them. On the edge of the jacket at our right, beside the fastening, is a round coral-red mark, the strongest red in the picture. Officers of the Légion d'honneur wore a small red rosette in the buttonhole; he was one, and this may well be his."
+   },
+   {
+    "t": "Pile and polish",
+    "x": 0.57,
+    "y": 0.26,
+    "w": 0.33,
+    "h": 0.36,
+    "body": "The sleeve on our right is dark where its cloth faces us squarely. Its lights sit on the edges: a pale rim down the outer arm, a line along the turned-back cuff, thin pale lines along some folds, as velvet catches the light only where its pile bends away. The gun barrel leaving his shoulder is painted the other way round: one thin line of light runs up it from the shoulder, fading toward the mouth, with dark to either side."
+   },
+   {
+    "t": "Carried, not aimed",
+    "x": 0.2,
+    "y": 0.3,
+    "w": 0.27,
+    "h": 0.32,
+    "body": "His hanging hand rests over the end of a gunstock. A length of the red-brown stock shows between the hand and the jacket before it slips behind the coat; the barrel comes out behind the far shoulder. What shows that the gun hangs lies above the hand: a pale strap comes over the shoulder on our left and runs down inside the arm, most likely the gun's sling. If the strap carries the weight, the hand only steadies the stock, or simply rests on it."
+   },
+   {
+    "t": "The man in the fog",
+    "x": 0.01,
+    "y": 0.44,
+    "w": 0.26,
+    "h": 0.29,
+    "body": "Behind him on our left a second man stands, head in full profile, facing the left edge. He carries the same tool, a gun held across his body with the stock low and the muzzle raised. It slants at nearly the angle of the barrel behind the sitter's shoulder, and its tip stops just short of the sitter's sleeve. What separates the two men is contrast. His coat is one soft brown shape only a little darker than the mist, and his gun barrel is little more than two fine lines with the mist showing between. He is how the picture measures its fog: air thick enough to wash out a man not far away, which makes the sitter, who keeps his full darks, close to us. His pale hat crown almost is the mist; it is chiefly the dark band under the brim that keeps it from going."
+   },
+   {
+    "t": "A wider footing",
+    "x": 0.05,
+    "y": 0.68,
+    "w": 0.78,
+    "h": 0.3,
+    "body": "The boots stand close together under a very wide body, a stance that could look top-heavy. Behind them a single dark dog lies stretched out, its forelegs reaching toward the left edge and its hindquarters reappearing past the boot on our right, so the figure's footing becomes the length of the animal. The dog's head is in profile, looking off to our left the way the man in the fog faces. Between its dark coat and the brown boots the stockings do separate work: they are the only patterned thing in the picture and almost the only blue, and their pale blue-grey keeps the legs, the one on our right above all, from sinking into the dog behind. The pattern is a few soft dark lozenges on each calf, with thin pale lines drawn across, not knitted stitch by stitch."
+   },
+   {
+    "t": "Leaves in the air",
+    "x": 0.28,
+    "y": 0.14,
+    "w": 0.26,
+    "h": 0.235,
+    "body": "Beside the hat a loose slanting trail of small ochre dabs hangs in the mist, coming down from the height of the hat's crown, past the shoulder on our left. They are leaves falling, and they are the one thing in the picture caught in motion: the men stand, the dog lies, the gun hangs. Each dab is a single small touch set against pale air, so the trail reads as leaves on their way past a head that keeps still."
+   }
+  ],
+  "beside": "The hunter's outfit with no hunt has its counterpart in Édouard Manet's The Spanish Singer, from 1860, a guitarist painted in a Paris studio, dressed outright for a part: broad black hat, a white headscarf trailing past one ear, short black jacket, white shoes laced with black. The title gives him no name, only the role. Delessert wears his outfit without acting it out; the singer shows nothing but the part, and plays it, mouth open on a note, his right hand on the frets and his left down at the sound hole.",
+  "refs": [
+   {
+    "id": "the-spanish-singer",
+    "text": "The Spanish Singer"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
  "rembrandt-man-with-a-sheet-of-music": {
   "mv": 6.1,
   "see": "A man is shown at half length, close to us, against a bare grey-brown wall. He wears a broad black hat, a black coat and a wide, flat collar of white pleats edged with lace; his left hand, rising from a grey cuff at our right, holds a rolled sheet of paper, with a ring on its lowest finger. Three light things stand out of the dark: the collar first, then the face under the black hat, then the hand with its roll against the black coat. The face meets us directly, half lit, half in warm shade.",

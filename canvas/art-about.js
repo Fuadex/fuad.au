@@ -3,6 +3,31 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "rembrandt-philemon-and-baucis": {
+  "about": "On this panel of 1658, Ovid's old Philemon and Baucis have one goose and mean to kill it for their guests. It escapes them and runs to the guests, who are gods and forbid it.",
+  "deep": "By the account of the 2011 volume of the scholars' corpus of Rembrandt's paintings, this panel is a ruin, and much of what looks like shadow is restorers' work, countless little dabs. What is still legible, by that reading, is mainly paint made with lead white or lead-tin yellow, two pale pigments: the lit zone round the head of Mercury, the young guest, and the highlights on both gods' clothes. So the glow that seems to give the guests away is also what survived of the paint, and the dark room round it is partly a repairer's guess. The surviving paint can be found in the yellow and white points on Jupiter's robe.",
+  "by": "Opus 5.5"
+ },
+ "claude-monet-bazille-and-camille-study-for-dejeuner-sur-l-he": {
+  "about": "Bazille told his father on 17 July 1865 that he must go to Chailly to do Monet a favour: Monet was doing a large painting in which Bazille had to appear. This is a study for it.",
+  "deep": "A crinoline was a hooped frame worn to hold a skirt out wide. Gloria Groom, writing in 2012 of a painted study for the large picture, a picnic in the forest, sees a train with nothing beneath it; we take that study to be this one. She thinks it possible that the crinoline mattered less to the sketch but would have featured in the final studio picture. If so, the study could let a dress hang by its own weight, and the Salon canvas would have dressed her again. Her train lies on that weight alone: its pointed end goes slack and flat on the brown earth, with no hoop to lift it.",
+  "by": "Opus 5.5"
+ },
+ "vincent-van-gogh-still-life-of-oranges-and-lemons-with-blue-gloves": {
+  "about": "In January 1889 Van Gogh listed this canvas's contents for Theo: a willow basket, lemons and oranges, blue gloves, a cypress branch. A later show, possibly of this picture, called the branches pine; the foliage is all needles.",
+  "deep": "He told Theo on 22 January 1889 that the canvas had an almost chic little look, the only verdict on it he is known to have given. He may have meant that it could sell; that is our guess, from his next sentence, about earning back what his training had cost. Chic is said of how a person is turned out, and what turns this picture out is its one piece of clothing, the blue gloves, not the fruit he had painted in baskets before. By spring he had left it off his list of pictures worth mounting on stretchers. His signature, Vincent and Arles 89, went at lower right beside the gloves.",
+  "by": "Opus 5.5"
+ },
+ "joseph-vernet-the-shipwreck": {
+  "about": "Vernet's bolt here is one zigzag line with a few short forks at its top. A 2018 study found that painters gave lightning eleven arms at most; a newspaper reporting it printed this canvas as an example.",
+  "deep": "Before the Vernet storm he owned, the writer Denis Diderot made his description a prayer, printed in 1772, the year this canvas was signed: he begged God to pity the wretches on that other shore, and asked whether they had been saved only to be lost. He gave each small figure a life, a merchant on his last voyage, a mother who had trembled for her child. Looked at his way, coming ashore settles nothing here, and each person stands partway into a fate still undecided. Even salvage goes on inside that doubt: at our left a barefoot man leans against a barrel and rolls it toward the boxes and bales on the rock.",
+  "by": "Opus 5.5"
+ },
+ "jean-leon-gerome-edouard-delessert": {
+  "about": "Jean-Léon Gérôme painted this small full-length of Édouard Delessert, a travel writer and early photographer who in 1854 spent six weeks in Sardinia and made forty photographs there, the oldest known of the island.",
+  "deep": "In an account printed in 1854, Delessert, the sitter, tells how he saw London's underground life one night in clothes he called humbler than modest; his English, he admitted, was understood but would never pass for a native's. He never expected the clothes to pass, we think, and the hunting dress here works the same way: it is meant to be recognised as a costume, not mistaken for a hunter's. Breeches, boots and gun say hunter. The stance says host: square to us, at ease, his back to the dog and the wood. If anyone here is hunting, it is the faint figure at the far left, his gun tilted up across him.",
+  "by": "Opus 5.5"
+ },
  "rembrandt-man-with-a-sheet-of-music": {
   "about": "One Sunday in November 1959 a would-be thief, never identified, tried to cut this portrait from its frame, apparently with a razor blade or a knife. It is painted on oak: he would have needed a saw.",
   "deep": "An old mezzotint of this man leaves his hand out; its eighteenth-century maker, Jan Stolker, also etched the likeness with hand and roll. A study of 1986 found the painted hand and roll laid over the coat's black, in execution not significantly different from the rest, perhaps an afterthought, and called the added hand hard to explain. Yet that hand makes him a musician: the study says the rolled sheet plainly stamps him as one, and three musical men, Lanier, Schütz and Huygens, have been proposed for him, none proved. His calling comes down to two black notes on the lines at the bottom of the roll's open end, where the paper curls into shade.",
