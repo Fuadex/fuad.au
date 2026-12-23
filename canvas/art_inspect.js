@@ -103,6 +103,436 @@
 // Fields near Argenteuil / Bridge over a Pond of Water Lilies / Sur la plage à Trouville, Morisot
 // Autoportrait / Eugène Manet et sa fille à Bougival, Manet Berthe Morisot, Boudin The beach.
 window.CANVAS_INSPECT = {
+ "rembrandt-the-mill": {
+  "mv": 6.1,
+  "see": "A wooden windmill with four sails, set on a domed base, stands on a high bank against a storm sky, a low house beside it. The bank ends on the right in a curved, near-vertical wall above a river facing a far shore of trees, two animals and a pointed tower. The people are small: a woman and child on a road, a washerwoman and a leaning figure at the water, a rower in a boat cut by the right edge. About half the surface is very dark; the light gathers in a wedge of sky and water on the right.",
+  "about": "A storm darkens much of the sky, and a mill rises beside it at full height from its bank. At the foot of that bank, life is small and practical: a woman and child face the river, a woman kneels over her washing, a man sits at his oar out on the water. Of the figures that can be made out, not one looks up at mill or sky; their heads are level or bent. The barefoot figure on the landing bends its head toward the kneeling woman and seems to be watching her wash.",
+  "craft": "The dark half of this canvas is not one colour. The bank wall runs from wine red to brown, the slope a brown, the road a redder brown, the undergrowth a near-neutral black and the far trees olive, all so close in tone that their edges come slowly. Inside that dark, strong red and near-white are kept for a few small touches, which are seen at once. So the picture is read at two speeds: slowly through the blacks, quickly across the few accents set into them.",
+  "context": "The canvas is unsigned and undated; its style places it in the later 1640s. In 1911 the scholar Woldemar von Seidlitz argued in the journal Kunst und Künstler that it was not by Rembrandt. He found its strong contrasts quite unusual for Rembrandt, its viewpoint very low where Rembrandt preferred the widest possible view, and its anecdotal detail heaped up. In October 1912 the same journal printed four defences. Abraham Bredius ended his by saying that for now he knew “no better name” for this “poetic, moving landscape” than Rembrandt. The attribution was long doubted all the same; it has since been given back to him, though not everyone accepts it.",
+  "deeper": [
+   {
+    "t": "Between the cloud and the light",
+    "x": 0.14,
+    "y": 0.04,
+    "w": 0.86,
+    "h": 0.52,
+    "body": "The brown cloud on our left ends well short of the mill, and the sky between them is already broken into blue and grey. From there it pales steadily toward the right edge, where its lightest patch hangs above the far bank with nothing in it. The mill gets neither the storm nor the brightest light. It stands in the stretch between, where the sky is already pale, a little paler on its right side than on its left, and against that the mill's brown body and domed base are dark."
+   },
+   {
+    "t": "One pink, two skies",
+    "x": 0.36,
+    "y": 0.18,
+    "w": 0.17,
+    "h": 0.34,
+    "body": "Three of the four sails are painted in nearly the same salmon pink. Between the upright one and the one that drops to our right, what changes is the sky behind. The upright sail rises into the blue-grey break above the mill, and there it is the lighter thing, a flat board brightest at its tip. The dropping sail hangs in the pale cream sky to the right, and there the same pink, with the thin spar beside it, reads darker, its end a dark stroke on the cream. The near arm, the one that comes down to our left across the front of the mill, is where the paint itself changes: pink at the hub, it turns brown toward its tip, where it goes into the brown of the mill's body."
+   },
+   {
+    "t": "A hill that ends like a wall",
+    "x": 0.42,
+    "y": 0.53,
+    "w": 0.3,
+    "h": 0.325,
+    "body": "Where the bank meets the river it stops behaving like a hill. Its right end is a rounded, near-vertical face, brushed in long horizontal strokes of red-brown with darker blocks set into it, and a paler buttress with a sloping top leans against it on our left. The strokes run in courses, as masonry would, so the mound reads as built ground, the curved wall of an old bastion with the mill set on top. Only the top corner has a crisp outline, where the wall meets the sky. Lower down, wall and far trees are equally dark, and at the foot a dark brown band spreads from the wall over the water. There a plank post stands upright where the wall goes into the river."
+   },
+   {
+    "t": "People at the edge of the dark",
+    "x": 0,
+    "y": 0.63,
+    "w": 0.38,
+    "h": 0.37,
+    "body": "The reddish road comes in from the left edge and humps over a black, round-headed opening, the arch of a bridge. Where the road comes down to the yellow ground, a woman in a pale hat and red jacket stands with a pail or basket on her arm and a small child at her side, both facing toward the river. Higher up the slope, to our left of them, a figure in a tall hat stands in the dark, painted almost in the hill's own tone. The pair and the lone figure are lit very differently. The pair carry pale and red touches that let them read at once. All that parts him from the slope is a little dull red down the side that faces our right, on his hat, shoulder and sleeve."
+   },
+   {
+    "t": "Washing by the water",
+    "x": 0.5,
+    "y": 0.83,
+    "w": 0.18,
+    "h": 0.17,
+    "body": "At the water's edge a woman kneels with a white cloth spread before her, her hands out beyond it toward the water; behind her stands a basket with cloth over its rim, and nearby a barefoot figure leans on a low ledge, head bent. Her headcloth and the cloth are the lightest touches on the shore below the bank, and her orange-red skirt is that shore's strongest red. The clearest colour under the bank has gone to a washing, to a woman bent over the white cloth at her knees."
+   },
+   {
+    "t": "The river gives the sky back",
+    "x": 0.66,
+    "y": 0.62,
+    "w": 0.34,
+    "h": 0.38,
+    "body": "The river is where the bright half of the sky comes down to the foot of the picture. It is pale and mostly still, clearly dimmer than the sky it repeats, and the far bank hangs into it upside down, the trees as a dark band. The boat rides on this light: a dark hull, its brown sail bundled along a spar with a small striped flag at its tip. The washerwoman's red skirt has its answer here, in the rower's cap."
+   },
+   {
+    "t": "The figure on the brow",
+    "x": 0.46,
+    "y": 0.46,
+    "w": 0.22,
+    "h": 0.26,
+    "body": "Climb back up to the top of the bank, just right of the mill's mound. One small figure is there, bent forward and seen from behind, his legs lost in the dark bank, his shoulders and grey head just over the skyline. The wall below him is many times his height, and his size is what measures it: through him the bank becomes a cliff over the river, and the mill, on the mound at his left, a tall thing above a person."
+   }
+  ],
+  "beside": "The storm over the mill stays in the sky, and the washerwoman and the rower below carry on as if nothing were up there. In Ejiri, Suruga province, from the series Thirty-six views of Mt Fuji, a woodblock Katsushika Hokusai designed about 1831, a gale comes down among travellers on a marsh road and is shown only through what it catches. A woman's paper tissues stream off toward a hat tumbling high on the right, the men walking into the wind go head-down, one gripping his hat before his face, and Fuji is a single thin line behind them.",
+  "refs": [
+   {
+    "id": "katsushika-hokusai-ejiri-suruga-province-from-the-series-thi",
+    "text": "Ejiri, Suruga province, from the series Thirty-six views of Mt Fuji"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "claude-monet-bridge-at-argenteuil-on-a-gray-day": {
+  "mv": 6.1,
+  "see": "A working stretch of river under an overcast sky, seen looking upstream from a grassy bank at our right. A road bridge on pale piers runs from the left edge to an abutment on that bank, and a railway bridge shows through its left arch. In front of the road bridge, at the water, stands a two-storey yellow boat-hire shed with green trim. Boats lie moored nearer us with bare masts, a rower sits among them, a cabin boat waits at the right, and a long pole lies across the near water. Greys cover most of the surface, and the yellow of the shed, the green of the bank and a few small reds are set into them.",
+  "about": "On this grey day the yellow building at the centre, a shed that hired out boats, seems to have few takers. Most of the room goes to the idle boats. They fill the near half of the river and can be read closely: bare masts, a hatch on a broad deck, and on the big sailing boat at lower left a long spar slanting out over the water, propped on a pair of legs. What crosses the bridge is given far less: two small marks on the railing that cannot be made out, though the struts and railing around them are drawn clearly. The exception below is a rower in red, in a skiff close beside the big sailing boat.",
+  "craft": "The grey here is not one paint. Across the sky and the river green-grey, violet and a little pink lie side by side over a pale cream that shows between them, with the weave of the canvas visible in much of it. The overcast stays alive although it holds almost no strong colour, because its greys lean different ways. In the sky the strokes are mostly dragged level, parallel to the bridge deck, so the cloud lies over the river like a lid; on the water the long joined strokes of the distance break up into separate dabs as the river comes toward us.",
+  "context": "The canvas is signed but not dated. Daniel Wildenstein's catalogue of Monet's work places it in 1874, the year when, in his words, the road bridge at Argenteuil was playing the star; it is also dated about 1876. The two years fall either side of a sale whose buyers one critic mocked. On 24 March 1875 pictures by Monet were auctioned at Drouot, and an unsigned critic in the review L'Art called the buyers good folk well versed in colonial produce, calico and flannel. Writing of Monet's work in general, not of this canvas, he spoke of \"ignorant aberrations\", which some nonetheless compared with Turner.",
+  "deeper": [
+   {
+    "t": "The yellow in the water",
+    "x": 0.38,
+    "y": 0.42,
+    "w": 0.32,
+    "h": 0.42,
+    "body": "In a grey picture the yellow shed pulls first, and its colour comes down a second time in the river. On the wall the paint runs in upright streaks, the way boards stand. Below the waterline the same yellow returns as a column about as wide as the shed, but there it is a flat field crossed by short level dabs of slate, green and dull red. The colour says wall; the direction of the marks says water. The column also stops where a mirror would end it, about as far below the waterline as the eaves stand above it: at the long pale-topped pole lying across the near water."
+   },
+   {
+    "t": "Loads on the rail",
+    "x": 0.2,
+    "y": 0.31,
+    "w": 0.52,
+    "h": 0.11,
+    "body": "The bridge railing is a row of short upright dabs at a roughly even interval for most of its length, with a thin broken line over their tops. Apart from the masts that cross it, two things sit on the rail and rise above it, and neither resolves into a cart or a walker. A regular row reads as fixed structure, so whatever breaks it reads as something passing over. Toward our left that is a flat knot of red and brown strokes; toward our right, a dark rounded shape with slanting marks trailing to its left."
+   },
+   {
+    "t": "Two bridges in one window",
+    "x": 0.05,
+    "y": 0.4,
+    "w": 0.36,
+    "h": 0.21,
+    "body": "Under the left arch the railway bridge crosses the river, reduced to a flat slate-blue band on two blue uprights. The near span is violet-brown, with struts drawn between arch and deck; the far one is given no struts and no railing, and it is much bluer while only a little paler. Distance here is made by cooler colour and lost parts more than by paler tone. Three masts stand in front of both, a yellow one, a red-brown one and a third toward the right of the opening, each a single vertical laid over the arch and the far band without a break. Four depths are stacked in one opening: mast, arch, far span, and behind them the blue-green bank with its few touches of pink."
+   },
+   {
+    "t": "Light from the sky above",
+    "x": 0.04,
+    "y": 0.58,
+    "w": 0.28,
+    "h": 0.26,
+    "body": "No sun shows anywhere in the picture, and no boat throws a shadow sideways. These two boats are modelled by the way their surfaces face. The pink boat shows it most simply: pale pink across its top, where it turns up to the sky, and a duller brown-pink down its side. The big sailing boat at lower left follows the same order, a broad deck in warm buff over a dark hull, though that hull may simply be painted dark. The light comes from the overcast, from above, and it lands where the deck turns up, in the buff strokes around the dark hatch at its middle."
+   },
+   {
+    "t": "The pole and its reflection",
+    "x": 0.3,
+    "y": 0.76,
+    "w": 0.5,
+    "h": 0.2,
+    "body": "A long pole lies across the near water, yellow-green along its top and dark red beneath, held up by two posts. Each post changes colour partway down, where the water begins, and the lower length is its reflection. The post at our right is clearly the longer, so the pole climbs toward our right. Its reflection, a thin broken line of green and red easy to miss among the loose dabs, slopes the other way, down to the foot of the longer post. Between pole and line, the separate touches of the river read as one level surface, with the longer post running down through it."
+   },
+   {
+    "t": "A red line broken by the ripple",
+    "x": 0.8,
+    "y": 0.57,
+    "w": 0.19,
+    "h": 0.25,
+    "body": "The cabin boat at our right sits still, a block of blue-green over a dark hull. Wildenstein says that the boat Monet used as a studio appears discreetly in this picture, without saying where; it may be this one. A dark red upright on the front of the cabin comes back below the hull bent left and right across a green field. A straight line returns broken into angles like that when the surface is rippled, so the water stirs here though the boat does not: the ripple is in that bent red mark, a little below the middle of the reflection."
+   },
+   {
+    "t": "A rower in red",
+    "x": 0.21,
+    "y": 0.68,
+    "w": 0.22,
+    "h": 0.13,
+    "body": "Among the moored boats one figure is at work. It has no face: a dark dab for the head, one block of dull red for the body, one arm out to an oar at our right, the other reaching toward the big boat, and a skiff of a few curved strokes. Posture does the identifying. The arm at our left and its oar are one red stroke, ending on the edge of the big boat's deck, so at first glance the figure seems joined to it. The red matters as much as the pose. Red in this picture comes in small pieces kept apart: the pennant on the mast before the shed, a knot on the bridge, the inside of the pink boat. The rower is one of them, and the oar to our right, a long pinkish line, fades across the water and ends close to one bright red touch."
+   }
+  ],
+  "beside": "John Constable's The Opening of Waterloo Bridge, shown in 1832, paints a bridge on the day of its opening; this picture paints one on an ordinary grey day. Here the road bridge runs nearly the width of the picture, the boats below it lie tied up, and nothing on its railing can be named. Constable sets his bridge far off instead, a pale row of arches low on the horizon, and the occasion fills everything nearer: red-coated soldiers line Whitehall Stairs for the Prince Regent's embarkation, barges under red and white flags crowd the river, and at the bridge itself a cloud of white salute smoke billows up.",
+  "refs": [
+   {
+    "id": "john-constable-the-opening-of-waterloo-bridge-whitehall-stai",
+    "text": "The Opening of Waterloo Bridge"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "vincent-van-gogh-la-mousme": {
+  "mv": 6.1,
+  "see": "A girl sits three-quarter length in a chair of bent canes against a bare pale green wall, cut off below the lap by the bottom edge; the dark curved bands on both sides of her are the chair's back and arms. She wears a red-and-blue striped jacket with a white stand collar and a row of yellow buttons, a deep blue skirt scattered with orange dots, and red ribbon in her dark hair, at the crown and again behind her ear, and a sprig of pale flowers rests at her lap. Her face is quiet and her clothes are loud: small strokes in the skin, long stripes below it, round dots below those.",
+  "about": "The title is his word for her, taken from a novel by Pierre Loti that he urged on his brother. When the picture was done he described it to Émile Bernard and to his sister Willemien, and both times the girl came out mostly as a run of colours: brown eyes, black hair and eyebrows, a blood-red bodice with violet stripes, a blue skirt with orange dots, and behind her a white strongly tinged with green, or a light green nearly white. Both letters give her age, twelve, and neither gives her name.",
+  "craft": "Line in this picture has no single colour of its own: it changes with what it bounds. Round the jacket's armholes and along its shoulder on our left the line is a dark wine-red, a deeper note of the red stripes. Under the collar on our left and at the outer corner of the shoulder on our right it is a deep blue, the colour of the jacket's other stripes. The chair is built of parallel bands of olive, brown and cream, and the lines drawn between those bands are black.",
+  "context": "Arles, summer 1888, and he is thirty-five. He has just painted the Zouave, a soldier, and now her: “That makes two portraits now,” he writes to Theo. On 31 July he warns that the week will be tough, with the rent and the model to pay, and the same day he writes to his sister Willemien, describing this girl in her cane chair: “I am always looking for the same thing – a portrait; a landscape; a landscape and a portrait.” Models are hard to keep, too. By mid-August he calls the continual difficulty with them maddening: the poor little souls, he writes, are afraid of being compromised and of people laughing at their portraits.",
+  "deeper": [
+   {
+    "t": "The red ribbon",
+    "x": 0.25,
+    "y": 0,
+    "w": 0.19,
+    "h": 0.23,
+    "body": "The strongest note at the top of the picture is the red ribbon pinned at her crown, a cleaner red than the jacket's, where the red is broken by blue and grey. Its tail hangs free of the hair against bare green: a thin, dry strand with the wall showing through it, then a full patch of red at its end. The dark head is held between that red and a second one: a scrap of the same ribbon behind her ear, between the hair and the knot."
+   },
+   {
+    "t": "A wall that makes room",
+    "x": 0,
+    "y": 0.04,
+    "w": 0.4,
+    "h": 0.32,
+    "body": "The wall is bare, but it is not left flat. Short strokes of pale green are laid in small blocks, some upright and some level, crossing one another so that the open wall reads like a coarse woven surface with no single direction. Close to the figure that pattern gives way. Around the knot of hair at her nape, and down over the shoulder, the strokes bend and run along her outline, so the background is brushed up to her and around her, and its texture records where she is. Slivers of a paler, near-white tone are left at the very edge of the knot, where the green stops just short of the hair."
+   },
+   {
+    "t": "A face built with green",
+    "x": 0.33,
+    "y": 0.07,
+    "w": 0.28,
+    "h": 0.25,
+    "body": "The shadow under her eye on our left, and down beside her nose, is grey-green, set in short strokes beside strokes of tan, pink and cream that are not blended into it. Green turns up again under the other eye, on the eyelids and in a patch under the nose: it runs through the whole face and gathers in its hollows. Painted this way, unmixed and stroke by stroke, the colours stay apart when you stand close and settle at a distance into a muted, greyed yellow. In each eye, with the light coming from our right, a yellow catchlight sits on the right of a dark-blue pupil, inside an iris of orange-brown."
+   },
+   {
+    "t": "The line of buttons",
+    "x": 0.37,
+    "y": 0.29,
+    "w": 0.22,
+    "h": 0.45,
+    "body": "Eleven yellow buttons run from the collar to the hem, each a disc with a dark-blue crescent and tick on our left. Read them as one line and it is not straight. It bows out to our right as far as the third button, comes back to our left at the seventh and eighth, and swings right again toward the lap. That line is the jacket's front edge, and the stripes on either side bend with it. Across the front there is hardly any shading; the curve of the pattern turns the cloth round a seated figure, and this row of discs is the spine of that curve. Its last buttons swing out until they nearly touch the first of the flowers."
+   },
+   {
+    "t": "Where the skirt turns away",
+    "x": 0.7,
+    "y": 0.7,
+    "w": 0.3,
+    "h": 0.3,
+    "body": "Across the skirt the orange dots are spaced like a printed cloth and over most of it they keep one size and one round shape. The cloth's turning is shown only at the edge, and only along part of it. Below the cuff, under the chair's cane, the dots along the outline narrow into slivers laid lengthwise on it, where the skirt seems to turn out of sight. Lower down, toward the corner, the dots that reach the edge are round again."
+   },
+   {
+    "t": "The green arm",
+    "x": 0.18,
+    "y": 0.62,
+    "w": 0.58,
+    "h": 0.38,
+    "body": "The forearm on our right comes straight down out of its loose white cuff, and the hand lies flat on the skirt with its fingers toward our lower left. Arm and hand are green, a pale yellow-green from cuff to fingertips. The light does not explain it: the other forearm, laid over the chair arm, is no lighter, and it is the colour of straw. To Bernard he described her flesh as yellowish-grey; he does not mention a green arm. In the face green was a shadow among warm colours. Here it is the arm's own colour, and the modelling runs the other way round: warm strokes of pinkish brown run along the side of the wrist, and along the first fingers short red-brown strokes are laid crosswise, a warm colour shading a cool one."
+   },
+   {
+    "t": "Flowers laid in her lap",
+    "x": 0.45,
+    "y": 0.62,
+    "w": 0.25,
+    "h": 0.38,
+    "body": "The blooms lie over the hem of the jacket and the top of the skirt, round and pale among round orange dots and round yellow buttons, and they are kept apart from both by near-white paint and broken arcs of dark blue around their edges. Below them the long leaves and the orange-brown stem run down beside the green arm. Writing to Bernard and to his sister, he called the sprig oleander and put it in her hand; on the canvas nothing grips it. The fingers point away to our lower left, and the foot of the stem, an orange-brown stroke between two dark green ones, is painted over the hand near the base of the thumb."
+   }
+  ],
+  "beside": "Bridge in the rain, after Hiroshige, which Vincent van Gogh painted in Paris in 1887, has a Japanese centre: a bridge and walkers in a downpour, copied from a Hiroshige print. His own part there is the outside, a green border lettered with red characters from other Japanese prints. In the Arles picture it is the other way round: the centre is a girl who sat for him, and Japan comes only through the title.",
+  "refs": [
+   {
+    "id": "bridge-in-the-rain-after-hiroshige",
+    "text": "Bridge in the rain, after Hiroshige"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "j-m-w-turner-the-rape-of-proserpine": {
+  "mv": 6.1,
+  "see": "A wide landscape in yellows, olives and browns under a sideways-streaked sky, brighter over its left half. Left of centre a steep wooded hill carries towers and walls, with a white fall of water down each flank; on our right a tall forked tree, nearly bare, rises into the sky. Small women are scattered along the far edge of the dark near meadow and crowd its left end, where, in a red glow, a woman is carried off on a wheeled car. A squared stone fills the right corner.",
+  "about": "“Rape” in the title is the old word for a seizing and carrying off, and Turner showed it in 1839 as “Pluto carrying off Proserpine”, citing Ovid’s Metamorphoses. Ovid sets the moment by a lake near the walls of Henna in Sicily, where it is everlasting spring. Proserpine is picking violets or white lilies when Pluto takes her, strikes the ground with his sceptre and goes down by a road the earth opens to Tartarus. Turner gives that moment one dark corner of a wide country. Beyond the dark hill behind it the sky is pale and bright, and the town, the hills and the falling water show no sign that a woman is going under the earth.",
+  "craft": "Turner keeps mostly to yellows, olives and browns, and brings figures and buildings out of them with a few lighter or warmer touches; where no touch falls, a shape sinks back. The handling is the same near and far, so how clear a thing is depends on how many touches he spends on it. The hills work the other way: they are darker shapes against a pale sky, and their outlines hold with no lighter touch along them.",
+  "context": "Turner was in his sixties in 1839 and sent five oils to the Royal Academy that year, The Fighting Temeraire among them. The Athenaeum of 11 May called this one of the best of his grand landscapes, “best, because most finished”. The “lurid hues” he must now scatter over his canvas whatever the occasion, it said, here “befit the scene and the story”. In September a review in Blackwood’s Edinburgh Magazine praised the Temeraire, then turned to this canvas with “How painful is it”: “Here we have a red-hot Pluto frying the frigid Proserpine. Fire hissing in contact with ice.”",
+  "deeper": [
+   {
+    "t": "A town made of light",
+    "x": 0.27,
+    "y": 0.44,
+    "w": 0.3,
+    "h": 0.13,
+    "body": "On the hilltop the buildings are drawn with very few strokes: a small gable on thin columns, a tower with a notched cap. Light alone makes the blocks solid, falling from our left: a wall is bright yellow along its left stretch and dull brown along its right, and the long block at our left shows a lit end and a brown side running back. The shapes are left open at the bottom. Below the walls the same upright brown strokes carry on down into the trees, past the place where the stone should end, so stone and foliage are one surface and the town reads as something the hill has grown."
+   },
+   {
+    "t": "One pair of arms up",
+    "x": 0.3,
+    "y": 0.75,
+    "w": 0.42,
+    "h": 0.21,
+    "body": "Along the far edge of the meadow are five women, and only one of them has her arms up. A dim red-brown figure at the left sits upright and still; the next bends low beside the woman with raised arms; a little further on two more are bent close together over the ground, heads almost touching. Yet the flower-gathering is already over. Nearer to us, on the brown ground, the baskets have been let go: at the left one lies on its side with orange dabs spilled under it, like Ovid’s fallen flowers, and at the right two more, one standing and one tipped, its ribs picked out in orange, with no hand near either."
+   },
+   {
+    "t": "Three clear, one half lost",
+    "x": 0.15,
+    "y": 0.75,
+    "w": 0.16,
+    "h": 0.21,
+    "body": "The three women nearest us are larger than the woman being carried off, and far more sharply set off from their ground than she is from the glow around her. The kneeling one, seen from behind with a hand at her head and ornaments in her dark hair, shows the lit side of a bare back against near darkness. Beside her the upright one throws both arms high, a little to our left, with her hands together, and the third, on hands and knees, stretches an arm flat along the ground toward the car, out of view at our left. Between them and the car a fourth figure leans with her arms out, and she is already half lost in the brown."
+   },
+   {
+    "t": "Found by signs",
+    "x": 0.02,
+    "y": 0.72,
+    "w": 0.22,
+    "h": 0.22,
+    "body": "The event of the title takes up a small dark corner, and it is found by a few marks more than by figures. First a thin upright shaft ending in two prongs. Then, to its right, an arm thrust straight up from a pale body whose head is thrown back: Proserpine. Then, low down, two dark wheels in a smoulder of red. Proserpine is plain enough; which shape is Pluto is much harder to say. A pale rounded shape presses at her side under the raised arm, lighter than she is, and the shaft stands in front of a curling red-orange mass that hardly parts from the murk. The pale cracks over this corner are damage, not drawing. In a scene otherwise held in yellow, olive and brown, the ground on either side of the car stays dark, and the strongest red in the picture lies between its two wheels."
+   },
+   {
+    "t": "An empty stone",
+    "x": 0.7,
+    "y": 0.76,
+    "w": 0.285,
+    "h": 0.23,
+    "body": "The brightest thing in this corner is a squared block of stone, warm orange, lit full on its broad face and empty; it is brighter than the glow around the seized woman. A long slab runs from it under the roots of the tree. Things lie on this side with nobody to claim them: a near-black cloth or hide crossed by a long staff, and a short staff leaning at the foot of the block, with a dark loop hanging from it. On the slab’s top edge, small enough to miss beside the bright block, a pale snake makes one arched loop and lifts its head, with a single touch of clear green beside it."
+   },
+   {
+    "t": "The tree's raised arms",
+    "x": 0.6,
+    "y": 0.23,
+    "w": 0.4,
+    "h": 0.6,
+    "body": "From one hollow trunk, with darker green leaves gathered round a broken bough at its foot, the tree divides low, and its stems swing apart to leave a wide gap of sky. The tallest upright thing in the picture makes the gesture of three small women below it: the seized one, the upright one near us, and the one out in the meadow. The rhyme carries the alarm up from the ground into the sky, where the tallest stem ends in a spray of separate dabs of yellow and orange."
+   }
+  ],
+  "beside": "Two painters took an Ovid story with onlookers in it and divided the seeing in opposite ways. Joos de Momper the Younger's Landscape with the Fall of Icarus has the poem's angler, shepherd and ploughman, and none lifts his head. Turner puts the alarm on the ground, in the women's raised arms, and sinks the seizing into shadow. Momper does the reverse: nobody below reacts, and the fall hangs in a bright break of cloud at the upper left, the bearded father on whole wings, the boy above him tumbling head-down and shedding feathers straight over a fisherman bent to his line.",
+  "refs": [
+   {
+    "id": "landscape-with-the-fall-of-icarus",
+    "text": "Landscape with the Fall of Icarus"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "jan-van-huysum-still-life-with-flowers-and-fruit": {
+  "mv": 6.1,
+  "see": "A tall bouquet fills the picture, packed into a dark brown urn that the blooms almost hide, on a ledge of veined grey stone with fruit laid in front: peaches, green and black grapes, one orange fruit. Among the flowers are roses, striped tulips, an iris, fringed red poppies, dark primulas with pale rings and a spray of white trumpet flowers. Insects and drops of water are scattered through all of it. The background is near black at the left and grey at the right. The largest pale mass is the group of roses low in the bunch at the left.",
+  "about": "The bouquet fills the panel nearly from edge to edge, and it has a far side: not every flower in it is set out to face us. At the top a poppy bud hangs head down from a hooped stalk, its red fringe breaking out of a pale case. Lower on the right a second bud droops on its bent stalk, half in shade. At the left a spray of blue flowers sinks toward the near-black ground, still blue and still drawn, and below it a grey tulip lies on its side, pointing out into the dark.",
+  "craft": "Where a flower turns from the light it is painted in a darker version of its own colour, so even deep shade still reads as petal: the red striped tulip above the white one goes from red into a deep wine red across its turned-away petals. How sharp an edge is depends on where it sits. Among the dark primulas with pale rings, the heads at the front have hard, unbroken contours, while those further back let their edges go until form and dark nearly join.",
+  "context": "Van Huysum, born in 1682, was in his early thirties when he painted this panel, about 1715. In a life of the painter printed in 1751, Johan van Gool names “dark grounds, in elegant vases showing off skilful bas-reliefs” as “the known manner of De Heem and Mignon”, two flower painters, and says van Huysum also set his flowers against light grounds. The first piece of his that van Gool saw, sent to him from Amsterdam in 1716, left him “looking in amazement”, though it was, he wrote, “still only a beginning”. This panel keeps to the older manner, with a ground near black at the left and an urn carved in relief.",
+  "deeper": [
+   {
+    "t": "A shadow between roses",
+    "x": 0.17,
+    "y": 0.46,
+    "w": 0.35,
+    "h": 0.31,
+    "body": "The pink rose low in the bunch stands clear of the pale bloom behind it, and the picture states how far. Down its right-hand side a band of warm brown, cast by light from the upper left, lies across that bloom's greenish-white petals, wide enough to read as a gap of air between the two flowers. Overlap alone would say only which flower is nearer; the cast shadow says by how much, and in a cluster packed this tight that is what keeps half a dozen pale blooms from pressing flat into one white heap."
+   },
+   {
+    "t": "Dry grass across the iris",
+    "x": 0.33,
+    "y": 0.33,
+    "w": 0.2,
+    "h": 0.19,
+    "body": "A dry grass stalk, pale gold, rises from behind the white rose and climbs up and to the right past the iris, shedding curled, papery leaves as it goes. A line this fine would be lost against the bright tulip. Laid across the blue-black iris, every twist of it carries. It also passes in front of the tulip's own green stalk and in front of the iris, so it gives this crowded middle a front layer, and what lies in that front layer is a withered grass, not a prized bloom. Two of its dried leaves curl round the stalk in loose loops, the upper one against the dark of the iris."
+   },
+   {
+    "t": "Two lights in one drop",
+    "x": 0.265,
+    "y": 0.325,
+    "w": 0.13,
+    "h": 0.09,
+    "body": "On two neighbouring petals of the white tulip a beetle and a drop of water sit close together, and they take the light in opposite ways. The beetle is solid: lit along its back, it throws a soft grey shadow to its right across the petal. The bright drop beside the purple-red edge is clear, so it carries two lights. A small, hard white point at its left is where light strikes its surface; a broader wedge of light at its lower right is light that has passed through the water and come out on the petal beneath. That second, inner light is how water is made to read on a white petal whose colour hardly changes under it, and it lies on the same side as the beetle's shadow."
+   },
+   {
+    "t": "The ground turns grey",
+    "x": 0.58,
+    "y": 0.3,
+    "w": 0.4,
+    "h": 0.28,
+    "body": "On the left of the picture the lit flowers stand out pale against a ground close to black. On this side the ground lightens to a cool grey, palest in the band where the big saw-edged leaves spread out, and the relation turns over: the leaves read dark against the ground, their teeth clear wherever the grey is behind them. The grey also lets three tones stack in one place. White starry flower heads on long thin stalks stand out against the dark leaves and stems, and the dark leaves in turn against the grey. At the end of the long stalk that runs out to the right, the last flower heads have passed beyond the leaf and sit pale on the grey, where they stand out less sharply."
+   },
+   {
+    "t": "A flower turned away",
+    "x": 0.64,
+    "y": 0.5,
+    "w": 0.32,
+    "h": 0.23,
+    "body": "The large fringed red flower at the right has its back to us. Its dark stalk runs down over the face we see and into the centre, where the folded darker base of the flower shows. We see the underside of the bloom, and it stands behind the urn as well. The urn's scrolled handle curves across in front of the red, and inside the handle's loop, beside a blue-green leaf, a narrow strip of the same red shows again."
+   },
+   {
+    "t": "Figures on the urn",
+    "x": 0.45,
+    "y": 0.605,
+    "w": 0.28,
+    "h": 0.155,
+    "body": "Below the trailing blue flowers and to their left, a small hand is carved on the urn's belly, nearly swallowed by shadow. It belongs to a child whose head and arm come out of the dark, and it presses, fingers spread, on a pale, rounded, reclining body. The child is hardly lighter than the brown around it; only the reclining body catches a dim light. So the sculpture, which could have been a subject in its own right, stays a weight under the flowers. Sharp, coloured, living things lie across soft, dim, carved ones: above the hand hang forget-me-nots, small blue flowers on threads of stalk, painted crisp and bright."
+   },
+   {
+    "t": "Ripe and past ripe",
+    "x": 0.56,
+    "y": 0.76,
+    "w": 0.38,
+    "h": 0.215,
+    "body": "The green grapes on the stone are at their height, swollen and glassy, beaded with water. At the right the orange fruit is freckled with dark brown spots that crowd toward its right side. Ants walk over the grapes, one is on the orange fruit's upper left side, and a fly stands on a grape at the top of the right-hand bunch. In the bunch that hangs over the edge of the stone, fruit past its best sits among the ripe, in the same light and finished with the same care: three shrivelled grapes, brown among the green."
+   },
+   {
+    "t": "Over the front of the stone",
+    "x": 0.34,
+    "y": 0.83,
+    "w": 0.64,
+    "h": 0.17,
+    "body": "The front face of the stone ledge looks straight at us, and the still life is allowed to spill over it. Peach leaves hang down across that face, their tips falling past the slab's lower edge. A bunch of green grapes droops over the top, and a vine tendril has slipped off it. The stone does not close the picture off; its face is where leaves and fruit come forward. Below and right of the hanging grapes a small red and grey-brown moth has settled, wings open, with its shadow beside it. Farther right the face carries the painter's name, “Jan Van Huysum fecit”, “made it”, in fine brown script barely lighter than the stone, and the tip of the tendril comes down between “Jan” and “Van”."
+   }
+  ],
+  "beside": "Caravaggio's Boy Bitten by a Lizard, painted about 1594, also lays fruit at the front, where a hand would arrive first, and sets a small creature in it; there the hand arrives. On the van Huysum ledge no one reaches in. Ants and flies crawl over the grapes and peaches. Caravaggio's boy has stretched across a table set with cherries, small green fruit and a glass of water holding a pink rose. A lizard has fastened on one of his fingers. His other hand flies up with the fingers spread, his bare shoulder is hunched toward his ear, and his mouth opens on the bite.",
+  "refs": [
+   {
+    "id": "boy-bitten-by-a-lizard",
+    "text": "Boy Bitten by a Lizard"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
+ "henri-harpignies-landscape-in-auvergne": {
+  "mv": 6.1,
+  "see": "About half the canvas is sky, a pale grey-green scrubbed on in short patches that change direction, with faint salmon touches and little cloud. Below it a hill rises from the left to a village and a large building on its crest. In the valley a belt of autumn trees stands over a strip of pasture with small white beasts grazing. A rough, stony bank fills the lower left; beyond it still water runs across to the lower right corner, and on its far bank a man stands on a boat. At the right a tall crooked tree climbs from the water's edge past the skyline.",
+  "about": "The title names a region, Auvergne, and no village, and the picture keeps its village at a distance. Most of the bright paint on the land is far off, on the end walls along the hilltop and the gables of the houses on the slope to its left. Nearer to us the land dims, and nothing on our side of the water is lit as strongly as those far walls.",
+  "craft": "Below the skyline nearly everything is laid in dark and middling greens and browns, and light is let into the land only in small touches, like the white beasts dotted along the pasture under the trees. Because so little of the ground is pale, a touch close to the tone of the sky carries a long way, and a few strokes are enough to be found at once.",
+  "context": "Harpignies was about fifty when he dated this canvas, and his way had come late: he was well over thirty before he exhibited seriously. In 1860 he travelled in Italy with Corot, a journey given a high place in his training, since after it he began to bring something of Corot's poetry into his pictures. After his death in 1916 Frederic Lees, in an obituary for The International Studio, named Corot and Théodore Rousseau as the two sources of his art: \"The poetry of the one, the strength and correctness of design of the other constantly inspired him until he had formed a style which was wholly his own.\"",
+  "deeper": [
+   {
+    "t": "The side the light comes from",
+    "x": 0,
+    "y": 0.43,
+    "w": 0.21,
+    "h": 0.165,
+    "body": "Low at the far left the sky warms toward yellow, and the light comes from this side. The large building on the crest of the hill to our right and its neighbours are lit at the ends that face this way, and the small red-roofed house at the foot of the blue hill is warm on its left and dark on its right. Against the bright sky that rounded hill goes flat, one almost even blue shape, with none of the lit face and dark face the little house is given."
+   },
+   {
+    "t": "A wall that glows by its neighbour",
+    "x": 0.545,
+    "y": 0.415,
+    "w": 0.215,
+    "h": 0.11,
+    "body": "Of those lit ends, the narrow end wall of the large building on the crest seems to give off light. Yet that wall is only a little lighter than the sky beside it, and toward its foot no lighter at all. Its glow is borrowed. The wall is a warm yellow set against a cool grey-green sky, and along one vertical edge it meets its own long flank, painted a dull grey-brown. The step from wall to flank is far greater than the step from wall to sky, and the eye takes that step for sunlight. The hilltop shines not so much because its paint is pale as because the shadow is put hard against the light. The long terrace wall below repeats the move: a pale stretch at its left end stops dead at a corner, and brown runs on beyond it."
+   },
+   {
+    "t": "Pale below, dark above",
+    "x": 0.675,
+    "y": 0.355,
+    "w": 0.15,
+    "h": 0.42,
+    "body": "The tall tree at the right climbs from the bank, leaning to our right through its lower part, then straightening as it passes the shoulder of the hill. Follow its left edge from the foot. Down among the bushes of the far bank it is a pale ochre tree laid against a near-black mass; at the top it is mostly a dark, brownish tree laid against pale sky. Its own lit side changes little on the way up, but the ground behind it turns over, so its edge stays legible along its whole height where a tree of middling brightness would sink into one ground or the other. The one shape runs from the dim bank to the bright sky, and its tip stands higher than any roof on the hill."
+   },
+   {
+    "t": "The blue smock",
+    "x": 0.485,
+    "y": 0.655,
+    "w": 0.13,
+    "h": 0.115,
+    "body": "Down on the far bank, beside the russet tree, a man stands on a flat boat with a long pole across his body. He is a few touches high and stands against a dark gap in the trees, yet once found he is hard to lose. The reason is his smock, a clear turquoise blue set between the rust of the tree on one side and the olive of the grey-green tree on the other. Nothing near him shares that colour, so a figure this small holds his own against trees that tower over him. A pale line runs down his back where the light reaches him. To his right, the grey-green tree's branches come down over the far end of his boat and hide it."
+   },
+   {
+    "t": "Mirror and surface",
+    "x": 0.42,
+    "y": 0.54,
+    "w": 0.23,
+    "h": 0.34,
+    "body": "In the open water the russet tree hangs upside down as a column of red, and the slim trees beside it as a broken brown bar. Both sit directly beneath what casts them, yet neither touches it: a green bank, a pale strip and a band of dark water come between. The colour runs downward, but the brush has dragged across, so each reflection frays at its sides into level streaks. Away from the trees the water is a pale grey; toward the right it darkens to brown under the big trees; it has no colour of its own, only what stands over it. A few pale dabs, leaves or pads, lie across the red column, flat on the surface."
+   },
+   {
+    "t": "A path to the water",
+    "x": 0,
+    "y": 0.68,
+    "w": 0.29,
+    "h": 0.32,
+    "body": "From the bottom edge a pale track climbs the near bank among small stones. It grows paler above them as it goes away from us, and so it draws the eye up and in. Then it reaches the lip of the bank and drops from view, and just beyond it lies a thin strip of water that runs on behind the grassy rise and opens out as the pool. The way to the village and the hill is across water, and the picture keeps us on this side of it. On this side things are large: the largest boulder, half cut by the left edge, takes up more of the canvas than the great building on the hilltop."
+   }
+  ],
+  "beside": "Arnold Böcklin began Der Ritt des Todes (Herbst und Tod), The Ride of Death (Autumn and Death), in Basel in the autumn of 1870; the picture is dated to 1871. It too sets pale walls far back against the sky over a shadowed near ground. But where this valley holds the eye on the near bank, across water from its village, Böcklin brings his subject close. Under red trees streaming in the wind, past two snapped trunks, a band of light lies along his road, and at mid-canvas a black horse rears under a hunched, cloaked rider the title names as Death.",
+  "refs": [
+   {
+    "id": "arnold-bocklin-der-ritt-des-todes-herbst-und-tod",
+    "text": "Der Ritt des Todes (Herbst und Tod)"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
  "rembrandt-philemon-and-baucis": {
   "mv": 6.1,
   "see": "A wide, dark timber room, beams filling its upper half. Four people gather at a low table: at our left an old bald man and an old woman in a cap, with a large pale bird against her; behind the table a bearded man in gold, facing out; at our right a young man in profile, leaning in. They are Ovid's Philemon and Baucis, their goose, and the gods Jupiter and Mercury. A bowl of fruit and a glass stand between them. Nearly the whole surface is close to black. The one bright area is a patch of wall behind the young man. Far from it, at the left edge, burns a small fire.",

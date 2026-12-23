@@ -3,6 +3,36 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "rembrandt-the-mill": {
+  "about": "In 1911 a £100,000 offer for this landscape by Rembrandt made news. Britain could keep it for £95,000, but a public subscription failed, and the crowds came, one editorial judged, mostly for the price.",
+  "deep": "In an 1836 lecture known from his notes, John Constable saw only a last ray on the upper sail, the rest lost in large and simple masses of shade; Rembrandt, he warned painters, had chosen the twilight. He saw it under old varnish, which the scholar Cornelis Hofstede de Groot recalled in 1912 as a dirty yellow-brown that hardly let the picture be studied. When a later cleaning drew attacks, the conservator Sheldon Keck granted in a 1983 lecture that beside uncleaned Rembrandts it would look slightly naked. Some of the shade Constable praised may have been varnish, and the blue-grey break the upright sail now rises into may be sky he never saw.",
+  "by": "Opus 5.5"
+ },
+ "claude-monet-bridge-at-argenteuil-on-a-gray-day": {
+  "about": "Monet looked upstream from the bank opposite Argenteuil, the town where he had settled in December 1871, and set at the centre a floating boat-hire shed, a building that appears in many of his canvases.",
+  "deep": "The blue strip under the left arch is the railway bridge. Daniel Wildenstein, Monet's cataloguer, records that it and the road bridge were both blown up in September 1870 and quickly rebuilt, the road bridge still in scaffolding in 1871–72, when Monet crossed it to paint from this bank. So these are mended bridges, and the picture treats them as ordinary ones, letting other things stand in front of them: the railway bridge shows only through an arch, the shed's green roof is laid across another, and masts climb past the road bridge's railing. The broad grey-green pier at our left gets no more notice than the pink boat moored just before its foot.",
+  "by": "Opus 5.5"
+ },
+ "vincent-van-gogh-la-mousme": {
+  "about": "A girl of Arles sat for this portrait in July 1888, and it took van Gogh a whole week: unwell, he told his brother, he gave up landscapes to save his energy for doing her justice.",
+  "deep": "Mousmé is a borrowed word, and it sits uneasily on her. In Madame Chrysanthème, an 1887 novel by Pierre Loti, it means a young girl, and Loti hears in it a comical little pout and a crumpled little face; he uses it of two laughing girls serving at a tea-house. Van Gogh told his brother it meant a Japanese girl, in this case a Provençal one, twelve to fourteen. The title promises a girl who laughs and pouts, and against it her seriousness becomes the thing to see. Nothing in her face is crumpled. Her mouth is closed, and where the lips meet there is a short, nearly level stroke of dark blue.",
+  "by": "Opus 5.5"
+ },
+ "j-m-w-turner-the-rape-of-proserpine": {
+  "about": "Ovid sets the seizing of Proserpine in Sicily. In Modern Painters, begun in 1843, John Ruskin found Turner's country so modern that he could picture nobody carried off in it except by people in spiky hats with carbines.",
+  "deep": "Thackeray, reviewing the Royal Academy show of 1839, complained that in Turner's picture the figures are not indicated. William Etty showed a canvas of the same title there, and its figures, Thackeray wrote, were too much drawn. Ovid tells the seizing as almost one moment: Proserpine was seen, loved and carried off by Pluto. Something that sudden is barely seen, and on our reading the fault he found may be the picture's account of it, giving us no more of the abduction than the women around her got. Proserpine's raised arm is a pale streak thinning to a tip without fingers, while the upright woman nearer us lifts hands drawn finger by finger.",
+  "by": "Opus 5.5"
+ },
+ "jan-van-huysum-still-life-with-flowers-and-fruit": {
+  "about": "In 1938 the Nazis confiscated this van Huysum flower piece from Louis de Rothschild in Vienna, and Hitler's curator twice listed it for the museum Hitler planned at Linz; after the war it was returned to Rothschild.",
+  "deep": "A poem by C. Bruins, printed by Johan van Gool in 1751 in his life of the painter, turns van Huysum's painted fruit into Pomona's orchard: the orchard goddess bids the poet pick and taste, and he finds it is paint. The verse names no picture; it is about his fruit in general, not this panel. Read with it, the stone ledge becomes the place where the trick would be tried, since the peaches and grapes lie along its front, nearest a visitor. Insects are there before any hand: on the peach at the far left a fly sits beside the red flush, and an ant crosses the peach above it.",
+  "by": "Opus 5.5"
+ },
+ "henri-harpignies-landscape-in-auvergne": {
+  "about": "In 1869 Harpignies tied up his horse, walked in among rocks and oaks, found Hérisson and resolved to return the next year, the year of this canvas. Whether this valley lies near it is unknown.",
+  "deep": "Some crowns have gone ochre and rust while others stay green: the leaves point to late summer or autumn, which may date the canvas more closely than its inscribed year. Frederic Lees, writing from the painter's own account, has him back at Hérisson in July 1870, as war with Prussia began, and the war interrupted his work for a year. If these trees were painted from life, they set the canvas in the late summer or autumn of that war. Painters may choose a season, and Lees lists a watercolour made in Hérisson's department that November. The nearest thing to a month is the rust-red crown at the water's far edge.",
+  "by": "Opus 5.5"
+ },
  "rembrandt-philemon-and-baucis": {
   "about": "On this panel of 1658, Ovid's old Philemon and Baucis have one goose and mean to kill it for their guests. It escapes them and runs to the guests, who are gods and forbid it.",
   "deep": "By the account of the 2011 volume of the scholars' corpus of Rembrandt's paintings, this panel is a ruin, and much of what looks like shadow is restorers' work, countless little dabs. What is still legible, by that reading, is mainly paint made with lead white or lead-tin yellow, two pale pigments: the lit zone round the head of Mercury, the young guest, and the highlights on both gods' clothes. So the glow that seems to give the guests away is also what survived of the paint, and the dark room round it is partly a repairer's guess. The surviving paint can be found in the yellow and white points on Jupiter's robe.",
