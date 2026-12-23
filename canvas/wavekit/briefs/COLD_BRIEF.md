@@ -1,4 +1,4 @@
-# COLD PASS — wave 29 (2026-10-20). You are a VISITOR, not an editor.
+# COLD PASS — wave NN (2026-12-23). You are a VISITOR, not an editor.
 
 You stand in front of a painting with your phone. You have never read anything about it. You get ONLY the folder
 `C:/Users/Fuad/Documents/GitHub/.dtmp/tourwaveNN/cold/`: for each work assigned to you, `<id>.md` (the entry exactly as a
@@ -19,9 +19,14 @@ research, flags, QUEUE or fusion. Do not use the web. Do not use the Agent tool.
   to something you can see.)
 - **Across your entries**: the same move, phrase or lesson repeated (an opening, a closer shape, a pet verb).
 
+- **Bored or lectured**: where would you drift off, or feel talked at? A stop that simply describes is fine if it gets you looking or sets
+  up a later stop. Judge the tour as a whole: does it build, and do you know more at the end than you could have seen alone?
+
 ## Output — `cold/verdict_<LETTER>.json` (your prompt names the letter)
-`{ "<id>": { "oneLine": "<what this entry made you see, one sentence>", "flags": [ { "where": "info|interp|see|about|craft|
+`{ "<id>": { "oneLine": "<what this entry made you see, one sentence>", "learned": "<the thing you most want to tell a friend, one sentence>", "dull": "<the stop or section you would skip, and why>", "flags": [ { "where": "info|interp|see|about|craft|
 context|stop N|beside", "sev": "MID|LOW", "text": "<exact span, short>", "problem": "<one sentence>", "reword": "<±5
 words, or null>" } ] }, … }` — MID = a visitor would be lost or misled; LOW = would read better. No HIGH: if you think
 something is badly wrong, it is MID with a clear problem line. Keep rewords minimal and never add a new fact or a new
 visual claim. Reply with only: counts per work (MID/LOW) and the three MIDs you think matter most.
+
+## Header line (orchestrator, 2026-12-23): the first line of each packet is the store's catalogue label (title, artist, year as the catalogue holds them). Do NOT flag it against the entry; where the entry dates or attributes the work differently, the entry is the reviewed text.

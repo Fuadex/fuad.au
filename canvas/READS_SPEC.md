@@ -132,6 +132,8 @@ real defects that were live on the site until a corrective commit (`3b1741a` →
    5 the lean cascade (wave 11), **6 Opus 5.5**: the mv-5 cascade unchanged, with every Opus
    stage pinned to `claude-opus-5-5` (Fuad 2026-09-24). This is a model change, not a shape change.
    It takes the integer at Fuad's instruction, to move in step with Rotation's methodology v3.0.
+   **6.1 the split** (Fuad 2026-12-24, from wave 72): the mv-6 cascade with Opus 5.5 writing and Opus 5.6 looking, auditing, sealing and
+   reading cold, plus the audit's `deepening` field. The same shape, so it takes the decimal. Full rules: STUDY_SPEC, "mv 6.1".
    **mv 3 is measurable and should be re-checked, not trusted:** the proportion gate over the whole
    store passes 2/389 at mv 1 and 0/85 at mv 2 (the spread failure — every stop the same length —
    is exactly the samey-ness the rules were written to kill), against 6/10 at both mv 3 and mv 4.
@@ -819,6 +821,8 @@ Info line alone — that error produced the discarded Orsay drafts of 2026-08-13
 Fuad's verdict, 2026-08-05, same six works through both models: *"opus feels very mechanical
 compared to sonnet which I prefer."* Sonnet is the `deep` voice. Opus keeps the tour layer.
 
+**From wave 72 (mv 6.1) the writer is Opus 5.5 and the looker Opus 5.6 (STUDY_SPEC, "mv 6.1"): the Interpretation, Info and `beside` are
+written on 5.5, credit `by: "Opus 5.5"`. In the paragraph below `canvas-opus` now means the 5.6 looker.**
 **Opus means Opus 5.5 (Fuad 2026-09-24).** Every Opus stage runs as the `canvas-opus` agent type,
 which is pinned to `claude-opus-5-5`: tours, hook/eye/research passes, crop QC, lens sweeps,
 repairs, fused Infos, de-gram and trim passes, and verifiers. Do not pass a per-call `model`,

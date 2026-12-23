@@ -2244,6 +2244,40 @@ Opus 5.5.** That covers eye, research, fusion + tour, crop QC, lens sweep, the m
   first stages of wave 14. It moved to Opus 5.5 on 2026-09-24. Work drafted on Opus 5 stays at mv 5
   even if it merges later. It becomes mv 6 only if the texts are redrafted on Opus 5.5.
 
+## mv 6.1 — one model writes, another looks (Fuad 2026-12-24, binding from wave 72)
+
+The mv-6 cascade in the same order, with the stages split between two models and one duty added to the audit.
+
+| Stage | Model |
+|---|---|
+| Eye notes (`eye_<id>.md`, blind of research) | Opus 5.6 |
+| Research (`hook_<id>.md`) | Opus 5.5 (wave 72's was done on 5.6) |
+| Phase 1 stops, phase 2 lenses, repair, reads, edit round | Opus 5.5 |
+| Audit against the picture, seal | Opus 5.6 |
+| Cold read | Opus 5.6, through the API (`apieye.js cold`) |
+
+**Why.** Wave 72 was written three times. All on 5.6: accurate, and Fuad found it "very, very clinical", telling what it sees on the
+surface. Rewritten with the history told in the stops: "reads more like an actual tour of sorts", also rejected. The split was approved.
+
+**The register sits between those two.** A stop is not a list of what is visible and not a history lesson. It makes ONE point about how the
+painting works, reached through what the visitor can check in the picture. No announcing the point ("one way to see this"). A stop may simply
+describe if the next one deepens it. The lenses and the Interpretation hold an idea, not a report.
+
+**Rules added:**
+1. The eye notes are the looker's; the writer picks the stops and uses his own words. Where the two disagree about something visible, the
+   writer measures or leaves both readings out, and reports it. He never overrules the notes silently.
+2. The audit MEASURES every colour, brightness and size comparison, and checks sides, counts and overlaps on native crops. It is never skipped:
+   in wave 72 it found a plain visual error in all five drafts.
+3. The audit file carries a `deepening` field: for each stop that only inventories, one real point from looking or from the hook, with its
+   source; "leave" is a valid answer. The orchestrator rules which are taken, and the repair rewrites those stops whole.
+4. A deepening point is a claim like any other. Test its logic, not only its facts (wave 72: "the ship gives the wave its size" was false,
+   since a near wave hides a far ship whatever its height).
+5. The cold reader also says what they learned, what they would skip and where they felt bored or lectured.
+6. One edit round after the cold read. It mostly cuts. Then the seal, which corrects errors only, then the gates.
+
+Stamp `mv: 6.1`, credit `by: "Opus 5.5"` (the writer). Writer agent: `canvas-writer` (5.5); looker: `canvas-opus` (5.6). Agent types load
+at session start; until then the writer runs as `reads-opus`, told it is a Canvas tour. Older tours are not revisited for this.
+
 ## QC lessons (accumulated — read before drafting/QC)
 
 - **Text-only QC cannot catch visual misreads** (2026-08-24 — the audit that reshaped

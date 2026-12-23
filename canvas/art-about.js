@@ -3,6 +3,31 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "rembrandt-man-with-a-sheet-of-music": {
+  "about": "One Sunday in November 1959 a would-be thief, never identified, tried to cut this portrait from its frame, apparently with a razor blade or a knife. It is painted on oak: he would have needed a saw.",
+  "deep": "An old mezzotint of this man leaves his hand out; its eighteenth-century maker, Jan Stolker, also etched the likeness with hand and roll. A study of 1986 found the painted hand and roll laid over the coat's black, in execution not significantly different from the rest, perhaps an afterthought, and called the added hand hard to explain. Yet that hand makes him a musician: the study says the rolled sheet plainly stamps him as one, and three musical men, Lanier, Schütz and Huygens, have been proposed for him, none proved. His calling comes down to two black notes on the lines at the bottom of the roll's open end, where the paper curls into shade.",
+  "by": "Opus 5.5"
+ },
+ "j-m-w-turner-boats-carrying-out-anchors-to-the-dutch-men-of": {
+  "about": "The diarist Joseph Farington found Turner “very anxious” in April 1804 because his sea piece, apparently this canvas, hung under the white dress of a Copley portrait; he tried the opposite side, and it would not fit.",
+  "deep": "Shown in 1804 as Boats carrying out anchors and cables to Dutch men of war in 1665, it left the Sun newspaper unable to see why it was set so far back in time. One modern account thinks Turner likely had the year wrong. On the first day of the Four Days' Battle, in 1666, the Dutch could not raise their anchors in a heavy sea and cut their cables. Read so, the errand is a repair, the fight left out: ships unanchored in the swell, boats bringing rope and iron. Beyond the steersman, his back to us at the near end, sits, on that reading, the new cable, a brown mound almost his size.",
+  "by": "Opus 5.5"
+ },
+ "claude-monet-sainte-adresse": {
+  "about": "Monet painted this beach at Sainte-Adresse, its boats on the shingle, in 1867, the year he told the painter Bazille that he was losing his sight and the doctor had told him to stop painting outdoors.",
+  "deep": "Launching boats like these took many hands. In Charles Vallin's 1861 account of Étretat, up the same coast, greased wood goes under the keel, women and girls push at the bow with a long mast, and on the boats' return women haul them up at a capstan amid laughter, songs and jeers. That is another beach. Read against it, this shingle becomes a workplace between shifts: the big hulls rest bows up the slope, as a haul would leave them, and a long spar lies loose. By the bank at our right stands a wooden frame of the kind his account puts at the top of the shore, with no one at it.",
+  "by": "Opus 5.5"
+ },
+ "vincent-van-gogh-roulin-s-baby-nga": {
+  "about": "Van Gogh wrote on the day Marcelle Roulin was born, 31 July 1888: “I hope I'll also get to paint the baby born today.” He waited four months; this canvas repeats, it seems, an earlier portrait of her.",
+  "deep": "Joseph Roulin, Van Gogh wrote in August 1888, would not have his newborn daughter baptised: a staunch revolutionary, he sang the Marseillaise hideously and named her Marcelle himself. Here she wears a bracelet and a ring. By one account these are traditional baptism gifts, and their absence from earlier pictures of her with her mother is perhaps because she was not yet baptised. Whether she ever was is not established, so the letter and that reading stand side by side. The gold may bear on that refusal, but which way cannot be told. At her wrist it is two or three bent pulls of ochre, the top one hooked over.",
+  "by": "Opus 5.5"
+ },
+ "william-james-glackens-luxembourg-gardens": {
+  "about": "Glackens and his wife, the painter Edith Dimock, set out in 1906 on a honeymoon delayed two years: Spain, then Paris in June, then London. This crowded garden scene comes from the Paris stop.",
+  "deep": "Sent to a riot for the Philadelphia papers, the young Glackens saw, observed and took notes, then drew on the train home. Concentration and speed counted, wrote the critic Forbes Watson in 1923: the artist did in drawings what his companion reporter did with words. No sketch for this canvas is known. Still, the garden looks like that practice turned on a day with no story to file, each person set down by what occupies them. Just right of the second dark trunk from the left, got down as fast as a note, a woman in black stands at a dark green pram whose load is one heap of white strokes.",
+  "by": "Opus 5.5"
+ },
  "george-hendrik-breitner-the-singel-bridge-at-the-paleisstraa": {
   "about": "Breitner first painted the nearest woman on this snowy bridge as a maid. After a negative review, the gallery representing him felt it better to make her an elegant lady, and he repainted her in 1898.",
   "deep": "Before the repainting, two maids in white aprons walked in front on this bridge. A copy of a photograph the painter C. J. Maks owned shows that first state, the maids where the veiled lady and the bowler-hatted gentleman now stand, the nearer swerving left, starched shoulder capes blowing. L.C.J. Frerichs, publishing it in 1973, found the muff there on a lady further back; repainted, she made way for the plainly dressed working woman in black. He gives the finished lady a kleine mof tegen het gelaat geheven, a small muff raised to her face: the round of fur under her veil, a mauve shape at its lower left, like a gloved hand.",

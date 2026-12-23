@@ -7,7 +7,7 @@
 //   node apieye.js audit <id>                     independent audit, account FIRST (two turns) -> audit_<id>.json
 //   node apieye.js ask   <id> <questions.md> [--plate f] [--tag t]   plate questions          -> ask_<tag>_<id>.md
 //   node apieye.js cold  <LETTER> <id,id,…>       visitor cold read of cold/<id>.md packets   -> cold/verdict_<LETTER>.json
-// Options: --model (default claude-opus-5-5; cold defaults to claude-fable-5-1), --turns (default 40).
+// Options: --model (default claude-opus-5-6 since wave 72, cold included), --turns (default 40).
 // Every run appends one line to api_spend.jsonl (tokens and an estimate at list prices) and keeps run_<mode>_<id>.json
 // (the transcript without image bytes). The key is read from fuad.au/.env and never printed. No store writes.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -15,7 +15,7 @@ const D = __dirname + '/', KIT = D + 'briefs_kit/';
 const [mode, id, third] = process.argv.slice(2);
 if (!mode || !id) throw new Error('usage: node apieye.js <p1|audit|ask|cold> <id|LETTER> [...]');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const MODEL = arg('--model', mode === 'cold' ? 'claude-fable-5-1' : 'claude-opus-5-5'), MAX_TURNS = +arg('--turns', 40);
+const MODEL = arg('--model', 'claude-opus-5-6'), MAX_TURNS = +arg('--turns', 40);
 const KEY = ((fs.readFileSync('C:/Users/Fuad/Documents/GitHub/fuad.au/.env', 'utf8').match(/^ANTHROPIC_API_KEY=(.+)$/m) || [])[1] || '').trim();
 if (!KEY) throw new Error('ANTHROPIC_API_KEY missing from fuad.au/.env');
 const PRICE = { 'claude-opus-5-5': [5, 25], 'claude-fable-5-1': [15, 75], 'claude-sonnet-5-5': [3, 15] }[MODEL] || [5, 25];
@@ -102,8 +102,8 @@ const STAGES = {
     const system = [rd(D + 'COLD_BRIEF.md'), 'You are running through the API: the folder\'s files are given to you below in this message (each entry\'s text, its painting, and each stop\'s zoom crop). Write your verdict file as one fenced ```json block at the end of your reply.'].join('\n\n');
     const content = [];
     for (const w of ids) {
-      const md = D + `cold/${w}.md`; content.push(txt(`=== ENTRY ${w} ===\n` + rd(md)), txt(`plate_${w}.jpg (the painting):`), img(fit(D + `cold/plate_${w}.jpg`, 1400)));
-      for (let n = 1; n < 20; n++) { const f = D + `cold/box_${w}_${n}.jpg`; if (!fs.existsSync(f)) break; content.push(txt(`box_${w}_${n}.jpg (what stop ${n} zooms to):`), img(fit(f, 700))); }
+      const md = D + `cold/${w}.md`; content.push(txt(`=== ENTRY ${w} ===\n` + rd(md)), txt(`plate_${w}.jpg (the painting):`), img(fit(D + `cold/plate_${w}.jpg`, 1568)));
+      for (let n = 1; n < 20; n++) { const f = D + `cold/box_${w}_${n}.jpg`; if (!fs.existsSync(f)) break; content.push(txt(`box_${w}_${n}.jpg (what stop ${n} zooms to):`), img(fit(f, 1000))); }
     }
     content.push(txt(`Read each entry in order as the brief says. Your letter is ${id}. End with one fenced \`\`\`json block: the verdict_${id}.json object.`));
     return { system, content, plate: null, out: final => {
@@ -152,7 +152,7 @@ async function call() {
   for (const m of messages) if (Array.isArray(m.content)) for (const b of m.content) delete b.cache_control;
   const last = messages[messages.length - 1].content; last[last.length - 1].cache_control = { type: 'ephemeral' };
   for (let a = 0; a < 6; a++) {
-    const body = { model: MODEL, max_tokens: 32000, system, messages, thinking }; if (tools.length) body.tools = tools;
+    const body = { model: MODEL, max_tokens: 32000, system, messages, thinking, output_config: { effort: 'high' } }; if (tools.length) body.tools = tools;
     let r, j;
     try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(body) }); j = await r.json(); }
     catch (e) { console.log('  network retry', e.message); await new Promise(z => setTimeout(z, 15000 * (a + 1))); continue; }
