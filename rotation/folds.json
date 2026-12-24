@@ -23217,6 +23217,18 @@
     "from": "I'm ready to die for my friends",
     "to": "PALEHELL",
     "type": "absorb"
+   },
+   {
+    "from": "I ♡ YOU BABY!!",
+    "to": "PALEDUSK",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (Paledusk facts pass): single -> album navigation link"
+   },
+   {
+    "from": "NO WAY!! (feat.粗品)",
+    "to": "PALEDUSK",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (Paledusk facts pass): single -> album navigation link"
    }
   ],
   "tracks": [
@@ -23225,6 +23237,18 @@
     "to": "SUPER NATURAL HIGH",
     "type": "spelling",
     "reason": "spelling: truncated/suffixed tag variant of the official tracklist title (fold-scan 2026-09-17)"
+   },
+   {
+    "from": "No!",
+    "to": "NO!",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (Paledusk facts pass): release spelling"
+   },
+   {
+    "from": "Lights",
+    "to": "LIGHTS",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (Paledusk facts pass): release spelling"
    }
   ]
  },
@@ -25546,6 +25570,48 @@
    "track": "They've Always Lived In The Castle",
    "toAlbum": "NEVERMORE",
    "reason": "library fix 2026-12-24 (queue facts pass): track 5 of the EP (15 May 2026); the single came first"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "SLAY!!",
+   "toAlbum": "SLAY!!",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): its own digital single of 2021-22; it reaches the 2025 album only through the limited edition's best-of disc"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "BLACK ICE",
+   "toAlbum": "BLACK ICE",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): its own digital single of 2021-22; it reaches the 2025 album only through the limited edition's best-of disc"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "AREA PD",
+   "toAlbum": "AREA PD",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): its own digital single of 2021-22; it reaches the 2025 album only through the limited edition's best-of disc"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "BBB",
+   "toAlbum": "BBB",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): its own digital single of 2021-22; it reaches the 2025 album only through the limited edition's best-of disc"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "TOPPA",
+   "toAlbum": "TOPPA",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): its own digital single of 2021-22; it reaches the 2025 album only through the limited edition's best-of disc"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "I ♡ YOU BABY!!",
+   "toAlbum": "PALEDUSK",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): track 2 of the album (26 November 2025); the single came first"
+  },
+  {
+   "artist": "Paledusk",
+   "track": "NO WAY!! - feat.粗品",
+   "toAlbum": "PALEDUSK",
+   "reason": "library fix 2026-12-24 (Paledusk facts pass): track 5 of the album (26 November 2025); the single came first"
   }
  ],
  "Anathema": {
