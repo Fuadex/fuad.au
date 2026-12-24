@@ -103,6 +103,79 @@
 // Fields near Argenteuil / Bridge over a Pond of Water Lilies / Sur la plage à Trouville, Morisot
 // Autoportrait / Eugène Manet et sa fille à Bougival, Manet Berthe Morisot, Boudin The beach.
 window.CANVAS_INSPECT = {
+ "rembrandt-the-apostle-paul": {
+  "mv": 6.1,
+  "see": "An old bearded man in a dark robe sits in a wooden armchair, turned to our right. His left hand is pressed to his brow; his right hand holds a quill down in his lap. To our right an open book lies on a desk, and behind it a large sword rises hilt up at the edge of the picture. Most of the canvas is dark brown. Out of it come the head, the lower hand and the pages as lights, and the orange-red of the raised sleeve.",
+  "about": "Paul appears here as the writer of the epistles: the quill is in his hand, the book lies open beside him, and he is not writing. What the picture stays with is the stretch before the sentence, and it makes that stretch something the body does. The whole figure sinks into the chair, and the head bows into the raised hand.",
+  "craft": "Two hands painted this canvas, and the second worked to stay out of sight. Rembrandt sketched the design rapidly in blackish-brown paint directly on the ground and blocked out the main forms in bright underpaint. The painter who completed it retraced single brushstrokes of that underpaint in some places, and in others scraped down or wiped away paint to keep the rough, unfinished look of Rembrandt's late manner, so that what reads as his roughness is here, in part, an imitation. The upright yellow marks on the wall to the left of the sword's blade are one such place: broken streaks left showing where paint was taken back.",
+  "context": "Rembrandt began this canvas, probably about 1656, as a scholar in his study, and did not finish it; Arnold Houbraken wrote in 1718–21 that he “completed many things only halfway”. In that first state the man was slighter than we see him, and his clothes were brighter. A drawing attributed to his former pupil Abraham van Dijck appears to record it; its style suggests the pupil could study the unfinished picture in Rembrandt's studio around 1656–57. The paint suggests that some time passed before the picture was taken up again. Another painter completed it, probably in his workshop, at an unknown date: during Rembrandt's lifetime or shortly after.",
+  "deeper": [
+   {
+    "t": "Lit from ear to collar",
+    "x": 0.28,
+    "y": 0.17,
+    "w": 0.22,
+    "h": 0.24,
+    "body": "The ear is painted whole, every fold of it, pink at the rim and lobe, and under it the side of the neck is lit nearly as brightly as the brow. With the light from our upper left, a head turned partly away from us is shown in light and detail on the side of ear and neck, while the features that would speak to us, eyes and mouth, sit in half shade. Down that side the flesh is laid in separate touches of pink, straw and orange, as far as the thin white edge of the collar. We come to know him by the side of him that is not addressing anyone."
+   },
+   {
+    "t": "Eyes kept dull",
+    "x": 0.44,
+    "y": 0.25,
+    "w": 0.15,
+    "h": 0.1,
+    "body": "The near eye sits under a heavy lid, its dark iris pushed toward the nose, the white beside it a dull grey. Look for the small point of white that makes a painted eye seem wet and turned toward us: it is not there. Such points sit on the sword, the quill and the chair arms, and in neither eye. Without the spark the look has no target we can find; he is turned down and toward our right, and what he sees stays his. The far eye is a small dark spot wedged in the shadow between the bridge of the nose and his own hand."
+   },
+   {
+    "t": "A hand on the brow",
+    "x": 0.46,
+    "y": 0.17,
+    "w": 0.22,
+    "h": 0.17,
+    "body": "His left hand does more than lean against his head. One finger runs into the hair above the forehead, the next lies along the hairline, and a blunt fingertip comes down on the skin below, where a short dark line marks the meeting of skin with skin. Below and to our left of that tip the brow is laid in two pale, separate rolls, as if the flesh were pressed together there. Thinking here is something with weight that a hand has to hold up. Between the two lower fingers a wedge of forehead sinks into shadow, and at its far end a chink of dark wall shows through the spread fingers."
+   },
+   {
+    "t": "Two arms of one chair",
+    "x": 0,
+    "y": 0.46,
+    "w": 0.81,
+    "h": 0.26,
+    "body": "The two arms of his chair do not match. The near one, at our left, is slim and curves down to a rounded knob. The far one is the heavier piece: a thick, straight bar whose end rolls under. Above it the red sleeve ends in a point well clear of the wood; the elbow is inside the dark, wide sleeve below, edged in brown, which comes down to the chair. A technical study of 2025 found that his elbow first leaned higher, on a lectern; that was painted out, the arm lengthened until the elbow met the chair arm, and the far arm seems likely to have been added only then. So the man propped on his chair was, it seems, built afterwards. A white touch, high on the curve of each end, lets the two unlike arms pass as a pair."
+   },
+   {
+    "t": "A sword in a different hand",
+    "x": 0.66,
+    "y": 0.08,
+    "w": 0.34,
+    "h": 0.42,
+    "body": "The sword is built from small hard lights. A spiral of thin yellow lines turns its dark grip; the fringe under the pommel hangs in upright strokes of black, ochre and red, and the pommel shines with a dab of white. Where his head and hands are made of broken, overlapping strokes, the weapon has a neatly drawn contour and pinpoint reflections. The same study found that another painter added it later, one who elsewhere retraced Rembrandt's own strokes; here the handling is tight and controlled. Before that there was no sword here, and the man was a scholar. The sword is Paul's sign, for his martyrdom and possibly for the “sword of the Spirit” of his letter to the Ephesians. So the sign that makes him Paul is where the other painter is easiest to see. The cross-bar's left knob stops just short of the red sleeve."
+   },
+   {
+    "t": "A name under the pages",
+    "x": 0.72,
+    "y": 0.66,
+    "w": 0.28,
+    "h": 0.18,
+    "body": "The grey-green and straw pages of the open book carry no script; even at the lifted corner, with one sharp white line along its lower edge, nothing can be read. A man with a pen sits beside bare pages, and the one name that can be read here is one Rembrandt did not write. It is on the front of the desk below, in thin, pale, slanting letters: “Rembrandt f”, the f for fecit, “made it”. Someone else added it later, over varnish and over orange repaint that covers damage to the original surface there, so the pale letters lie on a repair."
+   },
+   {
+    "t": "A pen with nothing under it",
+    "x": 0.28,
+    "y": 0.66,
+    "w": 0.26,
+    "h": 0.26,
+    "body": "His right hand comes out of a crimson cuff and holds the quill as if to write: the grey feather rises above the knuckles, the shaft vanishes among the fingers, and a short grey length comes out below. The picture gives the back of this idle writing hand nearly as much light as the brow. Follow the shaft past the fingers to where it ends in shadow. No sheet of paper can be seen under it, and the open book lies off to our right. The pen points down into the dark cloth of his own robe."
+   }
+  ],
+  "beside": "Who a thinker is can be decided after the figure is made, and undecided again. A scholar with no name became Paul when a later painter set a sword beside him; Auguste Rodin's The Thinker, of 1882, went the other way. He began as The Poet, Dante himself, at the top of The Gates of Hell, Rodin's sculpted doorway, looking down on his own damned. Lifted off that doorway and enlarged, he stopped being anyone in particular. Nude on a rough rock, he holds neither pen nor book: the back of one hand is pushed up under his mouth, and no damned are left beneath him.",
+  "refs": [
+   {
+    "id": "the-thinker",
+    "text": "The Thinker"
+   }
+  ],
+  "by": "Opus 5.5"
+ },
  "rembrandt-the-mill": {
   "mv": 6.1,
   "see": "A wooden windmill with four sails, set on a domed base, stands on a high bank against a storm sky, a low house beside it. The bank ends on the right in a curved, near-vertical wall above a river facing a far shore of trees, two animals and a pointed tower. The people are small: a woman and child on a road, a washerwoman and a leaning figure at the water, a rower in a boat cut by the right edge. About half the surface is very dark; the light gathers in a wedge of sky and water on the right.",

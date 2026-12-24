@@ -3,6 +3,11 @@
 // how the work works — composition, light, history, where to stand (Interpretation).
 // Hand-written via Claude (Fable) or drafted by Opus + Fable-polished (per-entry by:); keyed by canvas work id.
 window.CANVAS_ART_ABOUT = {
+ "rembrandt-the-apostle-paul": {
+  "about": "This old man with a quill has gone by other names: an Italian inventory lists him as a person in meditation, and a London exhibition of 1841 showed him as a portrait of Cornelius Pietersz Hooft.",
+  "deep": "He was thinking before he had a name. Rembrandt left him unfinished, a nameless scholar, and another painter completed him as Paul; yet a 2025 technical study's X-rays and scans show no change in the angle of his head or his gaze between the two states. The added sword gave the thinker a name and his pause a subject, his letters, and left the thinking as it was. A reading of 2014 saw spiritual intensity in the elbow, lowered from a higher rest; the study thinks the move more plausibly made room for the sword. His head still leans at its first angle, the lit tip of the nose pointing down to our right.",
+  "by": "Opus 5.5"
+ },
  "rembrandt-the-mill": {
   "about": "In 1911 a £100,000 offer for this landscape by Rembrandt made news. Britain could keep it for £95,000, but a public subscription failed, and the crowds came, one editorial judged, mostly for the price.",
   "deep": "In an 1836 lecture known from his notes, John Constable saw only a last ray on the upper sail, the rest lost in large and simple masses of shade; Rembrandt, he warned painters, had chosen the twilight. He saw it under old varnish, which the scholar Cornelis Hofstede de Groot recalled in 1912 as a dirty yellow-brown that hardly let the picture be studied. When a later cleaning drew attacks, the conservator Sheldon Keck granted in a 1983 lecture that beside uncleaned Rembrandts it would look slightly naked. Some of the shade Constable praised may have been varnish, and the blue-grey break the upright sail now rises into may be sky he never saw.",
