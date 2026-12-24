@@ -27,6 +27,13 @@ but this document's history stops at v3.0 — the later deltas live in the sessi
 model pin stands unchanged. Cascade entries stamp the READS methodology version current at
 their campaign.
 
+**The 3.8c stamp (2026-12-24).** `fvr`/`mv` `"3.8c"` = the 3.8b method unchanged, orchestrated and
+QC'd by Opus 5.6 instead of Fable; drafters are still Opus 5. First used for Rezz, Danger, Junkie XL,
+beats:metaphysical, N3b and Andromida. Credits follow the work: reads show "via Opus · Opus 5.6",
+portrait entries carry `by: "Opus·Opus 5.6"` (with a liner or portrait) or `by: "Opus 5.6"`. Work orchestrated by
+Fable stays 3.8b. The suffix `3.8b-o56` is something else: the three pilot texts of 2026-12-23 that
+Opus 5.6 itself drafted.
+
 ## The design (settled over four test rounds)
 
 **One Opus subagent read per album, synthesized from the album's existing track reads,
