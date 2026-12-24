@@ -6625,6 +6625,12 @@
     "to": "Clayman",
     "type": "variant",
     "reason": "variant: distinct edition/version, link to canonical for completeness"
+   },
+   {
+    "from": "I Am Above",
+    "to": "I, The Mask",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): single -> album navigation link (album track 4)"
    }
   ],
   "tracks": [
@@ -6651,6 +6657,18 @@
     "to": "I Am Above",
     "type": "variant",
     "reason": "variant: distinct recording/version (Arcade Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Crawling Through Knives",
+    "to": "Crawl Through Knives",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): misspelt title; the same recording as Come Clarity track 9"
+   },
+   {
+    "from": "Save Me (OFFICIAL TRACK)",
+    "to": "Save Me",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): \"(OFFICIAL TRACK)\" is a video-upload title; the song is Battles track 12"
    }
   ]
  },
@@ -25638,6 +25656,42 @@
    "track": "Edgecrusher",
    "toAlbum": "Obsolete",
    "reason": "library fix 2026-12-24 (Fear Factory / Drowning Pool facts pass): track 2 of the album (28 July 1998); the 2006 compilation only collects it"
+  },
+  {
+   "artist": "In Flames",
+   "track": "Save Me",
+   "toAlbum": "Battles",
+   "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): the upload-titled row had no album; Battles track 12 (11 November 2016)"
+  },
+  {
+   "artist": "In Flames",
+   "track": "Pinball Map - re-recorded",
+   "toAlbum": "Clayman 2020",
+   "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): 2020 re-recording, issued on the Clayman 2020 EP (24 July 2020), not on the 2000 album"
+  },
+  {
+   "artist": "In Flames",
+   "track": "Clayman - Re-Recorded",
+   "toAlbum": "Clayman 2020",
+   "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): 2020 re-recording, issued on the Clayman 2020 EP (24 July 2020), not on the 2000 album"
+  },
+  {
+   "artist": "In Flames",
+   "track": "Voices (Arcade Version)",
+   "toAlbum": "I, The Mask (Arcade Version)",
+   "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): from the separate chiptune release of 6 March 2020, not the 2019 album"
+  },
+  {
+   "artist": "In Flames",
+   "track": "I Am Above (Arcade Version)",
+   "toAlbum": "I, The Mask (Arcade Version)",
+   "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): from the separate chiptune release of 6 March 2020, not the 2019 album"
+  },
+  {
+   "artist": "In Flames",
+   "track": "Goliaths Disarm Their Davids",
+   "toAlbum": "Black-Ash Inheritance",
+   "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): track 1 of the 1997 EP; Brütal Legend is a video game that licensed it, not a release of the band"
   }
  ],
  "Anathema": {
@@ -25703,6 +25757,18 @@
     "to": "See You at the Party Richter (from Total Recall)",
     "type": "spelling",
     "reason": "spelling: tag qualifier variant of the official tracklist title — same recording (fold-scan 2026-09-17)"
+   },
+   {
+    "from": "Come on Cohaagen, Give Deeze People Ehyar",
+    "to": "Come on Cohaagen, Give Deez People Ehyar (from Total Recall)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): misspelt title; official track-list form (Double Brutal disc 1 track 9)"
+   },
+   {
+    "from": "Come on, Do it, Do it, Come on, Come on, Kill, Do it Now",
+    "to": "Come on, Do it, Do it, Come on, Come on, Kill me, Do it Now (from Predator)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): a word was missing; official track-list form (Double Brutal disc 1 track 11)"
    }
   ]
  },
