@@ -522,12 +522,6 @@
  "9mm Parabellum Bullet": {
   "tracks": [
    {
-    "from": "インフェルノ",
-    "to": "インフェルノ",
-    "type": "spelling",
-    "reason": "mojibake: corrupted unicode character(s) restored to intended title"
-   },
-   {
     "from": "Carry on",
     "to": "Carry On (Album ver.)",
     "type": "spelling",
@@ -544,6 +538,158 @@
     "to": "Long Goodbye",
     "type": "spelling",
     "reason": "library fix 2026-12-22: the Japanese-script and romanised rows are the same recording (BABEL track 1)"
+   },
+   {
+    "from": "インフェル��",
+    "to": "インフェルノ",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): damaged title (two replacement characters in the scrobble); the same recording as the 2016 single"
+   },
+   {
+    "from": "Sacrifice",
+    "to": "サクリファイス",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): the romanised row is the same recording as the 2017 single; folds onto the Japanese row, which holds the plays"
+   },
+   {
+    "from": "新しい光",
+    "to": "Atarashii Hikari",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): same recording (Movement track 3); the album's other rows are romanised"
+   },
+   {
+    "from": "名もなきヒーロー",
+    "to": "Namonaki Hero",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): same recording (DEEP BLUE track 2)"
+   },
+   {
+    "from": "夏が続くから",
+    "to": "Natsu Ga Tsuduku Kara",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): same recording (DEEP BLUE track 5)"
+   },
+   {
+    "from": "キャンドルの灯を",
+    "to": "Candle no Hi wo",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): same recording (Revolutionary track 9)"
+   },
+   {
+    "from": "反逆のマーチ",
+    "to": "Hangyaku No March",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): same song as the romanised row (Waltz on Life Line track 5; first issued on the four-title single of 9 September 2015)"
+   },
+   {
+    "from": "ダークホース",
+    "to": "Dark Horse",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): same song as the romanised row (Waltz on Life Line track 9; first issued on the four-title single)"
+   },
+   {
+    "from": "ハートに火をつけて - Album Ver.",
+    "to": "Heart ni Hi wo Tsukete",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): both rows were scrobbled from Dawning: the album version (track 10) under two titles"
+   },
+   {
+    "from": "21 g",
+    "to": "21g",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title has no space (DEEP BLUE track 6)"
+   },
+   {
+    "from": "I. C. R. A",
+    "to": "I.C.R.A",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title has no spaces (BABEL track 3)"
+   },
+   {
+    "from": "Everyone is fighting on this stage of Lonely",
+    "to": "Everyone is fighting on this stage of lonely",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title ends in a lower-case word (BABEL track 7)"
+   },
+   {
+    "from": "Heat - Island (Termination Version)",
+    "to": "Heat-Island (Album ver.)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title of the Termination re-recording (track 3)"
+   },
+   {
+    "from": "Heart - Shaped Gear",
+    "to": "Heart-Shaped Gear",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title (Termination track 6)"
+   },
+   {
+    "from": "Mr. Suicide",
+    "to": "Mr.Suicide",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title has no space (Phantomime track 2)"
+   },
+   {
+    "from": "Talking machine",
+    "to": "Talking Machine",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official capitals (Gjallarhorn track 2)"
+   },
+   {
+    "from": "Answer and Answer",
+    "to": "Answer And Answer",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official capitals (Dawning track 3)"
+   },
+   {
+    "from": "Talking Machine (New Recording)",
+    "to": "Talking Machine",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): the 2007 re-recording on The World e.p., a separate recording of the Gjallarhorn song; link to the original for reads"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Sacrifice",
+    "to": "サクリファイス",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): one single under two release names"
+   },
+   {
+    "from": "Vampire",
+    "to": "VAMPIRE",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title is in capitals"
+   },
+   {
+    "from": "Deep Blue",
+    "to": "DEEP BLUE",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title is in capitals"
+   },
+   {
+    "from": "Waltz On Life Line",
+    "to": "Waltz on Life Line",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): official title has a lower-case \"on\""
+   },
+   {
+    "from": "Hangyaku No March / Dark Horse / Daremo Shiranai / Mad Pierrot",
+    "to": "Waltz on Life Line",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): single -> album navigation link (all four songs are on the album)"
+   },
+   {
+    "from": "反逆のマーチ / ダークホース / 誰も知らない / Mad Pierrot",
+    "to": "Waltz on Life Line",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): single (Japanese release name) -> album navigation link"
+   },
+   {
+    "from": "名もなきヒーロー",
+    "to": "DEEP BLUE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): single -> album navigation link (album track 2)"
    }
   ]
  },
@@ -25692,6 +25838,30 @@
    "track": "Goliaths Disarm Their Davids",
    "toAlbum": "Black-Ash Inheritance",
    "reason": "library fix 2026-12-24 (In Flames / Austrian Death Machine facts pass): track 1 of the 1997 EP; Brütal Legend is a video game that licensed it, not a release of the band"
+  },
+  {
+   "artist": "9mm Parabellum Bullet",
+   "track": "Hangyaku No March",
+   "toAlbum": "Waltz on Life Line",
+   "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): album track 5; the four-title single of 2015 carries the same song"
+  },
+  {
+   "artist": "9mm Parabellum Bullet",
+   "track": "Dark Horse",
+   "toAlbum": "Waltz on Life Line",
+   "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): album track 9; also on the four-title single"
+  },
+  {
+   "artist": "9mm Parabellum Bullet",
+   "track": "Daremo Shiranai",
+   "toAlbum": "Waltz on Life Line",
+   "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): album track 10; also on the four-title single"
+  },
+  {
+   "artist": "9mm Parabellum Bullet",
+   "track": "Seimei No Waltz",
+   "toAlbum": "Waltz on Life Line",
+   "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): album track 1; first issued as the 2014 single, no second version known"
   }
  ],
  "Anathema": {
