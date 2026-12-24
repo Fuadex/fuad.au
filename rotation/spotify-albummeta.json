@@ -13675,7 +13675,7 @@
   "The Sinister Initiative"
  ],
  "shining~submit-to-self-destruction": [
-  2020,
+  1998,
   "s",
   "The Sinister Initiative"
  ],
@@ -89233,5 +89233,25 @@
   2026,
   "s",
   "Arising Empire"
+ ],
+ "shining-norway~animal": [
+  2018,
+  "a",
+  "Spinefarm Records"
+ ],
+ "shining-norway~blackjazz": [
+  2010,
+  "a",
+  "Indie Recordings"
+ ],
+ "shining-norway~idgaf": [
+  2021,
+  "s",
+  "Spinefarm Records"
+ ],
+ "shining-norway~idgaf-zardonic-remix": [
+  2021,
+  "s",
+  "Spinefarm Records"
  ]
 }

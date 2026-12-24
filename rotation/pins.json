@@ -816,5 +816,26 @@
     ],
     "bio": "SiM (Silence iz Mine) are a Japanese band from Kanagawa, formed in 2004, who cross reggae and ska with punk and metal. Their albums run from Silence iz Mine (2008) through SEEDS OF HOPE (2011), PANDORA (2013), THE BEAUTiFUL PEOPLE (2016) and THANK GOD, THERE ARE HUNDREDS OF WAYS TO KiLL ENEMiES (2020) to PLAYDEAD (2023); the 2022 single The Rumbling was the opening theme of Attack on Titan: The Final Season Part 2.",
     "note": "SiM, the Japanese band (seen live; touring the UK in 2027). Every name-keyed source had another 'Sim': last.fm's mbid (b425710e) and so artist-mb / artist-origins / Wikidata were the French comedian Sim (1926-2009) - the band read as a soloist who died in 2009, sat in France on the map and counted 'gone' in the Gigs ledger; spotify-cache held Simple Plan (2p4FqHna) with its pop-punk genres; the Discogs style search by name mixed in Chanson / Parody / Music Hall. MBID songs-verified 2026-12-16 (release groups PANDORA, THE BEAUTiFUL PEOPLE, LET iT END, LiON'S DEN, PLAYDEAD match the plays); Spotify, Discogs and Wikidata (Q11246143) ids are the ones MusicBrainz links. artist-mb / origins / wikidata refetched under this pin; spotify-cache, spotify-artist-img and spotify-genres repointed by hand (enrich-spotify searches by name). The last.fm bio is a many-artist pile, so the bio is pinned."
+  },
+  "Shining": {
+    "mbid": "02e28741-063d-4775-a348-88ba2ed1c4e1",
+    "spotify": "7wqTItc5qEyIwWw5ksN1Ya",
+    "discogs": 318974,
+    "clearImage": true,
+    "origin": {
+      "country": "SE",
+      "area": "Sweden",
+      "city": "Halmstad"
+    },
+    "note": "The Swedish black metal band (Niklas Kvarforth, Halmstad, 1996). MusicBrainz, Wikidata and origin lookups had resolved to the Oslo band of the same name; Discogs picture and members were a third act. The Oslo band's rows live under Shining (Norway)."
+  },
+  "Shining (Norway)": {
+    "mbid": "b16e3960-4e08-4dac-9606-32090f3ad5d4",
+    "origin": {
+      "country": "NO",
+      "area": "Norway",
+      "city": "Oslo"
+    },
+    "note": "The Norwegian band (Jørgen Munkeby, Oslo, 1999), split from Shining on 2026-12-25."
   }
 }
