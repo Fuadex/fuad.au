@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-24 · 513 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -414,9 +414,11 @@ Generated 2026-12-24 · 513 shows · date order. Tier: **top** = a strong match 
 - 2027-05-13 (Thu) · **MUCC** — 福岡BEAT STATION, Fukuoka · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-05-13 (Thu) · **凛として時雨** — 心斎橋BIGCAT, Osaka · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
 - 2027-05-13 (Thu) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
+- 2027-05-14 (Fri) · **THE NOVEMBERS** — Music Club JANUS, Osaka · 39 plays · not seen live · top · TOUR "Your November" 2007-2013 · https://the-novembers.com/
 - 2027-05-15 (Sat) · **Ling Tosite Sigure** — Kyoto MUSE, Kyoto · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
 - 2027-05-15 (Sat) · **凛として時雨** — KYOTO MUSE, Kyoto · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
 - 2027-05-16 (Sun) · **Ling Tosite Sigure** — Nara EVANS CASTLE HALL, Nara · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
+- 2027-05-16 (Sun) · **THE NOVEMBERS** — JAMMIN', Nagoya · 39 plays · not seen live · top · TOUR "Your November" 2007-2013 · https://the-novembers.com/
 - 2027-05-16 (Sun) · **MUCC** — 静岡LIVE ROXY SHIZUOKA, Shizuoka · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-05-16 (Sun) · **凛として時雨** — EVANS CASTLE HALL, Nara · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
 - 2027-05-17 (Mon) · **MAN WITH A MISSION** — 水戸市民会館 グロービスホール, Mito · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
@@ -426,6 +428,7 @@ Generated 2026-12-24 · 513 shows · date order. Tier: **top** = a strong match 
 - 2027-05-19 (Wed) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
 - 2027-05-20 (Thu) · **MAN WITH A MISSION** — 宇都宮市文化会館 大ホール, Utsunomiya · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-05-20 (Thu) · **ACIDMAN** — ウェスタ川越 ヤオコー大ホール, Kawagoe · 12 plays · not seen live · top · ACIDMAN 2027 hall tour (title not captured) · https://eplus.jp/sf/detail/0042180001
+- 2027-05-21 (Fri) · **THE NOVEMBERS** — LIQUIDROOM, Tokyo · 39 plays · not seen live · top · TOUR "Your November" 2007-2013 · https://the-novembers.com/
 - 2027-05-21 (Fri) · **MUCC** — 名古屋ダイアモンドホール, Nagoya · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-05-22 (Sat) · **Ling Tosite Sigure** — Niigata LOTS, Niigata · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
 - 2027-05-22 (Sat) · **MAN WITH A MISSION** — YCC県民文化ホール 大ホール, Kofu · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php

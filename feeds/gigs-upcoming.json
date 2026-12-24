@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-24",
- "count": 513,
+ "count": 516,
  "shows": [
   {
    "date": "2026-12-24",
@@ -5185,6 +5185,19 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-05-14",
+   "artist": "THE NOVEMBERS",
+   "title": "TOUR \"Your November\" 2007-2013",
+   "venue": "Music Club JANUS",
+   "city": "Osaka",
+   "plays": 39,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://the-novembers.com/",
+   "added": "2026-12-24"
+  },
+  {
    "date": "2027-05-15",
    "artist": "Ling Tosite Sigure",
    "title": "Ling tosite sigure TOUR 2749025 TURBO SAURUS",
@@ -5222,6 +5235,19 @@
    "japanese": true,
    "url": "https://x.com/sigure_official/status/2105266412755230752",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-05-16",
+   "artist": "THE NOVEMBERS",
+   "title": "TOUR \"Your November\" 2007-2013",
+   "venue": "JAMMIN'",
+   "city": "Nagoya",
+   "plays": 39,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://the-novembers.com/",
+   "added": "2026-12-24"
   },
   {
    "date": "2027-05-16",
@@ -5339,6 +5365,19 @@
    "japanese": true,
    "url": "https://eplus.jp/sf/detail/0042180001",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-05-21",
+   "artist": "THE NOVEMBERS",
+   "title": "TOUR \"Your November\" 2007-2013",
+   "venue": "LIQUIDROOM",
+   "city": "Tokyo",
+   "plays": 39,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://the-novembers.com/",
+   "added": "2026-12-24"
   },
   {
    "date": "2027-05-21",
