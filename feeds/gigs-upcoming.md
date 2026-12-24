@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-24 · 526 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -206,6 +206,7 @@ Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match 
 - 2027-02-07 (Sun) · **ASIAN KUNG-FU GENERATION** — 倉敷市民会館, Kurashiki · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-02-07 (Sun) · **171** — 高知X-pt., Kochi · 28 plays · not seen live · top · JAPAN TOUR from 171 · https://eplus.jp/sf/word/0000152434
 - 2027-02-07 (Sun) · **BUMP OF CHICKEN** — 東京ドーム, Tokyo · 8 plays · not seen live · top · BUMP OF CHICKEN TOUR 2026-2027 Ratio Clavis · https://www.bumpofchicken.com/
+- 2027-02-07 (Sun) · **Kaleido** — Spotify O-nest, Tokyo · 6 plays · not seen live · also · Sadajyo × Jeff Loik 2nd Album『SILVER』Release Party · https://shibuya-o.com/nest/schedule/sadajyo-x-jeff-loik-2nd-album%e3%80%8esilver%e3%80%8frelease-party/
 - 2027-02-07 (Sun) · **jizue** — Otemachi Mitsui Hall, Tokyo area · 5 plays · not seen live · also · jizue at Otemachi Mitsui Hall · https://smash-jpn.com/live/?id=4771
 - 2027-02-08 (Mon) · **MAN WITH A MISSION** — 松山WstudioRED, Matsuyama · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-02-09 (Tue) · **Cancer Bats** — Yogibo Holy Mountain, Osaka · 7 plays · not seen live · also · Cancer Bats @ Yogibo Holy Mountain · https://www.songkick.com/concerts/43499912-cancer-bats-at-yogibo-holy-mountain
@@ -333,11 +334,13 @@ Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match 
 - 2027-03-14 (Sun) · **BOOM BOOM SATELLITES** — EX THEATER ROPPONGI, Tokyo · 53 plays · not seen live · top · BOOM BOOM SATELLITES x THE SPELLBOUND · https://eplus.jp/ath/word/947
 - 2027-03-14 (Sun) · **ORANGE RANGE** — 神戸国際会館 こくさいホール, Kobe · 16 plays · not seen live · top · LIVE TOUR 026-027 ニコニコカーニバル · https://www.ticketjam.jp/tickets/orange-range/prefecture/hyogo
 - 2027-03-14 (Sun) · **BLUE ENCOUNT** — みずほPayPayドーム福岡, Fukuoka · 10 plays · not seen live · top · ANISAMA FUKUOKA 2027 · https://blueencount.jp/news/2/?range=future_event_end_time&sort=asc
+- 2027-03-16 (Tue) · **OGRE YOU ASSHOLE** — Shibuya WWW, Tokyo · 7 plays · not seen live · also · karate / CODEINE / OGRE YOU ASSHOLE — Numero Group & imakinn records present "Sakura Nights 2027” · https://www-shibuya.jp/schedule/020332.php
 - 2027-03-16 (Tue) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
 - 2027-03-17 (Wed) · **ZAZEN BOYS** — Spotify O-EAST, Tokyo · 227 plays · seen live 1× · seen · PLAY VOL.174 · https://shibuya-o.com/east/schedule/play-vol-174/
 - 2027-03-17 (Wed) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2
 - 2027-03-19 (Fri) · **Ling Tosite Sigure** — Sendai Rensa, Sendai · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
 - 2027-03-19 (Fri) · **凛として時雨** — Rensa, Sendai · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
+- 2027-03-19 (Fri) · **首振りdolls** — Shinjuku LOFT, Tokyo · 6 plays · not seen live · also · “DANCE WITH DEVILS FOREVER” · https://www.loft-prj.co.jp/loft/schedule/370769
 - 2027-03-20 (Sat) · **Ling Tosite Sigure** — Aomori Quarter, Aomori · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
 - 2027-03-20 (Sat) · **ASIAN KUNG-FU GENERATION** — 那覇文化芸術劇場なはーと, Naha · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/
 - 2027-03-20 (Sat) · **凛として時雨** — 青森Quarter, Aomori · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
@@ -362,6 +365,7 @@ Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match 
 
 ## April 2027
 - 2027-04-01 (Thu) · **MAN WITH A MISSION** — Zepp Sapporo, Sapporo · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
+- 2027-04-02 (Fri) · **ZAZEN BOYS** — Shibuya WWW X, Tokyo · 227 plays · seen live 1× · seen · 崎山蒼志 / ZAZEN BOYS — ningen_ryoko_2027 · https://www-shibuya.jp/schedule/020202.php
 - 2027-04-02 (Fri) · **MUCC** — 金沢エイトホール, Kanazawa · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-04-04 (Sun) · **MAN WITH A MISSION** — 仙台GIGS, Sendai · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-04-04 (Sun) · **ASIAN KUNG-FU GENERATION** — GLION ARENA KOBE, Kobe · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Special Concert "THE BEST OF AKG" · https://www.akglive.com/30th/
@@ -370,9 +374,12 @@ Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match 
 - 2027-04-07 (Wed) · **Periphery** — Shinagawa Prince Hotel Stellar Ball, Tokyo · 915 plays · seen live 1× · seen · https://www.songkick.com/concerts/43541747-periphery-at-shinagawa-prince-hotel-stellar-ball
 - 2027-04-07 (Wed) · **MUCC** — KYOTO MUSE, Kyoto · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1『LOTUS』 · https://bhodhit.jp/mucc/
 - 2027-04-07 (Wed) · **eastern youth** — Spotify O-EAST, Tokyo · 13 plays · not seen live · top · https://smash-jpn.com/live/?id=4717
+- 2027-04-08 (Thu) · **人畜乱弾** — Shimokitazawa SHELTER, Tokyo · 7 plays · not seen live · also · 「人畜乱弾 / 畜生類マシマシの刑 TOUR」 · https://www.loft-prj.co.jp/shelter/371068
 - 2027-04-09 (Fri) · **Ling Tosite Sigure** — SGC HALL ARIAKE, Tokyo · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
+- 2027-04-09 (Fri) · **Polaris** — LIQUIDROOM, Tokyo · 543 plays · not seen live · top · Polaris & LIQUIDROOM presents Polaris × YOGEE NEW WAVES · https://www.liquidroom.net/schedule/polaris-x-yogee-new-waves_20270409
 - 2027-04-09 (Fri) · **凛として時雨** — SGC HALL ARIAKE, Tokyo · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
 - 2027-04-11 (Sun) · **MAN WITH A MISSION** — NIIGATA LOTS, Niigata · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
+- 2027-04-12 (Mon) · **MASS OF THE FERMENTING DREGS** — Spotify O-nest, Tokyo · 328 plays · seen live 1× · seen · 接続音 Vol.2 · https://shibuya-o.com/nest/schedule/%e6%8e%a5%e7%b6%9a%e9%9f%b3-vol-2/
 - 2027-04-14 (Wed) · **MAN WITH A MISSION** — club-G, Gifu · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
 - 2027-04-14 (Wed) · **MUCC** — HEAVEN'S ROCKさいたま新都心VJ-3, Saitama · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-04-15 (Thu) · **MUCC** — HEAVEN'S ROCKさいたま新都心VJ-3, Saitama · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
@@ -382,7 +389,10 @@ Generated 2026-12-24 · 516 shows · date order. Tier: **top** = a strong match 
 - 2027-04-16 (Fri) · **OGRE YOU ASSHOLE** — BIGCAT, Osaka · 7 plays · not seen live · also · https://smash-jpn.com/live/?id=4827
 - 2027-04-17 (Sat) · **ZAZEN BOYS** — 大分スポーツ公園, Oita · 227 plays · seen live 1× · seen · ジゴロック 大分 2027 supported by ニカソー · https://eplus.jp/sf/detail/4005260001-P0030006P021001?P1=0175
 - 2027-04-17 (Sat) – 2027-04-18 · **ASIAN KUNG-FU GENERATION** — Pia Arena MM, Yokohama · 61 plays · not seen live · top · 30th Anniversary arena tour - Yokohama · https://www.sonymusic.co.jp/artist/ASIANKUNG-FU/info/585309
+- 2027-04-17 (Sat) · **eastern youth** — UMEDA CLUB QUATTRO, Osaka · 13 plays · not seen live · top · https://smash-jpn.com/live/?id=4833
 - 2027-04-18 (Sun) · **MAN WITH A MISSION** — キッセイ文化ホール(長野県松本文化会館)中ホール, Matsumoto · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
+- 2027-04-18 (Sun) · **eastern youth** — NAGOYA CLUB QUATTRO, Nagoya · 13 plays · not seen live · top · https://smash-jpn.com/live/?id=4833
+- 2027-04-20 (Tue) · **9mm Parabellum Bullet** — Spotify O-nest, Tokyo · 424 plays · not seen live · top · SuiseiNoboAz自主企画「BIGGER THAN BIG BOX」 · https://shibuya-o.com/nest/schedule/suiseinoboaz%e8%87%aa%e4%b8%bb%e4%bc%81%e7%94%bb%e3%80%8cbigger-than-big-box%e3%80%8d/
 - 2027-04-20 (Tue) · **MUCC** — 柏PALOOZA, Kashiwa · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-04-21 (Wed) · **MUCC** — 柏PALOOZA, Kashiwa · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-04-21 (Wed) · **Mrs. GREEN APPLE** — Kアリーナ横浜, Yokohama · 5 plays · not seen live · also · Mrs. GREEN APPLE on "Harmony2" · https://mrsgreenapple.com/feature/harmony_2

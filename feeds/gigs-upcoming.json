@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-24",
- "count": 516,
+ "count": 526,
  "shows": [
   {
    "date": "2026-12-24",
@@ -2579,6 +2579,19 @@
   },
   {
    "date": "2027-02-07",
+   "artist": "Kaleido",
+   "title": "Sadajyo × Jeff Loik 2nd Album『SILVER』Release Party",
+   "venue": "Spotify O-nest",
+   "city": "Tokyo",
+   "plays": 6,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": false,
+   "url": "https://shibuya-o.com/nest/schedule/sadajyo-x-jeff-loik-2nd-album%e3%80%8esilver%e3%80%8frelease-party/",
+   "added": "2026-12-24"
+  },
+  {
+   "date": "2027-02-07",
    "artist": "jizue",
    "title": "jizue at Otemachi Mitsui Hall",
    "venue": "Otemachi Mitsui Hall",
@@ -4186,6 +4199,19 @@
   },
   {
    "date": "2027-03-16",
+   "artist": "OGRE YOU ASSHOLE",
+   "title": "karate / CODEINE / OGRE YOU ASSHOLE — Numero Group & imakinn records present \"Sakura Nights 2027”",
+   "venue": "Shibuya WWW",
+   "city": "Tokyo",
+   "plays": 7,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www-shibuya.jp/schedule/020332.php",
+   "added": "2026-12-24"
+  },
+  {
+   "date": "2027-03-16",
    "artist": "Mrs. GREEN APPLE",
    "title": "Mrs. GREEN APPLE on \"Harmony2\"",
    "venue": "Kアリーナ横浜",
@@ -4248,6 +4274,19 @@
    "japanese": true,
    "url": "https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-03-19",
+   "artist": "首振りdolls",
+   "title": "“DANCE WITH DEVILS FOREVER”",
+   "venue": "Shinjuku LOFT",
+   "city": "Tokyo",
+   "plays": 6,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": false,
+   "url": "https://www.loft-prj.co.jp/loft/schedule/370769",
+   "added": "2026-12-24"
   },
   {
    "date": "2027-03-20",
@@ -4538,6 +4577,19 @@
   },
   {
    "date": "2027-04-02",
+   "artist": "ZAZEN BOYS",
+   "title": "崎山蒼志 / ZAZEN BOYS — ningen_ryoko_2027",
+   "venue": "Shibuya WWW X",
+   "city": "Tokyo",
+   "plays": 227,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://www-shibuya.jp/schedule/020202.php",
+   "added": "2026-12-24"
+  },
+  {
+   "date": "2027-04-02",
    "artist": "MUCC",
    "title": "MUCC 30th Anniversary TOUR Vol.1「LOTUS」",
    "venue": "金沢エイトホール",
@@ -4639,6 +4691,19 @@
    "added": "2026-12-17"
   },
   {
+   "date": "2027-04-08",
+   "artist": "人畜乱弾",
+   "title": "「人畜乱弾 / 畜生類マシマシの刑 TOUR」",
+   "venue": "Shimokitazawa SHELTER",
+   "city": "Tokyo",
+   "plays": 7,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www.loft-prj.co.jp/shelter/371068",
+   "added": "2026-12-24"
+  },
+  {
    "date": "2027-04-09",
    "artist": "Ling Tosite Sigure",
    "title": "Ling tosite sigure TOUR 2749025 TURBO SAURUS",
@@ -4650,6 +4715,19 @@
    "japanese": true,
    "url": "https://x.com/sigure_official/status/2105266412755230752",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-04-09",
+   "artist": "Polaris",
+   "title": "Polaris & LIQUIDROOM presents Polaris × YOGEE NEW WAVES",
+   "venue": "LIQUIDROOM",
+   "city": "Tokyo",
+   "plays": 543,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.liquidroom.net/schedule/polaris-x-yogee-new-waves_20270409",
+   "added": "2026-12-24"
   },
   {
    "date": "2027-04-09",
@@ -4676,6 +4754,19 @@
    "japanese": true,
    "url": "https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-04-12",
+   "artist": "MASS OF THE FERMENTING DREGS",
+   "title": "接続音 Vol.2",
+   "venue": "Spotify O-nest",
+   "city": "Tokyo",
+   "plays": 328,
+   "seenLive": 1,
+   "tier": "seen",
+   "japanese": true,
+   "url": "https://shibuya-o.com/nest/schedule/%e6%8e%a5%e7%b6%9a%e9%9f%b3-vol-2/",
+   "added": "2026-12-24"
   },
   {
    "date": "2027-04-14",
@@ -4795,6 +4886,18 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-04-17",
+   "artist": "eastern youth",
+   "venue": "UMEDA CLUB QUATTRO",
+   "city": "Osaka",
+   "plays": 13,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4833",
+   "added": "2026-12-24"
+  },
+  {
    "date": "2027-04-18",
    "artist": "MAN WITH A MISSION",
    "title": "MAN WITH A MISSION LIVE TOUR \"The Circus\"",
@@ -4806,6 +4909,31 @@
    "japanese": true,
    "url": "https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-04-18",
+   "artist": "eastern youth",
+   "venue": "NAGOYA CLUB QUATTRO",
+   "city": "Nagoya",
+   "plays": 13,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://smash-jpn.com/live/?id=4833",
+   "added": "2026-12-24"
+  },
+  {
+   "date": "2027-04-20",
+   "artist": "9mm Parabellum Bullet",
+   "title": "SuiseiNoboAz自主企画「BIGGER THAN BIG BOX」",
+   "venue": "Spotify O-nest",
+   "city": "Tokyo",
+   "plays": 424,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://shibuya-o.com/nest/schedule/suiseinoboaz%e8%87%aa%e4%b8%bb%e4%bc%81%e7%94%bb%e3%80%8cbigger-than-big-box%e3%80%8d/",
+   "added": "2026-12-24"
   },
   {
    "date": "2027-04-20",
