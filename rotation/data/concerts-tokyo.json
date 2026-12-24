@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 900,
+ "count": 903,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -23508,6 +23508,72 @@
    "tier": "seen",
    "seenLive": 1,
    "lastSeen": "2026-10-31",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-24-the-novembers-2027-05-14",
+   "added": "2026-12-24",
+   "status": "new",
+   "title": "TOUR \"Your November\" 2007-2013",
+   "venue": "Music Club JANUS",
+   "city": "Osaka",
+   "href": "https://the-novembers.com/",
+   "on": "2027-05-14",
+   "until": "2027-05-14",
+   "acts": [
+    "The Novembers"
+   ],
+   "artist": "THE NOVEMBERS",
+   "plays": 39,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-24-the-novembers-2027-05-16",
+   "added": "2026-12-24",
+   "status": "new",
+   "title": "TOUR \"Your November\" 2007-2013",
+   "venue": "JAMMIN'",
+   "city": "Nagoya",
+   "href": "https://the-novembers.com/",
+   "on": "2027-05-16",
+   "until": "2027-05-16",
+   "acts": [
+    "The Novembers"
+   ],
+   "artist": "THE NOVEMBERS",
+   "plays": 39,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2026-12-24-the-novembers-2027-05-21",
+   "added": "2026-12-24",
+   "status": "new",
+   "title": "TOUR \"Your November\" 2007-2013",
+   "venue": "LIQUIDROOM",
+   "city": "Tokyo",
+   "href": "https://the-novembers.com/",
+   "on": "2027-05-21",
+   "until": "2027-05-21",
+   "acts": [
+    "The Novembers"
+   ],
+   "artist": "THE NOVEMBERS",
+   "plays": 39,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
    "rotation": true,
    "cat": "music"
   }
