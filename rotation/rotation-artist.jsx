@@ -1083,6 +1083,7 @@ const PV_WW_CSS = `
         .pv-flickrow { display: flex; justify-content: flex-end; margin-top: 14px; }
         .pv-flick { background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px;
           cursor: pointer; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+        .pv-flick-gist { margin-left: 9px; padding: 1px 8px; vertical-align: 1px; white-space: nowrap; }
         .pv-flick:hover { color: var(--accent); border-color: var(--accent-dim); }
         /* old-source face reuses the parent blocks' own inline styling (the alt node is rendered
            verbatim), so no extra rules are needed for .pv-altface / .pv-card-altonly. */
@@ -1220,6 +1221,7 @@ function PortraitCard({ id, alt, showWords = true, go }) {
     el.style.maxHeight = "";
   }, [open]);
   const [chip, setChip] = React.useState(-1);      // index of the one expanded fact chip, -1 = none
+  const [gistFlip, setGistFlip] = React.useState(false);   // the short text's own flick: gist ⇄ gistAlt.t
   const [face, setFace] = React.useState("portrait");   // "portrait" (default) | "alt" (old source), via the flick chip
   // words overlay (pilot) — album-only "In its own words" row; keyed by the same artistSlug~albumSlug id.
   // Now lifted OUT to the parent on albums (its own compact block under "The record, as released");
@@ -1291,7 +1293,7 @@ function PortraitCard({ id, alt, showWords = true, go }) {
   const showPrev = face === "prev" && hasPrev;
   const nextFace = (f) => f === "portrait" ? (hasPrev ? "prev" : (hasAlt ? "alt" : "portrait"))
     : f === "prev" ? (hasAlt ? "alt" : "portrait") : "portrait";
-  const flickLabel = face === "portrait" && hasPrev ? "via Opus ⇄" : hasAlt ? "via " + alt.label + " ⇄" : "via Opus ⇄";
+  const flickLabel = face === "portrait" && hasPrev ? "via " + (p.byPrev || "Opus") + " ⇄" : hasAlt ? "via " + alt.label + " ⇄" : "via Opus ⇄";
 
   return (
     <div className="r-card pv-card" style={{ padding: "18px 22px", marginBottom: "var(--gap)" }}>
@@ -1303,7 +1305,7 @@ function PortraitCard({ id, alt, showWords = true, go }) {
         <div className="pv-prevface">
           <div className="r-card-h" style={{ padding: 0, marginBottom: 10, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <span className="lbl"><b>Portrait</b></span>
-            <span className="r-mono pv-by">via Opus · earlier read</span>
+            <span className="r-mono pv-by">via {p.byPrev || "Opus"} · earlier read</span>
           </div>
           {p.linerPrev.split(/\n+/).filter(Boolean).map((para, i) => (
             <p key={i} className="pv-full">{linkifyTracks(para, albumTracks, go)}</p>
@@ -1312,7 +1314,7 @@ function PortraitCard({ id, alt, showWords = true, go }) {
             <p className="pv-full pv-arc" style={{ fontStyle: "italic", opacity: 0.85 }}>{linkifyTracks(p.arcPrev, albumTracks, go)}</p>
           )}
           <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", letterSpacing: ".06em", marginTop: 10 }}>
-            the earlier album read — superseded by the Fable synthesis up front</div>
+            {p.byPrev ? "the earlier album read — superseded by the one up front" : "the earlier album read — superseded by the Fable synthesis up front"}</div>
         </div>
       ) : (
         <>
@@ -1322,7 +1324,15 @@ function PortraitCard({ id, alt, showWords = true, go }) {
           </div>
           {/* gist renders as plain serif lead text — quote-mark/blockquote styling is intentionally
               NOT applied (the class is reserved for a future tier). */}
-          <p className="pv-gist">{linkifyTracks(p.gist, albumTracks, go)}</p>
+          {/* gistAlt {t, by} (Fuad 2026-12-24): a second short text kept on its own flick, separate
+              from the earlier-read face, so a front gist can sit over a newer full read. */}
+          <p className="pv-gist">{linkifyTracks(gistFlip && p.gistAlt ? p.gistAlt.t : p.gist, albumTracks, go)}
+            {p.gistAlt && (
+              <button className="pv-flick pv-flick-gist r-mono" onClick={() => setGistFlip(v => !v)} aria-pressed={gistFlip}
+                title={gistFlip ? "back to the first short text" : "another short text, by " + p.gistAlt.by}>
+                {gistFlip ? "back ⇄" : "other take ⇄"}
+              </button>
+            )}</p>
           {/* LAYOUT (Fuad 2026-08-19, reversing the 08-17 arrangement): the fact CHIPS moved back
               DOWN to the module's bottom-LEFT, sharing the footer row with the via-source flick,
               which stays bottom-right (.pv-footrow is a space-between row again). The read row above
