@@ -25964,6 +25964,30 @@
    "track": "Schwarz",
    "toAlbum": "Schrei (so laut du kannst)",
    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): on the 2006 edition"
+  },
+  {
+   "artist": "Skywalker",
+   "track": "Headspace",
+   "toAlbum": "All News Is Bad News",
+   "reason": "library fix 2026-12-25 (Skywalker facts pass): album track; the Headspace row was a four-song streaming bundle issued ahead of the album"
+  },
+  {
+   "artist": "Skywalker",
+   "track": "Effigy",
+   "toAlbum": "All News Is Bad News",
+   "reason": "library fix 2026-12-25 (Skywalker facts pass): album track; the Headspace row was a four-song streaming bundle issued ahead of the album"
+  },
+  {
+   "artist": "Skywalker",
+   "track": "Goliath",
+   "toAlbum": "All News Is Bad News",
+   "reason": "library fix 2026-12-25 (Skywalker facts pass): album track; the Headspace row was a four-song streaming bundle issued ahead of the album"
+  },
+  {
+   "artist": "Skywalker",
+   "track": "House of Gloom",
+   "toAlbum": "All News Is Bad News",
+   "reason": "library fix 2026-12-25 (Skywalker facts pass): album track; the Headspace row was a four-song streaming bundle issued ahead of the album"
   }
  ],
  "Anathema": {
