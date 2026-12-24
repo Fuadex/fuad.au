@@ -34,6 +34,12 @@ portrait entries carry `by: "Opus·Opus 5.6"` (with a liner or portrait) or `by:
 Fable stays 3.8b. The suffix `3.8b-o56` is something else: the three pilot texts of 2026-12-23 that
 Opus 5.6 itself drafted.
 
+**v3.9 (2026-12-24).** Every review print, for song reads and for album and artist entries, now carries
+a "What I changed in the drafts" table: text, first draft, now, why, one row per change to a drafter's
+text, with the changed words in bold. Sentence splits and punctuation are counted instead of listed.
+Models, briefs and gates are unchanged. Stamps from the next campaign on: `"3.9c"` when Opus 5.6
+orchestrates, `"3.9"` when Fable does. Entries stamped 3.8c stay 3.8c.
+
 ## The design (settled over four test rounds)
 
 **One Opus subagent read per album, synthesized from the album's existing track reads,
