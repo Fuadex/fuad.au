@@ -1,59 +1,7 @@
 {
- "generated": "2026-12-23",
- "count": 517,
+ "generated": "2026-12-24",
+ "count": 513,
  "shows": [
-  {
-   "date": "2026-12-23",
-   "artist": "Have a nice day!",
-   "title": "Have a nice day! live",
-   "venue": "下北沢SPREAD",
-   "city": "Tokyo",
-   "plays": 17,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://l-tike.com/haveaniceday/",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-23",
-   "artist": "MUCC",
-   "title": "MUCC Club tour 2026「Beginning to Lotus」",
-   "venue": "梅田CLUB QUATTRO",
-   "city": "Osaka",
-   "plays": 15,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://55-69.com/live/30025",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-23",
-   "artist": "Enfants",
-   "title": "LUVPOLIS / Enfants",
-   "venue": "Shimokitazawa BASEMENTBAR",
-   "city": "Tokyo",
-   "plays": 15,
-   "seenLive": 0,
-   "tier": "top",
-   "japanese": true,
-   "url": "https://toos.co.jp/calabash.b1f/event/transit-02/",
-   "added": "2026-11-05"
-  },
-  {
-   "date": "2026-12-23",
-   "artist": "bentham",
-   "title": "SHIMOKITAZAWA TRISULA",
-   "venue": "Shimokitazawa CLUB Que",
-   "city": "Tokyo",
-   "plays": 5,
-   "seenLive": 0,
-   "tier": "also",
-   "japanese": true,
-   "url": "https://clubque.net/schedule/17621/",
-   "added": "2026-11-05"
-  },
   {
    "date": "2026-12-24",
    "artist": "PassCode",

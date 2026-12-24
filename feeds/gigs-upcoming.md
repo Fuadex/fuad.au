@@ -1,13 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-23 · 517 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-24 · 513 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-23 (Wed) · **Have a nice day!** — 下北沢SPREAD, Tokyo · 17 plays · not seen live · top · Have a nice day! live · https://l-tike.com/haveaniceday/
-- 2026-12-23 (Wed) · **MUCC** — 梅田CLUB QUATTRO, Osaka · 15 plays · not seen live · top · MUCC Club tour 2026「Beginning to Lotus」 · https://55-69.com/live/30025
-- 2026-12-23 (Wed) · **Enfants** — Shimokitazawa BASEMENTBAR, Tokyo · 15 plays · not seen live · top · LUVPOLIS / Enfants · https://toos.co.jp/calabash.b1f/event/transit-02/
-- 2026-12-23 (Wed) · **bentham** — Shimokitazawa CLUB Que, Tokyo · 5 plays · not seen live · also · SHIMOKITAZAWA TRISULA · https://clubque.net/schedule/17621/
 - 2026-12-24 (Thu) · **PassCode** — 横浜アリーナ, Yokohama · 73 plays · not seen live · top · Idol Xmas Fes 2026 · https://passcode-official.com/schedule/
 - 2026-12-25 (Fri) · **ZAZEN BOYS** — 名古屋CLUB QUATTRO, Nagoya · 223 plays · seen live 1× · seen · ZAZEN BOYS MATSURI SESSION · https://www.livefans.jp/events/2019257
 - 2026-12-25 (Fri) · **UVERworld** — 日本武道館, Tokyo · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 — PREMIUM LIVE on Xmas · https://www.thefirsttimes.jp/?p=842162
