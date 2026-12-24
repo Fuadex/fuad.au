@@ -23782,6 +23782,60 @@
     "to": "Hurricanes and Suns",
     "type": "spelling",
     "reason": "spelling: scrobble-noise decoration (New Track 2009) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Durch den Monsun lyrics",
+    "to": "Durch den Monsun - Radio Mix",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): lyric-video upload of the same song; folds onto the only other row of it"
+   },
+   {
+    "from": "Schrei lyrics",
+    "to": "Schrei - 2006",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): lyric-video upload of the same song; folds onto the only other row of it"
+   },
+   {
+    "from": "Final Day (Full)",
+    "to": "Final Day",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): upload title of the album track"
+   },
+   {
+    "from": "Übers Ende der Welt (Lyrics w/ English Translation)",
+    "to": "Übers Ende der Welt",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): the bracket is the uploader's subtitle note"
+   },
+   {
+    "from": "An deiner Seite (Ich bin da) lyrics",
+    "to": "An deiner Seite (Ich bin da)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): upload title"
+   },
+   {
+    "from": "Heilig lyrics",
+    "to": "Heilig",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): upload title"
+   },
+   {
+    "from": "Spring nicht lyrics",
+    "to": "Spring nicht",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): upload title"
+   },
+   {
+    "from": "Der letzte Tag lyrics",
+    "to": "Der letzte Tag",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): upload title"
+   },
+   {
+    "from": "Ich bin nicht ich lyrics",
+    "to": "Ich bin nicht ich",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): upload title"
    }
   ]
  },
@@ -25862,6 +25916,54 @@
    "track": "Seimei No Waltz",
    "toAlbum": "Waltz on Life Line",
    "reason": "library fix 2026-12-25 (9mm Parabellum Bullet facts pass): album track 1; first issued as the 2014 single, no second version known"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Übers Ende der Welt",
+   "toAlbum": "Zimmer 483",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): album track (23 February 2007)"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Spring nicht",
+   "toAlbum": "Zimmer 483",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): album track (23 February 2007)"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Heilig",
+   "toAlbum": "Zimmer 483",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): album track (23 February 2007)"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Vergessene Kinder",
+   "toAlbum": "Zimmer 483",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): album track (23 February 2007)"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "An deiner Seite (Ich bin da)",
+   "toAlbum": "Zimmer 483",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): album track (23 February 2007)"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Ich bin nicht ich",
+   "toAlbum": "Schrei (so laut du kannst)",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): on the 2006 edition"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Der letzte Tag",
+   "toAlbum": "Schrei (so laut du kannst)",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): on the 2006 edition"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "track": "Schwarz",
+   "toAlbum": "Schrei (so laut du kannst)",
+   "reason": "library fix 2026-12-25 (Tokio Hotel facts pass): on the 2006 edition"
   }
  ],
  "Anathema": {
