@@ -163,6 +163,90 @@
    "toArtist": "Seatbelts (UK)",
    "toTrack": "Wrap Up Tight",
    "reason": "library fix 2026-12-23 (queue facts pass): a song of the Liverpool band Seatbelts (EP Welcome Simplicity, 16 April 2021), not of Yoko Kanno's Seatbelts"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Killing your mind",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Killing your mind",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Cosmic Cruise",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Cosmic Cruise",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Action",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Action",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Antisocial",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Antisocial",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Sameless",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Sameless",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Tripper",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Tripper",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Sozinha",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Sozinha",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Kinn",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Kinn",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Kinetic energy - Alternative Version",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Kinetic energy - Alternative Version",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Synapse",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Synapse",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Astro",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Astro",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Danger",
+   "fromTrack": "Mood",
+   "toArtist": "Danger (Crazy Music Group)",
+   "toTrack": "Mood",
+   "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
   }
  ],
  "Nocny Kochanek": {
@@ -188,6 +272,11 @@
     "from": "Mad Max: Fury Road OST",
     "type": "variant",
     "reason": "variant: soundtrack-titled artist row (Mad Max: Fury Road OST cues 'Storm Is Coming' / 'Brothers In Arms') composed by Junkie XL; folds to the composer"
+   },
+   {
+    "from": "Tom Holkenborg (Junkie XL)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): the store credit of the same person on the Fury Road score; one artist"
    }
   ],
   "tracks": [
@@ -202,6 +291,42 @@
     "to": "Brothers In Arms",
     "type": "variant",
     "reason": "variant: distinct recording/version (Extended Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "The Rig (Extended Version)",
+    "to": "The Rig - Extended Version",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): same deluxe-edition cue under a second title form"
+   },
+   {
+    "from": "Brothers In Arms (Extended Version)",
+    "to": "Brothers In Arms - Extended Version",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): same deluxe-edition cue under a second title form"
+   },
+   {
+    "from": "Spikey Cars (Extended Version)",
+    "to": "Spikey Cars - Extended Version",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): same deluxe-edition cue under a second title form"
+   },
+   {
+    "from": "Storm Is Coming (Extended Version)",
+    "to": "Storm Is Coming - Extended Version",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): same deluxe-edition cue under a second title form"
+   },
+   {
+    "from": "Water (Extended Version)",
+    "to": "Water - Extended Version",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): same deluxe-edition cue under a second title form"
+   },
+   {
+    "from": "The Chase (Bonus Track)",
+    "to": "The Chase - Bonus Track",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (queue facts pass): same deluxe-edition cue under a second title form"
    }
   ]
  },
@@ -12892,6 +13017,84 @@
     "to": "Taste of You",
     "type": "spelling",
     "reason": "spelling: tagging/credit variant folds to canonical"
+   },
+   {
+    "from": "CUT ME OUT",
+    "to": "CAN YOU SEE ME?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Descent",
+    "to": "CAN YOU SEE ME?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "DYSPHORIA",
+    "to": "CAN YOU SEE ME?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Everywhere, Nowhere",
+    "to": "CAN YOU SEE ME?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Let Me In",
+    "to": "Spiral",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Chemical Bond",
+    "to": "Spiral",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Taste of You",
+    "to": "Spiral",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Sacrificial (feat. PVRIS)",
+    "to": "Spiral",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Embers",
+    "to": "IT'S NOT A PHASE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Signal",
+    "to": "IT'S NOT A PHASE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Falling",
+    "to": "Beyond The Senses",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Haunted Eyes",
+    "to": "IT'S NOT A PHASE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that EP)"
+   },
+   {
+    "from": "Not Enough",
+    "to": "IT'S NOT A PHASE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that EP)"
    }
   ],
   "artist": [
@@ -24982,6 +25185,90 @@
    "track": "What We Fight For",
    "toAlbum": "Furi (Original Game Soundtrack)",
    "reason": "library fix 2026-12-23 (queue facts pass): scrobbled without an album; track 8 of the Furi soundtrack"
+  },
+  {
+   "artist": "Rezz",
+   "track": "CUT ME OUT",
+   "toAlbum": "CAN YOU SEE ME?",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 4 of the album (2024), never a single of its own"
+  },
+  {
+   "artist": "Rezz",
+   "track": "The Descent",
+   "toAlbum": "CAN YOU SEE ME?",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 5 of the album (2024), never a single of its own"
+  },
+  {
+   "artist": "Rezz",
+   "track": "DYSPHORIA",
+   "toAlbum": "CAN YOU SEE ME?",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Jan 2024); track 7 of the album"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Everywhere, Nowhere",
+   "toAlbum": "CAN YOU SEE ME?",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (2024); track 2 of the album"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Let Me In",
+   "toAlbum": "Spiral",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Oct 2021); track 2 of the album"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Chemical Bond",
+   "toAlbum": "Spiral",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Sept 2021); track 1 of the album"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Taste of You (feat. Dove Cameron)",
+   "toAlbum": "Spiral",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (May 2021); track 8 of the album"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Sacrificial (feat. PVRIS)",
+   "toAlbum": "Spiral",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Feb 2021); track 4 of the album"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Embers",
+   "toAlbum": "IT'S NOT A PHASE",
+   "reason": "library fix 2026-12-24 (queue facts pass): single of 2023; track 4 of the EP"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Signal",
+   "toAlbum": "IT'S NOT A PHASE",
+   "reason": "library fix 2026-12-24 (queue facts pass): single of 2023; track 1 of the EP"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Blue In The Face",
+   "toAlbum": "IT'S NOT A PHASE",
+   "reason": "library fix 2026-12-24 (queue facts pass): single (April 2023); track 3 of the EP. The KAVARI remix stays on its own single row"
+  },
+  {
+   "artist": "Rezz",
+   "track": "Falling",
+   "toAlbum": "Beyond The Senses",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (June 2019); track 2 of the EP"
+  },
+  {
+   "artist": "Junkie XL",
+   "track": "Storm Is Coming",
+   "toAlbum": "Mad Max: Fury Road (Original Motion Picture Soundtrack)",
+   "reason": "library fix 2026-12-24 (queue facts pass): scrobbled without an album; the standard-edition cut of the Fury Road cue"
+  },
+  {
+   "artist": "Junkie XL",
+   "track": "Brothers In Arms",
+   "toAlbum": "Mad Max: Fury Road (Original Motion Picture Soundtrack)",
+   "reason": "library fix 2026-12-24 (queue facts pass): scrobbled without an album; the standard-edition cut of the Fury Road cue"
   }
  ],
  "Anathema": {

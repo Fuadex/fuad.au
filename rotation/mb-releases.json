@@ -93514,158 +93514,40 @@
  "danger": {
   "q": "Danger",
   "rg": {
-   "dangerdanger": {
-    "k": "Album",
-    "d": "1989-06-27"
-   },
-   "revolve": {
-    "k": "Album",
-    "d": "2009-09-18"
-   },
-   "cominhome": {
-    "k": "Single",
-    "d": "1992"
-   },
-   "cockroachvol1": {
-    "k": "Album",
-    "d": "2001-09-01"
-   },
-   "monkeybusiness": {
-    "k": "Single",
-    "d": "1991"
-   },
-   "rarecuts": {
-    "k": "Album",
-    "sec": [
-     "Compilation"
-    ],
-    "d": "2003"
-   },
-   "fourthehardway": {
-    "k": "Album",
-    "d": "1997"
-   },
-   "screwit": {
-    "k": "Album",
-    "d": "1991-09-01"
-   },
-   "bangbang": {
-    "k": "Single",
-    "d": "1990"
-   },
-   "rockamerica": {
-    "k": "Single",
-    "d": "1990"
-   },
-   "istillthinkaboutyou": {
-    "k": "Single",
-    "d": "1992"
-   },
-   "dawn": {
-    "k": "Album",
-    "d": "1995"
-   },
-   "downanddirtylive": {
+   "09142007": {
     "k": "EP",
-    "sec": [
-     "Live"
-    ],
-    "d": "1990"
+    "d": "2007"
    },
-   "liveandnude": {
+   "09162007": {
+    "k": "EP",
+    "d": "2009"
+   },
+   "09172007": {
+    "k": "EP",
+    "d": "2010"
+   },
+   "july2013": {
+    "k": "EP",
+    "d": "2014"
+   },
+   "origins": {
+    "k": "Album",
+    "d": "2019-01-18"
+   },
+   "havenoriginalgamesoundtrack": {
     "k": "Album",
     "sec": [
-     "Live"
+     "Soundtrack"
     ],
-    "d": "2005"
+    "d": "2020"
    },
-   "cockroachvol2": {
+   "windblownoriginalgamesoundtrack": {
     "k": "Album",
-    "d": "2001-09-01"
-   },
-   "cockroach": {
-    "k": "Album",
-    "d": "2001"
-   },
-   "thereturnofthegreatgildersleeves": {
-    "k": "Album",
-    "d": "2000-02-23"
+    "sec": [
+     "Soundtrack"
+    ],
+    "d": "2024"
    }
-  },
-  "labels": [
-   [
-    "Epic",
-    1990,
-    1992,
-    5
-   ],
-   [
-    "Sony Music Special Products",
-    2001,
-    2001,
-    3
-   ],
-   [
-    "Rock Candy",
-    2014,
-    2014,
-    1
-   ],
-   [
-    "CBS/Sony",
-    1990,
-    1990,
-    1
-   ],
-   [
-    "Sony Records",
-    1991,
-    1991,
-    1
-   ],
-   [
-    "Frontiers Records",
-    2009,
-    2009,
-    1
-   ]
-  ],
-  "discs": {
-   "cockroach": [
-    [
-     "Paul Laine",
-     [
-      "Still Kickin'",
-      "Sick Little Twisted Mind",
-      "Good Time",
-      "Don't Break My Heart Again",
-      "Tip of My Tongue",
-      "Walk It Like Ya Talk It",
-      "Goin' Goin' Gone",
-      "Afraid of Love",
-      "When She's Good She's Good (When She's Bad She's Better)",
-      "Shot o' Love",
-      "Don't Pull the Plug",
-      "Time in a Bottle"
-     ]
-    ],
-    [
-     "Ted Poley",
-     [
-      "Still Kickin'",
-      "When She's Good She's Good (When She's Bad She's Better)",
-      "Shot o' Love",
-      "Afraid of Love",
-      "Tip of My Tongue",
-      "Walk It Like Ya Talk It",
-      "Goin' Goin' Gone",
-      "Good Time",
-      "Don't Break My Heart Again",
-      "Don't Pull the Plug",
-      "Sick Little Twisted Mind"
-     ]
-    ]
-   ]
   }
  },
  "daniel-avery": {
@@ -241004,7 +240886,7 @@
      [
       "Intro 3PM",
       "Tennis",
-      "Crusher",
+      "Crusher (feat. Saffron)",
       "Don't Wake Up Policeman",
       "Reload",
       "Spirits",
@@ -241014,12 +240896,9 @@
       "Access to the Excess",
       "Catch Up to My Step",
       "Never Alone",
-      "Logos",
       "Configuring Audio System",
-      "Nightmares",
-      "Beauty Never Fades",
-      "Rivers",
-      "Aqua Man",
+      "A Little Less Conversation",
+      "Beauty Never Fades (feat. Saffron)",
       "Broken",
       "JXL Radio Technical Support"
      ]
@@ -241184,32 +241063,70 @@
     [
      "",
      [
-      "Survive (extended version)",
-      "Escape (extended version)",
-      "Immortan’s Citadel (extended version)",
-      "Blood Bag (extended version)",
-      "Buzzards Arrive",
-      "Spikey Cars (extended version)",
-      "Storm Is Coming (extended version)",
-      "We Are Not Things (extended version)",
-      "Water (extended version)",
-      "The Rig (extended version)",
-      "Into the Canyon",
-      "Brothers in Arms (extended version)",
-      "The Chase",
-      "Moving On",
-      "The Bog (extended version)",
+      "Survive (Extended Version)",
+      "Escape (Extended Version)",
+      "Immortan’s Citadel (Extended Version)",
+      "Blood Bag - Extended Version",
+      "Buzzards Arrive - Bonus Track",
+      "Spikey Cars - Extended Version",
+      "Storm Is Coming - Extended Version",
+      "We Are Not Things - Extended Version",
+      "Water - Extended Version",
+      "The Rig - Extended Version",
+      "Into the Canyon - Bonus Track",
+      "Brothers In Arms - Extended Version",
+      "The Chase - Bonus Track",
+      "Moving On (Bonus Track)",
+      "The Bog (Extended Version)",
       "Redemption",
-      "Many Mothers (extended version)",
-      "The Return to Nowhere",
-      "Claw Trucks (extended version)",
-      "Immortan",
+      "Many Mothers (Extended Version)",
+      "The Return to Nowhere - Bonus Track",
+      "Claw Trucks (Extended Version)",
+      "Immortan - Bonus Track",
       "Chapter Doof",
-      "Walhalla Awaits",
+      "Walhalla Awaits - Bonus Track",
       "My Name Is Max",
       "Let Them Up",
-      "Mary Jo Bassa",
-      "Coda"
+      "Mary Jo Bassa - Bonus Track",
+      "Coda - Bonus Track"
+     ]
+    ]
+   ],
+   "saturdayteenagekick": [
+    [
+     "",
+     [
+      "Underachievers",
+      "Billy Club",
+      "No Remorse",
+      "Metrolike",
+      "X-Panding Limits",
+      "War",
+      "Saturday Teenage Kick",
+      "Dealing With the Roster",
+      "Fight",
+      "Melange",
+      "Def Beat",
+      "Future in Computer Hell"
+     ]
+    ]
+   ],
+   "bigsoundsofthedrags": [
+    [
+     "",
+     [
+      "Check Your Basic Groove",
+      "Action Radius",
+      "Synasthesia",
+      "Power of Big Slacks",
+      "Zerotonine",
+      "Love Like Razorblade",
+      "Legion",
+      "Dance USA",
+      "Gettin' Lost",
+      "Black Jack",
+      "Next Plateau",
+      "Future in Computer Hell (Part II)"
      ]
     ]
    ]
@@ -399885,7 +399802,72 @@
     2024,
     3
    ]
-  ]
+  ],
+  "discs": {
+   "canyouseeme": [
+    [
+     "",
+     [
+      "CAN YOU SEE ME?",
+      "Everywhere, Nowhere",
+      "Black Ice",
+      "CUT ME OUT",
+      "The Descent",
+      "OPEN UR EYE",
+      "DYSPHORIA",
+      "Maleficent",
+      "Exorcism",
+      "Infraliminal (Isabelle's Version)"
+     ]
+    ]
+   ],
+   "spiral": [
+    [
+     "",
+     [
+      "Chemical Bond",
+      "Let Me In",
+      "Levitate",
+      "Sacrificial (feat. PVRIS)",
+      "Paper Walls",
+      "Spun",
+      "Out of My Head",
+      "Taste of You (feat. Dove Cameron)",
+      "Vortex",
+      "Time",
+      "Breathe",
+      "Menace"
+     ]
+    ]
+   ],
+   "itsnotaphase": [
+    [
+     "",
+     [
+      "Signal",
+      "Haunted Eyes",
+      "Blue In The Face",
+      "Embers",
+      "Blurry Eyes",
+      "Dreamstate",
+      "Not Enough"
+     ]
+    ]
+   ],
+   "beyondthesenses": [
+    [
+     "",
+     [
+      "Dark Age",
+      "Falling",
+      "Kiss of Death",
+      "Stress",
+      "Your Soul Will Never Be Released",
+      "Lonely"
+     ]
+    ]
+   ]
+  }
  },
  "richaadeb": {
   "q": "RichaadEB",
@@ -548690,6 +548672,62 @@
       "Inspiration For Robots",
       "Keep Your Mind on the Feeling",
       "Wrap Up Tight"
+     ]
+    ]
+   ]
+  }
+ },
+ "danger-crazy-music-group": {
+  "q": "Danger",
+  "discs": {
+   "inferno": [
+    [
+     "",
+     [
+      "Ride on My Mind",
+      "Antisocial",
+      "Action",
+      "Sameless"
+     ]
+    ]
+   ],
+   "blade": [
+    [
+     "",
+     [
+      "Synapse",
+      "Infinity",
+      "Kinetic Energy",
+      "Kinetic energy - Alternative Version",
+      "Kreason",
+      "Blade"
+     ]
+    ]
+   ],
+   "trappaera": [
+    [
+     "",
+     [
+      "Ama ritmado",
+      "Perigoso",
+      "Sozinha"
+     ]
+    ]
+   ]
+  }
+ },
+ "beats-metaphysical": {
+  "q": "beats:metaphysical",
+  "discs": {
+   "alchemyep": [
+    [
+     "",
+     [
+      "Neon Panzer",
+      "Second Sight",
+      "Needlessly",
+      "Shotgun",
+      "Alchemy"
      ]
     ]
    ]
