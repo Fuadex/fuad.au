@@ -25988,6 +25988,30 @@
    "track": "House of Gloom",
    "toAlbum": "All News Is Bad News",
    "reason": "library fix 2026-12-25 (Skywalker facts pass): album track; the Headspace row was a four-song streaming bundle issued ahead of the album"
+  },
+  {
+   "artist": "Resolve",
+   "track": "Seasick Sailor",
+   "toAlbum": "Between Me and The Machine",
+   "reason": "library fix 2026-12-25 (Resolve facts pass): track 2 of the album (26 Nov 2021)"
+  },
+  {
+   "artist": "Resolve",
+   "track": "Move to Trash",
+   "toAlbum": "Human",
+   "reason": "library fix 2026-12-25 (Resolve facts pass): advance single, track 9 of Human (15 Sep 2023)"
+  },
+  {
+   "artist": "Resolve",
+   "track": "Death Awaits",
+   "toAlbum": "Human",
+   "reason": "library fix 2026-12-25 (Resolve facts pass): advance single, track 2 of Human"
+  },
+  {
+   "artist": "Resolve",
+   "track": "New Colors",
+   "toAlbum": "Human",
+   "reason": "library fix 2026-12-25 (Resolve facts pass): advance single, track 10 of Human"
   }
  ],
  "Anathema": {
