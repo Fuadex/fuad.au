@@ -19575,6 +19575,18 @@
     "from": "The Void",
     "to": "Streetlight Orange",
     "type": "absorb"
+   },
+   {
+    "from": "Cheap Faith",
+    "to": "Streetlight Orange",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that album)"
+   },
+   {
+    "from": "Ghost",
+    "to": "Streetlight Orange",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that album)"
    }
   ],
   "tracks": [
@@ -22479,6 +22491,120 @@
     "from": "Isolated",
     "to": "Hellscape",
     "type": "absorb"
+   },
+   {
+    "from": "Havoc",
+    "to": "Hellscape",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Paradise Lost",
+    "to": "Hellscape",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Enigma",
+    "to": "Hellscape",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Cataclysm",
+    "to": "Hellscape",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Digital World Order",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Serum",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Vanguard Transpires",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Salvation",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Extirpate",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Terrene Hunter",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Veracity Found",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Artificial Life",
+    "to": "Wrath of the Vanguard",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (track 2 of the album)"
+   },
+   {
+    "from": "Reflection",
+    "to": "Soulseeker",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Conquer (feat. Fight The Fade)",
+    "to": "Lost Voices",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Abandon (feat. Daedric)",
+    "to": "Lost Voices",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Real (feat. Dropout Kings)",
+    "to": "Lost Voices",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Break the Cycle (feat. Beyond Unbroken)",
+    "to": "Lost Voices",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (track 4 of the EP)"
+   },
+   {
+    "from": "Into the Fire",
+    "to": "Infernal Carnage",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Judgement II",
+    "to": "Infernal Carnage",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> release navigation link (the song is a track of that release)"
    }
   ],
   "tracks": [
@@ -25269,6 +25395,114 @@
    "track": "Brothers In Arms",
    "toAlbum": "Mad Max: Fury Road (Original Motion Picture Soundtrack)",
    "reason": "library fix 2026-12-24 (queue facts pass): scrobbled without an album; the standard-edition cut of the Fury Road cue"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Havoc",
+   "toAlbum": "Hellscape",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Oct 2020); track 1 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Paradise Lost",
+   "toAlbum": "Hellscape",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (July 2020); track 4 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Enigma",
+   "toAlbum": "Hellscape",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Jan 2021); track 6 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "The Cataclysm",
+   "toAlbum": "Hellscape",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Feb 2021); track 8 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Digital World Order",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Apr 2021); track 1 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "The Serum",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (June 2021); track 3 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Vanguard Transpires",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (July 2021); track 4 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Salvation",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Sept 2021); track 5 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Extirpate",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Oct 2021); track 6 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Terrene Hunter",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Nov 2021); track 7 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Veracity Found",
+   "toAlbum": "Wrath of the Vanguard",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (Jan 2022); track 8 of the album"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Reflection",
+   "toAlbum": "Soulseeker",
+   "reason": "library fix 2026-12-24 (queue facts pass): advance single (May 2019); track 3 of the EP"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Conquer (feat. Fight The Fade)",
+   "toAlbum": "Lost Voices",
+   "reason": "library fix 2026-12-24 (queue facts pass): single (Apr 2023); track 1 of the EP"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Abandon (feat. Daedric)",
+   "toAlbum": "Lost Voices",
+   "reason": "library fix 2026-12-24 (queue facts pass): single (June 2023); track 2 of the EP"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Abandon - Instrumental",
+   "toAlbum": "Lost Voices",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 6 of the EP"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Real (feat. Dropout Kings)",
+   "toAlbum": "Lost Voices",
+   "reason": "library fix 2026-12-24 (queue facts pass): single (Oct 2023); track 3 of the EP"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Into the Fire",
+   "toAlbum": "Infernal Carnage",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 3 of the EP"
+  },
+  {
+   "artist": "Andromida",
+   "track": "Judgement II",
+   "toAlbum": "Infernal Carnage",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 4 of the EP"
   }
  ],
  "Anathema": {

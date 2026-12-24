@@ -53,6 +53,14 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // Andromida (library fix 2026-12-24): seven tracks of the 2020 album Timeless sat on their advance-single rows; homed on the album, which creates the album row
+  ["Andromida\x00Abstraction"]: { "Abstraction": "Timeless" },
+  ["Andromida\x00Dimensions"]: { "Dimensions": "Timeless" },
+  ["Andromida\x00Dissimulation"]: { "Dissimulation": "Timeless" },
+  ["Andromida\x00Universal"]: { "Universal": "Timeless" },
+  ["Andromida\x00Panspermia"]: { "Panspermia": "Timeless" },
+  ["Andromida\x00Limitless"]: { "Limitless": "Timeless" },
+  ["Andromida\x00Fortitude"]: { "Fortitude": "Timeless" },
   // library fix 2026-12-24: two beats:metaphysical singles scrobbled without an album (28 and 25 Nov 2013 on the act's own page)
   ["beats:metaphysical\x00"]: { "Gerockt! Gepunkt!": "Gerockt! Gepunkt!", "Small room, sad people looking in various directions": "Small room, sad people looking in various directions" },
   // Hiroyuki Sawano (library fix 2026-12-23): one scrobble of aLIEz arrived under a video-upload title with no album; the song was first issued on the single A/Z | aLIEz (10 Sept 2014)
