@@ -53,6 +53,10 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-25 (Helloween, Ozzy Osbourne): one Helloween song scrobbled without an album (Straight Out of Hell, 2013, track 1); three songs scrobbled under a game soundtrack title go back to their albums; the 2019 single Under the Graveyard is track 5 of Ordinary Man (2020)
+  ["Helloween\x00"]: { "Nabataea": "Straight Out of Hell" },
+  ["Ozzy Osbourne\x00Brütal Legend"]: { "Believer": "Diary of a Madman", "Diary of a Madman": "Diary of a Madman", "Mr. Crowley": "Blizzard of Ozz" },
+  ["Ozzy Osbourne\x00"]: { "Under the Graveyard": "Ordinary Man" },
   // Tokio Hotel (library fix 2026-12-25): two songs scrobbled with no album; Hey You homed on Humanoid (2009, English track 10), 1000 Meere on the 2007 single that first carried it
   ["Tokio Hotel\x00"]: { "Hey You": "Humanoid", "1000 Meere": "An deiner Seite (Ich bin da)" },
   // I:Scintilla (2026-12-24): one play scrobbled with an empty album; the song opens the 2010 album

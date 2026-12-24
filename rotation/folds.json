@@ -11540,9 +11540,9 @@
   "tracks": [
    {
     "from": "I Don't Wanna Stop(Live)",
-    "to": "I Don't Wanna Stop",
-    "type": "variant",
-    "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
+    "to": "I Don't Wanna Stop (Live)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): missing space"
    },
    {
     "from": "Here for You (Live)",
@@ -22954,8 +22954,29 @@
   "albums": [
    {
     "from": "Born For One Thing",
-    "to": "Amazonia",
-    "type": "absorb"
+    "to": "Fortitude",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): the song opens Fortitude, not the single Amazonia"
+   },
+   {
+    "from": "Amazonia",
+    "to": "Fortitude",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Another World",
+    "to": "Fortitude",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   }
+  ],
+  "tracks": [
+   {
+    "from": "Magma 2016",
+    "to": "Magma",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the title track with its year in the tag; nothing of that name was released"
    }
   ]
  },
@@ -26066,6 +26087,18 @@
    "track": "Besök Från I(ho)nom",
    "toAlbum": "IX - Everyone, Everything, Everywhere, Ends",
    "reason": "library fix 2026-12-25 (Shining facts pass): track 6 of IX (2015)"
+  },
+  {
+   "artist": "Gojira",
+   "track": "Amazonia",
+   "toAlbum": "Fortitude",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (Mar 2021); track 2 of Fortitude"
+  },
+  {
+   "artist": "Gojira",
+   "track": "Another World",
+   "toAlbum": "Fortitude",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (Aug 2020); track 3 of Fortitude"
   }
  ],
  "Anathema": {
@@ -26505,6 +26538,54 @@
     "to": "The Departed (Sun Is Going Down)",
     "type": "spelling",
     "reason": "spelling: tag qualifier variant of the official tracklist title — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "Whos is Mr. Madman?",
+    "to": "Who Is Mr. Madman?",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): misspelt tag"
+   },
+   {
+    "from": "Do you know what you're fighting for",
+    "to": "Do You Know What You Are Fighting For",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): release title"
+   },
+   {
+    "from": "Beyond The Portal (Intro)",
+    "to": "Beyond the Portal",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the (Intro) tag is not in the title"
+   },
+   {
+    "from": "Far Away (Bonus)",
+    "to": "Far Away",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): (Bonus) is an edition tag; bonus track of the limited edition"
+   },
+   {
+    "from": "The saints",
+    "to": "The Saints",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): capitals"
+   },
+   {
+    "from": "As Long as I fall",
+    "to": "As Long as I Fall",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): capitals"
+   },
+   {
+    "from": "Paint a new World",
+    "to": "Paint a New World",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): capitals"
+   },
+   {
+    "from": "Silent rain",
+    "to": "Silent Rain",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): capitals"
    }
   ]
  },
