@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // I:Scintilla (2026-12-24): one play scrobbled with an empty album; the song opens the 2010 album
+  ["I:Scintilla\x00"]: { "Swimmers Can Drown": "Dying & Falling" },
   // AC/DC (library fix 2026-12-24): Play Ball scrobbled with no album; homed on Rock or Bust (2014, track 2)
   ["AC/DC\x00"]: { "Play Ball": "Rock or Bust" },
   // Andromida (library fix 2026-12-24): seven tracks of the 2020 album Timeless sat on their advance-single rows; homed on the album, which creates the album row

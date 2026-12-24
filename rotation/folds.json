@@ -247,6 +247,13 @@
    "toArtist": "Danger (Crazy Music Group)",
    "toTrack": "Mood",
    "reason": "library fix 2026-12-24 (queue facts pass): released in 2023 by another act named Danger on Crazy Music Group / Monitalle Records (separate artist page in the store catalogue), not by the French producer Franck Rivoire"
+  },
+  {
+   "fromArtist": "Introvert",
+   "fromTrack": "Вторая любовь",
+   "toArtist": "Introvert (RU)",
+   "toTrack": "Вторая любовь",
+   "reason": "library fix 2026-12-24 (queue facts pass): Russian-language single by another act of the same name, not the Newcastle NSW band"
   }
  ],
  "Nocny Kochanek": {
@@ -18328,6 +18335,18 @@
     "from": "Carnivore as Well",
     "to": "Sovereign Sore",
     "type": "absorb"
+   },
+   {
+    "from": "Held Beneath",
+    "to": "The Alteration",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> album navigation link"
+   },
+   {
+    "from": "So Mortal",
+    "to": "We Are All Awake",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> album navigation link"
    }
   ]
  },
@@ -25503,6 +25522,18 @@
    "track": "Judgement II",
    "toAlbum": "Infernal Carnage",
    "reason": "library fix 2026-12-24 (queue facts pass): track 4 of the EP"
+  },
+  {
+   "artist": "Heartlay",
+   "track": "Held Beneath",
+   "toAlbum": "The Alteration",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 7 of the album (10 Oct 2025); the single came first"
+  },
+  {
+   "artist": "Heartlay",
+   "track": "So Mortal",
+   "toAlbum": "We Are All Awake",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 9 of the album (30 July 2021); the single came first"
   }
  ],
  "Anathema": {
