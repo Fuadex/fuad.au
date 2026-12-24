@@ -23867,6 +23867,26 @@
     "to": "¡Resistancia!",
     "type": "spelling",
     "reason": "spelling: typo/diacritic tag variant of the official tracklist title (fold-scan 2026-09-17)"
+   },
+   {
+    "from": "Relpica (electric sheep mix)",
+    "to": "Replica (Electric Sheep Mix)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (Fear Factory / Drowning Pool facts pass): misspelt title; bonus track of the 1995 US/Canada digipak"
+   },
+   {
+    "from": "H - K (Hunter - Killer)",
+    "to": "H-K (Hunter-Killer)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-24 (Fear Factory / Drowning Pool facts pass): release spelling"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Disobey (Disruptor Remix)",
+    "to": "Recoded",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (Fear Factory / Drowning Pool facts pass): single -> album navigation link"
    }
   ]
  },
@@ -25612,6 +25632,12 @@
    "track": "NO WAY!! - feat.粗品",
    "toAlbum": "PALEDUSK",
    "reason": "library fix 2026-12-24 (Paledusk facts pass): track 5 of the album (26 November 2025); the single came first"
+  },
+  {
+   "artist": "Fear Factory",
+   "track": "Edgecrusher",
+   "toAlbum": "Obsolete",
+   "reason": "library fix 2026-12-24 (Fear Factory / Drowning Pool facts pass): track 2 of the album (28 July 1998); the 2006 compilation only collects it"
   }
  ],
  "Anathema": {
