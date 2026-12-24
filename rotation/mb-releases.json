@@ -280609,16 +280609,47 @@
       "Survivor",
       "Waiting for the Moment",
       "Dive",
-      "Raise your flag",
+      "Raise Your Flag",
       "followers",
-      "The World's On Fire",
+      "The World's on Fire",
       "Give it Away",
       "Seven Deadly Sins",
       "Mirror Mirror",
       "Memories",
       "Far",
       "Out of Control",
-      "ワンダーランド"
+      "Wonderland"
+     ]
+    ]
+   ],
+   "darkcrow": [
+    [
+     "",
+     [
+      "Dark Crow",
+      "86 Missed Calls (feat. Patrick Stump)",
+      "Reiwa (feat. milet)",
+      "My Hero (Slushii Remix)"
+     ]
+    ]
+   ],
+   "talesofpurefly": [
+    [
+     "",
+     [
+      "tales of purefly",
+      "evils fall",
+      "Wake Myself Again",
+      "Database",
+      "vitamin 64",
+      "higher",
+      "Emotions",
+      "whatever you had said was everything",
+      "When My Devil Rises",
+      "Searching life",
+      "your way",
+      "babylon",
+      "Dancing On The Moon"
      ]
     ]
    ]
@@ -332594,13 +332625,76 @@
       "Gyre",
       "The Matthew Effect",
       "I'll Be OK",
-      "Here's to the Heartache",
+      "Here's To The Heartache",
       "If I Were",
       "Friendly Fire",
       "Sex & Lies",
+      "Surface Flames",
+      "Take A Bullet",
       "Jenny",
       "God Went North",
       "Pyre"
+     ]
+    ]
+   ],
+   "spirits": [
+    [
+     "",
+     [
+      "TURN IT UP LIKE (Stand In The Fire)",
+      "TIRED OF WINNING",
+      "SHIPS IN THE NIGHT",
+      "YOU DON'T KNOW WHAT LOVE MEANS",
+      "DON'T LOOK BACK",
+      "THE OTHER F WORD",
+      "FACE IT",
+      "BEST TIMES",
+      "DÉJÀ VU",
+      "DREAM WITH ME",
+      "NEVERLAND",
+      "VALHALLA (Too Young to See)",
+      "SPIRITS"
+     ]
+    ]
+   ],
+   "carnal": [
+    [
+     "",
+     [
+      "CARNAL",
+      "HOUSE ON SAND (feat. Eric V. of I Prevail)",
+      "IF IT DOESN'T HURT",
+      "ANGEL SONG (feat. David Draiman)",
+      "FREEFALL",
+      "BLAME IT ON THE DRUGS",
+      "HEAD",
+      "EXISTENTIAL DREAD",
+      "HEART",
+      "DOWN THE RIVER",
+      "GIVE IT TIME",
+      "SIGHT",
+      "STUCK (feat. Sinizter)",
+      "RUN FOR YOUR LIFE",
+      "SOUND"
+     ]
+    ]
+   ],
+   "thefewnotfleeting": [
+    [
+     "",
+     [
+      "Gone",
+      "Salem (Burn the Witch)",
+      "Fat Kid",
+      "Waiting on Rain",
+      "The Cleansing",
+      "Blue and Gold",
+      "Dirge",
+      "Fell in Love with a Ghost",
+      "The Few Not Fleeting",
+      "Bullets and Blue Eyes",
+      "Love",
+      "It Seems"
      ]
     ]
    ]
@@ -483986,28 +484080,23 @@
     [
      "",
      [
-      "Versions of the Truth",
-      "In Exile",
-      "Warm Seas",
-      "Our Mire",
-      "Build a World",
-      "Demons",
-      "Driving Like Maniacs",
-      "Someone Pull Me Out",
-      "Uncovering Your Tracks"
-     ]
-    ],
-    [
-     "",
-     [
-      "Break It All",
-      "White Mist",
-      "Out of Line",
-      "Wretched Soul",
-      "Far Below",
-      "Threatening War",
-      "The Swell",
-      "The Final Thing on My Mind"
+      "Versions of the Truth - Nothing But The Truth",
+      "In Exile - Nothing But The Truth",
+      "Warm Seas - Nothing But The Truth",
+      "Our Mire - Nothing But The Truth",
+      "Build a World - Nothing But The Truth",
+      "Demons - Nothing But The Truth",
+      "Driving Like Maniacs - Nothing But The Truth",
+      "Someone Pull Me Out - Nothing But The Truth",
+      "Uncovering Your Tracks - Nothing But The Truth",
+      "Break It All - Nothing But The Truth",
+      "White Mist - Nothing But The Truth",
+      "Out of Line - Nothing But The Truth",
+      "Wretched Soul - Nothing But The Truth",
+      "Far Below - Nothing But The Truth",
+      "Threatening War - Nothing But The Truth",
+      "The Swell - Nothing But The Truth",
+      "The Final Thing on My Mind - Nothing But The Truth"
      ]
     ]
    ],

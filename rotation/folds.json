@@ -8845,6 +8845,24 @@
     "type": "variant",
     "reason": "variant: distinct recording/version (Slushii Remix), link to canonical for reads — fold-candidate-scan 2026-11-30; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
+   },
+   {
+    "from": "Freak it! feat.東京スカパラダイスオーケストラ",
+    "to": "Freak It!",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the same recording with its guest credit in the tag"
+   },
+   {
+    "from": "Take me under",
+    "to": "Take Me Under",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): release title"
+   },
+   {
+    "from": "FLY AGAIN 2019",
+    "to": "FLY AGAIN",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): the 2019 version of the 2011 song"
    }
   ],
   "albums": [
@@ -8853,6 +8871,12 @@
     "to": "絆ノ奇跡",
     "type": "spelling",
     "reason": "library fix 2026-12-22: encoding-damaged album string (U+FFFD in place of one character, one play) folds to the clean title; bytes taken from the scrobble file"
+   },
+   {
+    "from": "Emotions",
+    "to": "Tales of Purefly",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ]
  },
@@ -10977,6 +11001,12 @@
     "type": "variant",
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
+   },
+   {
+    "from": "| CARNAL |",
+    "to": "CARNAL",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the bars are tag styling; the release prints CARNAL"
    }
   ],
   "albums": [
@@ -10984,6 +11014,42 @@
     "from": "Don't Stop (Featuring Jacoby Shaddix)",
     "to": "The Stories We Tell Ourselves",
     "type": "absorb"
+   },
+   {
+    "from": "TURN IT UP LIKE (Stand In The Fire)",
+    "to": "SPIRITS",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "TIRED OF WINNING",
+    "to": "SPIRITS",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "YOU DON’T KNOW WHAT LOVE MEANS",
+    "to": "SPIRITS",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "IF IT DOESN'T HURT",
+    "to": "CARNAL",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Angel Song (Feat. David Draiman)",
+    "to": "CARNAL",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Few Not Fleeting (10 Year Anniversary Edition)",
+    "to": "The Few Not Fleeting",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): one album split over two edition names"
    }
   ]
  },
@@ -26099,6 +26165,60 @@
    "track": "Another World",
    "toAlbum": "Fortitude",
    "reason": "library fix 2026-12-25 (facts pass): advance single (Aug 2020); track 3 of Fortitude"
+  },
+  {
+   "artist": "MAN WITH A MISSION",
+   "track": "Emotions",
+   "toAlbum": "Tales of Purefly",
+   "reason": "library fix 2026-12-25 (facts pass): single of Feb 2013; track 7 of Tales of Purefly"
+  },
+  {
+   "artist": "The Pineapple Thief",
+   "track": "Our Mire - Nothing But The Truth",
+   "toAlbum": "Nothing But the Truth",
+   "reason": "library fix 2026-12-25 (facts pass): advance clip; disc 1 track 4 of the release"
+  },
+  {
+   "artist": "The Pineapple Thief",
+   "track": "Someone Pull Me Out - Nothing But The Truth",
+   "toAlbum": "Nothing But the Truth",
+   "reason": "library fix 2026-12-25 (facts pass): advance single; disc 1 track 8 of the release"
+  },
+  {
+   "artist": "The Pineapple Thief",
+   "track": "Dead in the Water - Rewired",
+   "toAlbum": "Give It Back (Rewired)",
+   "reason": "library fix 2026-12-25 (facts pass): advance single; track 2 of the album"
+  },
+  {
+   "artist": "Nothing More",
+   "track": "TURN IT UP LIKE (Stand In The Fire)",
+   "toAlbum": "SPIRITS",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (Mar 2022); track 1 of SPIRITS"
+  },
+  {
+   "artist": "Nothing More",
+   "track": "TIRED OF WINNING",
+   "toAlbum": "SPIRITS",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (Apr 2022); track 2 of SPIRITS"
+  },
+  {
+   "artist": "Nothing More",
+   "track": "YOU DON'T KNOW WHAT LOVE MEANS",
+   "toAlbum": "SPIRITS",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (Aug 2022); track 4 of SPIRITS"
+  },
+  {
+   "artist": "Nothing More",
+   "track": "IF IT DOESN'T HURT",
+   "toAlbum": "CARNAL",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (Jan 2024); track 3 of CARNAL"
+  },
+  {
+   "artist": "Nothing More",
+   "track": "ANGEL SONG (feat. David Draiman)",
+   "toAlbum": "CARNAL",
+   "reason": "library fix 2026-12-25 (facts pass): advance single (May 2024); track 4 of CARNAL"
   }
  ],
  "Anathema": {
@@ -28262,6 +28382,68 @@
     "to": "Alone At Sea",
     "type": "variant",
     "reason": "variant: distinct recording/version (The Soord Sessions), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Well, I Think That`s what you said?",
+    "to": "Well, I Think That's What You Said?",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): backtick for an apostrophe"
+   },
+   {
+    "from": "A Lonliness - The Soord Sessions",
+    "to": "A Loneliness - The Soord Sessions",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): misspelt tag"
+   },
+   {
+    "from": "A Loneliness - The Soord Sessions",
+    "to": "A Loneliness",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): solo live-stream take of the album song"
+   },
+   {
+    "from": "Versions of the Truth - Nothing But The Truth",
+    "to": "Versions of the Truth",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): live-in-studio take of the album song"
+   },
+   {
+    "from": "Warm Seas - Nothing But The Truth",
+    "to": "Warm Seas",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): live-in-studio take of the album song"
+   },
+   {
+    "from": "Our Mire - Nothing But The Truth",
+    "to": "Our Mire",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): live-in-studio take of the album song"
+   },
+   {
+    "from": "The Final Thing on My Mind - Nothing But The Truth",
+    "to": "The Final Thing on My Mind",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): live-in-studio take of the album song"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Our Mire (Nothing But The Truth)",
+    "to": "Nothing But the Truth",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Someone Pull Me out (Nothing But The Truth)",
+    "to": "Nothing But the Truth",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Dead in the Water (Rewired)",
+    "to": "Give It Back (Rewired)",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ]
  },
