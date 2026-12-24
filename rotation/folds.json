@@ -19498,6 +19498,12 @@
     "from": "A.D.D",
     "to": "ABEYANCE",
     "type": "absorb"
+   },
+   {
+    "from": "They've Always Lived In The Castle",
+    "to": "NEVERMORE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-24 (queue facts pass): single -> EP navigation link"
    }
   ]
  },
@@ -25534,6 +25540,12 @@
    "track": "So Mortal",
    "toAlbum": "We Are All Awake",
    "reason": "library fix 2026-12-24 (queue facts pass): track 9 of the album (30 July 2021); the single came first"
+  },
+  {
+   "artist": "Alt.",
+   "track": "They've Always Lived In The Castle",
+   "toAlbum": "NEVERMORE",
+   "reason": "library fix 2026-12-24 (queue facts pass): track 5 of the EP (15 May 2026); the single came first"
   }
  ],
  "Anathema": {
