@@ -63,13 +63,15 @@ files and are exact.
 
 ## Canvas — the personal gallery
 
+Counted from the store files on 2026-12-24.
+
 | Layer | Scale |
 |---|---|
-| Works in the canon | **2,049 artworks** |
-| Venues | 80 museums/galleries |
-| Works with reads (Info / Interpretation) | 807 |
-| Study tours (guided deep-zoom close readings) | **389** |
-| Hi-res plates (IIIF-first sourcing) | 1,228 |
+| Works in the canon | **3,715 artworks** |
+| Venues | 80 museums/galleries (2026-08-26, not re-counted) |
+| Works with an Info / with an Interpretation | 1,325 / 1,096 |
+| Study tours (guided deep-zoom close readings) | **1,101**, with 7,780 stops; every one carries a companion link (`beside`) |
+| Hi-res plates (IIIF-first sourcing) | 2,363, of which 1,003 zoom as true IIIF tiles |
 | Per-work palette | dominant-colour data across the canon |
 | Recall decks | the app's own cataloguing instrument (museum + artist decks) |
 

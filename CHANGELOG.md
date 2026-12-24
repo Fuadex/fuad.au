@@ -13,6 +13,19 @@ The hub is three self-contained apps sharing one launcher and one deploy pipelin
 
 ---
 
+## 2026-12-24
+
+### Canvas
+- **More than a thousand guided close readings.** Study tours grew from 389 in August to **1,101**. Each one now ends with a
+  link to a companion work chosen for its theme.
+- **Looking and writing are now separate jobs.** One model studies the picture and later checks every sentence against it;
+  another does the research and the writing. A stop makes one point a visitor can check in the picture, rather than listing
+  what is visible or telling a history lesson.
+- **Newest tours** include Rembrandt's *The Mill* and *The Apostle Paul*, Van Gogh's *La Mousmé*, Turner's *The Rape of
+  Proserpine* and Monet's *Bridge at Argenteuil on a Gray Day*.
+
+---
+
 ## 2026-09-21
 
 ### Rotation

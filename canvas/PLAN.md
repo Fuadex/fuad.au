@@ -13,6 +13,7 @@
 > `HUNT_LEDGER.md` (image-upgrade hunt), `PLATE_CHANGES.md` (plate changelog). The data
 > refresh runbook is `PIPELINE.md`. Current scale: 2,049 works / 80 venues / 807 works with
 > reads / 389 Study tours / 1,228 hi-res plates (cross-app snapshot: `/STATUS.md`).
+> **Scale on 2026-12-24:** 3,715 works / 1,325 with an Info / 1,101 Study tours / 2,363 hi-res plates.
 
 > The third app of the hub: a **personal gallery** of the art Fuad loves and has stood in
 > front of — organized by the museums he's been to, presentation-first, with a learning

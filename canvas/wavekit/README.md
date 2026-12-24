@@ -102,6 +102,13 @@ splices them in and proves that every other entry is unchanged. Canon-row fixes 
   canon qid at plate time and fix it through the merge's `REPLACE_PLATES`.
 - The app shows `w.img` from the canon row first. An `art_hires` row alone only upgrades the zoom, so swapping a wrong
   image needs the canon row's `img` / `imgGrid` / `imgZoom`, plus `art_imgsize.js` and the palette.
+- The NGA open data's `uuid` is the OBJECT, not the image: `/iiif/<that uuid>` returns 404. Take the image id from the work's
+  `art_hires.js` row (wave 75).
+- `tile_iiif.py` cuts the tiles but does not write `TILE_MAP.json`, which every looking stage reads. Write it with the band
+  formula in `tile.py` (3 x 3, 8% overlap).
+- `mkp2.py` matches survey lines by stop title, then by nearest box. When a stop is NEW or retitled it can take another stop's
+  line (wave 75): check `survey` after assembly, and do not re-run the script over a repaired tour.
+- Word trims at the seal can break the stop-length spread (at least 50). Re-run `bandgate.js` after the last edit.
 
 ## API-eye mode (wave 37, Fuad 2026-11-09: "reading the artwork … gets billed by API … rest you'd be doing yourself")
 Every LOOKING stage can run through the Anthropic Messages API instead of a subagent: `apieye.js` (copy into the workshop with

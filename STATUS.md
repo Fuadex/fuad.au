@@ -44,6 +44,7 @@ Earlier snapshot preserved in git history (`STATUS-2026-07.md`, 2026-07-18).
 
 ## Canvas
 
+- *(2026-08-26 figures; current ones are in the 2026-12-24 addendum at the foot.)*
 - Canon at **2,049 works across 80 venues**; reads on 807 works; **389 Study tours**
   (deep-zoom close readings); **1,228 hi-res plates** (IIIF-first sourcing, ledgered).
 - Recall decks (incl. By Your Artists) are the live cataloguing instrument; Wall
@@ -87,3 +88,16 @@ from the Library); covers warm their row neighbours ahead of a scroll. Manual `?
 **171** — note the stylesheet still trails at 165 and should be brought along on the next bump.
 
 **Canvas.** Unchanged in this wave.
+
+---
+
+## Addendum — 2026-12-24 (Canvas)
+
+Canvas only; the Rotation and Culture sections above have not been refreshed here.
+
+- **1,101 Study tours** (389 in the August snapshot), each with a companion link. 1,325 works have an Info and 1,096 an
+  Interpretation. The canon holds 3,715 works and 2,363 hi-res plates, 1,003 of them true IIIF tile pyramids.
+- **Methodology is mv 6.1** (from wave 72): Opus 5.5 researches and writes; Opus 5.6 looks, audits against the picture, seals and
+  reads cold. Full rules: `canvas/STUDY_SPEC.md`, "mv 6.1". 17 tours carry the stamp; older tours are not being revisited.
+- **Waves 72–75 shipped 2026-12-24** (17 tours). No wave is in progress.
+- Next candidates, by native resolution, are mostly Rembrandt portraits; Hoppers stay out while in copyright.
