@@ -9662,6 +9662,56 @@
     "to": "Death & Destruction",
     "type": "spelling",
     "reason": "spelling: typo/diacritic tag variant of the official tracklist title (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "No \"W\"",
+    "to": "No W",
+    "type": "spelling",
+    "reason": "library fix 2026-12-26 (facts pass): official title has no quotation marks"
+   },
+   {
+    "from": "Let´s Go",
+    "to": "Let's Go",
+    "type": "spelling",
+    "reason": "library fix 2026-12-26 (facts pass): accent used as an apostrophe"
+   },
+   {
+    "from": "End Of Days (pt.1)",
+    "to": "End of Days (Pt. 1)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-26 (facts pass): official form"
+   },
+   {
+    "from": "End Of Days (pt.2)",
+    "to": "End of Days (Pt. 2)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-26 (facts pass): official form"
+   },
+   {
+    "from": "No W Redux",
+    "to": "No W",
+    "type": "variant",
+    "reason": "library fix 2026-12-26 (facts pass): later version of No W without the choir samples; link to canonical for reads"
+   },
+   {
+    "from": "Psalm 23",
+    "to": "No W",
+    "type": "variant",
+    "reason": "library fix 2026-12-26 (facts pass): hidden track of the first printing, an alternate version of No W; link to canonical for reads"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Psalm 69: The Way to Succeed &",
+    "to": "Psalm 69",
+    "type": "spelling",
+    "reason": "library fix 2026-12-26 (facts pass): cut-off form of the 1992 album title"
+   },
+   {
+    "from": "KE*A*H** (Psalm 69)",
+    "to": "Psalm 69",
+    "type": "spelling",
+    "reason": "library fix 2026-12-26 (facts pass): sleeve form of the 1992 album title"
    }
   ]
  },
@@ -27930,6 +27980,30 @@
    "track": "Last Cup of Sorrow",
    "toAlbum": "Album of the Year",
    "reason": "library fix 2026-12-26 (facts pass): track 3 of the 1997 album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Ministry",
+   "track": "N.W.O.",
+   "toAlbum": "Psalm 69",
+   "reason": "library fix 2026-12-26 (facts pass): track 1 of the 1992 album; the 2005 compilation only has the Update Mix"
+  },
+  {
+   "artist": "Ministry",
+   "track": "Jesus Built My Hotrod",
+   "toAlbum": "Psalm 69",
+   "reason": "library fix 2026-12-26 (facts pass): track 5 of the 1992 album; the 2005 compilation only has an update mix"
+  },
+  {
+   "artist": "Ministry",
+   "track": "Bad Blood",
+   "toAlbum": "Dark Side of the Spoon",
+   "reason": "library fix 2026-12-26 (facts pass): track 3 of the 1999 album, also its single"
+  },
+  {
+   "artist": "Ministry",
+   "track": "Good Trouble",
+   "toAlbum": "Moral Hygiene",
+   "reason": "library fix 2026-12-26 (facts pass): track 2 of the 2021 album, released ahead as a single"
   }
  ],
  "Anathema": {
