@@ -53,6 +53,23 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-25 (Unlike Pluto facts pass): advance singles of Kiss Collapse (2025), Double Daze (2026) and Loud Fantasy, Quiet Reality (2021), which had no album row; one single scrobbled without an album
+  ["Unlike Pluto\x00Boom"]: { "Boom": "Kiss Collapse" },
+  ["Unlike Pluto\x00Letting Go"]: { "Letting Go": "Kiss Collapse" },
+  ["Unlike Pluto\x00Hide My Tears"]: { "Hide My Tears": "Kiss Collapse" },
+  ["Unlike Pluto\x00Betray"]: { "Betray": "Kiss Collapse" },
+  ["Unlike Pluto\x0050 50"]: { "50 50": "Kiss Collapse" },
+  ["Unlike Pluto\x00Overstimulated"]: { "Overstimulated": "Kiss Collapse" },
+  ["Unlike Pluto\x00Wrong"]: { "Wrong": "Kiss Collapse" },
+  ["Unlike Pluto\x00Crown"]: { "Crown": "Kiss Collapse" },
+  ["Unlike Pluto\x00Whisper to Me"]: { "Whisper to Me": "Kiss Collapse" },
+  ["Unlike Pluto\x00If I Disappear"]: { "If I Disappear": "Kiss Collapse" },
+  ["Unlike Pluto\x00Insanium"]: { "Insanium": "Kiss Collapse" },
+  ["Unlike Pluto\x00Paranoia"]: { "PARANOIA": "Kiss Collapse", "Paranoia": "Kiss Collapse" },
+  ["Unlike Pluto\x00Thread"]: { "Thread": "Double Daze" },
+  ["Unlike Pluto\x00Night"]: { "Night": "Double Daze" },
+  ["Unlike Pluto\x00A Cautionary Tale"]: { "A Cautionary Tale": "Loud Fantasy, Quiet Reality" },
+  ["Unlike Pluto\x00"]: { "Found You (ft. Michelle Buzz)": "Found You (feat. Michelle Buzz)" },
   // library fix 2026-12-25 (Nothing's Carved In Stone facts pass): four advance singles of the 2019 album By Your Side, which had no album row
   ["Nothing’s Carved In Stone\x00Who Is"]: { "Who Is": "By Your Side" },
   ["Nothing’s Carved In Stone\x00One Thing"]: { "One Thing": "By Your Side" },
