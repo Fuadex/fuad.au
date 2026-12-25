@@ -53,7 +53,7 @@ their specs and prompts are unchanged. (2) The orchestrator's repeat scan and la
 Fable 5.0 agent per band now does the same job on its own, from the finished texts, the song reads and the
 facts reports only. It lists findings and changes nothing; the orchestrator finishes its own read first, then
 fixes or leaves each finding with a reason. Its launch prompt is fixed, like the artist one. Stamps from the
-next campaign on: `"4.0c"` when Opus 5.6 orchestrates, `"4.0"` when Fable does.
+next campaign on: `"4.0"`, without a letter; Opus 5.6 orchestrates.
 
 ## The design (settled over four test rounds)
 
