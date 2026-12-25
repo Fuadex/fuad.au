@@ -40,6 +40,14 @@ text, with the changed words in bold. Sentence splits and punctuation are counte
 Models, briefs and gates are unchanged. Stamps from the next campaign on: `"3.9c"` when Opus 5.6
 orchestrates, `"3.9"` when Fable does. Entries stamped 3.8c stay 3.8c.
 
+**v3.9.1 (2026-12-25), artist texts only.** Two changes, both guarding the artist-level rule that briefs
+stay clean (below): (1) every artist text is launched with one fixed prompt, kept in a single file in the
+workshop, only the names filled in; (2) a fault in a draft is fixed when the draft is checked, never by
+adding a line to the brief, the facts block or the prompt. Any new line there needs Fuad's word. Reason:
+all 25 artist briefs from Tokio Hotel to Unlike Pluto had collected steering lines, one after each
+mistake, and the texts lost their thread. Song reads, album texts, models and gates are unchanged.
+Stamps from the next campaign on: `"3.9.1c"` when Opus 5.6 orchestrates, `"3.9.1"` when Fable does.
+
 ## The design (settled over four test rounds)
 
 **One Opus subagent read per album, synthesized from the album's existing track reads,

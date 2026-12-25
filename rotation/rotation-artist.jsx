@@ -1289,7 +1289,10 @@ function PortraitCard({ id, alt, showWords = true, go }) {
   // synthesis is now the FRONTAL liner/arc; the superseded Opus read rides linerPrev/arcPrev
   // as the flickable secondary. Cycle: portrait → earlier read → old source → portrait
   // (absent faces skipped). liner2/arc2 fields are retired.
-  const hasPrev = !!p.linerPrev;
+  // artists (Fuad 2026-12-25): a replaced portrait flicks too, once its credit is on record (byPrev);
+  // older entries that store portraitPrev without a byPrev stay as they were.
+  const prevText = p.linerPrev || (p.byPrev && p.portraitPrev) || "";
+  const hasPrev = !!prevText;
   const showPrev = face === "prev" && hasPrev;
   const nextFace = (f) => f === "portrait" ? (hasPrev ? "prev" : (hasAlt ? "alt" : "portrait"))
     : f === "prev" ? (hasAlt ? "alt" : "portrait") : "portrait";
@@ -1307,14 +1310,14 @@ function PortraitCard({ id, alt, showWords = true, go }) {
             <span className="lbl"><b>Portrait</b></span>
             <span className="r-mono pv-by">via {p.byPrev || "Opus"} · earlier read</span>
           </div>
-          {p.linerPrev.split(/\n+/).filter(Boolean).map((para, i) => (
+          {prevText.split(/\n+/).filter(Boolean).map((para, i) => (
             <p key={i} className="pv-full">{linkifyTracks(para, albumTracks, go)}</p>
           ))}
           {p.arcPrev && (
             <p className="pv-full pv-arc" style={{ fontStyle: "italic", opacity: 0.85 }}>{linkifyTracks(p.arcPrev, albumTracks, go)}</p>
           )}
           <div className="r-mono" style={{ fontSize: 9.5, color: "var(--ink-faint)", letterSpacing: ".06em", marginTop: 10 }}>
-            {p.byPrev ? "the earlier album read — superseded by the one up front" : "the earlier album read — superseded by the Fable synthesis up front"}</div>
+            {p.byPrev ? "the earlier " + (p.linerPrev ? "album" : "artist") + " read — superseded by the one up front" : "the earlier album read — superseded by the Fable synthesis up front"}</div>
         </div>
       ) : (
         <>
