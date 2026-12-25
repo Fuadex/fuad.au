@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-18",
- "count": 10,
+ "generated": "2026-12-25",
+ "count": 12,
  "films": [
   {
    "title": "Kokuho",
@@ -72,29 +72,6 @@
    "why": "You rated Dune 7 and Part Two 8, with Blade Runner 2049 at 9 and favourited — Villeneuve closing the trilogy is the season’s clearest big-screen pick.",
    "url": "https://eiga.com/movie/105854/",
    "poster": "https://image.tmdb.org/t/p/w342/4JUv2TCQ8nOE5joqLvmBc4KTv9.jpg"
-  },
-  {
-   "title": "Roujin Z (4K Remaster)",
-   "titleJa": "老人Z〈4Kリマスター版〉",
-   "year": 1991,
-   "director": "Hiroyuki Kitakubo",
-   "country": "jp",
-   "tier": "wishlist",
-   "opens": "2026-12-18",
-   "ends": "2026-12-24",
-   "nowShowing": true,
-   "theatres": [
-    "テアトル新宿 (Teatoru Shinjuku)"
-   ],
-   "audio": "ja",
-   "subs": "none",
-   "playable": false,
-   "langNote": "One-week limited revival print with Japanese audio only and no subtitle track of any kind on this theatrical run, so there is no English way in — only old fan-subbed home video exists outside cinemas.",
-   "why": "Roujin Z is on his wishlist by name and credited to Katsuhiro Otomo (a loved writer/director) as original story, script and mechanical design, making this 35th-anniversary 4K re-release a direct hit for a one-week-only Tokyo window.",
-   "url": "https://ttcg.jp/theatre_shinjuku/movie/1358300.html",
-   "id": "2026-12-18-roujin-z-4k-remaster",
-   "added": "2026-12-18",
-   "status": "new"
   },
   {
    "id": "2026-12-13-the-secret-agent",
@@ -215,6 +192,29 @@
    "poster": "https://image.tmdb.org/t/p/w342/ix3pquGqTkCW86UbVTdRcrhGEFm.jpg"
   },
   {
+   "title": "Obsession",
+   "titleJa": "オブセッション 災愛",
+   "year": 2025,
+   "director": "Curry Barker",
+   "country": "us",
+   "tier": "wishlist",
+   "opens": "2027-01-02",
+   "ends": "2027-01-07",
+   "nowShowing": false,
+   "theatres": [
+    "Kineca Omori (Ōta-ku, Tokyo)"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "Original English audio with Japanese subtitles (2D字幕) — standard US-import subtitling, playable.",
+   "why": "Directly on his wishlist as 'Obsession (2025, Curry Barker)'; after its July run it returns for a one-week encore as part of Kineca Omori's 'KINECA PICKS 2026' series. On the wishlist (2025, Curry Barker).",
+   "url": "https://eiga.com/movie/106213/",
+   "id": "2026-12-25-obsession",
+   "added": "2026-12-25",
+   "status": "new"
+  },
+  {
    "title": "Nuremberg",
    "titleJa": "ニュルンベルク裁判",
    "year": 2025,
@@ -237,6 +237,56 @@
    "url": "https://www.cult-pub.jp/nuremberg/",
    "id": "2026-12-18-nuremberg",
    "added": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "title": "Kill Bill: The Whole Bloody Affair",
+   "titleJa": "キル・ビル ザ・ホール・ブラッディー・アフェア",
+   "year": 2025,
+   "director": "Quentin Tarantino",
+   "country": "us",
+   "tier": "match",
+   "opens": "2027-01-22",
+   "ends": "2027-02-04",
+   "nowShowing": false,
+   "theatres": [
+    "TOHO Cinemas Hibiya",
+    "TOHO Cinemas Shinjuku (nationwide TOHO rollout)",
+    "TOHO Cinemas Nihonbashi (nationwide TOHO rollout)"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "English-language original cut with Japanese subtitles (字幕翻訳：石田泰子) — straightforwardly playable, and only booked for a 2-week limited run.",
+   "why": "Tarantino's own single-film recut of Kill Bill Vol. 1 & 2 getting a rare 275-minute theatrical event in Japan; Tarantino is one of his most-loved directors (5 loved titles, e.g. Once Upon a Time in Hollywood).",
+   "url": "https://eiga.com/movie/105206/",
+   "id": "2026-12-25-kill-bill-the-whole-bloody-affair",
+   "added": "2026-12-25",
+   "status": "new"
+  },
+  {
+   "title": "Wild Horse Nine",
+   "titleJa": "ワイルド・ホース・ナイン",
+   "year": 2026,
+   "director": "Martin McDonagh",
+   "country": "gb",
+   "tier": "match",
+   "opens": "2027-01-29",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "TOHO Cinemas Shinjuku (expected, wide Disney rollout)",
+    "Marunouchi Piccadilly (expected, wide Disney rollout)",
+    "Shinjuku Wald9 / Cinema City (expected, wide Disney rollout)"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "English-language (Malkovich/Rockwell/Buscemi cast) with Japanese subtitles, confirmed as 字幕 at its Tokyo International Film Festival gala screening — playable.",
+   "why": "New film from Martin McDonagh, one of his loved directors (2 loved, e.g. In Bruges), a Venice-competition dark comedy about CIA agents on Easter Island just before the 1973 Chilean coup.",
+   "url": "https://eiga.com/movie/105913/",
+   "id": "2026-12-25-wild-horse-nine",
+   "added": "2026-12-25",
    "status": "new"
   }
  ]
