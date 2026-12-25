@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-26 (Faith No More facts pass): two songs scrobbled on the best-of whose own releases had no album row
+  ["Faith No More\x00This Is It: The Best of Faith No More"]: { "Arabian Disco": "We Care a Lot", "The Perfect Crime": "Bill & Ted's Bogus Journey" },
   // library fix 2026-12-25 (Unlike Pluto facts pass): advance singles of Kiss Collapse (2025), Double Daze (2026) and Loud Fantasy, Quiet Reality (2021), which had no album row; one single scrobbled without an album
   ["Unlike Pluto\x00Boom"]: { "Boom": "Kiss Collapse" },
   ["Unlike Pluto\x00Letting Go"]: { "Letting Go": "Kiss Collapse" },
@@ -322,6 +324,11 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // Faith No More (2026-12-26): the official album titles; three spellings of the 1995 album and two of the 2003 best-of
+  ["Faith No More\x00King For A Day , Fool For A Lifetime"]: ["Faith No More", "King for a Day... Fool for a Lifetime"],
+  ["Faith No More\x00King for a Day, Fool for a Lifetime"]: ["Faith No More", "King for a Day... Fool for a Lifetime"],
+  ["Faith No More\x00King for a Day, Fool for a Lifetime (2016 Remaster)"]: ["Faith No More", "King for a Day... Fool for a Lifetime"],
+  ["Faith No More\x00This Is It, The Best Of"]: ["Faith No More", "This Is It: The Best of Faith No More"],
   // Steven Wilson (2026-12-25): the album title carries its three full stops on the release
   ["Steven Wilson\x00Hand Cannot Erase"]: ["Steven Wilson", "Hand. Cannot. Erase."],
   ["Steven Wilson\x00Hand Cannot Erase (Deluxe Edition)"]: ["Steven Wilson", "Hand. Cannot. Erase."],
