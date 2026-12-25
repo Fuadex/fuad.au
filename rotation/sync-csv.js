@@ -53,6 +53,15 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-25 (Nothing's Carved In Stone facts pass): four advance singles of the 2019 album By Your Side, which had no album row
+  ["Nothing’s Carved In Stone\x00Who Is"]: { "Who Is": "By Your Side" },
+  ["Nothing’s Carved In Stone\x00One Thing"]: { "One Thing": "By Your Side" },
+  ["Nothing’s Carved In Stone\x00Blow It Up"]: { "Blow It Up": "By Your Side" },
+  ["Nothing’s Carved In Stone\x00Beginning"]: { "Beginning": "By Your Side" },
+  ["Nothing's Carved In Stone\x00Who Is"]: { "Who Is": "By Your Side" },
+  ["Nothing's Carved In Stone\x00One Thing"]: { "One Thing": "By Your Side" },
+  ["Nothing's Carved In Stone\x00Blow It Up"]: { "Blow It Up": "By Your Side" },
+  ["Nothing's Carved In Stone\x00Beginning"]: { "Beginning": "By Your Side" },
   // library fix 2026-12-25 (Helloween, Ozzy Osbourne): one Helloween song scrobbled without an album (Straight Out of Hell, 2013, track 1); three songs scrobbled under a game soundtrack title go back to their albums; the 2019 single Under the Graveyard is track 5 of Ordinary Man (2020)
   ["Helloween\x00"]: { "Nabataea": "Straight Out of Hell" },
   ["Ozzy Osbourne\x00Brütal Legend"]: { "Believer": "Diary of a Madman", "Diary of a Madman": "Diary of a Madman", "Mr. Crowley": "Blizzard of Ozz" },

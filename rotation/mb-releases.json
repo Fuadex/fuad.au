@@ -98756,27 +98756,6 @@
    ]
   ],
   "discs": {
-   "zero": [
-    [
-     "",
-     [
-      "Zero",
-      "Bullet Farm",
-      "23, Never Me"
-     ]
-    ]
-   ],
-   "aboutlove": [
-    [
-     "",
-     [
-      "About Love",
-      "COBRA",
-      "MANA",
-      "MK Nothing"
-     ]
-    ]
-   ],
    "ignorethis": [
     [
      "",
@@ -98804,7 +98783,25 @@
     [
      "",
      [
-      "Eat My Dust!"
+      "What If?",
+      "Eat My Dust!",
+      "Freak Like Me",
+      "Boom!",
+      "Fury",
+      "Lost Inside of Me"
+     ]
+    ]
+   ],
+   "warboys": [
+    [
+     "",
+     [
+      "Bullet Farm",
+      "Zero",
+      "I Don't Need A Lot",
+      "All Dressed Up For Nothing",
+      "War Boys",
+      "23, Never Me"
      ]
     ]
    ]
@@ -332953,6 +332950,114 @@
       "Chain reaction"
      ]
     ]
+   ],
+   "parallellives": [
+    [
+     "",
+     [
+      "Isolation",
+      "Silent Shades",
+      "Same Circle",
+      "November 15th",
+      "Hand In Hand",
+      "Moving In Slow-Motion",
+      "Diachronic",
+      "Thermograffiti",
+      "New Day",
+      "Words That Bind Us",
+      "Sleepless Youth",
+      "Tribal Session",
+      "End"
+     ]
+    ]
+   ],
+   "sandsoftime": [
+    [
+     "",
+     [
+      "Chaotic Imagination",
+      "Cold Reason",
+      "Sands Of Time",
+      "Around The Clock",
+      "Memento",
+      "Sunday Morning Escape",
+      "Rendaman",
+      "Slow Down",
+      "The Swim",
+      "Pendulum",
+      "Palm"
+     ]
+    ]
+   ],
+   "silversun": [
+    [
+     "",
+     [
+      "Spirit Inspiration",
+      "白昼",
+      "PUPA",
+      "Advance Forward",
+      "Terminal",
+      "Red Light",
+      "The Big Chill",
+      "Inside Out",
+      "Scarred Soul",
+      "Sequel",
+      "Pride",
+      "The Silver Sun Rise Up High"
+     ]
+    ]
+   ],
+   "byyourside": [
+    [
+     "",
+     [
+      "Who Is",
+      "One Thing",
+      "Blow It Up",
+      "Alive",
+      "Bridges",
+      "The Savior",
+      "Kill the Emotion",
+      "Music",
+      "Still",
+      "Beginning"
+     ]
+    ]
+   ],
+   "answer": [
+    [
+     "",
+     [
+      "Deeper,Deeper",
+      "Recall",
+      "Flame",
+      "No Turning Back",
+      "Beautiful Life",
+      "Walk",
+      "Impermanence",
+      "Wonderer",
+      "We're Still Dreaming",
+      "Bloom in the Rain"
+     ]
+    ]
+   ],
+   "fireinsideus": [
+    [
+     "",
+     [
+      "孤独の先",
+      "Find the Color",
+      "All We Have feat. Masato(coldrain)",
+      "It Burns to Save You",
+      "Black Train",
+      "Looking for a Reason",
+      "MOONRISE",
+      "シリウスの月",
+      "May",
+      "Everything"
+     ]
+    ]
    ]
   }
  },
@@ -333896,8 +334001,35 @@
     [
      "",
      [
+      "Say My Name",
       "Coda",
+      "All For Nothing",
+      "Maldición de la Bruja",
+      "In Heaven",
+      "Adam and Eve",
+      "Sleepless Nights",
+      "78 rue...",
+      "CRC",
       "K.O."
+     ]
+    ]
+   ],
+   "dejavu": [
+    [
+     "",
+     [
+      "Smoke Signals",
+      "Mae",
+      "Heretic",
+      "Colas",
+      "Made by Design",
+      "Erre",
+      "The Answer",
+      "Terrorist",
+      "Rest",
+      "Do you really wanna know?",
+      "Bias",
+      "Lost Cause"
      ]
     ]
    ]
@@ -398943,6 +399075,24 @@
       "Party/Zombie",
       "Scream 2",
       "Tourist"
+     ]
+    ]
+   ],
+   "postcardfromalivinghell": [
+    [
+     "",
+     [
+      "Postcard XO",
+      "Jabberwocky",
+      "Off With Your Head",
+      "The Critic",
+      "Imposter",
+      "Soju",
+      "Psych vs. Psych",
+      "Low Budget Horror",
+      "An Intervention",
+      "Inarticulate",
+      "SAY"
      ]
     ]
    ]

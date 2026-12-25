@@ -379,23 +379,6 @@
    }
   ]
  },
- "Nothing's Carved in Stone": {
-  "artist": [
-   {
-    "from": "Psycho Pass",
-    "type": "variant",
-    "reason": "variant: soundtrack-titled artist row whose 41 plays are all the Psycho-Pass OP1 song Out of Control — performed by Nothing's Carved in Stone (the score composer Yugo Kanno does not own the song); introduces the band per owner-approved intro pattern"
-   }
-  ],
-  "tracks": [
-   {
-    "from": "opening 1",
-    "to": "Out of Control",
-    "type": "spelling",
-    "reason": "spelling: one row titled the OP1 cue opening 1; unified with the 40 Out of Control rows under the band"
-   }
-  ]
- },
  "Taku Iwasaki": {
   "artist": [
    {
@@ -13241,6 +13224,60 @@
     "to": "Mutation",
     "type": "absorb",
     "reason": "library fix 2026-12-22: single -> LP navigation link"
+   },
+   {
+    "from": "SAY",
+    "to": "Postcard From A Living Hell",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Soju",
+    "to": "Postcard From A Living Hell",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Low Budget Horror",
+    "to": "Postcard From A Living Hell",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Off With Your Head",
+    "to": "Postcard From A Living Hell",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Imposter",
+    "to": "Postcard From A Living Hell",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Bomb.com",
+    "to": "Mutation",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Tourist",
+    "to": "Mutation",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Scream 2",
+    "to": "Mutation",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Dr. Frankenstein",
+    "to": "Mutation",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
    }
   ],
   "tracks": [
@@ -19933,13 +19970,39 @@
    },
    {
     "from": "23, Never Me",
-    "to": "Zero",
-    "type": "absorb"
+    "to": "War Boys",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    },
    {
     "from": "Bullet Farm",
-    "to": "Zero",
-    "type": "absorb"
+    "to": "War Boys",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "About Love",
+    "to": "Ignore This",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "MK Nothing",
+    "to": "Ignore This",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Zero",
+    "to": "War Boys",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Freak Like Me",
+    "to": "Eat My Dust!",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ]
  },
@@ -20130,14 +20193,124 @@
  "Nothing’s Carved In Stone": {
   "albums": [
    {
-    "from": "Sands Of Time",
-    "to": "円環 -ENCORE",
-    "type": "variant"
-   },
-   {
     "from": "Rendaman",
     "to": "円環 -ENCORE",
     "type": "absorb"
+   },
+   {
+    "from": "Pride",
+    "to": "Silver Sun",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Who Is",
+    "to": "By Your Side",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "One Thing",
+    "to": "By Your Side",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Blow It Up",
+    "to": "By Your Side",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Beginning",
+    "to": "By Your Side",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Deeper,Deeper",
+    "to": "ANSWER",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Beautiful Life",
+    "to": "ANSWER",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Walk",
+    "to": "ANSWER",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Wonderer",
+    "to": "ANSWER",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Bloom in the Rain",
+    "to": "ANSWER",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Find the Color",
+    "to": "Fire Inside Us",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "All We Have feat. Masato(coldrain)",
+    "to": "Fire Inside Us",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "May",
+    "to": "Fire Inside Us",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Everything",
+    "to": "Fire Inside Us",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   }
+  ],
+  "artist": [
+   {
+    "from": "Psycho Pass",
+    "type": "variant",
+    "reason": "variant: soundtrack-titled artist row whose 41 plays are all the Psycho-Pass OP1 song Out of Control — performed by Nothing's Carved in Stone (the score composer Yugo Kanno does not own the song); introduces the band per owner-approved intro pattern"
+   },
+   {
+    "from": "Nothing's Carved in Stone",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the same band; capital letters and apostrophe only"
+   },
+   {
+    "from": "Nothing's Carved In Stone",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the same band; straight apostrophe"
+   }
+  ],
+  "tracks": [
+   {
+    "from": "opening 1",
+    "to": "Out Of Control",
+    "type": "spelling",
+    "reason": "spelling: one row titled the OP1 cue opening 1; unified with the 40 Out of Control rows under the band"
+   },
+   {
+    "from": "感触",
+    "to": "Out Of Control",
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): a video of the band’s Monthly Live at QUATTRO; the song named in the tag is Out of Control"
    }
   ]
  },
@@ -22309,6 +22482,42 @@
     "from": "Head Rush",
     "to": "C'est la vie",
     "type": "absorb"
+   },
+   {
+    "from": "Smoke Signals",
+    "to": "Déjà Vu",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Heretic",
+    "to": "Déjà Vu",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Terrorist",
+    "to": "Déjà Vu",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Do You Really Wanna Know?",
+    "to": "Déjà Vu",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Say My Name",
+    "to": "Coda",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "All For Nothing",
+    "to": "Coda",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ],
   "tracks": [
@@ -26219,6 +26428,222 @@
    "track": "ANGEL SONG (feat. David Draiman)",
    "toAlbum": "CARNAL",
    "reason": "library fix 2026-12-25 (facts pass): advance single (May 2024); track 4 of CARNAL"
+  },
+  {
+   "artist": "RedHook",
+   "track": "SAY",
+   "toAlbum": "Postcard From A Living Hell",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2022; track 11 of the album"
+  },
+  {
+   "artist": "RedHook",
+   "track": "Soju",
+   "toAlbum": "Postcard From A Living Hell",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2022; track 6 of the album"
+  },
+  {
+   "artist": "RedHook",
+   "track": "Low Budget Horror",
+   "toAlbum": "Postcard From A Living Hell",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2022; track 8 of the album"
+  },
+  {
+   "artist": "RedHook",
+   "track": "Off With Your Head",
+   "toAlbum": "Postcard From A Living Hell",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 3 of the album"
+  },
+  {
+   "artist": "RedHook",
+   "track": "Bomb.com",
+   "toAlbum": "Mutation",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2024; track 5 of the album"
+  },
+  {
+   "artist": "RedHook",
+   "track": "Tourist",
+   "toAlbum": "Mutation",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 11 of the album"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "About Love",
+   "toAlbum": "Ignore This",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 5 of the album"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "COBRA",
+   "toAlbum": "Ignore This",
+   "reason": "library fix 2026-12-25 (facts pass): track 7 of the album"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "MANA",
+   "toAlbum": "Ignore This",
+   "reason": "library fix 2026-12-25 (facts pass): track 8 of the album"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "MK Nothing",
+   "toAlbum": "Ignore This",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 3 of the album"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "Zero",
+   "toAlbum": "War Boys",
+   "reason": "library fix 2026-12-25 (facts pass): single of June 2022; track 2 of the EP"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "Bullet Farm",
+   "toAlbum": "War Boys",
+   "reason": "library fix 2026-12-25 (facts pass): track 1 of the EP"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "23, Never Me",
+   "toAlbum": "War Boys",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2020; track 6 of the EP"
+  },
+  {
+   "artist": "Dead Pony",
+   "track": "Freak Like Me",
+   "toAlbum": "Eat My Dust!",
+   "reason": "library fix 2026-12-25 (facts pass): track 3 of the EP"
+  },
+  {
+   "artist": "Novelists",
+   "track": "Lost Cause",
+   "toAlbum": "Déjà Vu",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2020; track 12 of the album"
+  },
+  {
+   "artist": "Novelists",
+   "track": "Say My Name",
+   "toAlbum": "Coda",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2025; track 1 of the album"
+  },
+  {
+   "artist": "Novelists",
+   "track": "All For Nothing",
+   "toAlbum": "Coda",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2025; track 3 of the album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Isolation",
+   "toAlbum": "PARALLEL LIVES",
+   "reason": "library fix 2026-12-25 (facts pass): 6 of 7 plays are the album take"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "November 15th",
+   "toAlbum": "PARALLEL LIVES",
+   "reason": "library fix 2026-12-25 (facts pass): 7 of 9 plays are the album take"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Around The Clock",
+   "toAlbum": "Sands Of Time",
+   "reason": "library fix 2026-12-25 (facts pass): 7 of 10 plays are the album take"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Sands Of Time",
+   "toAlbum": "Sands Of Time",
+   "reason": "library fix 2026-12-25 (facts pass): title song of the 2010 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Spirit Inspiration",
+   "toAlbum": "Silver Sun",
+   "reason": "library fix 2026-12-25 (facts pass): 3 of 5 plays are the album take"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Pride",
+   "toAlbum": "Silver Sun",
+   "reason": "library fix 2026-12-25 (facts pass): all plays are the 2012 single; track 11 of the album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Who Is",
+   "toAlbum": "By Your Side",
+   "reason": "library fix 2026-12-25 (facts pass): advance single; a track of the 2019 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "One Thing",
+   "toAlbum": "By Your Side",
+   "reason": "library fix 2026-12-25 (facts pass): advance single; a track of the 2019 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Blow It Up",
+   "toAlbum": "By Your Side",
+   "reason": "library fix 2026-12-25 (facts pass): advance single; a track of the 2019 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Beginning",
+   "toAlbum": "By Your Side",
+   "reason": "library fix 2026-12-25 (facts pass): advance single; a track of the 2019 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Deeper,Deeper",
+   "toAlbum": "ANSWER",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2021 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Beautiful Life",
+   "toAlbum": "ANSWER",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2021 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Walk",
+   "toAlbum": "ANSWER",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2021 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Wonderer",
+   "toAlbum": "ANSWER",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2021 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Bloom in the Rain",
+   "toAlbum": "ANSWER",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2021 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Find the Color",
+   "toAlbum": "Fire Inside Us",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2026 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "All We Have feat. Masato(coldrain)",
+   "toAlbum": "Fire Inside Us",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2026 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "May",
+   "toAlbum": "Fire Inside Us",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2026 album"
+  },
+  {
+   "artist": "Nothing’s Carved In Stone",
+   "track": "Everything",
+   "toAlbum": "Fire Inside Us",
+   "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2026 album"
   }
  ],
  "Anathema": {
