@@ -7061,6 +7061,30 @@
     "to": "Oszołomy",
     "type": "spelling",
     "reason": "spelling: typo/diacritic tag variant of the official tracklist title (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "By³o minê³o",
+    "to": "Było minęło",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): broken encoding of the title"
+   },
+   {
+    "from": "Czo³g",
+    "to": "Czołg",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): broken encoding of the title"
+   },
+   {
+    "from": "Czołg (oficjalny klip)",
+    "to": "Czołg",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): video caption of the album track"
+   },
+   {
+    "from": "Kompost 01/12 (Dramat Współczesny) 2014 *z tekstem",
+    "to": "Kompost",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): video caption of the album track"
    }
   ]
  },
@@ -15072,11 +15096,252 @@
     "to": "Give It Up",
     "type": "variant",
     "reason": "variant: distinct recording/version (Instrumental), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Cry Little Sister (Theme from The Lost Boys)",
+    "to": "Cry Little Sister",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): subtitle on a compilation"
+   },
+   {
+    "from": "Cry Little Sister (The Lost Boys Theme)",
+    "to": "Cry Little Sister",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): subtitle on a compilation"
    }
   ],
   "artist": [
    {
     "from": "The Anix, Apoptygma Berzerk"
+   },
+   {
+    "from": "The Anix & Blush Response",
+    "type": "feat-credit",
+    "reason": "library fix 2026-12-25 (facts pass): credit string of the album track Levitate"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Renegade",
+    "to": "Hologram",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Everlasting Love",
+    "to": "Hologram",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Chrome",
+    "to": "Hologram",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Disappear",
+    "to": "Hologram",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Digital Bath",
+    "to": "Hologram",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Still Standing",
+    "to": "Graphite",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Give It Up",
+    "to": "Graphite",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Die With You",
+    "to": "Graphite",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Hideaway",
+    "to": "Graphite",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "If This World Is With You",
+    "to": "Graphite",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Parasite (feat. GXG)",
+    "to": "Graphite",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Don't Let The Outside Win",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Want U Like I Do",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Unveil",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "ANTILIFE (feat. Amir Derakh)",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "DSPTCH",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Pretend",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Your Lies Are Like Fire",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Where Is My Mind (Acoustic Live)",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "My Eyes",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Quicksand",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Follow",
+    "to": "REVENGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Just Like You",
+    "to": "NIGHTVISION",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Frozen Waves",
+    "to": "NIGHTVISION",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Spit You Out",
+    "to": "NIGHTVISION",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Army Of Me",
+    "to": "NIGHTVISION",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Bleach",
+    "to": "NIGHTVISION",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Tethered",
+    "to": "NIGHTVISION",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Disarm",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Sinking Alone",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Locked Door",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Shadow",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Panic",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "GO",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Gravity",
+    "to": "VOLTAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Mask - Single",
+    "to": "Ephemeral",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "This Machine",
+    "to": "Shadow_Movement",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
    }
   ]
  },
@@ -26965,6 +27230,294 @@
    "track": "Demon Eyes - Toronto Is Broken Remix",
    "toAlbum": "Breaking Down",
    "reason": "library fix 2026-12-25 (facts pass): remix of March 2024; on the vinyl of the 2024 deluxe edition"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Wind",
+   "toAlbum": "Sünder Ohne Zügel",
+   "reason": "library fix 2026-12-25 (facts pass): track 1 of the 2001 album; the best-of only collects it"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Omnia Sol Temperat",
+   "toAlbum": "Sünder Ohne Zügel",
+   "reason": "library fix 2026-12-25 (facts pass): track 8 of the 2001 album; the best-of only collects it"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Rasend Herz",
+   "toAlbum": "Mein rasend Herz",
+   "reason": "library fix 2026-12-25 (facts pass): track 9 of the 2005 album; the best-of only collects it"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Liam",
+   "toAlbum": "Mein rasend Herz",
+   "reason": "library fix 2026-12-25 (facts pass): track 8 of the 2005 album; the best-of only collects it"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Herr Mannelig",
+   "toAlbum": "Verehrt und Angespien",
+   "reason": "library fix 2026-12-25 (facts pass): track 3 of the 1999 album; the best-of only collects it"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Pavane",
+   "toAlbum": "Verehrt und Angespien",
+   "reason": "library fix 2026-12-25 (facts pass): track 4 of the 1999 album; the best-of only collects it"
+  },
+  {
+   "artist": "In Extremo",
+   "track": "Spielmannsfluch",
+   "toAlbum": "Verehrt und Angespien",
+   "reason": "library fix 2026-12-25 (facts pass): track 5 of the 1999 album; the best-of only collects it"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Renegade",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): track 1 of the 2019 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Everlasting Love",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): track 3 of the 2019 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Chrome",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): track 6 of the 2019 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Talking In My Sleep",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): track 9 of the 2019 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Disappear",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): track 10 of the 2019 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Renegade - Instrumental",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Everlasting Love - Instrumental",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Chrome - Instrumental",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Talking In My Sleep - Instrumental",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Disappear - Instrumental",
+   "toAlbum": "Hologram",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Still Standing",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): track 1 of the 2020 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Give It Up",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): track 2 of the 2020 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Die With You",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): track 3 of the 2020 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Hideaway",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): track 5 of the 2020 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "If This World Is With You",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): track 6 of the 2020 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Parasite",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): track 9 of the 2020 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Still Standing - Instrumental",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Give It Up - Instrumental",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "If This World Is With You - Instrumental",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Parasite - Instrumental",
+   "toAlbum": "Graphite",
+   "reason": "library fix 2026-12-25 (facts pass): from the instrumental edition of the album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Don't Let The Outside Win",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 6 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Want U Like I Do",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 7 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Unveil",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 8 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "ANTILIFE",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 9 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "DSPTCH",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 11 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Pretend",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 12 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Your Lies Are Like Fire",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 13 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Where Is My Mind - Acoustic Live",
+   "toAlbum": "REVENGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 15 of the 2022 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Just Like You",
+   "toAlbum": "NIGHTVISION",
+   "reason": "library fix 2026-12-25 (facts pass): track 5 of the 2023 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Frozen Waves",
+   "toAlbum": "NIGHTVISION",
+   "reason": "library fix 2026-12-25 (facts pass): track 2 of the 2023 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Cut Me",
+   "toAlbum": "NIGHTVISION",
+   "reason": "library fix 2026-12-25 (facts pass): track 6 of the 2023 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Missile",
+   "toAlbum": "NIGHTVISION",
+   "reason": "library fix 2026-12-25 (facts pass): track 7 of the 2023 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Spit You Out",
+   "toAlbum": "NIGHTVISION",
+   "reason": "library fix 2026-12-25 (facts pass): track 4 of the 2023 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Army Of Me",
+   "toAlbum": "NIGHTVISION",
+   "reason": "library fix 2026-12-25 (facts pass): track 11 of the 2023 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Disarm",
+   "toAlbum": "VOLTAGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 1 of the 2024 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Sinking Alone",
+   "toAlbum": "VOLTAGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 5 of the 2024 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Locked Door",
+   "toAlbum": "VOLTAGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 6 of the 2024 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Shadow",
+   "toAlbum": "VOLTAGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 8 of the 2024 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Panic",
+   "toAlbum": "VOLTAGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 9 of the 2024 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Go",
+   "toAlbum": "VOLTAGE",
+   "reason": "library fix 2026-12-25 (facts pass): track 10 of the 2024 album"
+  },
+  {
+   "artist": "The Anix",
+   "track": "Mask",
+   "toAlbum": "Ephemeral",
+   "reason": "library fix 2026-12-25 (facts pass): track 5 of the 2017 album; the same recording"
   }
  ],
  "Anathema": {
@@ -28541,6 +29094,44 @@
     "to": "Liam",
     "type": "variant",
     "reason": "variant: distinct recording/version (German Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Saengerkrieg",
+    "to": "Sængerkrieg",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the official title is written with the ligature"
+   },
+   {
+    "from": "En esta Noche feat. José Andrëa / Mago de Oz",
+    "to": "En esta noche (feat. José Andrëa)",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): credit string of the guest version of the album track"
+   },
+   {
+    "from": "Krummavisur",
+    "to": "Krummavísur",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): accent of the Icelandic title"
+   },
+   {
+    "from": "Le 'Or Chiyuchech",
+    "to": "Le'or Chiyuchech",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): stray space in the title"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Saengerkrieg",
+    "to": "Sængerkrieg",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the official title is written with the ligature"
+   },
+   {
+    "from": "Sieben",
+    "to": "7",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): the album is titled with the numeral"
    }
   ]
  },

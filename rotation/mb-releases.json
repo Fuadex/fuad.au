@@ -214535,6 +214535,26 @@
    ]
   ],
   "discs": {
+   "7": [
+    [
+     "",
+     [
+      "Erdbeermund",
+      "Sefardim",
+      "Ave Maria",
+      "Mein Kind",
+      "Sagrada Trobar",
+      "Küss Mich",
+      "Davert-Tanz",
+      "Melancholie",
+      "Albtraum",
+      "Pferdesegen",
+      "Nymphenzeit",
+      "Madre Deus",
+      "Segel setzen"
+     ]
+    ]
+   ],
    "19982013": [
     [
      "Weckt die Toten!",
@@ -215464,7 +215484,7 @@
       "Raue See",
       "Horizont",
       "Wessebronner Gebet",
-      "Nur ihr allein",
+      "Nur Ihr Allein",
       "Fontaine La Jolie",
       "Macht und Dummheit",
       "Tannhuser",
@@ -215488,11 +215508,32 @@
       "Vollmond",
       "Die Gier",
       "Omnia Sol Temperat",
-      "Le ’or Chiyuchech",
+      "Le'or Chiyuchech",
       "Der Rattenfänger",
       "Óskasteinar",
       "Nature Nous Semont",
       "Unter dem Meer"
+     ]
+    ]
+   ],
+   "sngerkrieg": [
+    [
+     "",
+     [
+      "Sieben Köche",
+      "Sængerkrieg",
+      "Neues Glück",
+      "En esta noche (feat. José Andrëa)",
+      "Mein Sehnen",
+      "Flaschenpost",
+      "Requiem",
+      "Frei zu sein",
+      "Zauberspruch",
+      "In diesem Licht",
+      "Tanz mit mir",
+      "An End Has A Start",
+      "Mein liebster Feind",
+      "Auf's Leben"
      ]
     ]
    ]
@@ -463861,6 +463902,100 @@
      "",
      [
       "Your Lies Are Like Fire"
+     ]
+    ]
+   ],
+   "hologram": [
+    [
+     "",
+     [
+      "Renegade",
+      "Enemy in the Mirror",
+      "Everlasting Love",
+      "Interference",
+      "Techunter 2.0",
+      "Chrome",
+      "Digital Bath",
+      "Live Forever",
+      "Talking In My Sleep",
+      "Disappear"
+     ]
+    ]
+   ],
+   "graphite": [
+    [
+     "",
+     [
+      "Still Standing",
+      "Give It Up",
+      "Die With You",
+      "Do You Remember",
+      "Hideaway",
+      "If This World Is With You",
+      "Chains",
+      "Graphite",
+      "Parasite",
+      "Illusion Of Control",
+      "Nothing Matters",
+      "Defender",
+      "Die Without You"
+     ]
+    ]
+   ],
+   "revenge": [
+    [
+     "",
+     [
+      "My Eyes",
+      "Below",
+      "Quicksand",
+      "Follow",
+      "Levitate",
+      "Don't Let The Outside Win",
+      "Want U Like I Do",
+      "Unveil",
+      "ANTILIFE",
+      "Crimson",
+      "DSPTCH",
+      "Pretend",
+      "Your Lies Are Like Fire",
+      "Erase The Outside World",
+      "Where Is My Mind - Acoustic Live"
+     ]
+    ]
+   ],
+   "voltage": [
+    [
+     "",
+     [
+      "Disarm",
+      "CRAWL",
+      "XRAY",
+      "Gravity",
+      "Sinking Alone",
+      "Locked Door",
+      "Poltergeist",
+      "Shadow",
+      "Panic",
+      "Go"
+     ]
+    ]
+   ],
+   "nightvision": [
+    [
+     "",
+     [
+      "See Nothing",
+      "Frozen Waves",
+      "Bleach",
+      "Spit You Out",
+      "Just Like You",
+      "Cut Me",
+      "Missile",
+      "Vitamin D (feat. Kellii Scott)",
+      "Tethered",
+      "MONOTONE",
+      "Army Of Me"
      ]
     ]
    ]
