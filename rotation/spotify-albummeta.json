@@ -19340,7 +19340,7 @@
   "Epitaph"
  ],
  "refused~freedom": [
-  2016,
+  2015,
   "a",
   "Epitaph"
  ],
@@ -19355,7 +19355,7 @@
   "Spinefarm Records UK"
  ],
  "refused~the-e-p-compilation": [
-  2004,
+  1997,
   "a",
   "Burning Heart Records/Epitaph"
  ],
@@ -19370,7 +19370,7 @@
   "Spinefarm"
  ],
  "refused~this-just-might-be-the-truth": [
-  1996,
+  1994,
   "a",
   "Burning Heart Records/Epitaph"
  ],
@@ -19395,7 +19395,7 @@
   "Epitaph"
  ],
  "refused~freedom-deluxe-edition": [
-  2016,
+  2015,
   "a",
   "Epitaph"
  ],
@@ -30300,7 +30300,7 @@
   "Hellhills"
  ],
  "hellhills~running-blind": [
-  2019,
+  2022,
   "s",
   "991064 Records DK"
  ],
@@ -89388,5 +89388,15 @@
   1991,
   "c",
   "Interscope"
+ ],
+ "hellhills~a-symmetry": [
+  2026,
+  "a",
+  "Hellhills"
+ ],
+ "hellhills~paradise": [
+  2026,
+  "s",
+  "Position Music"
  ]
 }

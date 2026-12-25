@@ -194865,7 +194865,39 @@
     2026,
     9
    ]
-  ]
+  ],
+  "discs": {
+   "priceofsympathy": [
+    [
+     "",
+     [
+      "Price of Sympathy",
+      "Kiss The Pavement",
+      "Cloud Surfing",
+      "Fabricated",
+      "Phantoms",
+      "Elude",
+      "Carrying You",
+      "Shattered Frame"
+     ]
+    ]
+   ],
+   "asymmetry": [
+    [
+     "",
+     [
+      "a:symmetry",
+      "Sharpen My Nails",
+      "Losing Sight",
+      "Gone Too Far",
+      "Getting Bored",
+      "Wither With Me",
+      "Cut The Moon",
+      "Far From Closure"
+     ]
+    ]
+   ]
+  }
  },
  "helloween": {
   "q": "Helloween",
@@ -399838,6 +399870,31 @@
       "366",
       "Servants of Death",
       "Useless Europeans"
+     ]
+    ]
+   ],
+   "themalignantfire": [
+    [
+     "",
+     [
+      "Malfire",
+      "Born on the Outs",
+      "Organic Organic Organic (Go Fuck Yourself)",
+      "Faceless Corporate Violence",
+      "Jackals Can't Be Bothered To Dream"
+     ]
+    ]
+   ],
+   "servantsofdeath": [
+    [
+     "",
+     [
+      "Servants of Death",
+      "Stolen Voices",
+      "Thought Is Blood - Live",
+      "Dawkins Christ - Live",
+      "The Shape of Punk to Come - Live",
+      "Tannhäuser / Derivè - Live"
      ]
     ]
    ]
