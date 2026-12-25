@@ -9803,6 +9803,12 @@
     "to": "Innocent Torture",
     "type": "variant",
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
+   },
+   {
+    "from": "Blood,Death,Hatred",
+    "to": "Blood, Death, Hatred",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): title as printed"
    }
   ]
  },
@@ -19845,6 +19851,44 @@
     "from": "Bad Apple",
     "to": "Who Let The Dogs Out",
     "type": "absorb"
+   },
+   {
+    "from": "Love",
+    "to": "Who Let The Dogs Out",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Company Culture",
+    "to": "Who Let The Dogs Out",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Help Me I'm Gay",
+    "to": "You're Welcome",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> EP navigation link"
+   },
+   {
+    "from": "Lads Lads Lads",
+    "to": "You're Welcome",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> EP navigation link"
+   }
+  ],
+  "tracks": [
+   {
+    "from": "Bad apple",
+    "to": "Bad Apple",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): capitals of the release"
+   },
+   {
+    "from": "Cult Of Celebrity",
+    "to": "Cult of Celebrity",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): capitals of the release"
    }
   ]
  },
@@ -27758,6 +27802,24 @@
    "track": "A Cautionary Tale",
    "toAlbum": "Loud Fantasy, Quiet Reality",
    "reason": "library fix 2026-12-25 (facts pass): track 1 of the 2021 album"
+  },
+  {
+   "artist": "Lambrini Girls",
+   "track": "Big Dick Energy",
+   "toAlbum": "Who Let The Dogs Out",
+   "reason": "library fix 2026-12-25 (facts pass): track 3 of the 2025 album"
+  },
+  {
+   "artist": "Lambrini Girls",
+   "track": "Help Me I'm Gay",
+   "toAlbum": "You're Welcome",
+   "reason": "library fix 2026-12-25 (facts pass): single of November 2022, on the 2023 EP"
+  },
+  {
+   "artist": "Lambrini Girls",
+   "track": "Lads Lads Lads",
+   "toAlbum": "You're Welcome",
+   "reason": "library fix 2026-12-25 (facts pass): single of April 2023, on the 2023 EP"
   }
  ],
  "Anathema": {
@@ -30186,6 +30248,12 @@
     "to": "Oligarchy",
     "type": "variant",
     "reason": "variant: distinct recording/version (Audiotree Live version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Shangri La - Audiotree Live version",
+    "to": "Shangri-La - Audiotree Live version",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): title as printed"
    }
   ]
  },
