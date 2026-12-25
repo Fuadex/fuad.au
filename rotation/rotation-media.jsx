@@ -1348,8 +1348,8 @@ function BlurbSwitcher({ id, about }) {
             ? <a className="tv-switch-brand" data-m="genius" href={cur.link} target="_blank" rel="noopener noreferrer">via Genius ↗</a>
             /* v2 = Opus-authored + Fable-QC'd (Fuad 2026-07-27). v3 = the Fable QC pass was
                cut short and finished under Opus, so the credit names all three legs.
-               a c on 3.8 or 3.9 = orchestrated and QC'd by Opus 5.6, no Fable leg (Fuad 2026-12-24); 3.4c is an older method step, not this. */
-            : <span className="tv-switch-brand" data-m={cur.m}>via {cur.m === "fable" && llm && (llm.fv === 2 || llm.fv === 3) ? (llm.fv === 3 ? "Opus · Fable · Opus" : /^3\.[89](\.\d+)?c$/.test(llm.fvr || "") ? "Opus · Opus 5.6" : "Opus · Fable") : cur.label}</span>}
+               a c on 3.8, 3.9 or 4.x = orchestrated and QC'd by Opus 5.6, no Fable leg (Fuad 2026-12-24); 3.4c is an older method step, not this. */
+            : <span className="tv-switch-brand" data-m={cur.m}>via {cur.m === "fable" && llm && (llm.fv === 2 || llm.fv === 3) ? (llm.fv === 3 ? "Opus · Fable · Opus" : /^(3\.[89]|4\.\d)(\.\d+)?c$/.test(llm.fvr || "") ? "Opus · Opus 5.6" : "Opus · Fable") : cur.label}</span>}
         </div>
         {/* MEANS + BUILT (pilot 2026-08-08) — distilled from the same read, so they sit BELOW the
             read's attribution behind a hairline: the credit closes the read, these open a second
