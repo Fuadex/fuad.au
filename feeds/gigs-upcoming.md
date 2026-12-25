@@ -1,10 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-24 · 526 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-25 · 525 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-24 (Thu) · **PassCode** — 横浜アリーナ, Yokohama · 73 plays · not seen live · top · Idol Xmas Fes 2026 · https://passcode-official.com/schedule/
 - 2026-12-25 (Fri) · **ZAZEN BOYS** — 名古屋CLUB QUATTRO, Nagoya · 223 plays · seen live 1× · seen · ZAZEN BOYS MATSURI SESSION · https://www.livefans.jp/events/2019257
 - 2026-12-25 (Fri) · **UVERworld** — 日本武道館, Tokyo · 20 plays · not seen live · top · UVERworld LIVE “危ない” TOUR 2026 — PREMIUM LIVE on Xmas · https://www.thefirsttimes.jp/?p=842162
 - 2026-12-26 (Sat) · **9mm Parabellum Bullet** — 豊洲PIT, Tokyo · 424 plays · not seen live · top · Survive Said The Prophet Presents “MAGIC HOUR FESTIVAL” · https://survivesaidtheprophet.com/tour/mh/
