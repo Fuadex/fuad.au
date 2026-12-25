@@ -2755,6 +2755,48 @@
     "from": "Ratking",
     "to": "Glue",
     "type": "absorb"
+   },
+   {
+    "from": "Sliding Doors",
+    "to": "Sundiver",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "HEAT ME UP",
+    "to": "Sundiver",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Horses In A Dream",
+    "to": "Sundiver",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Carbon Mono",
+    "to": "Desperate Times, Desperate Pleasures",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Algorithm",
+    "to": "Desperate Times, Desperate Pleasures",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Desperate Pleasures",
+    "to": "Desperate Times, Desperate Pleasures",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> EP navigation link"
+   },
+   {
+    "from": "Inertia",
+    "to": "Datura",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ],
   "tracks": [
@@ -19958,6 +20000,36 @@
     "from": "BODY//TEMPLE",
     "to": "Cult Classic",
     "type": "absorb"
+   },
+   {
+    "from": "I Feel Everything",
+    "to": "Shadow Work / Light Work",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Metamorphosis",
+    "to": "Shadow Work / Light Work",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Ceremony",
+    "to": "Shadow Work / Light Work",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "21ST CENTURY BITCH",
+    "to": "EAT IT UP SPIT IT OUT",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "LITTLE GODZ",
+    "to": "EAT IT UP SPIT IT OUT",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
    }
   ]
  },
@@ -22774,6 +22846,72 @@
     "from": "Demon Eyes",
     "to": "Breaking Down",
     "type": "absorb"
+   },
+   {
+    "from": "The Ledge",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Fake",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Survive",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Broken Man",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Waiting On You",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Silver Bullet",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Hourglass",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "On the Edge",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "The Cure",
+    "to": "ENMY",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Burn",
+    "to": "Breaking Down",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
+   },
+   {
+    "from": "Never Healing",
+    "to": "Breaking Down",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
    }
   ],
   "tracks": [
@@ -23375,26 +23513,77 @@
     "from": "sober exit(s)",
     "to": "Prologue... (Comic Book Soundtrack)",
     "type": "absorb"
+   },
+   {
+    "from": "Courtney, just relax (feat. World of Pleasure)",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Di-sinTer",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Di-sinTer (Glitter Redux)",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "such.a.shame",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "such.a.shame (Smoking Lounge Redux)",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "sweet.",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "Fleahouse",
+    "to": "Rouge Carpet Disaster",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link"
+   },
+   {
+    "from": "...hospice",
+    "to": "Injury Episode",
+    "type": "absorb",
+    "reason": "library fix 2026-12-25 (facts pass): single -> album navigation link (the song is a track of that release)"
    }
   ],
   "tracks": [
    {
     "from": "Lye solution (feat. Loathe, BVDLVD & Hail The Sun)",
     "to": "lye solution",
-    "type": "spelling",
-    "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): the 2023 version with guests: longer, with an added part; all plays are of this version; not the recording of the 2022 album (corrects the 2026-09-17 fold)",
+    "standalone": true
    },
    {
     "from": "Courtney, just relax (feat. World of Pleasure)",
     "to": "Courtney, just relax",
-    "type": "spelling",
-    "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): the 2023 version with World of Pleasure; all plays are of this version; not the recording of the 2022 album (corrects the 2026-09-17 fold)",
+    "standalone": true
    },
    {
     "from": "Attempt 8 (feat. Sophie Meiers)",
     "to": "attempt 8",
-    "type": "spelling",
-    "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+    "type": "variant",
+    "reason": "library fix 2026-12-25 (facts pass): the 2023 version with Sophie Meiers: a different first verse; all plays are of this version; not the recording of the 2022 album (corrects the 2026-09-17 fold)",
+    "standalone": true
    },
    {
     "from": "...Maybe!!? (Oblivion Redux) [feat. Bodyweb & Ryder Johnson]",
@@ -23409,6 +23598,12 @@
     "type": "variant",
     "reason": "variant: distinct recording/version (Carl Bown Redux), link to canonical for reads — caption triage 2026-11-30; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
+   },
+   {
+    "from": "Male-Bomb",
+    "to": "Malebomb",
+    "type": "spelling",
+    "reason": "library fix 2026-12-25 (facts pass): title as listed by the press track lists"
    }
   ]
  },
@@ -26644,6 +26839,132 @@
    "track": "Everything",
    "toAlbum": "Fire Inside Us",
    "reason": "library fix 2026-12-25 (facts pass): single; a track of the 2026 album"
+  },
+  {
+   "artist": "Boston Manor",
+   "track": "Sliding Doors",
+   "toAlbum": "Sundiver",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2024; track 3 of the album"
+  },
+  {
+   "artist": "Boston Manor",
+   "track": "HEAT ME UP",
+   "toAlbum": "Sundiver",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2024; track 4 of the album"
+  },
+  {
+   "artist": "Boston Manor",
+   "track": "Horses in a Dream",
+   "toAlbum": "Sundiver",
+   "reason": "library fix 2026-12-25 (facts pass): track 5 of the album; an advance bundle carried the name"
+  },
+  {
+   "artist": "Boston Manor",
+   "track": "Carbon Mono",
+   "toAlbum": "Desperate Times, Desperate Pleasures",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2021; track 1 of the EP"
+  },
+  {
+   "artist": "Boston Manor",
+   "track": "Algorithm",
+   "toAlbum": "Desperate Times, Desperate Pleasures",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2021; track 2 of the EP"
+  },
+  {
+   "artist": "Boston Manor",
+   "track": "Inertia - Single Edit",
+   "toAlbum": "Datura",
+   "reason": "library fix 2026-12-25 (facts pass): single edit of track 7 of the album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "The Ledge",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2024; track 1 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Fake",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 3 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Survive",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2022; track 4 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Broken Man",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2024; track 5 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Waiting On You",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 6 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Silver Bullet",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2023; track 7 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Hourglass",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2024; track 8 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "On the Edge",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): advance bundle of 2024; track 9 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "The Cure",
+   "toAlbum": "ENMY",
+   "reason": "library fix 2026-12-25 (facts pass): advance bundle of 2024; track 10 of the self-titled album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Burn",
+   "toAlbum": "Breaking Down",
+   "reason": "library fix 2026-12-25 (facts pass): track 2 of the 2024 deluxe edition of the album"
+  },
+  {
+   "artist": "Static Dress",
+   "track": "Courtney, just relax (feat. World of Pleasure)",
+   "toAlbum": "Rouge Carpet Disaster",
+   "reason": "library fix 2026-12-25 (facts pass): single of May 2023; on the 2023 Redux edition of the album"
+  },
+  {
+   "artist": "Static Dress",
+   "track": "Di-sinTer - Glitter Redux",
+   "toAlbum": "Rouge Carpet Disaster",
+   "reason": "library fix 2026-12-25 (facts pass): on the 2023 Redux edition of the album"
+  },
+  {
+   "artist": "Static Dress",
+   "track": "such.a.shame - Smoking Lounge Redux",
+   "toAlbum": "Rouge Carpet Disaster",
+   "reason": "library fix 2026-12-25 (facts pass): on the 2023 Redux edition of the album"
+  },
+  {
+   "artist": "Static Dress",
+   "track": "...Hospice",
+   "toAlbum": "Injury Episode",
+   "reason": "library fix 2026-12-25 (facts pass): single of 2026; track 7 of the album"
+  },
+  {
+   "artist": "Enmy",
+   "track": "Demon Eyes - Toronto Is Broken Remix",
+   "toAlbum": "Breaking Down",
+   "reason": "library fix 2026-12-25 (facts pass): remix of March 2024; on the vinyl of the 2024 deluxe edition"
   }
  ],
  "Anathema": {
