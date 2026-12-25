@@ -322,6 +322,9 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // Steven Wilson (2026-12-25): the album title carries its three full stops on the release
+  ["Steven Wilson\x00Hand Cannot Erase"]: ["Steven Wilson", "Hand. Cannot. Erase."],
+  ["Steven Wilson\x00Hand Cannot Erase (Deluxe Edition)"]: ["Steven Wilson", "Hand. Cannot. Erase."],
   ["Onslaught\u0000Force"]: ["Onslaught", "The Force"],
   // Marilyn Manson (Fuad 2026-09-11): the John Wick soundtrack row was scrobbled under a feat. artist string
   ["Marilyn Manson feat Tyler Bates\u0000"]: ["Marilyn Manson", ""],
