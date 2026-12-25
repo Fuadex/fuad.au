@@ -48,6 +48,13 @@ all 25 artist briefs from Tokio Hotel to Unlike Pluto had collected steering lin
 mistake, and the texts lost their thread. Song reads, album texts, models and gates are unchanged.
 Stamps from the next campaign on: `"3.9.1c"` when Opus 5.6 orchestrates, `"3.9.1"` when Fable does.
 
+**v3.9.2 (2026-12-25), themes, tells and the last read-through.** (1) Themes and tells both run on Opus 5.6;
+their specs and prompts are unchanged. (2) The orchestrator's repeat scan and last read-through stay, and one
+Fable 5.0 agent per band now does the same job on its own, from the finished texts, the song reads and the
+facts reports only. It lists findings and changes nothing; the orchestrator finishes its own read first, then
+fixes or leaves each finding with a reason. Its launch prompt is fixed, like the artist one. Stamps from the
+next campaign on: `"3.9.2c"` when Opus 5.6 orchestrates, `"3.9.2"` when Fable does.
+
 ## The design (settled over four test rounds)
 
 **One Opus subagent read per album, synthesized from the album's existing track reads,
