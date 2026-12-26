@@ -23482,6 +23482,30 @@
     "from": "i've got more than i need (and i don’t have much)",
     "to": "WE'RE ALL GONNA F***ING DIE.",
     "type": "absorb"
+   },
+   {
+    "from": "All Damage",
+    "to": "More Forever",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 2 of the album, released ahead as its single"
+   },
+   {
+    "from": "Nothing Good",
+    "to": "More Forever",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 3 of the album, released ahead as its single"
+   },
+   {
+    "from": "Anything Goes",
+    "to": "More Forever",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 4 of the album, released ahead as its single"
+   },
+   {
+    "from": "Cinnamon Burn",
+    "to": "More Forever",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 5 of the album, released ahead as its single"
    }
   ],
   "tracks": [
@@ -28094,6 +28118,18 @@
    "track": "Far From Closure",
    "toAlbum": "a:symmetry",
    "reason": "library fix 2026-12-26 (facts pass): track 8 of the 2026 album, released ahead as a single"
+  },
+  {
+   "artist": "Softcult",
+   "track": "Drain - Audiotree Live version",
+   "toAlbum": "Softcult on Audiotree Live",
+   "reason": "library fix 2026-12-26 (facts pass): live session recording, track 5 of the session release"
+  },
+  {
+   "artist": "Softcult",
+   "track": "Drain",
+   "toAlbum": "See You in the Dark",
+   "reason": "library fix 2026-12-26 (facts pass): track 1 of the EP, released ahead as its single"
   }
  ],
  "Anathema": {
@@ -30608,6 +30644,68 @@
     "to": "Drain",
     "type": "variant",
     "reason": "variant: distinct recording/version (Audiotree Live version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Spit It Out",
+    "to": "Year Of The Snake",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 3 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Perfect Blue",
+    "to": "Year Of The Snake",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 4 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Drain",
+    "to": "See You in the Dark",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 1 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Dress",
+    "to": "See You in the Dark",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 2 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Someone2Me",
+    "to": "See You in the Dark",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 4 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Love Song",
+    "to": "See You in the Dark",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 5 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Naive",
+    "to": "When A Flower Doesn't Grow",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 3 of the album, released ahead as its single"
+   },
+   {
+    "from": "16/25",
+    "to": "When A Flower Doesn't Grow",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 4 of the album, released ahead as its single"
+   },
+   {
+    "from": "She Said, He Said",
+    "to": "When A Flower Doesn't Grow",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 5 of the album, released ahead as its single"
+   },
+   {
+    "from": "Queen of Nothing",
+    "to": "When A Flower Doesn't Grow",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 8 of the album, released ahead as its single"
    }
   ]
  },
