@@ -28514,6 +28514,20 @@
     "type": "spelling",
     "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
    }
+  ],
+  "albums": [
+   {
+    "from": "Daijoubu Desu",
+    "to": "Soul Kiss",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 1 of the EP, released ahead as its single"
+   },
+   {
+    "from": "Satellites",
+    "to": "Tweaker Poem",
+    "type": "absorb",
+    "reason": "library fix 2026-12-26 (facts pass): track 1 of the EP, released ahead as its single"
+   }
   ]
  },
  "HammerFall": {
