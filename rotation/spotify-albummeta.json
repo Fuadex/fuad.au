@@ -25390,7 +25390,7 @@
   "Epitaph"
  ],
  "split-chain~extract": [
-  2024,
+  2023,
   "s",
   "Epitaph"
  ],
@@ -89418,5 +89418,40 @@
   2026,
   "a",
   "Sick Joy"
+ ],
+ "split-chain~scatterbrain": [
+  2026,
+  "s",
+  "Epitaph"
+ ],
+ "alex-yarmak~hollow-knight-goes-metal": [
+  2026,
+  "a",
+  "Alex Yarmak"
+ ],
+ "alex-yarmak~no-other-signs": [
+  2026,
+  "s",
+  "Alex Yarmak"
+ ],
+ "alex-yarmak~stepan-pantera": [
+  2022,
+  "s",
+  "хейтспіч"
+ ],
+ "phaseone~phaseone-x-unfd": [
+  2023,
+  "s",
+  "Epitaph"
+ ],
+ "phaseone~dead-line-ep": [
+  2020,
+  "s",
+  "Disciple"
+ ],
+ "phaseone~disappear": [
+  2026,
+  "s",
+  "Sounds Of Mayhem"
  ]
 }

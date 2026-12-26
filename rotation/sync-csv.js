@@ -324,6 +324,13 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // PhaseOne (2026-12-27): the four songs of the 2023 EP and one of the 2020 EP were scrobbled under their own names; storefront suffix off Stepan Pantera
+  ["PhaseOne\x00Gangrene"]: ["PhaseOne", "PhaseOne x UNFD"],
+  ["PhaseOne\x00Icarus"]: ["PhaseOne", "PhaseOne x UNFD"],
+  ["PhaseOne\x00Eyes Wide Shut"]: ["PhaseOne", "PhaseOne x UNFD"],
+  ["PhaseOne\x00World Unknown"]: ["PhaseOne", "PhaseOne x UNFD"],
+  ["PhaseOne\x00Hanging By A Thread"]: ["PhaseOne", "Dead Line EP"],
+  ["хейтспіч & Alex Yarmak\x00Stepan Pantera - Single"]: ["хейтспіч & Alex Yarmak", "Stepan Pantera"],
   // Faith No More (2026-12-26): the official album titles; three spellings of the 1995 album and two of the 2003 best-of
   ["Faith No More\x00King For A Day , Fool For A Lifetime"]: ["Faith No More", "King for a Day... Fool for a Lifetime"],
   ["Faith No More\x00King for a Day, Fool for a Lifetime"]: ["Faith No More", "King for a Day... Fool for a Lifetime"],
