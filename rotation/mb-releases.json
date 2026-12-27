@@ -71591,7 +71591,17 @@
     [
      "",
      [
-      "Black Flame (Single Edit)"
+      "No Less Violent",
+      "Adrenaline",
+      "Black Flame",
+      "My Revenge",
+      "More Than Mortal",
+      "Knife of Gold",
+      "The Age",
+      "Stormbringer",
+      "Overcast",
+      "Peacekeeper",
+      "Glasswalk"
      ]
     ]
    ],
@@ -71600,6 +71610,42 @@
      "",
      [
       "Boltcutter"
+     ]
+    ]
+   ],
+   "theseventhsun": [
+    [
+     "",
+     [
+      "The Seventh Sun",
+      "Abandon Us",
+      "Begin Again",
+      "Forced Divide",
+      "Boltcutter",
+      "Wrath",
+      "Majesty",
+      "Heretic (feat. Loz Taylor)",
+      "Recovery?",
+      "Care",
+      "The Carcass King (feat. Cody Frost)"
+     ]
+    ]
+   ],
+   "cannibal": [
+    [
+     "",
+     [
+      "Choke",
+      "Cannibal",
+      "The Grey (VIXI)",
+      "Imposter",
+      "Better Below",
+      "The Agonist",
+      "Quake",
+      "Gods & Machines",
+      "Voice & Truth",
+      "Cold Sleep",
+      "Dark, Infinite"
      ]
     ]
    ]
@@ -448210,24 +448256,12 @@
       "Take a Number",
       "Idle Hands",
       "Tumult",
-      "Omega"
-     ]
-    ],
-    [
-     "Live at the House of Bricks (December 7, 2002)",
-     [
-      "Intro (Superego)",
-      "Get Inside",
-      "Orchids",
-      "The Wicked",
-      "Idle Hands",
-      "Choose",
+      "Omega",
       "Rules of Evidence",
-      "Inhale",
-      "Blue Study",
-      "Cold Reader",
-      "Blotter",
-      "Monolith"
+      "The Wicked",
+      "Inside the Cynic",
+      "Kill Everybody",
+      "Road Hogs"
      ]
     ]
    ],
@@ -448301,6 +448335,79 @@
       "My Name Is Allen",
       "Taciturn",
       "Last of the Real"
+     ]
+    ]
+   ],
+   "comewhatevermay": [
+    [
+     "",
+     [
+      "30/30-150",
+      "Come What(ever) May",
+      "Hell & Consequences",
+      "Sillyworld",
+      "Made of Scars",
+      "Reborn",
+      "Your God",
+      "Through Glass",
+      "Socio",
+      "1st Person",
+      "Cardiff",
+      "Zzyzx Rd."
+     ]
+    ]
+   ],
+   "audiosecrecy": [
+    [
+     "",
+     [
+      "Audio Secrecy",
+      "Mission Statement",
+      "Digital (Did You Tell)",
+      "Say You'll Haunt Me",
+      "Dying",
+      "Let's Be Honest",
+      "Unfinished",
+      "Hesitate",
+      "Nylon 6/6",
+      "Miracles",
+      "Pieces",
+      "The Bitter End",
+      "Imperfect",
+      "Threadbare",
+      "Hate Not Gone",
+      "Anna",
+      "Home Again"
+     ]
+    ]
+   ],
+   "houseofgoldbonespart1": [
+    [
+     "",
+     [
+      "Gone Sovereign",
+      "Absolute Zero",
+      "A Rumor Of Skin",
+      "The Travellers, Part 1",
+      "Tired",
+      "RU486",
+      "My Name Is Allen",
+      "Taciturn",
+      "Influence of a Drowsy God",
+      "The Travelers, Pt. 2",
+      "Last of the Real"
+     ]
+    ]
+   ],
+   "meanwhileinburbank": [
+    [
+     "",
+     [
+      "We Die Young",
+      "Heading Out to the Highway",
+      "Love Gun",
+      "Creeping Death",
+      "Children of the Grave"
      ]
     ]
    ]

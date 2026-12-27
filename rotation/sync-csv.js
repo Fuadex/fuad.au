@@ -53,6 +53,9 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-28 (Stone Sour facts pass): "The Best of Stone Sour" is no official release; four rows scrobbled without an album
+  ["Stone Sour\x00The Best of Stone Sour"]: { "Get Inside": "Stone Sour", "Orchids": "Stone Sour", "Choose": "Stone Sour", "Inhale": "Stone Sour", "Bother": "Stone Sour", "Take a Number": "Stone Sour", "Tumult": "Stone Sour", "Kill Everybody": "Stone Sour", "Road Hogs": "Stone Sour", "30/30-150": "Come What(ever) May", "Come What(ever) May": "Come What(ever) May", "Sillyworld": "Come What(ever) May", "Your God": "Come What(ever) May", "Through Glass": "Come What(ever) May", "Digital (Did You Tell)": "Audio Secrecy", "Say You'll Haunt Me": "Audio Secrecy", "Nylon 6/6": "Audio Secrecy", "Pieces": "Audio Secrecy", "The Bitter End": "Audio Secrecy", "Threadbare": "Audio Secrecy", "Home Again": "Audio Secrecy" },
+  ["Stone Sour\x00"]: { "Love Gun": "Meanwhile in Burbank...", "Creeping Death": "Meanwhile in Burbank...", "Children of the Grave": "Meanwhile in Burbank...", "Gone Sovereign/Absolute Zero": "Gone Sovereign / Absolute Zero" },
   // library fix 2026-12-26 (Faith No More facts pass): two songs scrobbled on the best-of whose own releases had no album row
   ["Faith No More\x00This Is It: The Best of Faith No More"]: { "Arabian Disco": "We Care a Lot", "The Perfect Crime": "Bill & Ted's Bogus Journey" },
   // library fix 2026-12-25 (Unlike Pluto facts pass): advance singles of Kiss Collapse (2025), Double Daze (2026) and Loud Fantasy, Quiet Reality (2021), which had no album row; one single scrobbled without an album
@@ -180,6 +183,7 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  ["Stone Sour\x00Take A Number"]: "Take a Number", // library fix 2026-12-28
   // library fix 2026-12-22 (Hilltop Hoods facts pass): three songs of the 2025 album Fall from the Light were on single rows or no release; one album-less duplicate of a Walking Under Stars song
   ["Hilltop Hoods\x00The Gift  ft. Marlon"]: "The Gift (feat. Marlon)",
   ["Hilltop Hoods\x00Live & Let Go Feat. Maverick Sabre & Brother Ali"]: "Live And Let Go",
@@ -324,6 +328,13 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // Stone Sour (2026-12-28): one spelling per album
+  ["Stone Sour\x00Stone Sour (Rerelease)"]: ["Stone Sour", "Stone Sour"],
+  ["Stone Sour\x00Come What May"]: ["Stone Sour", "Come What(ever) May"],
+  ["Stone Sour\x00House of Gold and Bones"]: ["Stone Sour", "House of Gold & Bones Part 1"],
+  ["Stone Sour\x00House Of Gold & Bones, Part 1"]: ["Stone Sour", "House of Gold & Bones Part 1"],
+  ["Stone Sour\x00House of Gold Bones Part 1"]: ["Stone Sour", "House of Gold & Bones Part 1"],
+  ["Stone Sour\x00House of Gold Bones Part 2"]: ["Stone Sour", "House of Gold & Bones Part 2"],
   // PhaseOne (2026-12-27): the four songs of the 2023 EP and one of the 2020 EP were scrobbled under their own names; storefront suffix off Stepan Pantera
   ["PhaseOne\x00Gangrene"]: ["PhaseOne", "PhaseOne x UNFD"],
   ["PhaseOne\x00Icarus"]: ["PhaseOne", "PhaseOne x UNFD"],

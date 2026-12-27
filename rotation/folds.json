@@ -20898,6 +20898,14 @@
     "to": "Come What(ever) May",
     "type": "absorb"
    }
+  ],
+  "tracks": [
+   {
+    "from": "Gone Sovereign/Absolute Zero",
+    "to": "Gone Sovereign",
+    "type": "variant",
+    "reason": "library fix 2026-12-28 (facts pass): the double single of August 2012: both songs in one row, link to the first for reads"
+   }
   ]
  },
  "Lil Uzi Vert": {
@@ -23501,6 +23509,30 @@
     "from": "Choke",
     "to": "Cannibal",
     "type": "absorb"
+   },
+   {
+    "from": "Begin Again",
+    "to": "The Seventh Sun",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): track 3 of the album; the same recording"
+   },
+   {
+    "from": "Boltcutter",
+    "to": "The Seventh Sun",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): track 5 of the album, with Abandon Us (track 2); the same recordings"
+   },
+   {
+    "from": "Heretic (feat. Loz Taylor)",
+    "to": "The Seventh Sun",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): track 8 of the album; the same recording"
+   },
+   {
+    "from": "Gods & Machines",
+    "to": "Cannibal",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): track 8 of the album; the same recording"
    }
   ],
   "tracks": [
@@ -28304,6 +28336,30 @@
    "track": "The Analog Kid",
    "toAlbum": "Signals",
    "reason": "library fix 2026-12-27: track 2 of the 1982 album; played from a compilation"
+  },
+  {
+   "artist": "Bury Tomorrow",
+   "track": "Abandon Us",
+   "toAlbum": "The Seventh Sun",
+   "reason": "library fix 2026-12-28 (facts pass): track of the 2023 album, played from its single"
+  },
+  {
+   "artist": "Bury Tomorrow",
+   "track": "Begin Again",
+   "toAlbum": "The Seventh Sun",
+   "reason": "library fix 2026-12-28 (facts pass): track of the 2023 album, played from its single"
+  },
+  {
+   "artist": "Bury Tomorrow",
+   "track": "Boltcutter",
+   "toAlbum": "The Seventh Sun",
+   "reason": "library fix 2026-12-28 (facts pass): track of the 2023 album, played from its single"
+  },
+  {
+   "artist": "Bury Tomorrow",
+   "track": "Heretic (feat. Loz Taylor)",
+   "toAlbum": "The Seventh Sun",
+   "reason": "library fix 2026-12-28 (facts pass): track of the 2023 album, played from its single"
   }
  ],
  "Anathema": {
