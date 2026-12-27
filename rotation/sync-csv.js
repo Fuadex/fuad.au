@@ -53,6 +53,10 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-28 (facts pass): songs scrobbled without an album; a best-of nobody lists, its one song is the English disc of Carolus Rex
+  ["Sabaton\x00"]: { "Metal Crue": "Attero Dominatus", "Resist and Bite": "Heroes", "Carolus Rex (English Version)": "Carolus Rex" },
+  ["Sabaton\x00War and Victory: The Best of Sabaton"]: { "Carolus Rex (English Version)": "Carolus Rex" },
+  ["Jane's Addiction\x00"]: { "Superhero w/Lyrics": "Strays", "Had a Dad": "Nothing's Shocking" },
   // library fix 2026-12-28 (Stone Sour facts pass): "The Best of Stone Sour" is no official release; four rows scrobbled without an album
   ["Stone Sour\x00The Best of Stone Sour"]: { "Get Inside": "Stone Sour", "Orchids": "Stone Sour", "Choose": "Stone Sour", "Inhale": "Stone Sour", "Bother": "Stone Sour", "Take a Number": "Stone Sour", "Tumult": "Stone Sour", "Kill Everybody": "Stone Sour", "Road Hogs": "Stone Sour", "30/30-150": "Come What(ever) May", "Come What(ever) May": "Come What(ever) May", "Sillyworld": "Come What(ever) May", "Your God": "Come What(ever) May", "Through Glass": "Come What(ever) May", "Digital (Did You Tell)": "Audio Secrecy", "Say You'll Haunt Me": "Audio Secrecy", "Nylon 6/6": "Audio Secrecy", "Pieces": "Audio Secrecy", "The Bitter End": "Audio Secrecy", "Threadbare": "Audio Secrecy", "Home Again": "Audio Secrecy" },
   ["Stone Sour\x00"]: { "Love Gun": "Meanwhile in Burbank...", "Creeping Death": "Meanwhile in Burbank...", "Children of the Grave": "Meanwhile in Burbank...", "Gone Sovereign/Absolute Zero": "Gone Sovereign / Absolute Zero" },
@@ -183,6 +187,23 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-28 (facts pass): official spellings
+  ["Sabaton\x00Metal Crue"]: "Metal Crüe",
+  ["Sabaton\x00The The Final Solution"]: "The Final Solution",
+  ["Sabaton\x00Carolus Rex (English Version)"]: "Carolus Rex",
+  ["Jane's Addiction\x00Superhero w/Lyrics"]: "Superhero",
+  ["Jane's Addiction\x00Irresistable Force (Met the Immovable Object)"]: "Irresistible Force (Met the Immovable Object)",
+  ["Jane's Addiction\x00Irresistible Force"]: "Irresistible Force (Met the Immovable Object)",
+  ["Jane's Addiction\x00Stop"]: "Stop!",
+  ["Black River\x00Amercian Way"]: "American Way",
+  ["Black River\x00Locomotiv"]: "Lokomotiv",
+  ["Black River\x00Free Man (accoustic)"]: "Free Man (acoustic)",
+  ["Black River\x00Free Man - Acoustic"]: "Free Man (acoustic)",
+  ["Black River\x00FLYING HIGH"]: "Flying High",
+  ["Black River\x00THE REBEL"]: "The Rebel",
+  ["Black River\x00WORLD IN BLACK"]: "World in Black",
+  ["Black River\x00MONSTER"]: "Monster",
+  ["Black River\x00R'n'R HELL"]: "R'n'R Hell",
   ["Stone Sour\x00Take A Number"]: "Take a Number", // library fix 2026-12-28
   // library fix 2026-12-22 (Hilltop Hoods facts pass): three songs of the 2025 album Fall from the Light were on single rows or no release; one album-less duplicate of a Walking Under Stars song
   ["Hilltop Hoods\x00The Gift  ft. Marlon"]: "The Gift (feat. Marlon)",
@@ -328,6 +349,9 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // Black River (2026-12-28): the 2009 album under one title
+  ["Black River\x00Black And Roll"]: ["Black River", "Black'n'Roll"],
+  ["Black River\x00Black'N'Roll"]: ["Black River", "Black'n'Roll"],
   // Stone Sour (2026-12-28): one spelling per album
   ["Stone Sour\x00Stone Sour (Rerelease)"]: ["Stone Sour", "Stone Sour"],
   ["Stone Sour\x00Come What May"]: ["Stone Sour", "Come What(ever) May"],

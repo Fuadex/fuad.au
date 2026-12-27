@@ -15887,15 +15887,15 @@
  "sabaton~coat-of-arms": [
   2010,
   "a",
-  "Black Lodge Records"
+  "Nuclear Blast"
  ],
  "sabaton~the-art-of-war": [
-  2010,
+  2008,
   "a",
   "Black Lodge Records"
  ],
  "sabaton~the-art-of-war-re-armed": [
-  2010,
+  2008,
   "a",
   "Black Lodge Records"
  ],
@@ -15905,12 +15905,12 @@
   "Nuclear Blast"
  ],
  "sabaton~primo-victoria": [
-  2010,
+  2005,
   "a",
-  "Nuclear Blast Records"
+  "Black Lodge Records"
  ],
  "sabaton~attero-dominatus": [
-  2010,
+  2006,
   "a",
   "Black Lodge Records"
  ],
@@ -15925,7 +15925,7 @@
   "Infernal Racket"
  ],
  "sabaton~attero-dominatus-re-armed": [
-  2010,
+  2006,
   "a",
   "Black Lodge Records"
  ],
@@ -89468,5 +89468,35 @@
   2012,
   "s",
   "Roadrunner Records"
+ ],
+ "sabaton~heroes": [
+  2014,
+  "a",
+  "Nuclear Blast"
+ ],
+ "jane-s-addiction~ninja-2009-tour-sampler": [
+  2009,
+  "s",
+  "The Null Corporation"
+ ],
+ "black-river~black-river": [
+  2008,
+  "a",
+  "Mystic Production"
+ ],
+ "black-river~black-n-roll": [
+  2009,
+  "a",
+  "Mystic Production"
+ ],
+ "black-river~trash": [
+  2010,
+  "a",
+  "Mystic Production"
+ ],
+ "black-river~humanoid": [
+  2019,
+  "a",
+  "Mystic Production"
  ]
 }

@@ -53471,8 +53471,8 @@
       "Out of Control",
       "Free Man (acoustic)",
       "American Way",
-      "Symetry",
-      "Locomotiv",
+      "Symmetry",
+      "Lokomotiv",
       "Liars",
       "Unlucky in Hell",
       "Free Man (orchestration)",
@@ -53493,8 +53493,8 @@
       "Punky Blonde",
       "Crime Scene",
       "Fight",
-      "Fanatic",
-      "Silence (acoustic)"
+      "Silence",
+      "Fanatic"
      ]
     ]
    ],
@@ -53512,7 +53512,25 @@
       "World in Black",
       "Monster",
       "\"7\"",
-      "R'n'r Hell"
+      "R'n'R Hell"
+     ]
+    ]
+   ],
+   "blacknroll": [
+    [
+     "",
+     [
+      "Barf Bag",
+      "Isabel",
+      "Lucky In Hell",
+      "Black'N'Rock",
+      "Breaking The Wall",
+      "Jumping Queenny Flash",
+      "Too Far Away",
+      "Loaded Weapon",
+      "Morphine",
+      "Like A Bitch",
+      "Young'N'Drunk"
      ]
     ]
    ]
@@ -225636,31 +225654,15 @@
      "",
      [
       "Underground",
-      "End to the Lies",
+      "End To The Lies",
       "Curiosity Kills",
-      "Irresistible Force",
-      "I’ll Hit You Back",
+      "Irresistible Force (Met the Immovable Object)",
+      "I'll Hit You Back",
       "Twisted Tales",
       "Ultimate Reason",
-      "Splash a Little Water on It",
+      "Splash A Little Water On It",
       "Broken People",
-      "Words Right Out of My Mouth"
-     ]
-    ],
-    [
-     "",
-     [
-      "Whores (live from Vive Latino)",
-      "Ain’t No Right (live from Vive Latino)",
-      "Ted, Just Admit It (live from Vive Latino)",
-      "Superhero (live from Vive Latino)",
-      "End to the Lies (live from Vive Latino)",
-      "Three Days (live from Vive Latino)",
-      "Mountain Song (live from Vive Latino)",
-      "Been Caught Stealing (live from Vive Latino)",
-      "Ocean Size (live from Vive Latino)",
-      "Jane Says (live from Vive Latino)",
-      "Stop! (live from Vive Latino)"
+      "Words Right Out Of My Mouth"
      ]
     ]
    ],
@@ -225752,6 +225754,37 @@
       "Suffer Some",
       "Hypersonic",
       "To Match the Sun"
+     ]
+    ]
+   ],
+   "nothingsshocking": [
+    [
+     "",
+     [
+      "Up the Beach",
+      "Ocean Size",
+      "Had a Dad",
+      "Ted, Just Admit It...",
+      "Standing In The Shower... Thinking",
+      "Summertime Rolls",
+      "Mountain Song",
+      "Idiots Rule",
+      "Jane Says",
+      "Thank You Boys",
+      "Pig's in Zen"
+     ]
+    ]
+   ],
+   "ninja2009toursampler": [
+    [
+     "",
+     [
+      "Chip Away",
+      "Not So Pretty Now",
+      "Clap for the Killers",
+      "Whores",
+      "Non-Entity",
+      "The Oath"
      ]
     ]
    ]
@@ -409390,9 +409423,77 @@
       "Saboteurs",
       "Wehrmacht",
       "White Death",
-      "Metal Ripper",
-      "Coat of Arms (instrumental)",
-      "Metal Ripper (instrumental)"
+      "Metal Ripper"
+     ]
+    ]
+   ],
+   "primovictoria": [
+    [
+     "",
+     [
+      "Primo Victoria",
+      "Reign of Terror",
+      "Panzer Battalion",
+      "Wolfpack",
+      "Counterstrike",
+      "Stalingrad",
+      "Into the Fire",
+      "Purple Heart",
+      "Metal Machine"
+     ]
+    ]
+   ],
+   "atterodominatus": [
+    [
+     "",
+     [
+      "Attero Dominatus",
+      "Nuclear Attack",
+      "Rise of Evil",
+      "In the Name of God",
+      "We Burn",
+      "Angels Calling",
+      "Back in Control",
+      "Light in the Black",
+      "Metal Crüe"
+     ]
+    ]
+   ],
+   "theartofwar": [
+    [
+     "",
+     [
+      "Sun Tzu Says",
+      "Ghost Division",
+      "The Art of War",
+      "40:1",
+      "Unbreakable",
+      "The Nature of Warfare",
+      "Cliffs of Gallipoli",
+      "Talvisota",
+      "Panzerkampf",
+      "Union (Slopes of St. Benedict)",
+      "The Price of a Mile",
+      "Firestorm",
+      "A Secret"
+     ]
+    ]
+   ],
+   "carolusrex": [
+    [
+     "",
+     [
+      "Dominium Maris Baltici",
+      "The Lion From the North",
+      "Gott Mit Uns",
+      "A Lifetime of War",
+      "1648",
+      "The Carolean's Prayer",
+      "Carolus Rex",
+      "Killing Ground",
+      "Poltava",
+      "Long Live the King",
+      "Ruina Imperii"
      ]
     ]
    ]
