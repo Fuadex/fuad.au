@@ -1,21 +1,10 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-26 · 523 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-27 · 513 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-26 (Sat) · **9mm Parabellum Bullet** — 豊洲PIT, Tokyo · 424 plays · not seen live · top · Survive Said The Prophet Presents “MAGIC HOUR FESTIVAL” · https://survivesaidtheprophet.com/tour/mh/
 - 2026-12-26 (Sat) – 2026-12-28 · **Aimer** — インテックス大阪, Osaka · 377 plays · not seen live · top · FM802 ROCK FESTIVAL RADIO CRAZY 2026 · https://eplus.jp/sf/detail/0344660008-P0030029P021001?P1=0175
-- 2026-12-26 (Sat) · **ASIAN KUNG-FU GENERATION** — 幕張メッセ 国際展示場, Chiba · 61 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 1 · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-26 (Sat) · **Survive Said The Prophet** — Toyosu PIT, Tokyo · 21 plays · not seen live · top · MAGIC HOUR FESTIVAL · https://www.livefans.jp/news/63446
-- 2026-12-26 (Sat) · **UVERworld** — 日本武道館, Tokyo · 20 plays · not seen live · top · UVERworld vs BE:FIRST · https://www.uverworld.jp/feature/2026_live
-- 2026-12-26 (Sat) · **Flow** — 幕張メッセ 国際展示場, Chiba · 19 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 1 · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-26 (Sat) · **fox capture plan** — ヒューリックホール東京, Tokyo · 14 plays · not seen live · top · fox capture plan 2026 tour · https://eplus.jp/foxcaptureplan/
-- 2026-12-26 (Sat) · **Cephalo** — Spotify O-nest, Tokyo · 13 plays · not seen live · top · four dots vol.3 · https://shibuya-o.com/nest/schedule/four-dots-vol-3/
-- 2026-12-26 (Sat) · **ACIDMAN** — 豊洲PIT, Tokyo · 12 plays · not seen live · top · Survive Said The Prophet Presents “MAGIC HOUR FESTIVAL” · https://survivesaidtheprophet.com/tour/mh/
-- 2026-12-26 (Sat) · **KANA-BOON** — 幕張メッセ 国際展示場, Chiba · 11 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 1 · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-26 (Sat) · **Knosis** — 豊洲PIT, Tokyo · 11 plays · not seen live · top · Survive Said The Prophet Presents “MAGIC HOUR FESTIVAL” · https://survivesaidtheprophet.com/tour/mh/
-- 2026-12-26 (Sat) · **Reol** — 幕張メッセ 国際展示場, Chiba · 8 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 1 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-27 (Sun) · **ZAZEN BOYS** — 恵比寿LIQUIDROOM, Tokyo · 223 plays · seen live 1× · seen · 神聖かまってちゃん「17歳の処方箋」 · https://www.livefans.jp/events/2007531
 - 2026-12-27 (Sun) · **Wienners** — 幕張メッセ 国際展示場, Chiba · 36 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 2 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-27 (Sun) · **Age Factory** — 幕張メッセ 国際展示場, Chiba · 31 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 2 · https://www.cinra.net/article/202610-whn-cdj_edteam
@@ -33,6 +22,7 @@ Generated 2026-12-26 · 523 shows · date order. Tier: **top** = a strong match 
 - 2026-12-29 (Tue) · **9mm Parabellum Bullet** — 幕張メッセ 国際展示場, Chiba · 424 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-29 (Tue) · **MAN WITH A MISSION** — 幕張メッセ 国際展示場, Chiba · 416 plays · seen live 1× · seen · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-29 (Tue) · **HANABIE.** — 幕張メッセ 国際展示場, Chiba · 50 plays · not seen live · top · COUNTDOWN JAPAN 26/27 (12/29) · https://countdownjapan.jp/
+- 2026-12-29 (Tue) · **BRAHMAN** — Zepp Haneda, Tokyo · 40 plays · not seen live · top · ONE WEEK WONDER · https://smash-jpn.com/live/?id=4836
 - 2026-12-29 (Tue) · **amazarashi** — 幕張メッセ 国際展示場, Chiba · 9 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-29 (Tue) · **TK from 凛として時雨** — 幕張メッセ 国際展示場, Chiba · 8 plays · not seen live · also · COUNTDOWN JAPAN 26/27 (12/29) · https://countdownjapan.jp/
 - 2026-12-30 (Wed) – 2026-12-31 · **UVERworld** — マリンメッセ福岡 A館, Fukuoka · 20 plays · not seen live · top · UVERworld year-end shows · https://l-tike.com/uverworld/
