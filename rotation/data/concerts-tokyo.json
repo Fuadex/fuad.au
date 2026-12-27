@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 913,
+ "count": 914,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -23848,6 +23848,29 @@
    "text": "OPEN 18:15 / START 19:00",
    "lat": 35.69,
    "lng": 139.692
+  },
+  {
+   "id": "2026-12-27-brahman-2026-12-29",
+   "added": "2026-12-27",
+   "status": "new",
+   "title": "ONE WEEK WONDER",
+   "venue": "Zepp Haneda",
+   "city": "Tokyo",
+   "href": "https://smash-jpn.com/live/?id=4836",
+   "on": "2026-12-29",
+   "until": "2026-12-29",
+   "acts": [
+    "BRAHMAN",
+    "ELLEGARDEN"
+   ],
+   "artist": "BRAHMAN",
+   "plays": 40,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
   }
  ]
 }
