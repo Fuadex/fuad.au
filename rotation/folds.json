@@ -21066,6 +21066,36 @@
     "to": "Present Day // Present Time",
     "type": "absorb",
     "reason": "library fix 2026-12-22: pre-release bundle -> LP navigation link, like the four other advance singles"
+   },
+   {
+    "from": "CHEERS FOR THE KILLER",
+    "to": "RAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on RAGE"
+   },
+   {
+    "from": "CIRCUS",
+    "to": "RAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on RAGE"
+   },
+   {
+    "from": "RED SEA",
+    "to": "RAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on RAGE"
+   },
+   {
+    "from": "SERIAL EXPERIMENTS BRAIN",
+    "to": "RAGE",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on RAGE"
+   },
+   {
+    "from": "Otaku Pride",
+    "to": "You Are (Not) Alone",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on You Are (Not) Alone"
    }
   ],
   "tracks": [
@@ -23238,6 +23268,30 @@
     "from": "C.L.A.U.D.I.A",
     "to": "Fall Better",
     "type": "absorb"
+   },
+   {
+    "from": "Hurt",
+    "to": "NULA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on NULA"
+   },
+   {
+    "from": "SLO",
+    "to": "NULA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on NULA"
+   },
+   {
+    "from": "I EXIST",
+    "to": "NULA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on NULA"
+   },
+   {
+    "from": "MISTY ECSTASY",
+    "to": "MY GOD HAS GOT A GUN",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on MY GOD HAS GOT A GUN"
    }
   ]
  },
@@ -23300,6 +23354,42 @@
     "from": "Hand in Hand",
     "to": "Primrose Path",
     "type": "absorb"
+   },
+   {
+    "from": "Taunt Me",
+    "to": "Untethered",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on Untethered"
+   },
+   {
+    "from": "Comfort In Chaos",
+    "to": "Untethered",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on Untethered"
+   },
+   {
+    "from": "Chin Up Princess",
+    "to": "Still Dreaming",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on Still Dreaming"
+   },
+   {
+    "from": "Anxious State of Mind",
+    "to": "Still Dreaming",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on Still Dreaming"
+   },
+   {
+    "from": "In This Hell",
+    "to": "Recovery",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on Recovery"
+   },
+   {
+    "from": "White Lies",
+    "to": "Recovery",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): single of a track on Recovery"
    }
   ]
  },
@@ -28377,6 +28467,96 @@
    "track": "The Spectrum",
    "toAlbum": "The Spectrum",
    "reason": "library fix 2026-12-28 (facts pass): played from the 2020 single, not from the hidden track of the 2000 album"
+  },
+  {
+   "artist": "Becko",
+   "track": "CHEERS FOR THE KILLER",
+   "toAlbum": "RAGE",
+   "reason": "library fix 2026-12-28 (facts pass): track of RAGE, released ahead as a single"
+  },
+  {
+   "artist": "Becko",
+   "track": "CIRCUS",
+   "toAlbum": "RAGE",
+   "reason": "library fix 2026-12-28 (facts pass): track of RAGE, released ahead as a single"
+  },
+  {
+   "artist": "Becko",
+   "track": "RED SEA",
+   "toAlbum": "RAGE",
+   "reason": "library fix 2026-12-28 (facts pass): track of RAGE, released ahead as a single"
+  },
+  {
+   "artist": "Becko",
+   "track": "SERIAL EXPERIMENTS BRAIN",
+   "toAlbum": "RAGE",
+   "reason": "library fix 2026-12-28 (facts pass): track of RAGE, released ahead as a single"
+  },
+  {
+   "artist": "Becko",
+   "track": "Otaku Pride",
+   "toAlbum": "You Are (Not) Alone",
+   "reason": "library fix 2026-12-28 (facts pass): track of You Are (Not) Alone, released ahead as a single"
+  },
+  {
+   "artist": "VUKOVI",
+   "track": "HURT",
+   "toAlbum": "NULA",
+   "reason": "library fix 2026-12-28 (facts pass): track of NULA, released ahead as a single"
+  },
+  {
+   "artist": "VUKOVI",
+   "track": "SLO",
+   "toAlbum": "NULA",
+   "reason": "library fix 2026-12-28 (facts pass): track of NULA, released ahead as a single"
+  },
+  {
+   "artist": "VUKOVI",
+   "track": "I EXIST",
+   "toAlbum": "NULA",
+   "reason": "library fix 2026-12-28 (facts pass): track of NULA, released ahead as a single"
+  },
+  {
+   "artist": "VUKOVI",
+   "track": "MISTY ECSTASY",
+   "toAlbum": "MY GOD HAS GOT A GUN",
+   "reason": "library fix 2026-12-28 (facts pass): track of MY GOD HAS GOT A GUN, released ahead as a single"
+  },
+  {
+   "artist": "Dream State",
+   "track": "Taunt Me",
+   "toAlbum": "Untethered",
+   "reason": "library fix 2026-12-28 (facts pass): track of Untethered, released ahead as a single"
+  },
+  {
+   "artist": "Dream State",
+   "track": "Comfort In Chaos",
+   "toAlbum": "Untethered",
+   "reason": "library fix 2026-12-28 (facts pass): track of Untethered, released ahead as a single"
+  },
+  {
+   "artist": "Dream State",
+   "track": "Chin Up Princess",
+   "toAlbum": "Still Dreaming",
+   "reason": "library fix 2026-12-28 (facts pass): track of Still Dreaming, released ahead as a single"
+  },
+  {
+   "artist": "Dream State",
+   "track": "Anxious State of Mind",
+   "toAlbum": "Still Dreaming",
+   "reason": "library fix 2026-12-28 (facts pass): track of Still Dreaming, released ahead as a single"
+  },
+  {
+   "artist": "Dream State",
+   "track": "In This Hell",
+   "toAlbum": "Recovery",
+   "reason": "library fix 2026-12-28 (facts pass): track of Recovery, released ahead as a single"
+  },
+  {
+   "artist": "Dream State",
+   "track": "White Lies",
+   "toAlbum": "Recovery",
+   "reason": "library fix 2026-12-28 (facts pass): track of Recovery, released ahead as a single"
   }
  ],
  "Anathema": {

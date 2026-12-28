@@ -193,6 +193,8 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-28 (facts pass): the version tag is not part of the title (same recording as on the EP)
+  ["Dream State\x00White Lies - Original"]: "White Lies",
   // library fix 2026-12-28 (facts pass): official titles
   ["Kat\x00W Bezksztaltnej Bryle..."]: "W bezkształtnej bryle uwięziony",
   ["Kat\x00Bez Pamieci"]: "Bez pamięci",
@@ -370,6 +372,11 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // library fix 2026-12-28 (facts pass): the 2025 remix EP and its singles (the parenthesised names were being merged into the 2024 album and single)
+  ["Becko\x00RAGE (RMX)"]: ["Becko", "RAGE: THE REMIXES"],
+  ["Becko\x00RAGE (THE REMIXES)"]: ["Becko", "RAGE: THE REMIXES"],
+  ["Becko\x00SERIAL EXPERIMENTS BRAIN (RMX)"]: ["Becko", "RAGE: THE REMIXES"],
+  ["Dream State\x00bloom"]: ["Dream State", "Bloom"],
   // library fix 2026-12-28 (facts pass): album titles in one spelling
   ["Kat\x00Róże Miłości Najchetniej Przyjmują Się Na Grobach"]: ["Kat", "Róże Miłości Najchętniej Przyjmują Się Na Grobach"],
   ["Emigrate\x00Silent so long"]: ["Emigrate", "Silent So Long"],
