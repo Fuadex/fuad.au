@@ -15960,12 +15960,12 @@
   "Ekler'o'shock"
  ],
  "meshuggah~catch-thirtythree": [
-  2006,
+  2005,
   "a",
   "Nuclear Blast"
  ],
  "meshuggah~obzen": [
-  2023,
+  2008,
   "a",
   "Ward Records Inc."
  ],
@@ -15980,7 +15980,7 @@
   "Nuclear Blast"
  ],
  "meshuggah~contradictions-collapse": [
-  2020,
+  1991,
   "a",
   "AVALON LABEL"
  ],
@@ -89578,5 +89578,25 @@
   2025,
   "a",
   "Arising Empire"
+ ],
+ "meshuggah~koloss": [
+  2012,
+  "a",
+  "Nuclear Blast"
+ ],
+ "meshuggah~the-violent-sleep-of-reason": [
+  2016,
+  "a",
+  "Nuclear Blast"
+ ],
+ "meshuggah~immutable-the-indelible-edition": [
+  2025,
+  "a",
+  "Reigning Phoenix Music"
+ ],
+ "sleep-token~two": [
+  2017,
+  "a",
+  "Basick Records"
  ]
 }

@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-29 (facts pass): tracks scrobbled without an album
+  ["Meshuggah\x00"]: { "Clockworks": "The Violent Sleep of Reason", "Personae Non Gratae / Sum": "Catch Thirtythree" },
   // library fix 2026-12-28 (facts pass): single tracks scrobbled without an album
   ["Emigrate\x00"]: { "Face Down": "Temptation", "My World (Resident Evil Extinction)": "New York City" },
   // library fix 2026-12-28 (facts pass): remix album track scrobbled without an album
@@ -376,6 +378,9 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // library fix 2026-12-29 (facts pass): tracks 1 and 2 of the EP Two
+  ["Sleep Token\x00Calcutta"]: ["Sleep Token", "Two"],
+  ["Sleep Token\x00Nazareth"]: ["Sleep Token", "Two"],
   // library fix 2026-12-29 (facts pass): release titles as published
   ["Crossfaith\x00soul seeker"]: ["Crossfaith", "Soul Seeker"],
   ["Crossfaith\x00THE DREAM,THE SPACE"]: ["Crossfaith", "The Dream, The Space"],
