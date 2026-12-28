@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-28 (facts pass): single tracks scrobbled without an album
+  ["Emigrate\x00"]: { "Face Down": "Temptation", "My World (Resident Evil Extinction)": "New York City" },
   // library fix 2026-12-28 (facts pass): remix album track scrobbled without an album
   ["Puscifer\x00"]: { "Apocalyptical (Re-Imagined by Trent Reznor and Atticus Ross)": "Existential Reckoning: Re-Wired" },
   // library fix 2026-12-28 (facts pass): a 2010 album track scrobbled without an album
@@ -191,6 +193,16 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-28 (facts pass): official titles
+  ["Kat\x00W Bezksztaltnej Bryle..."]: "W bezkształtnej bryle uwięziony",
+  ["Kat\x00Bez Pamieci"]: "Bez pamięci",
+  ["Kat\x00Dziewczyna W Cierniowej Koroni"]: "Dziewczyna w cierniowej koronie",
+  ["Kat\x00Diabelski Dom Część II"]: "Diabelski dom cz. II",
+  ["Kat\x00Mag - Sex"]: "Mag-sex",
+  ["Kat\x00Devil's House - Part Iii"]: "Devil's House - Part III",
+  ["Emigrate\x00I'M STILL ALIVE"]: "I'm Still Alive",
+  ["Emigrate\x00YOU CAN'T RUN AWAY"]: "You Can't Run Away",
+  ["Orgy\x00Suck it"]: "Suck It",
   // library fix 2026-12-28: the title on the release
   ["Thank You Scientist\x00Leave Your Light On"]: "Leave The Light On",
   // library fix 2026-12-28 (facts pass): shop tags off the official titles
@@ -358,6 +370,11 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // library fix 2026-12-28 (facts pass): album titles in one spelling
+  ["Kat\x00Róże Miłości Najchetniej Przyjmują Się Na Grobach"]: ["Kat", "Róże Miłości Najchętniej Przyjmują Się Na Grobach"],
+  ["Emigrate\x00Silent so long"]: ["Emigrate", "Silent So Long"],
+  // library fix 2026-12-28 (facts pass): a film soundtrack that carries an album track
+  ["Orgy\x00Valentine"]: ["Orgy", "Vapor Transmission"],
   // Puscifer (2026-12-28): an advance single name for the 2023 remix album
   ["Puscifer\x00Postulous (Re-Imagined by Phantogram)"]: ["Puscifer", "Existential Reckoning: Re-Wired"],
   // Black River (2026-12-28): the 2009 album under one title

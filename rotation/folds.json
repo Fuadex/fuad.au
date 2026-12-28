@@ -22630,13 +22630,25 @@
   "albums": [
    {
     "from": "Eat You Alive",
-    "to": "Silent so long",
+    "to": "Silent So Long",
     "type": "absorb"
    },
    {
     "from": "Freeze My Mind",
     "to": "The Persistence of Memory",
     "type": "absorb"
+   },
+   {
+    "from": "ALWAYS ON MY MIND (feat. Till Lindemann)",
+    "to": "The Persistence of Memory",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): advance single of the 2021 album"
+   },
+   {
+    "from": "YOU CAN'T RUN AWAY",
+    "to": "The Persistence of Memory",
+    "type": "absorb",
+    "reason": "library fix 2026-12-28 (facts pass): advance single of the 2021 album"
    }
   ],
   "tracks": [
@@ -22645,6 +22657,12 @@
     "to": "Always on My Mind",
     "type": "spelling",
     "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "My World (Resident Evil Extinction)",
+    "to": "My World",
+    "type": "variant",
+    "reason": "variant: the video version of the New York City single, same words"
    }
   ]
  },
@@ -28353,6 +28371,12 @@
    "track": "Heretic (feat. Loz Taylor)",
    "toAlbum": "The Seventh Sun",
    "reason": "library fix 2026-12-28 (facts pass): track of the 2023 album, played from its single"
+  },
+  {
+   "artist": "Orgy",
+   "track": "The Spectrum",
+   "toAlbum": "The Spectrum",
+   "reason": "library fix 2026-12-28 (facts pass): played from the 2020 single, not from the hidden track of the 2000 album"
   }
  ],
  "Anathema": {

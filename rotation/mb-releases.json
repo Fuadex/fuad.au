@@ -139394,7 +139394,7 @@
       "Rage",
       "Always on My Mind",
       "Freeze My Mind",
-      "Yeah Yeah Yeah",
+      "I'm Still Alive",
       "Come Over",
       "You Can't Run Away",
       "Hypothetical",
@@ -245206,6 +245206,23 @@
    ]
   ],
   "discs": {
+   "666": [
+    [
+     "",
+     [
+      "Metal i piekło",
+      "Diabelski dom cz. I",
+      "Morderca",
+      "Masz mnie wampirze",
+      "Czas zemsty",
+      "Noce Szatana",
+      "Diabelski dom cz. III",
+      "Wyrocznia",
+      "Czarne zastępy",
+      "666"
+     ]
+    ]
+   ],
    "19852005": [
     [
      "Metal and Hell",
@@ -245417,6 +245434,54 @@
       "Robak",
       "Bez pamięci",
       "Niewinność"
+     ]
+    ]
+   ],
+   "oddechwymarychwiatw": [
+    [
+     "",
+     [
+      "Porwany obłędem",
+      "Śpisz jak kamień",
+      "Dziewczyna w cierniowej koronie",
+      "Diabelski dom cz. II",
+      "Mag-sex",
+      "Głos z ciemności",
+      "Bramy żądz"
+     ]
+    ]
+   ],
+   "metalandhell": [
+    [
+     "",
+     [
+      "Metal and Hell",
+      "Killer",
+      "Time of Revenge",
+      "Devil's House - Part I",
+      "(You Got Me) Vampire",
+      "Devil's Child",
+      "Black Hosts",
+      "Oracle",
+      "Devil's House - Part III",
+      "666"
+     ]
+    ]
+   ],
+   "mindcannibals": [
+    [
+     "",
+     [
+      "Mind Cannibals",
+      "Light or Hell",
+      "Judas Kiss",
+      "Uninvited Guest",
+      "Religious Clash",
+      "Dark Hole - The Habitat Of Gods",
+      "Coming Home",
+      "Voodoo Time",
+      "Puppets On The Strings",
+      "I've Been Waiting"
      ]
     ]
    ]
@@ -342062,15 +342127,7 @@
       "Saving Faces",
       "Re-Creation",
       "Chasing Sirens",
-      "Where’s Gerrold?",
-      "The Spectrum"
-     ]
-    ],
-    [
-     "",
-     [
-      "Stitches (demo)",
-      "Fiction (Dreams in Digital) (John B Drum 'n' Bass mix)"
+      "Where’s Gerrold?"
      ]
     ]
    ],
