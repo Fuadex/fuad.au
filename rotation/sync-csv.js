@@ -189,6 +189,8 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-28: the title on the release
+  ["Thank You Scientist\x00Leave Your Light On"]: "Leave The Light On",
   // library fix 2026-12-28 (facts pass): shop tags off the official titles
   ["Monuments\x00Ivory [Explicit]"]: "Ivory",
   ["Monuments\x00Denial (feat. Spencer Sotelo)"]: "Denial",
