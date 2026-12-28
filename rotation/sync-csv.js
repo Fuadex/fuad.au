@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-28 (facts pass): remix album track scrobbled without an album
+  ["Puscifer\x00"]: { "Apocalyptical (Re-Imagined by Trent Reznor and Atticus Ross)": "Existential Reckoning: Re-Wired" },
   // library fix 2026-12-28 (facts pass): a 2010 album track scrobbled without an album
   ["Hadouken!\x00"]: { "House Is Falling": "For the Masses" },
   // library fix 2026-12-28 (facts pass): songs scrobbled without an album; a best-of nobody lists, its one song is the English disc of Carolus Rex
@@ -356,6 +358,8 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // Puscifer (2026-12-28): an advance single name for the 2023 remix album
+  ["Puscifer\x00Postulous (Re-Imagined by Phantogram)"]: ["Puscifer", "Existential Reckoning: Re-Wired"],
   // Black River (2026-12-28): the 2009 album under one title
   ["Black River\x00Black And Roll"]: ["Black River", "Black'n'Roll"],
   ["Black River\x00Black'N'Roll"]: ["Black River", "Black'n'Roll"],
