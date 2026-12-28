@@ -372,6 +372,10 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // library fix 2026-12-29 (facts pass): release titles as published
+  ["Crossfaith\x00soul seeker"]: ["Crossfaith", "Soul Seeker"],
+  ["Crossfaith\x00THE DREAM,THE SPACE"]: ["Crossfaith", "The Dream, The Space"],
+  ["Crossfaith\x00Zion EP"]: ["Crossfaith", "Zion"],
   // library fix 2026-12-28 (facts pass): the 2025 remix EP and its singles (the parenthesised names were being merged into the 2024 album and single)
   ["Becko\x00RAGE (RMX)"]: ["Becko", "RAGE: THE REMIXES"],
   ["Becko\x00RAGE (THE REMIXES)"]: ["Becko", "RAGE: THE REMIXES"],

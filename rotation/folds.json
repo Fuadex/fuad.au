@@ -7682,6 +7682,24 @@
     "from": "Lost in a Wave",
     "to": "Lost In The Waves",
     "type": "absorb"
+   },
+   {
+    "from": "Creature",
+    "to": "The Darkest Place I've Ever Been",
+    "type": "absorb",
+    "reason": "library fix 2026-12-29 (facts pass): single of a track on The Darkest Place I've Ever Been"
+   },
+   {
+    "from": "Sulfur",
+    "to": "The Darkest Place I've Ever Been",
+    "type": "absorb",
+    "reason": "library fix 2026-12-29 (facts pass): single of a track on The Darkest Place I've Ever Been"
+   },
+   {
+    "from": "A Line in the Dust",
+    "to": "The Darkest Place I've Ever Been",
+    "type": "absorb",
+    "reason": "library fix 2026-12-29 (facts pass): single of a track on The Darkest Place I've Ever Been"
    }
   ]
  },
@@ -24105,6 +24123,18 @@
     "from": "God Speed",
     "to": "AЯK",
     "type": "absorb"
+   },
+   {
+    "from": "Digital Parasite",
+    "to": "Species",
+    "type": "absorb",
+    "reason": "library fix 2026-12-29 (facts pass): single of a track on Species"
+   },
+   {
+    "from": "Endorphin",
+    "to": "Species",
+    "type": "absorb",
+    "reason": "library fix 2026-12-29 (facts pass): single of a track on Species"
    }
   ],
   "tracks": [
@@ -28557,6 +28587,36 @@
    "track": "White Lies",
    "toAlbum": "Recovery",
    "reason": "library fix 2026-12-28 (facts pass): track of Recovery, released ahead as a single"
+  },
+  {
+   "artist": "LANDMVRKS",
+   "track": "Creature",
+   "toAlbum": "The Darkest Place I've Ever Been",
+   "reason": "library fix 2026-12-29 (facts pass): track of The Darkest Place I've Ever Been, released ahead as a single"
+  },
+  {
+   "artist": "LANDMVRKS",
+   "track": "Sulfur",
+   "toAlbum": "The Darkest Place I've Ever Been",
+   "reason": "library fix 2026-12-29 (facts pass): track of The Darkest Place I've Ever Been, released ahead as a single"
+  },
+  {
+   "artist": "LANDMVRKS",
+   "track": "A Line in the Dust",
+   "toAlbum": "The Darkest Place I've Ever Been",
+   "reason": "library fix 2026-12-29 (facts pass): track of The Darkest Place I've Ever Been, released ahead as a single"
+  },
+  {
+   "artist": "Crossfaith",
+   "track": "Digital Parasite",
+   "toAlbum": "Species",
+   "reason": "library fix 2026-12-29 (facts pass): track of Species, released ahead as a single"
+  },
+  {
+   "artist": "Crossfaith",
+   "track": "Endorphin",
+   "toAlbum": "Species",
+   "reason": "library fix 2026-12-29 (facts pass): track of Species, released ahead as a single"
   }
  ],
  "Anathema": {
