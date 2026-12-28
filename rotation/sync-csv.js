@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-28 (facts pass): a 2010 album track scrobbled without an album
+  ["Hadouken!\x00"]: { "House Is Falling": "For the Masses" },
   // library fix 2026-12-28 (facts pass): songs scrobbled without an album; a best-of nobody lists, its one song is the English disc of Carolus Rex
   ["Sabaton\x00"]: { "Metal Crue": "Attero Dominatus", "Resist and Bite": "Heroes", "Carolus Rex (English Version)": "Carolus Rex" },
   ["Sabaton\x00War and Victory: The Best of Sabaton"]: { "Carolus Rex (English Version)": "Carolus Rex" },
@@ -187,6 +189,9 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2026-12-28 (facts pass): shop tags off the official titles
+  ["Monuments\x00Ivory [Explicit]"]: "Ivory",
+  ["Monuments\x00Denial (feat. Spencer Sotelo)"]: "Denial",
   // library fix 2026-12-28 (facts pass): official spellings
   ["Sabaton\x00Metal Crue"]: "Metal Crüe",
   ["Sabaton\x00The The Final Solution"]: "The Final Solution",

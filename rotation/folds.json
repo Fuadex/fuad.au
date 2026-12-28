@@ -296,6 +296,13 @@
    "toArtist": "Shining (Norway)",
    "toTrack": "IDGAF - Zardonic Remix",
    "reason": "library fix 2026-12-25 (Shining facts pass): a song of the Oslo band Shining (Jørgen Munkeby), not of the Swedish band"
+  },
+  {
+   "fromArtist": "Hadouken!",
+   "fromTrack": "Liberty Radio (Original Mix)",
+   "toArtist": "Hadouken (psytrance)",
+   "toTrack": "Liberty Radio (Original Mix)",
+   "reason": "library fix 2026-12-28 (facts pass): track of a 2010 psytrance compilation (separate artist page in the store catalogue), not by the British band"
   }
  ],
  "Nocny Kochanek": {

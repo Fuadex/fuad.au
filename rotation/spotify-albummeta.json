@@ -14840,7 +14840,7 @@
   "Century Media"
  ],
  "monuments~cardinal-red-feat-mick-gordon": [
-  2023,
+  2022,
   "s",
   "Century Media"
  ],
@@ -15060,7 +15060,7 @@
   "Thank You Scientist"
  ],
  "thank-you-scientist~maps-of-non-existent-places": [
-  2014,
+  2012,
   "a",
   "Evil Ink"
  ],
@@ -89498,5 +89498,10 @@
   2019,
   "a",
   "Mystic Production"
+ ],
+ "hadouken~for-the-masses": [
+  2010,
+  "a",
+  "Surface Noise"
  ]
 }
