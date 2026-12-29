@@ -378,6 +378,10 @@ const TRACK_REMAP = {
 };
 // whole album rows scrobbled under the wrong artist → [artist, album] (Fuad 2026-09-06)
 const ARTIST_ALBUM_REMAP = {
+  // library fix 2026-12-30 (facts pass): advance singles of the two albums
+  ["Stain The Canvas\x00Anima"]: ["Stain The Canvas", "God Made Hell"],
+  ["Stain The Canvas\x00Hell Made Me"]: ["Stain The Canvas", "God Made Hell"],
+  ["Stain The Canvas\x00Seal My Soul"]: ["Stain The Canvas", "Honey Rot"],
   // library fix 2026-12-29 (facts pass): tracks 1 and 2 of the EP Two
   ["Sleep Token\x00Calcutta"]: ["Sleep Token", "Two"],
   ["Sleep Token\x00Nazareth"]: ["Sleep Token", "Two"],

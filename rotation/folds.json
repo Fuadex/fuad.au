@@ -11839,6 +11839,18 @@
     "to": "あなたわたし抱いたあとよめのめし anata watashi daita ato yome no meshi",
     "type": "spelling",
     "reason": "spelling: tagging/credit variant folds to canonical"
+   },
+   {
+    "from": "I Don't Need To Be In Your Strike Zone",
+    "to": "Is The New Album Out Yet?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Is The New Album Out Yet?"
+   },
+   {
+    "from": "Hey, Where's the Thank You?",
+    "to": "Is The New Album Out Yet?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Is The New Album Out Yet?"
    }
   ]
  },
@@ -14462,6 +14474,32 @@
    },
    {
     "from": "Stain the Canvas, Get Scared"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Dead Circus",
+    "to": "ALL FINE / ENIF LLA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on the album"
+   },
+   {
+    "from": "End",
+    "to": "ALL FINE / ENIF LLA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on the album"
+   },
+   {
+    "from": "Stolen Youth",
+    "to": "ALL FINE / ENIF LLA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on the album"
+   },
+   {
+    "from": "ob-la-di, ob-la-die",
+    "to": "ALL FINE / ENIF LLA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on the album"
    }
   ]
  },
@@ -20450,6 +20488,48 @@
     "from": "Strange Love",
     "to": "Hard Reset",
     "type": "absorb"
+   },
+   {
+    "from": "New Reality",
+    "to": "Hard Reset",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Hard Reset"
+   },
+   {
+    "from": "Hate Me (feat. Loveless)",
+    "to": "Hard Reset",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Hard Reset"
+   },
+   {
+    "from": "Slow Burn",
+    "to": "Hard Reset",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Hard Reset"
+   },
+   {
+    "from": "Nocturnal Future",
+    "to": "Hard Reset",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Hard Reset"
+   },
+   {
+    "from": "NO WAY OUT",
+    "to": "MONOMANIA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on MONOMANIA"
+   },
+   {
+    "from": "BURNING YOUR WORLD DOWN",
+    "to": "MONOMANIA",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on MONOMANIA"
+   },
+   {
+    "from": "M0N0MANIA",
+    "to": "MONOMANIA",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): the album title written with zeros"
    }
   ]
  },
@@ -28751,6 +28831,60 @@
    "track": "Fall For Me",
    "toAlbum": "This Place Will Become Your Tomb",
    "reason": "library fix 2026-12-29 (facts pass): track of This Place Will Become Your Tomb"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "New Reality",
+   "toAlbum": "Hard Reset",
+   "reason": "library fix 2026-12-30 (facts pass): track of Hard Reset"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "Hate Me (feat. Loveless)",
+   "toAlbum": "Hard Reset",
+   "reason": "library fix 2026-12-30 (facts pass): track of Hard Reset"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "Slow Burn",
+   "toAlbum": "Hard Reset",
+   "reason": "library fix 2026-12-30 (facts pass): track of Hard Reset"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "Nocturnal Future",
+   "toAlbum": "Hard Reset",
+   "reason": "library fix 2026-12-30 (facts pass): track of Hard Reset"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "MONOMANIA",
+   "toAlbum": "MONOMANIA",
+   "reason": "library fix 2026-12-30 (facts pass): track of MONOMANIA"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "NO WAY OUT",
+   "toAlbum": "MONOMANIA",
+   "reason": "library fix 2026-12-30 (facts pass): track of MONOMANIA"
+  },
+  {
+   "artist": "The Word Alive",
+   "track": "BURNING YOUR WORLD DOWN",
+   "toAlbum": "MONOMANIA",
+   "reason": "library fix 2026-12-30 (facts pass): track of MONOMANIA"
+  },
+  {
+   "artist": "Otoboke Beaver",
+   "track": "I Don't Need To Be In Your Strike Zone",
+   "toAlbum": "Is The New Album Out Yet?",
+   "reason": "library fix 2026-12-30 (facts pass): track of Is The New Album Out Yet?"
+  },
+  {
+   "artist": "Otoboke Beaver",
+   "track": "Hey, Where's the Thank You?",
+   "toAlbum": "Is The New Album Out Yet?",
+   "reason": "library fix 2026-12-30 (facts pass): track of Is The New Album Out Yet?"
   }
  ],
  "Anathema": {
