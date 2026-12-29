@@ -1,15 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-28 · 504 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-29 · 498 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-26 (Sat) – 2026-12-28 · **Aimer** — インテックス大阪, Osaka · 377 plays · not seen live · top · FM802 ROCK FESTIVAL RADIO CRAZY 2026 · https://eplus.jp/sf/detail/0344660008-P0030029P021001?P1=0175
-- 2026-12-28 (Mon) · **PassCode** — TOYOTA ARENA TOKYO, Tokyo · 73 plays · not seen live · top · Sammy presents NEW HORIZON FEST 2026 · https://eplus.jp/sf/word/0000066651
-- 2026-12-28 (Mon) · **The Bonez** — TOYOTA ARENA TOKYO, Tokyo · 17 plays · seen live 1× · seen · Sammy presents NEW HORIZON FEST 2026 · https://www.livefans.jp/search?keyword=The+BONEZ
-- 2026-12-28 (Mon) · **板歯目** — Spotify O-Crest, Tokyo · 15 plays · not seen live · top · O-Crest 2026 Year End Party · https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-2/
-- 2026-12-28 (Mon) · **Sable Hills** — TOYOTA ARENA TOKYO, Tokyo · 14 plays · not seen live · top · Sammy presents NEW HORIZON FEST 2026 · https://www.livefans.jp/events/1983156
-- 2026-12-28 (Mon) · **Mrs. GREEN APPLE** — Aichi Sky Expo, Tokoname · 5 plays · not seen live · also · Mrs. GREEN APPLE Ringo Jam Tour "SHADOWS" · https://www.oricon.co.jp/news/2461508/full/
 - 2026-12-29 (Tue) · **9mm Parabellum Bullet** — 幕張メッセ 国際展示場, Chiba · 424 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-29 (Tue) · **MAN WITH A MISSION** — 幕張メッセ 国際展示場, Chiba · 416 plays · seen live 1× · seen · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
 - 2026-12-29 (Tue) · **HANABIE.** — 幕張メッセ 国際展示場, Chiba · 50 plays · not seen live · top · COUNTDOWN JAPAN 26/27 (12/29) · https://countdownjapan.jp/
