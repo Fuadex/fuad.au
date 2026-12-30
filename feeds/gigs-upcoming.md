@@ -1,15 +1,9 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-29 · 498 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-30 · 492 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
-- 2026-12-29 (Tue) · **9mm Parabellum Bullet** — 幕張メッセ 国際展示場, Chiba · 424 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-29 (Tue) · **MAN WITH A MISSION** — 幕張メッセ 国際展示場, Chiba · 416 plays · seen live 1× · seen · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-29 (Tue) · **HANABIE.** — 幕張メッセ 国際展示場, Chiba · 50 plays · not seen live · top · COUNTDOWN JAPAN 26/27 (12/29) · https://countdownjapan.jp/
-- 2026-12-29 (Tue) · **BRAHMAN** — Zepp Haneda, Tokyo · 40 plays · not seen live · top · ONE WEEK WONDER · https://smash-jpn.com/live/?id=4836
-- 2026-12-29 (Tue) · **amazarashi** — 幕張メッセ 国際展示場, Chiba · 9 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 3 · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-29 (Tue) · **TK from 凛として時雨** — 幕張メッセ 国際展示場, Chiba · 8 plays · not seen live · also · COUNTDOWN JAPAN 26/27 (12/29) · https://countdownjapan.jp/
 - 2026-12-30 (Wed) – 2026-12-31 · **UVERworld** — マリンメッセ福岡 A館, Fukuoka · 20 plays · not seen live · top · UVERworld year-end shows · https://l-tike.com/uverworld/
 - 2026-12-31 (Thu) · **9mm Parabellum Bullet** — 渋谷CLUB QUATTRO／TAKE OFF 7, Tokyo · 424 plays · not seen live · top · LIVE DI:GA JUDGEMENT 2026 · http://livedigajudgement.net/2026/
 - 2026-12-31 (Thu) · **Aimer** — 幕張メッセ 国際展示場, Chiba · 377 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 5 (countdown) · https://www.cinra.net/article/202610-whn-cdj_edteam
