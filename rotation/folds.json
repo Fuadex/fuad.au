@@ -23810,6 +23810,24 @@
     "to": "Ich weiß es nicht",
     "type": "spelling",
     "reason": "spelling: scrobble-noise decoration (Official AI-Video) on the same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "Ich weiß es nicht (Official AI-)",
+    "to": "Ich weiß es nicht",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): video title, same recording"
+   },
+   {
+    "from": "Allesfresser (F & M Album Snippet)",
+    "to": "Allesfresser",
+    "type": "variant",
+    "reason": "library fix 2026-12-30 (release lists): album teaser of the same recording"
+   },
+   {
+    "from": "Gummi (F & M Album Snippet)",
+    "to": "Gummi",
+    "type": "variant",
+    "reason": "library fix 2026-12-30 (release lists): album teaser of the same recording"
    }
   ]
  },
