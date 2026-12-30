@@ -60,6 +60,14 @@
     "type": "spelling",
     "reason": "spelling: strips a YouTube 'OFFICIAL TRACK' upload tag left dangling by the CSV truncation; same studio recording of the title track"
    }
+  ],
+  "albums": [
+   {
+    "from": "Hello Death",
+    "to": "Cancer Culture",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Cancer Culture"
+   }
   ]
  },
  "_doc": "Curated coherency folds. Applied at scrobble ingest in build-data.js. Grouped by canonical artist; one line per fold. type spelling|variant|feat-credit|diacritic. artist may be a single {from,type,reason} object OR an array of them. Top-level _exclude[] lists pure-noise names (tutorials/trailers/YouTube junk) dropped whole at ingest (matched by exact raw name + slug). Top-level _moves[] does per-track artist REASSIGNMENT — {fromArtist,fromTrack,toArtist,toTrack,reason}: a single (artist,track) pair is retargeted to another artist (optionally renaming the track) BEFORE any play/album/track map is keyed, so plays/media/reads all follow. Unlike artist folds (whole artist) and track folds (rename within one canonical artist), a move splits one row off an artist. Applied at ingest right after canon()+foldTrack() (build-data.js ~L1336); matched on slug(fromArtist)~slug(fromTrack). Source: classified-all.json + out-AR-albums-fixed.json + mojibake + tier-2 verifier corrections. See LEDGER_DESIGN.md.",
@@ -2106,6 +2114,54 @@
     "to": "Reckless & Relentless",
     "type": "spelling",
     "reason": "spelling: tagging/credit variant folds to canonical"
+   },
+   {
+    "from": "The Violence",
+    "to": "Like A House On Fire",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Like A House On Fire"
+   },
+   {
+    "from": "House On Fire",
+    "to": "Like A House On Fire",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Like A House On Fire"
+   },
+   {
+    "from": "Antisocialist",
+    "to": "Like A House On Fire",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Like A House On Fire"
+   },
+   {
+    "from": "Down To Hell",
+    "to": "Like A House On Fire",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Like A House On Fire"
+   },
+   {
+    "from": "They Don't Want What We Want (And They Don't Care)",
+    "to": "Like A House On Fire",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Like A House On Fire"
+   },
+   {
+    "from": "Psycho",
+    "to": "Where Do We Go From Here?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Where Do We Go From Here?"
+   },
+   {
+    "from": "DarK VOiD",
+    "to": "Where Do We Go From Here?",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on Where Do We Go From Here?"
+   },
+   {
+    "from": "Faded Out (feat. Within Temptation)",
+    "to": "See What’s On The Inside",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on See What’s On The Inside"
    }
   ],
   "tracks": [
@@ -2138,6 +2194,18 @@
     "to": "Empire",
     "type": "spelling",
     "reason": "spelling: feat credit embedded in the tag title; the official tracklist titles it plain — same recording (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "Fame [Explicit]",
+    "to": "Fame",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): store tag in the title"
+   },
+   {
+    "from": "Never Gonna Learn [Explicit]",
+    "to": "Never Gonna Learn",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): store tag in the title"
    }
   ]
  },
@@ -28885,6 +28953,66 @@
    "track": "Hey, Where's the Thank You?",
    "toAlbum": "Is The New Album Out Yet?",
    "reason": "library fix 2026-12-30 (facts pass): track of Is The New Album Out Yet?"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "The Violence",
+   "toAlbum": "Like A House On Fire",
+   "reason": "library fix 2026-12-30 (facts pass): track of Like A House On Fire"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "House On Fire",
+   "toAlbum": "Like A House On Fire",
+   "reason": "library fix 2026-12-30 (facts pass): track of Like A House On Fire"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "Antisocialist",
+   "toAlbum": "Like A House On Fire",
+   "reason": "library fix 2026-12-30 (facts pass): track of Like A House On Fire"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "Psycho",
+   "toAlbum": "Where Do We Go From Here?",
+   "reason": "library fix 2026-12-30 (facts pass): track of Where Do We Go From Here?"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "Dark Void",
+   "toAlbum": "Where Do We Go From Here?",
+   "reason": "library fix 2026-12-30 (facts pass): track of Where Do We Go From Here?"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "Faded Out (feat. Within Temptation)",
+   "toAlbum": "See What’s On The Inside",
+   "reason": "library fix 2026-12-30 (facts pass): track of See What’s On The Inside"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "A Prophecy",
+   "toAlbum": "Stand Up And Scream",
+   "reason": "library fix 2026-12-30 (facts pass): track of Stand Up And Scream"
+  },
+  {
+   "artist": "Asking Alexandria",
+   "track": "Moving On",
+   "toAlbum": "From Death To Destiny",
+   "reason": "library fix 2026-12-30 (facts pass): track of From Death To Destiny"
+  },
+  {
+   "artist": "Decapitated",
+   "track": "Blood Mantra",
+   "toAlbum": "Blood Mantra",
+   "reason": "library fix 2026-12-30 (facts pass): track of Blood Mantra"
+  },
+  {
+   "artist": "Decapitated",
+   "track": "Hello Death",
+   "toAlbum": "Cancer Culture",
+   "reason": "library fix 2026-12-30 (facts pass): track of Cancer Culture"
   }
  ],
  "Anathema": {
@@ -33021,6 +33149,22 @@
     "to": "Found You (feat. Michelle Buzz)",
     "type": "spelling",
     "reason": "library fix 2026-12-25 (facts pass): credit as printed on the single"
+   }
+  ]
+ },
+ "Igorrr": {
+  "albums": [
+   {
+    "from": "Parpaing",
+    "to": "Spirituality and Distortion",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (facts pass): single of a track on the album"
+   },
+   {
+    "from": "AMEN",
+    "to": "Amen",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): title styled in capitals by the store"
    }
   ]
  }
