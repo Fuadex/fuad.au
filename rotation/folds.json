@@ -16003,6 +16003,24 @@
     "to": "The Crawling Eye",
     "type": "spelling",
     "reason": "library fix 2026-12-30 (release lists): title as on the album"
+   },
+   {
+    "from": "Forbidden Zone",
+    "to": "The Forbidden Zone",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): title as on the release"
+   },
+   {
+    "from": "Scream",
+    "to": "Scream!",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): title as on the release"
+   },
+   {
+    "from": "dream lover",
+    "to": "Dream Lover",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (facts pass): title as on the release"
    }
   ]
  },
