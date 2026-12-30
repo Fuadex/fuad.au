@@ -73349,7 +73349,9 @@
       "Oceanrise",
       "Valkyrie",
       "Autumn",
-      "The Ascent"
+      "The Ascent",
+      "Don't Give Up - cover version",
+      "Message To My Girl - cover version"
      ]
     ]
    ],
@@ -73364,7 +73366,8 @@
       "Rust",
       "Turntail",
       "Daughter of the Mountain",
-      "Undergrowth"
+      "Undergrowth",
+      "City Has No Empathy Acoustic"
      ]
     ]
    ]
@@ -341656,29 +341659,13 @@
       "Coil",
       "Heir Apparent",
       "The Lotus Eater",
-      "Burden"
-     ]
-    ],
-    [
-     "",
-     [
-      "Porcelain Heart",
-      "Hessian Peel",
-      "Hex Omega",
-      "Derelict Herds"
-     ]
-    ],
-    [
-     "",
-     [
-      "Coil",
-      "Heir Apparent",
-      "The Lotus Eater",
       "Burden",
       "Porcelain Heart",
       "Hessian Peel",
       "Hex Omega",
-      "Derelict Herds"
+      "Derelict Herds",
+      "Bridge of Sighs",
+      "Den ständiga resan"
      ]
     ]
    ],
@@ -341856,27 +341843,7 @@
      "",
      [
       "Heritage",
-      "The Devil’s Orchard",
-      "I Feel the Dark",
-      "Slither",
-      "Nepenthe",
-      "Häxprocess"
-     ]
-    ],
-    [
-     "",
-     [
-      "Famine",
-      "The Lines in My Hand",
-      "Folklore",
-      "Marrow of the Earth"
-     ]
-    ],
-    [
-     "",
-     [
-      "Heritage",
-      "The Devil’s Orchard",
+      "The Devil's Orchard",
       "I Feel the Dark",
       "Slither",
       "Nepenthe",
@@ -341884,12 +341851,7 @@
       "Famine",
       "The Lines in My Hand",
       "Folklore",
-      "Marrow of the Earth"
-     ]
-    ],
-    [
-     "",
-     [
+      "Marrow of the Earth",
       "Pyre",
       "Face in the Snow"
      ]
@@ -341905,39 +341867,11 @@
       "Will o the Wisp",
       "Chrysalis",
       "Sorceress 2",
-      "The Seventh Sojourn"
-     ]
-    ],
-    [
-     "",
-     [
-      "Strange Brew",
-      "A Fleeting Glance",
-      "Era",
-      "Persephone (Slight Return)",
-      "The Ward",
-      "Spring MCMLXXIV"
-     ]
-    ],
-    [
-     "",
-     [
-      "Persephone",
-      "Sorceress",
-      "The Wilde Flowers",
-      "Will o the Wisp",
-      "Chrysalis",
-      "Sorceress 2",
       "The Seventh Sojourn",
       "Strange Brew",
       "A Fleeting Glance",
       "Era",
-      "Persephone (Slight Return)"
-     ]
-    ],
-    [
-     "Bonus CD",
-     [
+      "Persephone (Slight Return)",
       "The Ward",
       "Spring MCMLXXIV",
       "Cusp of Eternity (live)",
@@ -342106,11 +342040,25 @@
       "Ghost of Perdition",
       "The Baying of the Hounds",
       "Beneath the Mire",
-      "Atonement / Reverie",
-      "Harlequin Forest",
+      "Atonement",
+      "Reverie/Harlequin Forest",
       "Hours of Wealth",
       "The Grand Conjuration",
       "Isolation Years"
+     ]
+    ]
+   ],
+   "stilllife": [
+    [
+     "",
+     [
+      "The Moor",
+      "Godhead's Lament",
+      "Benighted",
+      "Moonlapse Vertigo",
+      "Face of Melinda",
+      "Serenity Painted Death",
+      "White Cluster"
      ]
     ]
    ]

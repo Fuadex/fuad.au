@@ -11886,17 +11886,25 @@
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
    },
    {
-    "from": "Atonement",
-    "to": "Atonement / Reverie",
-    "type": "spelling",
-    "reason": "spelling: truncated/suffixed tag variant of the official tracklist title (fold-scan mb-refetch 2026-09-17)"
-   },
-   {
     "from": "Deliverance (Remixed)",
     "to": "Deliverance",
     "type": "variant",
     "reason": "variant: distinct recording/version (Remixed), link to canonical for reads — fold-candidate-scan 2026-11-30; standalone — remix-family ruling (Fuad 2026-11-30): genuinely a different song, own row everywhere",
     "standalone": true
+   },
+   {
+    "from": "Paragraph One",
+    "to": "§1",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): official title is §1"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Hjärtat Vet Vad Handen Gör",
+    "to": "In Cauda Venenum (Swedish Version)",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
    }
   ]
  },
@@ -20556,6 +20564,30 @@
     "from": "Condemned to the Gallows",
     "to": "Automata I",
     "type": "absorb"
+   },
+   {
+    "from": "Absent Thereafter",
+    "to": "The Blue Nowhere",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
+   },
+   {
+    "from": "Things We Tell Ourselves In The Dark",
+    "to": "The Blue Nowhere",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
+   },
+   {
+    "from": "Revolution In Limbo",
+    "to": "Colors II",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
+   },
+   {
+    "from": "Fix The Error",
+    "to": "Colors II",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
    }
   ]
  },
@@ -20828,6 +20860,32 @@
     "from": "Slow Violence",
     "to": "Rise Radiant",
     "type": "absorb"
+   },
+   {
+    "from": "Golem",
+    "to": "Charcoal Grace",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
+   },
+   {
+    "from": "The World Breathes With Me",
+    "to": "Charcoal Grace",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
+   }
+  ],
+  "tracks": [
+   {
+    "from": "Valkyrie (Listening Video)",
+    "to": "Valkyrie",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): video title of the album song"
+   },
+   {
+    "from": "The Tempest (Listening Video)",
+    "to": "The Tempest",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): video title of the album song"
    }
   ]
  },

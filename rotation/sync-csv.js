@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2026-12-31 (facts pass): tracks scrobbled without an album
+  ["Opeth\x00"]: { "Paragraph One": "The Last Will and Testament", "Would? (Alice In Chains cover)": "Burden" },
   // library fix 2026-12-29 (facts pass): tracks scrobbled without an album
   ["Meshuggah\x00"]: { "Clockworks": "The Violent Sleep of Reason", "Personae Non Gratae / Sum": "Catch Thirtythree" },
   // library fix 2026-12-28 (facts pass): single tracks scrobbled without an album
