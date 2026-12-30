@@ -15923,26 +15923,86 @@
     "to": "American Psycho",
     "type": "spelling",
     "reason": "spelling: tagging/credit variant folds to canonical"
+   },
+   {
+    "from": "Earth A.D./Wolfsblood",
+    "to": "Earth A.D. / Die, Die My Darling",
+    "type": "absorb",
+    "reason": "library fix 2026-12-30 (release lists): the later edition contains the whole record"
    }
   ],
   "tracks": [
    {
     "from": "We Are 138 (1996 Digital Remaster)",
     "to": "We Are 138",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (1996 Digital Remaster), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): remaster of the same recording"
    },
    {
     "from": "We Are 138 (1995 Digital Remaster)",
     "to": "We Are 138",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (1995 Digital Remaster), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): remaster of the same recording"
    },
    {
     "from": "Attitude (1995 Digital Remaster)",
     "to": "Attitude",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (1995 Digital Remaster), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): remaster of the same recording"
+   },
+   {
+    "from": "Death Comes Ripping (Fox Studio 1983)",
+    "to": "Death Comes Ripping",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Devilock (Fox Studio 1983)",
+    "to": "Devilock",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Earth A.D. (Fox Studio 1983)",
+    "to": "Earth A.D.",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Green Hell (Fox Studio 1983)",
+    "to": "Green Hell",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Hellhound (Fox Studio 1983)",
+    "to": "Hellhound",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Queen Wasp (Fox Studio 1983)",
+    "to": "Queen Wasp",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Mommy Can I Go Out & Kill Tonight? (Fox Studio 1983)",
+    "to": "Mommy Can I Go Out & Kill Tonight?",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Die, Die My Darling (Fox Studio 1983)",
+    "to": "Die, Die My Darling",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): studio note in the title, same recording"
+   },
+   {
+    "from": "Crawling Eye",
+    "to": "The Crawling Eye",
+    "type": "spelling",
+    "reason": "library fix 2026-12-30 (release lists): title as on the album"
    }
   ]
  },
@@ -29013,6 +29073,66 @@
    "track": "Hello Death",
    "toAlbum": "Cancer Culture",
    "reason": "library fix 2026-12-30 (facts pass): track of Cancer Culture"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Last Caress",
+   "toAlbum": "Static Age",
+   "reason": "library fix 2026-12-30 (release lists): track of Static Age"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Hollywood Babylon",
+   "toAlbum": "Static Age",
+   "reason": "library fix 2026-12-30 (release lists): track of Static Age"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Bullet",
+   "toAlbum": "Static Age",
+   "reason": "library fix 2026-12-30 (release lists): track of Static Age"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "She",
+   "toAlbum": "Static Age",
+   "reason": "library fix 2026-12-30 (release lists): track of Static Age"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "We Are 138",
+   "toAlbum": "Static Age",
+   "reason": "library fix 2026-12-30 (release lists): track of Static Age"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Attitude",
+   "toAlbum": "Static Age",
+   "reason": "library fix 2026-12-30 (release lists): track of Static Age"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Astro Zombies",
+   "toAlbum": "Walk Among Us",
+   "reason": "library fix 2026-12-30 (release lists): track of Walk Among Us"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Die, Die My Darling",
+   "toAlbum": "Earth A.D. / Die, Die My Darling",
+   "reason": "library fix 2026-12-30 (release lists): track of Earth A.D. / Die, Die My Darling"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Demonomania",
+   "toAlbum": "Earth A.D. / Die, Die My Darling",
+   "reason": "library fix 2026-12-30 (release lists): track of Earth A.D. / Die, Die My Darling"
+  },
+  {
+   "artist": "The Misfits",
+   "track": "Rat Fink",
+   "toAlbum": "Collection 2",
+   "reason": "library fix 2026-12-30 (release lists): track of Collection 2"
   }
  ],
  "Anathema": {
