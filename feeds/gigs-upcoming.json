@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-31",
- "count": 494,
+ "count": 499,
  "shows": [
   {
    "date": "2026-12-30",
@@ -332,6 +332,19 @@
   },
   {
    "date": "2027-01-09",
+   "artist": "BEFORE MY LIFE FAILS",
+   "title": "KEEP AND WALK 2027",
+   "venue": "Shinjuku LOFT",
+   "city": "Tokyo",
+   "plays": 13,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://www.loft-prj.co.jp/loft/schedule/370086",
+   "added": "2026-12-31"
+  },
+  {
+   "date": "2027-01-09",
    "artist": "DAOKO",
    "title": "BIRTH IN BLUE TOUR 2027",
    "venue": "MACANA",
@@ -342,6 +355,19 @@
    "japanese": true,
    "url": "https://daoko.jp/live/4565/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-09",
+   "artist": "To Overflow Evidence",
+   "title": "KEEP AND WALK 2027",
+   "venue": "Shinjuku LOFT",
+   "city": "Tokyo",
+   "plays": 6,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": true,
+   "url": "https://www.loft-prj.co.jp/loft/schedule/370086",
+   "added": "2026-12-31"
   },
   {
    "date": "2027-01-10",
@@ -1941,6 +1967,19 @@
    "added": "2026-11-05"
   },
   {
+   "date": "2027-02-01",
+   "artist": "Large House Satisfaction",
+   "title": "サードチルドレン：セカンドインパクト -SHOZO、生誕39周年記念-",
+   "venue": "Shimokitazawa SHELTER",
+   "city": "Tokyo",
+   "plays": 8,
+   "seenLive": 0,
+   "tier": "also",
+   "japanese": false,
+   "url": "https://www.loft-prj.co.jp/shelter/372261",
+   "added": "2026-12-31"
+  },
+  {
    "date": "2027-02-03",
    "artist": "Fennel",
    "title": "URGE FILM presents KEROSENE 454 JAPAN TOUR 2027",
@@ -2302,6 +2341,19 @@
    "japanese": true,
    "url": "https://shibuya-o.com/east/schedule/%e5%9c%b0%e7%90%83%e5%a4%a7%e4%bc%9a%e3%80%9c%e4%ba%9c%e7%a8%ae%e3%81%ae%e5%ae%b4%ef%bd%9e/",
    "added": "2026-12-04"
+  },
+  {
+   "date": "2027-02-12",
+   "artist": "Suspended 4th",
+   "title": "Suspended 4th pre 「HYPERBOLE TOUR」",
+   "venue": "Spotify O-Crest",
+   "city": "Tokyo",
+   "plays": 25,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://shibuya-o.com/crest/schedule/suspended-4th-pre-%e3%80%8chyperbole-tour%e3%80%8d/",
+   "added": "2026-12-31"
   },
   {
    "date": "2027-02-12",
@@ -3948,6 +4000,19 @@
    "japanese": true,
    "url": "https://realsound.jp/2026/03/post-2341581.html",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-03-22",
+   "artist": "BLUE ENCOUNT",
+   "title": "BLUE ENCOUNT future gathering vol.6 \"still B.E. coming\" 延⻑戦",
+   "venue": "Spotify O-EAST",
+   "city": "Tokyo",
+   "plays": 10,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://shibuya-o.com/east/schedule/blue-encount-future-gathering-vol-6-still-b-e-coming-%e5%bb%b6%e2%bb%91%e6%88%a6/",
+   "added": "2026-12-31"
   },
   {
    "date": "2027-03-25",
