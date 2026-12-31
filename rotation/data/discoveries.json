@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-31",
  "picks": [
   {
    "act": "BLACK GANION",
@@ -122,27 +122,34 @@
    "score": 11.1
   },
   {
-   "act": "Killer Bong",
+   "act": "WORSTRASH",
    "events": [
     {
-     "d": "2027-02-14",
-     "title": "Melt-Banana",
-     "venue": "Spotify O-Nest",
-     "city": "Shibuya",
-     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+     "d": "2027-01-22",
+     "title": "Scramble Air -Vol.3-",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://shibuya-o.com/crest/schedule/scramble-air-vol-3/"
     },
     {
-     "d": "2027-02-14",
-     "title": "Melt-Banana @ Spotify O-Nest",
-     "venue": "Spotify O-Nest",
+     "d": "2027-01-22",
+     "title": "【BAND】Are Square / Baja / Good Grief / Tyrkouaz / WORSTRASH 【DJ】ハルキボーイ(BASEMENTB",
+     "venue": "Spotify O-Crest",
      "city": "Tokyo",
-     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+     "url": "https://shibuya-o.com/crest/schedule/scramble-air-vol-3/"
+    },
+    {
+     "d": "2027-01-23",
+     "title": "Scramble Air -Vol.3-",
+     "venue": "Spotify O-Crest",
+     "city": "Tokyo",
+     "url": "https://livepocket.jp/e/scrambleair_vol3"
     }
    ],
    "with": [
-    "Melt-Banana"
+    "Tyrkouaz"
    ],
-   "score": 7.4
+   "score": 10.4
   },
   {
    "act": "Suede",
@@ -167,12 +174,42 @@
      "venue": "Zepp Osaka Bayside",
      "city": "Osaka",
      "url": "https://www.creativeman.co.jp/event/suede-bloc-party_rosonicextra/"
+    },
+    {
+     "d": "2027-01-12",
+     "title": "Suede / Bloc Party",
+     "venue": "unknown",
+     "city": "Osaka",
+     "url": "https://www.creativeman.co.jp/event/suede-bloc-party_rosonicextra/"
     }
    ],
    "with": [
     "Bloc Party"
    ],
-   "score": 7.3
+   "score": 9.8
+  },
+  {
+   "act": "Killer Bong",
+   "events": [
+    {
+     "d": "2027-02-14",
+     "title": "Melt-Banana",
+     "venue": "Spotify O-Nest",
+     "city": "Shibuya",
+     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+    },
+    {
+     "d": "2027-02-14",
+     "title": "Melt-Banana @ Spotify O-Nest",
+     "venue": "Spotify O-Nest",
+     "city": "Tokyo",
+     "url": "https://www.songkick.com/concerts/43549507-meltbanana-at-spotify-onest"
+    }
+   ],
+   "with": [
+    "Melt-Banana"
+   ],
+   "score": 7.4
   },
   {
    "act": "THE KEBABS",
@@ -199,29 +236,6 @@
   },
   {
    "act": "Are Square",
-   "events": [
-    {
-     "d": "2027-01-22",
-     "title": "Scramble Air -Vol.3-",
-     "venue": "Spotify O-Crest",
-     "city": "Tokyo",
-     "url": "https://shibuya-o.com/crest/schedule/scramble-air-vol-3/"
-    },
-    {
-     "d": "2027-01-23",
-     "title": "Scramble Air -Vol.3-",
-     "venue": "Spotify O-Crest",
-     "city": "Tokyo",
-     "url": "https://livepocket.jp/e/scrambleair_vol3"
-    }
-   ],
-   "with": [
-    "Tyrkouaz"
-   ],
-   "score": 7.0
-  },
-  {
-   "act": "WORSTRASH",
    "events": [
     {
      "d": "2027-01-22",
