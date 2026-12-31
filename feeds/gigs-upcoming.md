@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-31 · 492 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2026-12-31 · 494 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## December 2026
@@ -208,8 +208,10 @@ Generated 2026-12-31 · 492 shows · date order. Tier: **top** = a strong match 
 - 2027-02-16 (Tue) · **Sombra** — Shimokitazawa CLUB Que, Tokyo · 6 plays · not seen live · also · 如月-KISARAGI- · https://clubque.net/schedule/17781/
 - 2027-02-16 (Tue) · **underscores** — Tokyo · 6 plays · not seen live · also · https://www.creativeman.co.jp/event/underscores27/
 - 2027-02-17 (Wed) · **Paledusk** — Zepp Osaka Bayside, Osaka · 252 plays · seen live 1× · seen · Paledusk ”LIVE!!” TOUR · https://eplus.jp/sf/word/0000082521
+- 2027-02-17 (Wed) · **aiko** — Nippon Budokan, Tokyo · 41 plays · not seen live · top · Live Tour「Love Like Pop vol.26」(追加公演) · https://eplus.jp/sf/detail/0005810001
 - 2027-02-17 (Wed) · **Father Of Peace** — Tokyo · 19 plays · not seen live · top · FATHER OF PEACE · https://www.creativeman.co.jp/event/father-of-peace27/
 - 2027-02-18 (Thu) · **Weezer** — COMTEC PORTBASE, Nagoya · 41 plays · seen live 1× · seen · WEEZER · https://www.creativeman.co.jp/artist/2027/02weezer/
+- 2027-02-18 (Thu) · **aiko** — Nippon Budokan, Tokyo · 41 plays · not seen live · top · Live Tour「Love Like Pop vol.26」(追加公演) · https://eplus.jp/sf/detail/0005810001
 - 2027-02-18 (Thu) · **Father Of Peace** — Osaka · 18 plays · not seen live · top · FATHER OF PEACE · https://www.creativeman.co.jp/event/father-of-peace27/
 - 2027-02-18 (Thu) · **ACIDMAN** — Kanadevia Hall, Tokyo · 12 plays · not seen live · top · ACIDMAN 2027 hall tour (title not captured) · https://eplus.jp/sf/detail/0042180001
 - 2027-02-19 (Fri) · **MAN WITH A MISSION** — B.9 V1, Kumamoto · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php

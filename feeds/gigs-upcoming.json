@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-31",
- "count": 492,
+ "count": 494,
  "shows": [
   {
    "date": "2026-12-30",
@@ -2597,6 +2597,19 @@
   },
   {
    "date": "2027-02-17",
+   "artist": "aiko",
+   "title": "Live Tour「Love Like Pop vol.26」(追加公演)",
+   "venue": "Nippon Budokan",
+   "city": "Tokyo",
+   "plays": 41,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/0005810001",
+   "added": "2026-12-31"
+  },
+  {
+   "date": "2027-02-17",
    "artist": "Father Of Peace",
    "title": "FATHER OF PEACE",
    "city": "Tokyo",
@@ -2619,6 +2632,19 @@
    "japanese": false,
    "url": "https://www.creativeman.co.jp/artist/2027/02weezer/",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-02-18",
+   "artist": "aiko",
+   "title": "Live Tour「Love Like Pop vol.26」(追加公演)",
+   "venue": "Nippon Budokan",
+   "city": "Tokyo",
+   "plays": 41,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://eplus.jp/sf/detail/0005810001",
+   "added": "2026-12-31"
   },
   {
    "date": "2027-02-18",
