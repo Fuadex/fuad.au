@@ -5966,6 +5966,26 @@
     "to": "Stacked Actors",
     "type": "variant",
     "reason": "variant: distinct recording/version (Live At Wembley Stadium), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Waiting On A War (360RA)",
+    "to": "Waiting on a War",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): spatial mix of the album recording"
+   },
+   {
+    "from": "Everlong (Official HD Video)",
+    "to": "Everlong",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): video title of the album song"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Waiting On A War (360RA)",
+    "to": "Medicine at Midnight",
+    "type": "absorb",
+    "reason": "library fix 2026-12-31 (release lists): single of a track on the album"
    }
   ]
  },
@@ -11073,8 +11093,8 @@
    {
     "from": "In Bloom (Nevermind Version)",
     "to": "In Bloom",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (Nevermind Version), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): the album recording under a longer tag"
    },
    {
     "from": "Rape Me (2013 Mix)",
@@ -11087,6 +11107,30 @@
     "to": "Smells Like Teen Spirit",
     "type": "variant",
     "reason": "variant: distinct recording/version (Piano Cover), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Floyd The Barber (2009 Re-mastered Version)",
+    "to": "Floyd the Barber",
+    "type": "spelling",
+    "reason": "remaster row; same recording per house rule"
+   },
+   {
+    "from": "School (2009 Re-mastered Version)",
+    "to": "School",
+    "type": "spelling",
+    "reason": "remaster row; same recording per house rule"
+   },
+   {
+    "from": "Aneurism [1992]",
+    "to": "Aneurysm",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): misspelt tag of the same song"
+   },
+   {
+    "from": "Marijuana",
+    "to": "Moist Vagina",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): bootleg name of the 1993 B-side"
    }
   ]
  },
@@ -14694,14 +14738,34 @@
    {
     "from": "Unglued - 2019 Remaster",
     "to": "Unglued",
-    "type": "variant",
-    "reason": "variant: distinct recording/version (2019 Remaster), link to canonical for reads — fold-candidate-scan 2026-11-30"
+    "type": "spelling",
+    "reason": "remaster row; same recording per house rule"
    },
    {
     "from": "Creep - piano cover",
     "to": "Creep",
     "type": "variant",
     "reason": "variant: distinct recording/version (piano cover), link to canonical for reads — fold-candidate-scan 2026-11-30"
+   },
+   {
+    "from": "Silver Gun Superman",
+    "to": "Silvergun Superman",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Plush [1992]",
+    "to": "Plush",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): year tag of an anthology; same recording"
+   }
+  ],
+  "albums": [
+   {
+    "from": "Tiny Music...Songs from the Vatican Gif",
+    "to": "Tiny Music... Songs From the Vatican Gift Shop",
+    "type": "spelling",
+    "reason": "library fix 2026-12-31 (release lists): cut-off album tag"
    }
   ]
  },
@@ -29227,6 +29291,144 @@
    "track": "Rat Fink",
    "toAlbum": "Collection 2",
    "reason": "library fix 2026-12-30 (release lists): track of Collection 2"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "All My Life",
+   "toAlbum": "One by One",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Times Like These",
+   "toAlbum": "One by One",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Breakout",
+   "toAlbum": "There Is Nothing Left to Lose",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Learn to Fly",
+   "toAlbum": "There Is Nothing Left to Lose",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Best of You",
+   "toAlbum": "In Your Honor",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Everlong",
+   "toAlbum": "The Colour and the Shape",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "My Hero",
+   "toAlbum": "The Colour and the Shape",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Monkey Wrench",
+   "toAlbum": "The Colour and the Shape",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "The Pretender",
+   "toAlbum": "Echoes, Silence, Patience & Grace",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Long Road to Ruin",
+   "toAlbum": "Echoes, Silence, Patience & Grace",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "This Is a Call",
+   "toAlbum": "Foo Fighters",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Foo Fighters",
+   "track": "Big Me",
+   "toAlbum": "Foo Fighters",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Nirvana",
+   "track": "About a Girl",
+   "toAlbum": "Bleach",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Nirvana",
+   "track": "The Man Who Sold the World",
+   "toAlbum": "MTV Unplugged in New York",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Nirvana",
+   "track": "Where Did You Sleep Last Night",
+   "toAlbum": "MTV Unplugged in New York",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Stone Temple Pilots",
+   "track": "Big Bang Baby",
+   "toAlbum": "Tiny Music... Songs From the Vatican Gift Shop",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Stone Temple Pilots",
+   "track": "Lady Picture Show",
+   "toAlbum": "Tiny Music... Songs From the Vatican Gift Shop",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Stone Temple Pilots",
+   "track": "Trippin' on a Hole in a Paper Heart",
+   "toAlbum": "Tiny Music... Songs From the Vatican Gift Shop",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Stone Temple Pilots",
+   "track": "Sour Girl",
+   "toAlbum": "No. 4",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Stone Temple Pilots",
+   "track": "Days of the Week",
+   "toAlbum": "Shangri-La Dee Da",
+   "reason": "library fix 2026-12-31 (release lists): track of the studio album; the best-of is a later compilation"
+  },
+  {
+   "artist": "Nirvana",
+   "track": "Aneurysm",
+   "toAlbum": "Incesticide",
+   "reason": "library fix 2026-12-31 (release lists): track 15 of the 1992 compilation of rarities"
+  },
+  {
+   "artist": "Nirvana",
+   "track": "All Apologies",
+   "toAlbum": "In Utero",
+   "reason": "library fix 2026-12-31 (release lists): studio home, track 12"
+  },
+  {
+   "artist": "Nirvana",
+   "track": "Something in the Way",
+   "toAlbum": "Nevermind",
+   "reason": "library fix 2026-12-31 (release lists): studio home, track 12"
   }
  ],
  "Anathema": {

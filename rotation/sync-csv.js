@@ -54,6 +54,9 @@ function fixUnknown(artist, album, track) {
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
   // library fix 2026-12-31 (facts pass): tracks scrobbled without an album
+  // library fix 2026-12-31 (facts pass): the B-side Moist Vagina, scrobbled from a bootleg
+  ["Nirvana\x00"]: { "Marijuana": "All Apologies / Rape Me" },
+  ["Nirvana\x00Outcesticide VIII"]: { "Marijuana": "All Apologies / Rape Me" },
   ["Opeth\x00"]: { "Paragraph One": "The Last Will and Testament", "Would? (Alice In Chains cover)": "Burden" },
   // library fix 2026-12-29 (facts pass): tracks scrobbled without an album
   ["Meshuggah\x00"]: { "Clockworks": "The Violent Sleep of Reason", "Personae Non Gratae / Sum": "Catch Thirtythree" },
