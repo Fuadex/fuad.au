@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 921,
+ "count": 924,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -24071,6 +24071,78 @@
    "text": "OPEN 19:00 - START 19:30",
    "lat": 35.6605,
    "lng": 139.6676
+  },
+  {
+   "id": "2027-01-01-cochemea-2027-02-03",
+   "added": "2027-01-01",
+   "status": "new",
+   "title": "Kevin Morby: Japan Tour 2027 (Duo)",
+   "venue": "Taku Taku (磔磔)",
+   "city": "Kyoto",
+   "href": "https://smash-jpn.com/live/?id=4812",
+   "on": "2027-02-03",
+   "until": "2027-02-03",
+   "acts": [
+    "Kevin Morby",
+    "Cochemea Gastelum"
+   ],
+   "artist": "Cochemea",
+   "plays": 5,
+   "japanese": false,
+   "tier": "also",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2027-01-01-cochemea-2027-02-04",
+   "added": "2027-01-01",
+   "status": "new",
+   "title": "Kevin Morby: Japan Tour 2027 (Band)",
+   "venue": "WWW X",
+   "city": "Tokyo",
+   "href": "https://smash-jpn.com/live/?id=4812",
+   "on": "2027-02-04",
+   "until": "2027-02-04",
+   "acts": [
+    "Kevin Morby",
+    "Cochemea Gastelum",
+    "Dominic Billett",
+    "Cole Berggren",
+    "Erin Rae",
+    "Martin Johnson"
+   ],
+   "artist": "Cochemea",
+   "plays": 5,
+   "japanese": false,
+   "tier": "also",
+   "seenLive": 0,
+   "lastSeen": "",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2027-01-01-zazen-boys-2027-05-22",
+   "added": "2027-01-01",
+   "status": "new",
+   "title": "GREENROOM FESTIVAL 2027 YOKOHAMA",
+   "venue": "横浜赤レンガ倉庫",
+   "city": "Yokohama",
+   "href": "https://eplus.jp/sf/detail/0117650001-P0030041P021003?P1=0175",
+   "on": "2027-05-22",
+   "until": "2027-05-23",
+   "acts": [
+    "ZAZEN BOYS"
+   ],
+   "artist": "ZAZEN BOYS",
+   "plays": 227,
+   "japanese": true,
+   "tier": "seen",
+   "seenLive": 1,
+   "lastSeen": "2026-02-12",
+   "rotation": true,
+   "cat": "music"
   }
  ]
 }
