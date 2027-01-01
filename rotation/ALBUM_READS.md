@@ -55,6 +55,12 @@ facts reports only. It lists findings and changes nothing; the orchestrator fini
 fixes or leaves each finding with a reason. Its launch prompt is fixed, like the artist one. Stamps from the
 next campaign on: `"4.0"`, without a letter; Opus 5.6 orchestrates.
 
+**v4.1 (2027-01-01), the plain-word reader.** Beside the last reader, a second Fable 5.0 agent per band reads
+every live song text with its lyric sheet and answers one question: would a reader of the text alone know in
+plain words what the song is about? It reports only texts that talk around a hard subject and changes nothing.
+The orchestrator checks each finding against the sheet and the facts; proposed fixes are shown in the album and
+artist print and need Fuad's approval. Its prompt is fixed. Stamps from the next campaign on: `"4.1"`.
+
 ## The design (settled over four test rounds)
 
 **One Opus subagent read per album, synthesized from the album's existing track reads,
