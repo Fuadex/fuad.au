@@ -55,6 +55,8 @@ function fixUnknown(artist, album, track) {
 const ALBUM_REMAP = {
   // library fix 2026-12-31 (facts pass): tracks scrobbled without an album
   // library fix 2026-12-31 (facts pass): the B-side Moist Vagina, scrobbled from a bootleg
+  // library fix 2027-01-01 (facts pass): two album tracks scrobbled without an album
+  ["Korpiklaani\x00"]: { "Lempo": "Noita", "Rauta": "Manala" },
   ["Nirvana\x00"]: { "Marijuana": "All Apologies / Rape Me" },
   ["Nirvana\x00Outcesticide VIII"]: { "Marijuana": "All Apologies / Rape Me" },
   ["Opeth\x00"]: { "Paragraph One": "The Last Will and Testament", "Would? (Alice In Chains cover)": "Burden" },

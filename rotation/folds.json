@@ -6753,6 +6753,18 @@
     "to": "Greatest Lovesongs Vol. 666",
     "type": "spelling",
     "reason": "spelling: tagging/credit variant folds to canonical"
+   },
+   {
+    "from": "Razorblade Romance / Deep Shadows & Brilliant Highlights",
+    "to": "Razorblade Romance",
+    "type": "absorb",
+    "reason": "library fix 2027-01-01 (release lists): two-album set; its played songs are on Razorblade Romance"
+   },
+   {
+    "from": "Uneasy Listing Vol.1",
+    "to": "Uneasy Listening Vol. 1",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): misspelt album tag"
    }
   ],
   "tracks": [
@@ -6767,6 +6779,24 @@
     "to": "It's All Tears (Drown In This Love)",
     "type": "spelling",
     "reason": "spelling: bare title is a truncated scrobble of the official full title; same recording — caption triage 2026-11-30"
+   },
+   {
+    "from": "It's All Tears (Lyrics)",
+    "to": "It's All Tears (Drown In This Love)",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): video title of the album song"
+   },
+   {
+    "from": "Join Me - Razorblade Mix",
+    "to": "Join Me In Death",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): the album recording under its store title (Deezer lists the album track so, 3:39)"
+   },
+   {
+    "from": "I love you",
+    "to": "I Love You (Prelude to Tragedy)",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the 2000 album"
    }
   ]
  },
@@ -7621,6 +7651,102 @@
     "to": "Sulasilmä",
     "type": "spelling",
     "reason": "spelling: truncated/suffixed tag variant of the official tracklist title (fold-scan mb-refetch 2026-09-17)"
+   },
+   {
+    "from": "01. Vodka",
+    "to": "Vodka",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): track number in the title"
+   },
+   {
+    "from": "09. Huppiaan Aarre",
+    "to": "Huppiaan Aarre",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): track number in the title"
+   },
+   {
+    "from": "Eraamaan Aarjyt",
+    "to": "Erämaan ärjyt",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Isku Pitkaastaa Ilosta",
+    "to": "Isku pitkästä ilosta",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Juodaan Viinaa (Hector cover)",
+    "to": "Juodaan viinaa",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): cover note in the title"
+   },
+   {
+    "from": "Koennin Kuokkamies (Bonus Track)",
+    "to": "Könnin kuokkamies",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Ali Jaisten Vetten",
+    "to": "Ali jäisten vetten",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Paljon On Koskessa Kivia",
+    "to": "Paljon on koskessa kiviä",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Syntykoski Syommehessain",
+    "to": "Syntykoski syömmehessäin",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Hangettömiltä Hengiltä",
+    "to": "Hengettömiltä hengiltä",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): misspelt tag"
+   },
+   {
+    "from": "Liekkion Isku (The Revenge Of Liekkio)",
+    "to": "Liekkiön isku",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): translation in the title"
+   },
+   {
+    "from": "Palovana (Inner Fire)",
+    "to": "Palovana",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): translation in the title"
+   },
+   {
+    "from": "Tervaskanto (Resinous Stump)",
+    "to": "Tervaskanto",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): translation in the title"
+   },
+   {
+    "from": "Running With Wolves",
+    "to": "Running with the Wolves",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
+   },
+   {
+    "from": "Iron Fist (Motorhead cover)",
+    "to": "Iron Fist",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): cover note in the title"
+   },
+   {
+    "from": "Koivu ja tahti",
+    "to": "Koivu ja tähti",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): title as on the sleeve"
    }
   ]
  },
@@ -29429,6 +29555,102 @@
    "track": "Something in the Way",
    "toAlbum": "Nevermind",
    "reason": "library fix 2026-12-31 (release lists): studio home, track 12"
+  },
+  {
+   "artist": "HIM",
+   "track": "Stigmata Diaboli",
+   "toAlbum": "666 Ways To Love:Prologue",
+   "reason": "library fix 2027-01-01 (release lists): track 1 of the 1996 EP; not on the album"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Lift",
+   "toAlbum": "Signs of Life",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Late Goodbye",
+   "toAlbum": "Signs of Life",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Stay",
+   "toAlbum": "Signs of Life",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Illusion & Dream",
+   "toAlbum": "Signs of Life",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Sleep",
+   "toAlbum": "Signs of Life",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Carnival of Rust",
+   "toAlbum": "Carnival of Rust",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Locking Up the Sun",
+   "toAlbum": "Carnival of Rust",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Roses",
+   "toAlbum": "Carnival of Rust",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "The Ultimate Fling",
+   "toAlbum": "Revolution Roulette",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Diamonds for Tears",
+   "toAlbum": "Revolution Roulette",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Dreaming Wide Awake",
+   "toAlbum": "Twilight Theater",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "War",
+   "toAlbum": "Twilight Theater",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "Poets of the Fall",
+   "track": "Given and Denied",
+   "toAlbum": "Twilight Theater",
+   "reason": "library fix 2027-01-01 (release lists): track of the studio album; Alchemy is a later compilation"
+  },
+  {
+   "artist": "HIM",
+   "track": "Sleepwalking Past Hope",
+   "toAlbum": "Venus Doom",
+   "reason": "library fix 2027-01-01 (release lists): studio home, track 5"
+  },
+  {
+   "artist": "HIM",
+   "track": "Gone With The Sin",
+   "toAlbum": "Razorblade Romance",
+   "reason": "library fix 2027-01-01 (release lists): track 5; not on Deep Shadows"
   }
  ],
  "Anathema": {
@@ -33581,6 +33803,16 @@
     "to": "Amen",
     "type": "spelling",
     "reason": "library fix 2026-12-30 (facts pass): title styled in capitals by the store"
+   }
+  ]
+ },
+ "Poets of the Fall": {
+  "albums": [
+   {
+    "from": "Alchemy Vol.1 (CD)",
+    "to": "Alchemy Vol. 1",
+    "type": "spelling",
+    "reason": "library fix 2027-01-01 (release lists): format tag"
    }
   ]
  }

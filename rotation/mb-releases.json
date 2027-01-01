@@ -201141,15 +201141,15 @@
     [
      "",
      [
-      "For You (intro)",
+      "For You",
       "Your Sweet Six Six Six",
       "Wicked Game",
       "The Heartless",
       "Our Diabolikal Rapture",
-      "It’s All Tears (Drown in This Love)",
+      "It's All Tears (Drown In This Love)",
       "When Love and Death Embrace",
-      "The Beginning of the End",
-      "(Don’t Fear) The Reaper"
+      "The Beginning Of The End",
+      "(Don't Fear) The Reaper"
      ]
     ]
    ],
@@ -201172,6 +201172,48 @@
       "Soul on Fire",
       "Your Sweet Six Six Six",
       "Bleed Well",
+      "The Funeral of Hearts"
+     ]
+    ]
+   ],
+   "razorbladeromance": [
+    [
+     "",
+     [
+      "I Love You (Prelude to Tragedy)",
+      "Poison Girl",
+      "Join Me In Death",
+      "Right Here in My Arms",
+      "Gone With The Sin",
+      "Razorblade Kiss",
+      "Bury Me Deep Inside Your Heart",
+      "Heaven Tonight",
+      "Death Is in Love with Us",
+      "Resurrection",
+      "One Last Time"
+     ]
+    ]
+   ],
+   "digitalversatiledoomliveattheorpheumtheatre": [
+    [
+     "",
+     [
+      "Passion's Killing Floor",
+      "(Rip Out) The Wings Of A Butterfly",
+      "Buried Alive by Love",
+      "Wicked Game",
+      "The Kiss Of Dawn",
+      "Vampire Heart",
+      "Poison Girl",
+      "Dead Lovers' Lane",
+      "Join Me In Death",
+      "It's All Tears (Drown In This Love)",
+      "Sleepwalking Past Hope",
+      "Killing Loneliness",
+      "Soul On Fire",
+      "Your Sweet Six Six Six",
+      "Bleed Well",
+      "Right Here in My Arms",
       "The Funeral of Hearts"
      ]
     ]
@@ -255860,8 +255902,17 @@
     [
      "",
      [
-      "Ukon wacka",
-      "Päät pois tai hirteen"
+      "Louhen Yhdeksäs Poika",
+      "Päät Pois Tai Hirteen",
+      "Tuoppi Oltta",
+      "Lonkkaluut",
+      "Tequila",
+      "Ukon Wacka",
+      "Korvesta Liha",
+      "Koivu ja tähti",
+      "Vaarinpolkka",
+      "Surma",
+      "Iron Fist"
      ]
     ]
    ],
@@ -255877,11 +255928,109 @@
       "Uniaika",
       "Kultanainen",
       "Bring Us Pints of Beer",
-      "Huppiaan aarre",
+      "Huppiaan Aarre",
       "Könnin kuokkamies",
-      "Vesaisen sota",
+      "Vesaisen Sota",
       "Sulasilmä",
       "Kohmelo"
+     ]
+    ]
+   ],
+   "korvenkuningas": [
+    [
+     "",
+     [
+      "Tapporauta",
+      "Metsämies",
+      "Keep On Galloping",
+      "Northern Fall",
+      "Shall We Take a Turn?",
+      "Paljon on koskessa kiviä",
+      "Ali jäisten vetten",
+      "Gods On Fire",
+      "Kantaiso",
+      "Kipumylly",
+      "Suden joiku",
+      "Runamoine",
+      "Syntykoski syömmehessäin",
+      "Korven kuningas",
+      "Nuolet nomalan"
+     ]
+    ]
+   ],
+   "tervaskanto": [
+    [
+     "",
+     [
+      "Let's Drink",
+      "Tervaskanto",
+      "Viima",
+      "Veriset äpärät",
+      "Running with the Wolves",
+      "Liekkiön isku",
+      "Palovana",
+      "Karhunkaatolaulu",
+      "Misty Fields",
+      "Vesilahden veräjillä",
+      "Nordic Feast"
+     ]
+    ]
+   ],
+   "spiritoftheforest": [
+    [
+     "",
+     [
+      "Wooden Pints",
+      "Before the Morning Sun",
+      "God of Wind",
+      "With Trees",
+      "Pellonpekko",
+      "You Looked Into My Eyes",
+      "Hullunhumppa",
+      "Man Can Go Even Through The Grey Stone",
+      "Pixies Dance",
+      "Juokse Sinä Humma",
+      "Crows Bring the Spring",
+      "Hengettömiltä hengiltä",
+      "Shaman Drum",
+      "Mother Earth"
+     ]
+    ]
+   ],
+   "noita": [
+    [
+     "",
+     [
+      "Viinamäen mies",
+      "Pilli on pajusta tehty",
+      "Lempo",
+      "Sahti",
+      "Luontoni",
+      "Minä näin vedessä neidon",
+      "Jouni Jouni",
+      "Kylästä keväinen kehto",
+      "Ämmänhauta",
+      "Sen verran minäkin noita",
+      "Antaja"
+     ]
+    ]
+   ],
+   "manala": [
+    [
+     "",
+     [
+      "Kunnia",
+      "Tuonelan tuvilla",
+      "Rauta",
+      "Ruumiinmultaa",
+      "Petoeläimen kuola",
+      "Synkkä",
+      "Ievan polkka",
+      "Husky-Sledge",
+      "Dolorous",
+      "Uni",
+      "Metsälle",
+      "Sumussa hämärän aamun"
      ]
     ]
    ]
@@ -372775,6 +372924,79 @@
       "Morning Tide",
       "The Ballad of Jeremiah Peacekeeper",
       "The Happy Song"
+     ]
+    ]
+   ],
+   "signsoflife": [
+    [
+     "",
+     [
+      "Lift",
+      "Overboard",
+      "Late Goodbye",
+      "Don't Mess With Me",
+      "3 AM",
+      "Stay",
+      "Seek You Out",
+      "Shallow",
+      "Everything Fades",
+      "Someone Special",
+      "Illusion & Dream",
+      "Sleep"
+     ]
+    ]
+   ],
+   "carnivalofrust": [
+    [
+     "",
+     [
+      "Fire",
+      "Sorry Go 'Round",
+      "Carnival of Rust",
+      "Locking Up the Sun",
+      "Gravity",
+      "King of Fools",
+      "Roses",
+      "Desire",
+      "All the Way / 4U",
+      "Delicious",
+      "Maybe Tomorrow Is a Better Day",
+      "Dawn"
+     ]
+    ]
+   ],
+   "revolutionroulette": [
+    [
+     "",
+     [
+      "More",
+      "The Ultimate Fling",
+      "Revolution Roulette",
+      "Psychosis",
+      "Fragile",
+      "Clevermind",
+      "Miss Impossible",
+      "Diamonds for Tears",
+      "Passion Colors Everything",
+      "Save Me",
+      "Where Do We Draw the Line"
+     ]
+    ]
+   ],
+   "twilighttheater": [
+    [
+     "",
+     [
+      "Dreaming Wide Awake",
+      "War",
+      "Change",
+      "15 Min Flame",
+      "Given and Denied",
+      "Rewind",
+      "Dying to Live",
+      "You're Still Here",
+      "Smoke and Mirrors",
+      "Heal My Wounds"
      ]
     ]
    ]
