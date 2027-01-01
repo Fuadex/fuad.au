@@ -1,20 +1,7 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2026-12-31 · 499 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2027-01-01 · 491 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
-
-## December 2026
-- 2026-12-30 (Wed) – 2026-12-31 · **UVERworld** — マリンメッセ福岡 A館, Fukuoka · 20 plays · not seen live · top · UVERworld year-end shows · https://l-tike.com/uverworld/
-- 2026-12-31 (Thu) · **9mm Parabellum Bullet** — 渋谷CLUB QUATTRO／TAKE OFF 7, Tokyo · 424 plays · not seen live · top · LIVE DI:GA JUDGEMENT 2026 · http://livedigajudgement.net/2026/
-- 2026-12-31 (Thu) · **Aimer** — 幕張メッセ 国際展示場, Chiba · 377 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 5 (countdown) · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-31 (Thu) · **Paledusk** — 幕張メッセ 国際展示場, Chiba · 252 plays · seen live 1× · seen · COUNTDOWN JAPAN 26/27 (12/31) · https://countdownjapan.jp/
-- 2026-12-31 (Thu) · **Lisa** — 幕張メッセ 国際展示場, Chiba · 151 plays · not seen live · top · COUNTDOWN JAPAN 26/27 Day 5 (countdown) · https://www.cinra.net/article/202610-whn-cdj_edteam
-- 2026-12-31 (Thu) · **aiko** — 大阪城ホール, Osaka · 41 plays · not seen live · top · aiko カウントダウンライブ(大阪城ホール) · https://www.aiko.com/live/
-- 2026-12-31 (Thu) · **MUCC** — 幕張メッセ 国際展示場, Chiba · 15 plays · not seen live · top · COUNTDOWN JAPAN 26/27 (12/31) · https://countdownjapan.jp/
-- 2026-12-31 (Thu) · **赤いくらげ** — Shimokitazawa CLUB Que, Tokyo · 15 plays · not seen live · top · “QUE'S COUNTDOWN 2027” · https://clubque.net/schedule/17507/
-- 2026-12-31 (Thu) · **BLUE ENCOUNT** — Makuhari Messe, Chiba · 10 plays · not seen live · top · COUNTDOWN JAPAN 26/27 (12/31) · https://countdownjapan.jp/2627/artist/
-- 2026-12-31 (Thu) · **Seiko Oomori** — 新宿 LOFT, Tokyo · 5 plays · not seen live · also · 大森靖子カウントダウンライブ2026-2027 · https://eplus.jp/sf/word/0000059792
-- 2026-12-31 (Thu) · **Naked Identity Created by King** — Spotify O-Crest, Tokyo · 5 plays · not seen live · also · O-Crest 2026 Year End Party · https://shibuya-o.com/crest/schedule/o-crest-2026-year-end-party-5/
 
 ## January 2027
 - 2027-01-04 (Mon) · **Bruno Mars** — Vantelin Dome Nagoya, Nagoya · 15 plays · not seen live · also · The Romantic Tour in Japan · https://www.livenationhip.co.jp/all-events/bruno-mars-tickets-ae147754
@@ -161,7 +148,9 @@ Generated 2026-12-31 · 499 shows · date order. Tier: **top** = a strong match 
 ## February 2027
 - 2027-02-01 (Mon) · **Large House Satisfaction** — Shimokitazawa SHELTER, Tokyo · 8 plays · not seen live · also · サードチルドレン：セカンドインパクト -SHOZO、生誕39周年記念- · https://www.loft-prj.co.jp/shelter/372261
 - 2027-02-03 (Wed) · **Fennel** — Shimokitazawa SHELTER, Tokyo · 22 plays · not seen live · top · URGE FILM presents KEROSENE 454 JAPAN TOUR 2027 · https://www.loft-prj.co.jp/schedule/shelter/368397
+- 2027-02-03 (Wed) · **Cochemea** — Taku Taku (磔磔), Kyoto · 5 plays · not seen live · also · Kevin Morby: Japan Tour 2027 (Duo) · https://smash-jpn.com/live/?id=4812
 - 2027-02-04 (Thu) · **KANA-BOON** — LIQUIDROOM, Tokyo · 11 plays · not seen live · top · KANA-BOON / NELKE 「GRIOTTO」 · https://www.liquidroom.net/schedule/griotto_20270204
+- 2027-02-04 (Thu) · **Cochemea** — WWW X, Tokyo · 5 plays · not seen live · also · Kevin Morby: Japan Tour 2027 (Band) · https://smash-jpn.com/live/?id=4812
 - 2027-02-05 (Fri) · **The Cabs** — BEAT STATION, Fukuoka · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-02-05 (Fri) · **ORANGE RANGE** — 諫早文化会館 大ホール, Isahaya · 16 plays · not seen live · top · LIVE TOUR 026-027 ニコニコカーニバル · https://l-tike.com/concert/mevent/?mid=352670
 - 2027-02-06 (Sat) · **9mm Parabellum Bullet** — F.A.D YOKOHAMA, Yokohama · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
@@ -415,6 +404,7 @@ Generated 2026-12-31 · 499 shows · date order. Tier: **top** = a strong match 
 - 2027-05-21 (Fri) · **MUCC** — 名古屋ダイアモンドホール, Nagoya · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-05-22 (Sat) · **Ling Tosite Sigure** — Niigata LOTS, Niigata · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752
 - 2027-05-22 (Sat) · **MAN WITH A MISSION** — YCC県民文化ホール 大ホール, Kofu · 416 plays · seen live 1× · seen · MAN WITH A MISSION LIVE TOUR "The Circus" · https://gekirock.com/news/2026/10/man_with_a_mission_the_circus.php
+- 2027-05-22 (Sat) – 2027-05-23 · **ZAZEN BOYS** — 横浜赤レンガ倉庫, Yokohama · 227 plays · seen live 1× · seen · GREENROOM FESTIVAL 2027 YOKOHAMA · https://eplus.jp/sf/detail/0117650001-P0030041P021003?P1=0175
 - 2027-05-22 (Sat) · **凛として時雨** — NIIGATA LOTS, Niigata · 8 plays · not seen live · top · 凛として時雨 TOUR 2749025 TURBO SAURUS · https://www.sonymusic.co.jp/artist/lingtositesigure/info/587221
 - 2027-05-25 (Tue) · **MUCC** — 水戸市民会館, Mito · 15 plays · not seen live · top · MUCC 30th Anniversary TOUR Vol.1「LOTUS」 · https://55-69.com/schedule
 - 2027-05-27 (Thu) · **Ling Tosite Sigure** — Kobe Harbor Studio, Kobe · 2682 plays · seen live 1× · seen · Ling tosite sigure TOUR 2749025 TURBO SAURUS · https://x.com/sigure_official/status/2105266412755230752

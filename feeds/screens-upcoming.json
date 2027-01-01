@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-25",
- "count": 12,
+ "generated": "2027-01-01",
+ "count": 19,
  "films": [
   {
    "title": "Kokuho",
@@ -192,6 +192,31 @@
    "poster": "https://image.tmdb.org/t/p/w342/ix3pquGqTkCW86UbVTdRcrhGEFm.jpg"
   },
   {
+   "title": "Colony",
+   "titleJa": "コロニー　群体",
+   "year": 2026,
+   "director": "Yeon Sang-ho",
+   "country": "kr",
+   "tier": "match",
+   "opens": "2027-01-01",
+   "ends": null,
+   "nowShowing": true,
+   "theatres": [
+    "TOHO Cinemas Ueno",
+    "TOHO Cinemas Nihonbashi",
+    "TOHO Cinemas Roppongi Hills"
+   ],
+   "audio": "ko",
+   "subs": "ja",
+   "playable": false,
+   "langNote": "Only 字幕版 (Korean audio/Japanese subtitles) or 吹替版 (Japanese dub) screenings exist in Tokyo — no English-subtitled showings found, so it's not followable for him.",
+   "why": "Yeon Sang-ho (Seoul Station, The King of Pigs) appears twice on his wishlist, making this closing-night Tokyo-festival zombie thriller a clear director match, language permitting.",
+   "url": "https://eiga.com/movie/106815/",
+   "id": "2027-01-01-colony",
+   "added": "2027-01-01",
+   "status": "new"
+  },
+  {
    "title": "Obsession",
    "titleJa": "オブセッション 災愛",
    "year": 2025,
@@ -265,6 +290,52 @@
    "status": "new"
   },
   {
+   "title": "Chasing Amy",
+   "titleJa": "チェイシング・エイミー",
+   "year": 1997,
+   "director": "Kevin Smith",
+   "country": "us",
+   "tier": "wishlist",
+   "opens": "2027-01-23",
+   "ends": "2027-01-29",
+   "nowShowing": false,
+   "theatres": [
+    "Eurospace (Shibuya)"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "English-language film shown 字幕版 (original English audio, Japanese subtitles) — fully followable without reading Japanese.",
+   "why": "Exact title match on his wishlist (Chasing Amy, 1997, Kevin Smith), playing as part of Eurospace's one-week queer-romcom retrospective. On the wishlist (1997, Kevin Smith, Filmweb 7).",
+   "url": "https://eiga.com/movie/46673/",
+   "id": "2027-01-01-chasing-amy",
+   "added": "2027-01-01",
+   "status": "new"
+  },
+  {
+   "title": "The Seventh Seal",
+   "titleJa": "第七の封印",
+   "year": 1957,
+   "director": "Ingmar Bergman",
+   "country": "se",
+   "tier": "match",
+   "opens": "2027-01-23",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "Theater Image Forum (Shibuya)"
+   ],
+   "audio": "sv",
+   "subs": "ja",
+   "playable": false,
+   "langNote": "Swedish-language 4K restoration with Japanese subtitles only — no English-subtitled screenings found for this memorial retrospective.",
+   "why": "Bergman is a loved director for him (3 loved, incl. Cries and Whispers), and this death-anniversary 4K restoration (plus Wild Strawberries and The Virgin Spring) is its first-ever theatrical run in Japan.",
+   "url": "https://eiga.com/movie/46440/",
+   "id": "2027-01-01-the-seventh-seal",
+   "added": "2027-01-01",
+   "status": "new"
+  },
+  {
    "title": "Wild Horse Nine",
    "titleJa": "ワイルド・ホース・ナイン",
    "year": 2026,
@@ -287,6 +358,103 @@
    "url": "https://eiga.com/movie/105913/",
    "id": "2026-12-25-wild-horse-nine",
    "added": "2026-12-25",
+   "status": "new"
+  },
+  {
+   "title": "Prefab People",
+   "titleJa": "プレハブの人々",
+   "year": 1982,
+   "director": "Béla Tarr",
+   "country": "hu",
+   "tier": "match",
+   "opens": "2027-02-06",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "Theater Image Forum (Shibuya)"
+   ],
+   "audio": "hu",
+   "subs": "ja",
+   "playable": false,
+   "langNote": "Hungarian-language retrospective title with Japanese subtitles only; no English-subtitled screenings have been announced for this two-film Béla Tarr programme.",
+   "why": "Béla Tarr is deeply represented on his wishlist (Sátántangó, Damnation, The Turin Horse), and this is the Japanese theatrical premiere of two of his rarely-screened early features.",
+   "url": "https://eiga.com/movie/107384/",
+   "id": "2027-01-01-prefab-people",
+   "added": "2027-01-01",
+   "status": "new"
+  },
+  {
+   "title": "Remain",
+   "titleJa": "リメイン",
+   "year": 2027,
+   "director": "M. Night Shyamalan",
+   "country": "us",
+   "tier": "match",
+   "opens": "2027-02-11",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "TOHO Cinemas Shinjuku",
+    "TOHO Cinemas Hibiya"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "English-language Warner/Shyamalan release; Japan gets the standard subtitled version so the English dialogue comes through untouched.",
+   "why": "Two Shyamalan films (Signs, The Happening) sit on his wishlist, so his brand-new Gyllenhaal-led mystery-romance is a strong taste match.",
+   "url": "https://eiga.com/movie/106854/",
+   "id": "2027-01-01-remain",
+   "added": "2027-01-01",
+   "status": "new"
+  },
+  {
+   "title": "Blow-Up",
+   "titleJa": "欲望（1966）",
+   "year": 1966,
+   "director": "Michelangelo Antonioni",
+   "country": "uk",
+   "tier": "wishlist",
+   "opens": "2027-02-13",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "Eurospace (Shibuya)",
+    "Cinemart Shinjuku/Cinema Qualite area (Chiyoda)",
+    "Uplink Kichijoji"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "Antonioni's first English-language film; nationwide 字幕版 re-release, original English dialogue with Japanese subtitles he doesn't need.",
+   "why": "Exact wishlist title (Blow-Up/欲望, 1966, Antonioni) returning to Tokyo screens in a Cannes Palme d'Or 'expanded' revival. On the wishlist (1966, Michelangelo Antonioni, Filmweb 7.7).",
+   "url": "https://eiga.com/movie/50377/",
+   "id": "2027-01-01-blow-up",
+   "added": "2027-01-01",
+   "status": "new"
+  },
+  {
+   "title": "Christy",
+   "titleJa": "クリスティ　自由へのゴング",
+   "year": 2025,
+   "director": "David Michôd",
+   "country": "us",
+   "tier": "match",
+   "opens": "2027-02-26",
+   "ends": null,
+   "nowShowing": false,
+   "theatres": [
+    "Human Trust Cinema Yurakucho",
+    "TOHO Cinemas Shinjuku",
+    "Shinjuku Piccadilly"
+   ],
+   "audio": "en",
+   "subs": "ja",
+   "playable": true,
+   "langNote": "English-language boxing biopic, subtitled (not dubbed) in Japan — playable in English as usual.",
+   "why": "David Michôd directed Animal Kingdom, which is on his wishlist, making this biographical drama a natural follow for him.",
+   "url": "https://eiga.com/movie/105866/",
+   "id": "2027-01-01-christy",
+   "added": "2027-01-01",
    "status": "new"
   }
  ]
