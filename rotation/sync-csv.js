@@ -53,6 +53,9 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2027-01-03 (facts pass): album tracks scrobbled without an album
+  ["Kamelot\x00"]: { "Falling like the Fahrenheit": "Silverthorn" },
+  ["Rage Against the Machine\x00"]: { "Down Rodeo": "Evil Empire", "Snakecharmer": "Evil Empire", "Settle for Nothing": "Rage Against the Machine", "Bullet in the Head": "Rage Against the Machine", "Fistful of Steel": "Rage Against the Machine" },
   // library fix 2027-01-03 (facts pass): an album track scrobbled without an album
   ["Red Hot Chili Peppers\x00"]: { "Under the Bridge": "Blood Sugar Sex Magik" },
   // library fix 2026-12-31 (facts pass): tracks scrobbled without an album
@@ -211,6 +214,7 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  ["Rage Against the Machine\x00Snakecharmer (album Evil Empire)"]: "Snakecharmer",
   // library fix 2027-01-02: Coverkill opens with the band playing Motörhead's "Overkill" live; not their own 1985 song of that name (keyed with the album)
   ["Overkill\x00Coverkill\x00Overkill"]: "Overkill (Live)",
   // library fix 2026-12-28 (facts pass): the version tag is not part of the title (same recording as on the EP)

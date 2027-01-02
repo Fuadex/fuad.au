@@ -12890,7 +12890,7 @@
   "CANDLELIGHT/TANGLADE"
  ],
  "daylight-dies~idle": [
-  2011,
+  2000,
   "s",
   "Divebomb Records"
  ],
@@ -18120,7 +18120,7 @@
   "Napalm Records Handels GmbH"
  ],
  "alter-bridge~one-day-remains": [
-  2024,
+  2004,
   "a",
   "Craft Recordings"
  ],
@@ -89713,5 +89713,30 @@
   2026,
   "s",
   "Mad Bell Music"
+ ],
+ "destiny-potato~dark-side-of-you": [
+  2023,
+  "s",
+  "Bilo Recordings"
+ ],
+ "daylight-dies~a-portrait-in-white": [
+  2008,
+  "s",
+  "Candlelight Records"
+ ],
+ "kamelot~poetry-for-the-poisoned-live-from-wacken": [
+  2011,
+  "a",
+  "earMUSIC"
+ ],
+ "kamelot~silverthorn": [
+  2012,
+  "a",
+  "Steamhammer"
+ ],
+ "rage-against-the-machine~rage-against-the-machine-xx": [
+  2012,
+  "a",
+  "Epic/Legacy"
  ]
 }
