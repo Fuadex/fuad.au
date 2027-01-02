@@ -34027,5 +34027,15 @@
     "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
    }
   ]
+ },
+ "Red Hot Chili Peppers": {
+  "albums": [
+   {
+    "from": "Snow ((Hey Oh))",
+    "to": "Stadium Arcadium",
+    "type": "absorb",
+    "reason": "library fix 2027-01-03 (release lists): single of a track on the release"
+   }
+  ]
  }
 }

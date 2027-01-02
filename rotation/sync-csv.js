@@ -53,6 +53,8 @@ function fixUnknown(artist, album, track) {
 }
 // scatter a bogus placeholder album onto the real releases its tracks belong to (per-track)
 const ALBUM_REMAP = {
+  // library fix 2027-01-03 (facts pass): an album track scrobbled without an album
+  ["Red Hot Chili Peppers\x00"]: { "Under the Bridge": "Blood Sugar Sex Magik" },
   // library fix 2026-12-31 (facts pass): tracks scrobbled without an album
   // library fix 2026-12-31 (facts pass): the B-side Moist Vagina, scrobbled from a bootleg
   // library fix 2027-01-01 (facts pass): two album tracks scrobbled without an album
