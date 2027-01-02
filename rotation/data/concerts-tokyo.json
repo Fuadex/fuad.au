@@ -1,7 +1,7 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "source": "Tokyo Morning Brief concerts collection (status = Fuad's marks: new | want | seen | skip)",
- "count": 924,
+ "count": 925,
  "concerts": [
   {
    "added": "2026-10-24",
@@ -24141,6 +24141,28 @@
    "tier": "seen",
    "seenLive": 1,
    "lastSeen": "2026-02-12",
+   "rotation": true,
+   "cat": "music"
+  },
+  {
+   "id": "2027-01-02-aimer-2027-01-23",
+   "added": "2027-01-02",
+   "status": "new",
+   "title": "Aimer hiss FC limited additional show",
+   "venue": "Tokyo International Forum Hall A",
+   "city": "Tokyo",
+   "href": "https://lignea.co.jp/aimer-setlist/",
+   "on": "2027-01-23",
+   "until": "2027-01-23",
+   "acts": [
+    "Aimer"
+   ],
+   "artist": "Aimer",
+   "plays": 377,
+   "japanese": true,
+   "tier": "top",
+   "seenLive": 0,
+   "lastSeen": "",
    "rotation": true,
    "cat": "music"
   }
