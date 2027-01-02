@@ -43124,7 +43124,37 @@
     2023,
     1
    ]
-  ]
+  ],
+  "discs": {
+   "lonelycastles": [
+    [
+     "",
+     [
+      "mars retrograde",
+      "chain",
+      "wundagirl",
+      "atomic"
+     ]
+    ]
+   ],
+   "bambi": [
+    [
+     "",
+     [
+      "magdalene",
+      "party's over",
+      "love you, bye",
+      "crush (tom verlaine)",
+      "lose my light",
+      "call my name (lux lisbon)",
+      "bambi summit",
+      "bbydoll",
+      "santi said",
+      "bambi"
+     ]
+    ]
+   ]
+  }
  },
  "b-a": {
   "q": "bôa",
@@ -159008,7 +159038,34 @@
     2020,
     1
    ]
-  ]
+  ],
+  "discs": {
+   "viscera": [
+    [
+     "",
+     [
+      "Obsessed",
+      "FEEL",
+      "Scaredy Cat",
+      "PARASITE",
+      "CHOKE"
+     ]
+    ]
+   ],
+   "sutures": [
+    [
+     "",
+     [
+      "Minced meat",
+      "Disgusting.",
+      "The swarm",
+      "BITE DOWN",
+      "Black Bile",
+      "Sinking House"
+     ]
+    ]
+   ]
+  }
  },
  "fka-twigs": {
   "q": "FKA twigs",
@@ -168414,7 +168471,46 @@
     2026,
     4
    ]
-  ]
+  ],
+  "discs": {
+   "escape": [
+    [
+     "",
+     [
+      "Illusionist",
+      "Twisted",
+      "Maybe",
+      "Ghost Chapter",
+      "Lately",
+      "Parted Ways",
+      "Something New",
+      "Anomaly",
+      "Break Free",
+      "My Air",
+      "Maybe - Stripped"
+     ]
+    ]
+   ],
+   "run": [
+    [
+     "",
+     [
+      "Paradise",
+      "Dead Inside",
+      "Flames",
+      "Locked",
+      "Heads Up",
+      "Sleep Tight",
+      "Defeating Gravity",
+      "Roses",
+      "Wounds",
+      "A World in Tears",
+      "Loco Loco",
+      "Fever"
+     ]
+    ]
+   ]
+  }
  },
  "gamma-ray": {
   "q": "Gamma Ray",

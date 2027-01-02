@@ -5886,6 +5886,44 @@
     "type": "variant",
     "reason": "variant: distinct live/remix/demo recording, link to canonical for reads"
    }
+  ],
+  "albums": [
+   {
+    "from": "Obsessed",
+    "to": "VISCERA",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "CHOKE",
+    "to": "VISCERA",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "SUTURES",
+    "to": "Sutures",
+    "type": "spelling",
+    "reason": "library fix 2027-01-02 (release lists): title on the release"
+   },
+   {
+    "from": "BITE DOWN",
+    "to": "Sutures",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "Disgusting.",
+    "to": "Sutures",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "The swarm",
+    "to": "Sutures",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   }
   ]
  },
  "FKA twigs": {
@@ -20489,6 +20527,18 @@
     "from": "Decarabia",
     "to": "Distortion",
     "type": "absorb"
+   },
+   {
+    "from": "Ghost Chapter",
+    "to": "Escape",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "A World in Tears",
+    "to": "Run",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
    }
   ]
  },
@@ -33935,6 +33985,46 @@
     "to": "!!!Fuck You!!! and Then Some",
     "type": "spelling",
     "reason": "library fix 2027-01-02 (release lists): title on the release"
+   }
+  ]
+ },
+ "Aziya": {
+  "albums": [
+   {
+    "from": "chain",
+    "to": "LONELY CASTLES",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "wundagirl",
+    "to": "LONELY CASTLES",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "atomic",
+    "to": "LONELY CASTLES",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "bbydoll",
+    "to": "BAMBI",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "party's over",
+    "to": "BAMBI",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
+   },
+   {
+    "from": "call my name (lux lisbon)",
+    "to": "BAMBI",
+    "type": "absorb",
+    "reason": "library fix 2027-01-02 (release lists): single of a track on the release"
    }
   ]
  }
