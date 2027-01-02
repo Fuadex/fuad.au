@@ -1,6 +1,6 @@
 # Upcoming shows in Japan — matched against the Rotation library
 
-Generated 2027-01-02 · 491 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
+Generated 2027-01-02 · 492 shows · date order. Tier: **top** = a strong match not yet seen live; **seen** = an artist already seen live; **also** = a lighter match. Same data as JSON: fuad.au/rotation/gigs-upcoming.json
 
 
 ## January 2027
@@ -87,6 +87,7 @@ Generated 2027-01-02 · 491 shows · date order. Tier: **top** = a strong match 
 - 2027-01-22 (Fri) · **DAOKO** — LIVEHOUSE evoL, Fukuoka · 10 plays · not seen live · top · BIRTH IN BLUE TOUR 2027 · https://daoko.jp/live/4565/
 - 2027-01-23 (Sat) · **Melt-Banana** — Shibuya Cyclone, Shibuya · 511 plays · seen live 2× · seen · https://www.songkick.com/concerts/43549496-meltbanana-at-shibuya-cyclone
 - 2027-01-23 (Sat) · **9mm Parabellum Bullet** — HEAVEN'S ROCK 宇都宮 VJ-2, Utsunomiya · 424 plays · not seen live · top · 9mm Parabellum Bullet Tour 2026-27「Raison d'être」 · https://9mm.jp/live.php
+- 2027-01-23 (Sat) · **Aimer** — Tokyo International Forum Hall A, Tokyo · 377 plays · not seen live · top · Aimer hiss FC limited additional show · https://lignea.co.jp/aimer-setlist/
 - 2027-01-23 (Sat) · **Tyrkouaz** — Spotify O-Crest, Tokyo · 304 plays · not seen live · top · Scramble Air -Vol.3- · https://livepocket.jp/e/scrambleair_vol3
 - 2027-01-23 (Sat) · **The Cabs** — PENNY LANE24, Sapporo · 83 plays · not seen live · top · the cabs tour 2026-27 "Anemoica" · https://skream.jp/news/2026/09/the_cabs_anemoica.php
 - 2027-01-23 (Sat) · **ASIAN KUNG-FU GENERATION** — 大船渡市民文化会館 リアスホール, Ofunato · 61 plays · not seen live · top · ASIAN KUNG-FU GENERATION 30th Anniversary Tour 2027 "Take The World Back Again" · https://www.akglive.com/30th/

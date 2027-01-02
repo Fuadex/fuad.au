@@ -1,6 +1,6 @@
 {
  "generated": "2027-01-02",
- "count": 491,
+ "count": 492,
  "shows": [
   {
    "date": "2027-01-04",
@@ -1079,6 +1079,19 @@
    "japanese": true,
    "url": "https://9mm.jp/live.php",
    "added": "2026-11-05"
+  },
+  {
+   "date": "2027-01-23",
+   "artist": "Aimer",
+   "title": "Aimer hiss FC limited additional show",
+   "venue": "Tokyo International Forum Hall A",
+   "city": "Tokyo",
+   "plays": 377,
+   "seenLive": 0,
+   "tier": "top",
+   "japanese": true,
+   "url": "https://lignea.co.jp/aimer-setlist/",
+   "added": "2027-01-02"
   },
   {
    "date": "2027-01-23",
