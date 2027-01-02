@@ -116744,13 +116744,14 @@
       "Hate Is My Fuel",
       "Armageddonizer",
       "Devil's Advocate",
-      "Day of Reckoning",
-      "Sorcerer of Black Magic",
+      "Day Of Reckoning",
+      "Sorcerer Of Black Magic",
       "Misfit",
       "The Demon Is God",
-      "Church of Disgust",
-      "Destroyer or Creator",
-      "Sheep of the Regime"
+      "Church Of Disgust",
+      "Destroyer Or Creator",
+      "Sheep Of The Regime",
+      "Stand Up And Shout"
      ]
     ]
    ],
@@ -116781,18 +116782,56 @@
     [
      "",
      [
-      "Days of Confusion",
-      "Thrash ’Til Death",
-      "Nailed to the Cross",
-      "Dictators of Cruelty",
+      "Days Of Confusion",
+      "Thrash Till Death",
+      "Nailed To The Cross",
+      "Dictators Of Cruelty",
       "Bullets From Hell",
       "Strangulated Pride",
       "Meet Your Destiny",
-      "Creation of the Underworld",
-      "Godfather of Slander",
+      "Creations of the Underworld",
+      "Godfather Of Slander",
       "Let Your Mind Rot",
-      "The Heretic",
+      "The Heretic"
+     ]
+    ]
+   ],
+   "allhellbreaksloose": [
+    [
+     "",
+     [
+      "Intro",
+      "The Final Curtain",
+      "Machinery of Lies",
+      "Tears of Blood",
+      "Devastation Of Your Soul",
+      "The Butcher Strikes Back",
+      "World Domination Of Pain",
+      "X-Treme Measures",
+      "All Hell Breaks Loose",
+      "Total Desaster 2000",
+      "Visual Prostitution",
+      "Kingdom Of Damnation",
       "Whiplash"
+     ]
+    ]
+   ],
+   "thrashanthemsii": [
+    [
+     "",
+     [
+      "Confused Mind",
+      "Black Mass",
+      "Frontbeast",
+      "Dissatisfied Existence",
+      "United by Hatred",
+      "The Ritual",
+      "Black Death",
+      "Antichrist",
+      "Confound Games",
+      "Rippin' You off Blind",
+      "Satan's Vengeance",
+      "Holiday In Cambodia"
      ]
     ]
    ]
@@ -345023,6 +345062,76 @@
       "The SRC"
      ]
     ]
+   ],
+   "thegrindingwheel": [
+    [
+     "",
+     [
+      "Mean, Green, Killing Machine",
+      "Goddamn Trouble",
+      "Our Finest Hour",
+      "Shine On",
+      "The Long Road",
+      "Let's All Go to Hades",
+      "Come Heavy",
+      "Red White and Blue",
+      "The Wheel",
+      "The Grinding Wheel"
+     ]
+    ]
+   ],
+   "immortalis": [
+    [
+     "",
+     [
+      "Devils in the Mist",
+      "What It Takes",
+      "Skull and Bones",
+      "Shadow of a Doubt",
+      "Hellish Pride",
+      "Walk Through Fire",
+      "Head On",
+      "Charlie Get Your Gun",
+      "Hell Is",
+      "Overkill V... The Brand"
+     ]
+    ]
+   ],
+   "coverkill": [
+    [
+     "",
+     [
+      "Overkill (Live)",
+      "No Feelings",
+      "Hymn 43",
+      "Changes",
+      "Space Truckin'",
+      "Deuce",
+      "Never Say Die!",
+      "Death Tone",
+      "Cornucopia",
+      "Tyrant",
+      "Ain't Nothin' to Do",
+      "I'm Against It"
+     ]
+    ]
+   ],
+   "relixiv": [
+    [
+     "",
+     [
+      "Within Your Eyes",
+      "Love",
+      "Loaded Rack",
+      "Bats in the Belfry",
+      "A Pound of Flesh",
+      "Keeper",
+      "Wheelz",
+      "The Mark",
+      "Play the Ace",
+      "Old School"
+     ]
+    ]
    ]
   }
  },
@@ -492669,35 +492778,82 @@
       "I Wanna Be Your Man",
       "Not Fade Away",
       "Carol",
-      "It’s All Over Now",
+      "Tell Me",
+      "It's All Over Now",
       "Little Red Rooster",
+      "Heart of Stone",
       "Time Is on My Side",
       "The Last Time",
-      "(I Can’t Get No) Satisfaction",
+      "Play With Fire",
+      "(I Can't Get No) Satisfaction",
       "Get Off of My Cloud",
-      "19th Nervous Breakdown",
+      "I'm Free",
       "As Tears Go By",
-      "Under My Thumb",
       "Lady Jane",
+      "Paint It Black",
+      "Mother's Little Helper",
+      "19th Nervous Breakdown",
+      "Under My Thumb",
       "Out of Time",
-      "Paint It Black"
+      "Yesterday's Papers",
+      "Let's Spend the Night Together",
+      "Have You Seen Your Mother, Baby, Standing in the Shadow?"
      ]
     ],
     [
      "",
      [
-      "Have You Seen Your Mother Baby, Standing in the Shadow?",
-      "Let’s Spend the Night Together",
       "Ruby Tuesday",
-      "Yesterday’s Papers",
+      "Dandelion",
+      "She's a Rainbow",
       "We Love You",
-      "She’s a Rainbow",
-      "Jumpin’ Jack Flash",
-      "Honky Tonk Women",
-      "Sympathy for the Devil",
+      "2000 Light Years From Home",
+      "Jumpin' Jack Flash",
       "Street Fighting Man",
+      "Sympathy for the Devil",
+      "No Expectations",
+      "Let It Bleed",
       "Midnight Rambler",
-      "Gimme Shelter"
+      "Gimme Shelter",
+      "You Can't Always Get What You Want",
+      "Brown Sugar",
+      "Honky Tonk Women",
+      "Wild Horses"
+     ]
+    ]
+   ],
+   "somegirls": [
+    [
+     "",
+     [
+      "Miss You",
+      "When The Whip Comes Down",
+      "Just My Imagination (Running Away With Me)",
+      "Some Girls",
+      "Lies",
+      "Far Away Eyes",
+      "Respectable",
+      "Before They Make Me Run",
+      "Beast Of Burden",
+      "Shattered"
+     ]
+    ]
+   ],
+   "dirtywork": [
+    [
+     "",
+     [
+      "One Hit (To The Body)",
+      "Fight",
+      "Harlem Shuffle",
+      "Hold Back",
+      "Too Rude",
+      "Winning Ugly",
+      "Back To Zero",
+      "Dirty Work",
+      "Had It With You",
+      "Sleep Tonight",
+      "Key To The Highway (Piano Instrumental/Remastered 2009)"
      ]
     ]
    ]

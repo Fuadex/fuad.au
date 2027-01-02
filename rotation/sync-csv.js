@@ -56,6 +56,9 @@ const ALBUM_REMAP = {
   // library fix 2026-12-31 (facts pass): tracks scrobbled without an album
   // library fix 2026-12-31 (facts pass): the B-side Moist Vagina, scrobbled from a bootleg
   // library fix 2027-01-01 (facts pass): two album tracks scrobbled without an album
+  // library fix 2027-01-02 (facts pass): scrobbled without an album
+  ["Overkill\x00"]: { "Goddamn Trouble": "The Grinding Wheel" },
+  ["The Rolling Stones\x00"]: { "Doom and Gloom": "GRRR!" },
   ["Korpiklaani\x00"]: { "Lempo": "Noita", "Rauta": "Manala" },
   ["Nirvana\x00"]: { "Marijuana": "All Apologies / Rape Me" },
   ["Nirvana\x00Outcesticide VIII"]: { "Marijuana": "All Apologies / Rape Me" },
@@ -206,6 +209,8 @@ const cleanAlbum = (name) => {
 // all data-hygiene overrides in one place; applied on every pulled row AND to the existing CSV (--fixcsv)
 // TRACK_REMAP (Fuad 2026-09-06): mis-tagged track titles → the release title. Keyed artist\x00track.
 const TRACK_REMAP = {
+  // library fix 2027-01-02: Coverkill opens with the band playing Motörhead's "Overkill" live; not their own 1985 song of that name (keyed with the album)
+  ["Overkill\x00Coverkill\x00Overkill"]: "Overkill (Live)",
   // library fix 2026-12-28 (facts pass): the version tag is not part of the title (same recording as on the EP)
   ["Dream State\x00White Lies - Original"]: "White Lies",
   // library fix 2026-12-28 (facts pass): official titles
@@ -453,7 +458,7 @@ const ARTIST_ALBUM_REMAP = {
 function fixRow(artist, album, track) {
   [artist, album, track] = fixUnknown(artist, album, track);
   const aa = ARTIST_ALBUM_REMAP[artist + "\x00" + album]; if (aa) { artist = aa[0]; album = aa[1]; }
-  const tr = TRACK_REMAP[artist + "\x00" + track]; if (tr) track = tr;
+  const tr = TRACK_REMAP[artist + "\x00" + album + "\x00" + track] || TRACK_REMAP[artist + "\x00" + track]; if (tr) track = tr;
   const m = ALBUM_REMAP[artist + "\x00" + album]; if (m && m[track]) album = m[track];
   return [artist, cleanAlbum(album), track];
 }
