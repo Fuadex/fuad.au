@@ -290,14 +290,6 @@ entries do NOT get the field (their devices ride organically in liners). Fable a
 `note` and `note2` on the artist card (rotation-artist.jsx). A note2 is OPTIONAL — two flat
 drafts were rejected at the pilot; an empty slot beats a forced one.
 
-**Signatures, reworked (RULED 2027-01-02, part of 4.1; replaces the 2026-11-26 text on what goes in).** The field answers
-one question: how does this artist deliver a song, and what would you recognize them by?
-- What counts: voice and delivery, who they sing as, the forms they borrow, how they build a song, what the sound does.
-- Evidence: a device needs at least two songs, or a source that describes it as the artist's general way of working.
-- Word tricks (a changed word, a withheld title) go in only if they are truly one of the artist's main tools.
-- No filler: if nothing distinctive can be shown, there is no signature.
-Unchanged: 2-4 sentences, nothing unsourced about the sound, written by the orchestrator after the portrait, artist entries only.
-
 **Fable note tier**: after drafting, Fable audits the read's claims against its own
 knowledge of the world (quick web verification where unsure) and may append a `note` —
 rendered in the same italic coda grammar — adding context the album reads structurally
